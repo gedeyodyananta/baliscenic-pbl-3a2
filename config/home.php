@@ -9,7 +9,7 @@ return [
 
     'hero' => [
         'label' => 'Inbound Tour Operator — Sri Lanka',
-        'title_line1' => 'Discover Sri Lanka',
+        'title_line1' => 'Disana Ada Hiddem Gem',
         'title_line2' => 'the Way It\'s Meant to Be',
         'title_gold' => 'Experienced',
         'subtitle' => 'Welcome to Avondora Travels — a trusted inbound tour operator dedicated to showcasing the very best of Sri Lanka through authentic, immersive, and personalised travel experiences.',
