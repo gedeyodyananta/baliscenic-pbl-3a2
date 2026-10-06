@@ -9,6 +9,7 @@ class Booking extends Model
 {
     protected $fillable = [
         'booking_type',
+        'user_id',
         'tour_id',
         'day_tour_id',
         'customer_name',
@@ -41,5 +42,10 @@ class Booking extends Model
     public function dayTour(): BelongsTo
     {
         return $this->belongsTo(DayTour::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

@@ -109,6 +109,7 @@ class PlanController extends Controller
 
         Booking::create([
             'booking_type' => $validated['journey_type'] === 'day_tour' ? 'day_tour' : 'enquiry',
+            'user_id' => auth()->id(), // link to logged-in user if available
             'tour_id' => ($validated['journey_type'] === 'multi_day' && !empty($validated['tour_id'])) ? $validated['tour_id'] : null,
             'day_tour_id' => ($validated['journey_type'] === 'day_tour' && !empty($validated['day_tour_id'])) ? $validated['day_tour_id'] : null,
             'customer_name' => $fullName,

@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Review extends Model
 {
     protected $fillable = [
-        'customer_name', 'customer_country', 'rating', 'content',
-        'tour_id', 'day_tour_id', 'status',
+        'user_id', 'customer_name', 'customer_country', 'customer_photo',
+        'rating', 'content', 'tour_id', 'day_tour_id', 'status',
     ];
 
     protected $casts = [
@@ -24,5 +24,10 @@ class Review extends Model
     public function dayTour(): BelongsTo
     {
         return $this->belongsTo(DayTour::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

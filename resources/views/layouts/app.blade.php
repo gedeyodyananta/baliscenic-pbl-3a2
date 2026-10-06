@@ -81,9 +81,8 @@
             <a href="{{ url('/') }}" class="logo-container">
                 <img src="{{ asset('images/logo.png') }}" alt="Avondora Travels Logo" class="logo-img" width="52" height="52" decoding="async" fetchpriority="high">
                 <div class="logo-text">
-                    <span class="brand">AVONDORA</span>
-                    <span class="tagline">T R A V E L S</span>
-                    <span class="subtitle">Sri Lanka &amp; Maldives</span>
+                    <span class="brand">Bali</span>
+                    <span class="tagline">Scenic</span>
                 </div>
             </a>
 
@@ -101,6 +100,7 @@
                 </li>
 
                 <!-- Journeys Mega Dropdown -->
+                @if(env('FEATURE_JOURNEYS', true))
                 <li class="nav-item-dropdown mega-parent">
                     <a href="{{ url('/journeys') }}" class="nav-link {{ str_starts_with($currentUri, 'journeys') || str_starts_with($currentUri, 'tours') ? 'nav-active' : '' }}">
                         Journeys <i class="fa-solid fa-chevron-down nav-chevron"></i>
@@ -132,6 +132,7 @@
                         </div>
                     </div>
                 </li>
+                @endif
 
                 <!-- Day Tours Dropdown -->
                 <li class="nav-item-dropdown">
@@ -187,17 +188,62 @@
                     <a href="{{ url('/about') }}" class="nav-link {{ $currentUri === 'about' ? 'nav-active' : '' }}">About</a>
                 </li>
 
+                <!-- Journal -->
+                <li>
+                    <a href="{{ url('/blog') }}" class="nav-link {{ str_starts_with($currentUri, 'blog') ? 'nav-active' : '' }}">Journal</a>
+                </li>
+
                 <!-- Contact -->
                 <li>
                     <a href="{{ url('/contact') }}" class="nav-link {{ $currentUri === 'contact' ? 'nav-active' : '' }}">Contact</a>
                 </li>
 
-                <!-- CTA Button -->
-                <li class="nav-cta">
-                    <a href="{{ url('/plan') }}" class="btn btn-gold btn-nav-cta">
-                        <i class="fa-solid fa-calendar-check"></i> Plan Your Journey
-                    </a>
-                </li>
+                <!-- CTA Button / Auth -->
+                @auth
+                    @if(!auth()->user()->isAdmin())
+                    {{-- Logged-in user dropdown --}}
+                    <li class="nav-item-dropdown nav-user-dropdown">
+                        <button type="button" class="nav-user-btn">
+                            @if(auth()->user()->photo)
+                                <img src="{{ asset('storage/' . auth()->user()->photo) }}" class="nav-user-avatar" alt="{{ auth()->user()->name }}">
+                            @else
+                                <span class="nav-user-initials">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                            @endif
+                            <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
+                            <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                        </button>
+                        <ul class="dropdown-menu nav-user-menu">
+                            <li class="dropdown-item">
+                                <a href="{{ route('profile.index') }}"><i class="fa-solid fa-user"></i> My Profile</a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('profile.bookings') }}"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('wishlist.index') }}"><i class="fa-solid fa-heart"></i> Wishlist</a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('reviews.create') }}"><i class="fa-solid fa-star"></i> Write a Review</a>
+                            </li>
+                            <li class="dropdown-item dropdown-divider"></li>
+                            <li class="dropdown-item">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="nav-logout-btn">
+                                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    @endif
+                @else
+                    <li class="nav-cta">
+                        <a href="{{ route('login') }}" class="nav-signin-btn">
+                            <i class="fa-solid fa-user"></i> Sign In
+                        </a>
+                    </li>
+                @endauth
 
             </ul>
         </div>
@@ -258,7 +304,9 @@
                 <ul class="footer-links" style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
                     <li><a href="{{ url('/') }}">Home</a></li>
                     <li><a href="{{ url('/about') }}">About</a></li>
+                    @if(env('FEATURE_JOURNEYS', true))
                     <li><a href="{{ url('/journeys') }}">Journeys</a></li>
+                    @endif
                     <li><a href="{{ url('/day-tours') }}">Day Tours</a></li>
                     <li><a href="{{ url('/destinations') }}">Destinations</a></li>
                     <li><a href="{{ url('/experiences') }}">Experiences</a></li>

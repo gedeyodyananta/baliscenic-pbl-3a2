@@ -54,7 +54,9 @@ images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg
         </h1>
         <p class="hp-hero-subtitle">{{ $page['hero']['subtitle'] }}</p>
         <div class="hp-hero-btns">
+            @if(env('FEATURE_JOURNEYS', true))
             <a href="{{ url('/journeys') }}" class="btn btn-gold hp-hero-btn"><i class="fa-solid fa-compass"></i> Explore Journeys</a>
+            @endif
             <a href="{{ url('/day-tours') }}" class="hp-hero-btn-outline"><i class="fa-solid fa-sun"></i> Book Day Tours</a>
             <a href="{{ url('/plan') }}" class="hp-hero-btn-outline"><i class="fa-solid fa-calendar-check"></i> Plan Your Journey</a>
         </div>
@@ -181,6 +183,7 @@ images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg
 </section>
 
 
+@if(env('FEATURE_JOURNEYS', true))
 <section class="hp-lx hp-lx-tours" id="featured-tours">
     <div class="container hp-lx-pad">
         <div class="hp-lx-head centered hp-reveal">
@@ -215,6 +218,7 @@ images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg
         <div class="hp-lx-cta-row"><a href="{{ url('/journeys') }}" class="btn btn-outline">View All Journeys <i class="fa-solid fa-compass"></i></a></div>
     </div>
 </section>
+@endif
 
 <section class="hp-lx hp-lx-daytours" id="day-tours-home">
     <div class="container hp-lx-pad">

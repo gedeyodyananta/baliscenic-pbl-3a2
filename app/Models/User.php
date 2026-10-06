@@ -21,6 +21,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'phone',
+        'photo',
         'password',
         'role',
         'is_active',
@@ -58,5 +60,25 @@ class User extends Authenticatable
     public function canManageUsers(): bool
     {
         return in_array($this->role, ['super_admin', 'admin'], true);
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === 'user' || $this->role === null;
+    }
+
+    public function wishlists()
+    {
+        return $this->hasMany(\App\Models\Wishlist::class);
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(\App\Models\Booking::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(\App\Models\Review::class);
     }
 }

@@ -12,16 +12,22 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'admin.role' => \App\Http\Middleware\AdminRoleMiddleware::class,
+            'admin'     => \App\Http\Middleware\AdminMiddleware::class,
+            'admin.role'=> \App\Http\Middleware\AdminRoleMiddleware::class,
+            'auth.user' => \App\Http\Middleware\AuthUserMiddleware::class,
         ]);
 
         $middleware->web(append: [
             \App\Http\Middleware\SetPublicCacheHeaders::class,
         ]);
 
-        // Logged-in admin visiting /admin/login → dashboard (not public homepage)
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // Admin → dashboard, regular user → profile
+        $middleware->redirectUsersTo(function () {
+            if (auth()->check() && auth()->user()->isAdmin()) {
+                return route('admin.dashboard');
+            }
+            return route('profile.index');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

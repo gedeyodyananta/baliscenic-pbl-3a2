@@ -13,12 +13,21 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\User\ProfileController;
+use App\Http\Controllers\User\WishlistController;
+use App\Http\Controllers\User\ReviewController;
 
 // Public Front-end Routes
 Route::get('/', [HomeController::class, 'index']);
 
 // Journeys (Multi-Day Tours)
-Route::get('/journeys', [JourneysController::class, 'index']);
+if (env('FEATURE_JOURNEYS', true)) {
+    Route::get('/journeys', [JourneysController::class, 'index']);
+} else {
+    Route::get('/journeys', fn () => redirect('/'));
+}
 Route::get('/tours/{slug}', [TourController::class, 'show']);
 Route::post('/enquire', [TourController::class, 'enquire']);
 
@@ -61,4 +70,34 @@ Route::get('/robots.txt', function () {
 
 // Admin panel routes (same web middleware + sessions as public site)
 require __DIR__.'/admin.php';
+
+// ─── User Auth ────────────────────────────────────────────────────────────────
+Route::middleware('guest')->group(function () {
+    Route::get('/login',    [LoginController::class, 'showForm'])->name('login');
+    Route::post('/login',   [LoginController::class, 'login'])->name('login.submit');
+    Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
+    Route::post('/register',[RegisterController::class, 'register'])->name('register.submit');
+});
+
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// ─── User Protected ───────────────────────────────────────────────────────────
+Route::middleware('auth.user')->group(function () {
+    // Profile
+    Route::get('/profile',                  [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/edit',             [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/edit',            [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profile/bookings',         [ProfileController::class, 'bookings'])->name('profile.bookings');
+    Route::get('/profile/change-password',  [ProfileController::class, 'changePasswordForm'])->name('profile.password');
+    Route::post('/profile/change-password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
+
+    // Wishlist
+    Route::get('/wishlist',          [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/toggle',  [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::post('/wishlist/remove',  [WishlistController::class, 'remove'])->name('wishlist.remove');
+
+    // Reviews
+    Route::get('/reviews/create',  [ReviewController::class, 'create'])->name('reviews.create');
+    Route::post('/reviews',        [ReviewController::class, 'store'])->name('reviews.store');
+});
 
