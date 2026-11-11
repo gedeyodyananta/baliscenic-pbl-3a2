@@ -102,87 +102,16 @@
                     <a href="{{ url('/') }}" class="nav-link {{ $currentUri === '/' ? 'nav-active' : '' }}">Home</a>
                 </li>
 
-                <!-- Journeys Mega Dropdown -->
-                @if(env('FEATURE_JOURNEYS', true))
-                <li class="nav-item-dropdown mega-parent">
-                    <a href="{{ url('/journeys') }}" class="nav-link {{ str_starts_with($currentUri, 'journeys') || str_starts_with($currentUri, 'tours') ? 'nav-active' : '' }}">
-                        Journeys <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <div class="mega-menu">
-                        <div class="mega-inner">
-                            <div class="mega-col mega-col-wide">
-                                <p class="mega-label">Our Packages</p>
-                                <div class="mega-tours-grid">
-                                    @foreach($navTours as $t)
-                                    <a href="{{ url('/tours/' . $t->slug) }}" class="mega-tour-item">
-                                        <img src="{{ asset($t->image_path) }}" alt="{{ $t->title }}" loading="lazy" decoding="async" width="80" height="60">
-                                        <span>{{ $t->title }}</span>
-                                    </a>
-                                    @endforeach
-                                </div>
-                            </div>
-                            <div class="mega-col mega-col-narrow">
-                                <p class="mega-label">Browse by Style</p>
-                                <div class="mega-filters">
-                                    <a href="{{ url('/journeys?category=Culture') }}" class="mega-filter-tag"><i class="fa-solid fa-landmark"></i> Cultural</a>
-                                    <a href="{{ url('/journeys?category=Wildlife') }}" class="mega-filter-tag"><i class="fa-solid fa-paw"></i> Wildlife</a>
-                                    <a href="{{ url('/journeys?category=Luxury') }}" class="mega-filter-tag"><i class="fa-solid fa-gem"></i> Luxury</a>
-                                    <a href="{{ url('/journeys?category=Honeymoon') }}" class="mega-filter-tag"><i class="fa-solid fa-heart"></i> Honeymoon</a>
-                                    <a href="{{ url('/journeys?category=Adventure') }}" class="mega-filter-tag"><i class="fa-solid fa-mountain-sun"></i> Adventure</a>
-                                </div>
-                                <a href="{{ url('/journeys') }}" class="mega-view-all">View All Journeys <i class="fa-solid fa-arrow-right"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </li>
-                @endif
-
-                <!-- Day Tours Dropdown -->
-                <li class="nav-item-dropdown">
-                    <a href="{{ url('/day-tours') }}" class="nav-link {{ str_starts_with($currentUri, 'day-tours') ? 'nav-active' : '' }}">
-                        Day Tours <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-2col">
-                        @foreach($navDayTours as $dt)
-                        <li class="dropdown-item">
-                            <a href="{{ url('/day-tours/' . $dt->slug) }}">
-                                <i class="fa-solid fa-sun" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>{{ $dt->title }}
-                            </a>
-                        </li>
-                        @endforeach
-                    </ul>
-                </li>
-
                 <!-- Destinations Dropdown -->
                 <li class="nav-item-dropdown">
                     <a href="{{ url('/destinations') }}" class="nav-link {{ str_starts_with($currentUri, 'destinations') ? 'nav-active' : '' }}">
                         Destinations <i class="fa-solid fa-chevron-down nav-chevron"></i>
                     </a>
                     <ul class="dropdown-menu dropdown-2col">
-                        <li class="dropdown-item dropdown-section-label">Sri Lanka</li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#south-coast') }}"><i class="fa-solid fa-water" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>South Coast</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#hill-country') }}"><i class="fa-solid fa-mountain" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Hill Country</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#wildlife') }}"><i class="fa-solid fa-paw" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Wildlife</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#cultural-triangle') }}"><i class="fa-solid fa-landmark" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Cultural Triangle</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#beaches') }}"><i class="fa-solid fa-umbrella-beach" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Beaches</a></li>
-                        <li class="dropdown-item dropdown-section-label" style="margin-top:8px;">Maldives</li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#maldives') }}"><i class="fa-solid fa-island-tropical" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Island Escapes</a></li>
-                    </ul>
-                </li>
-
-                <!-- Experiences Dropdown -->
-                <li class="nav-item-dropdown">
-                    <a href="{{ url('/experiences') }}" class="nav-link {{ str_starts_with($currentUri, 'experiences') ? 'nav-active' : '' }}">
-                        Experiences <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li class="dropdown-item"><a href="{{ url('/experiences#luxury') }}"><i class="fa-solid fa-gem" style="color:var(--accent);margin-right:8px;"></i>Luxury</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/experiences#wildlife') }}"><i class="fa-solid fa-paw" style="color:var(--accent);margin-right:8px;"></i>Wildlife</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/experiences#culture') }}"><i class="fa-solid fa-landmark" style="color:var(--accent);margin-right:8px;"></i>Culture</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/experiences#adventure') }}"><i class="fa-solid fa-mountain-sun" style="color:var(--accent);margin-right:8px;"></i>Adventure</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/experiences#tea-country') }}"><i class="fa-solid fa-mug-hot" style="color:var(--accent);margin-right:8px;"></i>Tea Country</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/experiences#wellness') }}"><i class="fa-solid fa-spa" style="color:var(--accent);margin-right:8px;"></i>Wellness</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/experiences#honeymoon') }}"><i class="fa-solid fa-heart" style="color:var(--accent);margin-right:8px;"></i>Honeymoon</a></li>
+                        <li class="dropdown-item"><a href="{{ url('/destinations#waterfalls') }}"><i class="fa-solid fa-water" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Waterfalls</a></li>
+                        <li class="dropdown-item"><a href="{{ url('/destinations#rice-terraces') }}"><i class="fa-solid fa-seedling" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Rice Terraces</a></li>
+                        <li class="dropdown-item"><a href="{{ url('/destinations#sacred-lakes') }}"><i class="fa-solid fa-droplet" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Sacred Lakes</a></li>
+                        <li class="dropdown-item"><a href="{{ url('/destinations#mountains') }}"><i class="fa-solid fa-mountain" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Mountains &amp; Calderas</a></li>
                     </ul>
                 </li>
 
@@ -191,9 +120,9 @@
                     <a href="{{ url('/about') }}" class="nav-link {{ $currentUri === 'about' ? 'nav-active' : '' }}">About</a>
                 </li>
 
-                <!-- Journal -->
+                <!-- Informations -->
                 <li>
-                    <a href="{{ url('/blog') }}" class="nav-link {{ str_starts_with($currentUri, 'blog') ? 'nav-active' : '' }}">Journal</a>
+                    <a href="{{ url('/blog') }}" class="nav-link {{ str_starts_with($currentUri, 'blog') ? 'nav-active' : '' }}">Informations</a>
                 </li>
 
                 <!-- Contact -->
@@ -249,6 +178,42 @@
                 @endauth
 
             </ul>
+
+            {{-- Sign In / User button outside nav-menu, stays at far right --}}
+            <div class="nav-signin-wrap">
+                @auth
+                    @if(!auth()->user()->isAdmin())
+                    <div class="nav-item-dropdown nav-user-dropdown" style="list-style:none;">
+                        <button type="button" class="nav-user-btn">
+                            @if(auth()->user()->photo)
+                                <img src="{{ asset('storage/' . auth()->user()->photo) }}" class="nav-user-avatar" alt="{{ auth()->user()->name }}">
+                            @else
+                                <span class="nav-user-initials">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                            @endif
+                            <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
+                            <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                        </button>
+                        <ul class="dropdown-menu nav-user-menu">
+                            <li class="dropdown-item"><a href="{{ route('profile.index') }}"><i class="fa-solid fa-user"></i> My Profile</a></li>
+                            <li class="dropdown-item"><a href="{{ route('profile.bookings') }}"><i class="fa-solid fa-calendar-check"></i> My Bookings</a></li>
+                            <li class="dropdown-item"><a href="{{ route('wishlist.index') }}"><i class="fa-solid fa-heart"></i> Wishlist</a></li>
+                            <li class="dropdown-item"><a href="{{ route('reviews.create') }}"><i class="fa-solid fa-star"></i> Write a Review</a></li>
+                            <li class="dropdown-item dropdown-divider"></li>
+                            <li class="dropdown-item">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="nav-signin-btn">
+                        <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;">person</span> Sign In
+                    </a>
+                @endauth
+            </div>
         </div>
     </header>
 
@@ -294,12 +259,8 @@
                     <ul>
                         <li><a href="{{ url('/') }}">Home</a></li>
                         <li><a href="{{ url('/destinations') }}">Destinations</a></li>
-                        <li><a href="{{ url('/about') }}">About Us</a></li>
-                        @if(env('FEATURE_JOURNEYS', true))
-                        <li><a href="{{ url('/journeys') }}">Journeys</a></li>
-                        @endif
-                        <li><a href="{{ url('/day-tours') }}">Day Tours</a></li>
-                        <li><a href="{{ url('/blog') }}">Journal</a></li>
+                        <li><a href="{{ url('/about') }}">About</a></li>
+                        <li><a href="{{ url('/blog') }}">Informations</a></li>
                         <li><a href="{{ url('/contact') }}">Contact</a></li>
                         <li><a href="{{ url('/privacy-policy') }}">Privacy Policy</a></li>
                         <li><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></li>

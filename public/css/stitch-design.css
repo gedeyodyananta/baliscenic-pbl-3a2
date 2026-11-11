@@ -96,9 +96,37 @@ body.page-home header.header-transparent .logo-text .tagline {
     padding: 0 48px;
     min-height: 64px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 32px;
+    justify-content: space-between;
+    position: relative;
+}
+
+/* Nav menu (links only) absolutely centered between logo and CTA */
+.navbar .nav-menu {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    list-style: none;
+    pointer-events: none; /* re-enabled per item below */
+}
+.navbar .nav-menu > li {
+    pointer-events: auto;
+}
+
+/* Sign In li inside nav-menu: hidden (we use the wrapper div outside instead) */
+.navbar .nav-menu .nav-cta,
+.navbar .nav-menu .nav-user-dropdown {
+    display: none;
+}
+
+/* Sign In wrapper sits at far right */
+.nav-signin-wrap {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
 }
 
 @media (max-width: 1024px) { .navbar { padding: 0 24px; } }
