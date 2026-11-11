@@ -45,12 +45,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
     <link rel="preload" href="{{ asset('css/luxury.css') }}" as="style">
+    <link rel="preload" href="{{ asset('css/stitch-design.css') }}" as="style">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-    <!-- Custom Luxury Style -->
+    <!-- Base Style + Stitch Design Override -->
     <link rel="stylesheet" href="{{ asset('css/luxury.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/stitch-design.css') }}">
     @yield('styles')
 
     @php
@@ -269,75 +272,76 @@
     </main>
 
     <!-- ═══════════════════════════════════════════════════════
-         FOOTER
+         FOOTER — Bali Scenic Light Design (Stitch)
     ═══════════════════════════════════════════════════════ -->
-    <!-- ═══════════════════════════════════════════════════════
-         CLEAN LUXURY FOOTER
-    ═══════════════════════════════════════════════════════ -->
-    <footer>
-        <div class="container footer-grid" style="grid-template-columns: 1.2fr 1fr 1fr 1.2fr; gap: 40px;">
-            <div>
-                <div class="footer-logo" style="margin-bottom: 15px;">
-                    <img src="{{ asset('images/logo.png') }}" alt="Avondora Travels Logo" class="footer-logo-img" width="48" height="48" loading="lazy" decoding="async">
+    <footer class="bs-footer">
+        <div class="container">
+            <div class="bs-footer-grid">
+
+                {{-- Brand Column --}}
+                <div class="bs-footer-brand">
+                    <h3>BALI SCENIC</h3>
+                    <p>Immersive nature and cultural journeys crafted through Bali's pristine landscapes, protected sanctuaries, and living traditions.</p>
+                    <div class="bs-footer-pledge">
+                        <h4>SUSTAINABLE TRAVEL PLEDGE</h4>
+                        <p>We tread lightly, preserve biodiversity, and empower local Balinese banjars with every expedition.</p>
+                    </div>
                 </div>
-                <p class="footer-about-text" style="font-size: 13px; opacity: 0.85; line-height: 1.7; margin-bottom: 20px;">
-                    {{ $siteSettings['company_tagline'] ?? 'Authentic luxury private journeys across Sri Lanka & Maldives.' }}
-                </p>
-                <div class="footer-socials" style="display: flex; gap: 12px;">
-                    @if(!empty($siteSettings['social_facebook']))
-                    <a href="{{ $siteSettings['social_facebook'] }}" class="footer-social-icon" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-                    @endif
-                    @if(!empty($siteSettings['social_instagram']))
-                    <a href="{{ $siteSettings['social_instagram'] }}" class="footer-social-icon" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    @endif
-                    @if(!empty($siteSettings['social_youtube']))
-                    <a href="{{ $siteSettings['social_youtube'] }}" class="footer-social-icon" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                    @endif
-                    @if(!empty($siteSettings['social_tripadvisor']))
-                    <a href="{{ $siteSettings['social_tripadvisor'] }}" class="footer-social-icon" target="_blank" rel="noopener" aria-label="TripAdvisor"><i class="fa-brands fa-tripadvisor"></i></a>
-                    @endif
+
+                {{-- Navigation Column --}}
+                <div class="bs-footer-nav">
+                    <h4>EXPLORE &amp; MANAGE</h4>
+                    <ul>
+                        <li><a href="{{ url('/') }}">Home</a></li>
+                        <li><a href="{{ url('/destinations') }}">Destinations</a></li>
+                        <li><a href="{{ url('/about') }}">About Us</a></li>
+                        @if(env('FEATURE_JOURNEYS', true))
+                        <li><a href="{{ url('/journeys') }}">Journeys</a></li>
+                        @endif
+                        <li><a href="{{ url('/day-tours') }}">Day Tours</a></li>
+                        <li><a href="{{ url('/blog') }}">Journal</a></li>
+                        <li><a href="{{ url('/contact') }}">Contact</a></li>
+                        <li><a href="{{ url('/privacy-policy') }}">Privacy Policy</a></li>
+                        <li><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></li>
+                    </ul>
+                </div>
+
+                {{-- Newsletter Column --}}
+                <div class="bs-footer-newsletter">
+                    <h4>SANCTUARY JOURNAL</h4>
+                    <p>Receive quiet dispatches, seasonal trail availability, and ecological conservation updates.</p>
+                    <form class="bs-newsletter-form" action="{{ url('/newsletter-subscribe') }}" method="POST">
+                        @csrf
+                        <input type="email" name="email" placeholder="Your email address" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                    <div class="bs-footer-socials">
+                        @if(!empty($siteSettings['social_instagram']))
+                        <a href="{{ $siteSettings['social_instagram'] }}" target="_blank" rel="noopener" aria-label="Instagram">
+                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg>
+                        </a>
+                        @endif
+                        @if(!empty($siteSettings['social_facebook']))
+                        <a href="{{ $siteSettings['social_facebook'] }}" target="_blank" rel="noopener" aria-label="Facebook">
+                            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        </a>
+                        @endif
+                        <a href="mailto:{{ $siteSettings['contact_email'] ?? 'info@baliscenic.com' }}" aria-label="Email">
+                            <svg viewBox="0 0 24 24"><path d="M12 12.713l-11.985-8.713h23.97l-11.985 8.713zm0 2.574l-12-8.725v13.438h24v-13.438l-12 8.725z"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            {{-- Footer Bottom --}}
+            <div class="bs-footer-bottom">
+                <p>&copy; {{ date('Y') }} BALI SCENIC. All rights reserved.</p>
+                <div class="bs-footer-bottom-links">
+                    <a href="{{ url('/privacy-policy') }}">Privacy Policy</a>
+                    <a href="{{ url('/terms-and-conditions') }}">Terms of Travel</a>
                 </div>
             </div>
-
-            <div>
-                <h4 class="footer-title" style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 18px;">Navigation</h4>
-                <ul class="footer-links" style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-                    <li><a href="{{ url('/') }}">Home</a></li>
-                    <li><a href="{{ url('/about') }}">About</a></li>
-                    @if(env('FEATURE_JOURNEYS', true))
-                    <li><a href="{{ url('/journeys') }}">Journeys</a></li>
-                    @endif
-                    <li><a href="{{ url('/day-tours') }}">Day Tours</a></li>
-                    <li><a href="{{ url('/destinations') }}">Destinations</a></li>
-                    <li><a href="{{ url('/experiences') }}">Experiences</a></li>
-                    <li><a href="{{ url('/contact') }}">Contact</a></li>
-                    <li><a href="{{ url('/blog') }}">Journal</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h4 class="footer-title" style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 18px;">Guides &amp; Legal</h4>
-                <ul class="footer-links" style="list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
-                    <li><a href="{{ url('/about') }}">Travel Guide</a></li>
-                    <li><a href="{{ url('/privacy-policy') }}">Privacy Policy</a></li>
-                    <li><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h4 class="footer-title" style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 18px;">Newsletter</h4>
-                <p class="newsletter-text" style="font-size: 13px; opacity: 0.85; margin-bottom: 14px;">Subscribe for curated travel deals.</p>
-                <form action="{{ url('/newsletter-subscribe') }}" method="POST" class="newsletter-form" style="display: flex; flex-direction: column; gap: 8px;">
-                    @csrf
-                    <input type="email" name="email" placeholder="Enter your email" class="newsletter-input" required style="padding: 10px 12px; border-radius: 4px; border: 1.5px solid var(--border-color); font-size: 13px; outline: none; background: transparent; color: white;">
-                    <button type="submit" class="btn btn-gold" style="border-radius: 4px; padding: 10px; font-size: 12px; width: 100%; font-weight: 700; text-transform: uppercase;">Subscribe</button>
-                </form>
-            </div>
-        </div>
-
-        <div class="container footer-bottom" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-            <p style="font-size: 12px; opacity: 0.7;">&copy; {{ date('Y') }} {{ $siteSettings['company_name'] ?? 'Avondora Travels' }}. All Rights Reserved.</p>
-            <p style="font-size: 12px; opacity: 0.7;">Designed with <i class="fa-solid fa-heart" style="color:var(--accent);"></i> for travellers</p>
         </div>
     </footer>
 
