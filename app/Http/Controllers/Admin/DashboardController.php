@@ -3,80 +3,70 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Blog;
-use App\Models\Booking;
-use App\Models\DayTour;
-use App\Models\GalleryImage;
-use App\Models\Tour;
+use App\Models\Destinasi;
+use App\Models\Pemesanan;
+use App\Models\Pembayaran;
+use App\Models\Ulasan;
+use App\Models\User;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        // Statistik ringkasan
         $stats = [
-            'bookings' => Booking::count(),
-            'tours' => Tour::count() + DayTour::count(),
-            'gallery' => GalleryImage::count(),
-            'messages' => Booking::where('booking_type', 'enquiry')->whereIn('inquiry_status', ['new', 'replied'])->count(),
-            'pending_bookings' => Booking::where('status', 'pending')->count(),
-            'revenue' => $this->estimateRevenue(),
+            'total_pemesanan'       => Pemesanan::count(),
+            'menunggu_verifikasi'   => Pemesanan::where('status', Pemesanan::STATUS_MENUNGGU_VERIFIKASI)->count(),
+            'total_destinasi'       => Destinasi::count(),
+            'ulasan_menunggu'       => Ulasan::where('status_moderasi', Ulasan::STATUS_MENUNGGU)->count(),
+            'total_customer'        => User::where('role', 'customer')->count(),
+            'total_pendapatan'      => Pemesanan::whereIn('status', [
+                                            Pemesanan::STATUS_DIBAYAR,
+                                            Pemesanan::STATUS_SELESAI,
+                                        ])->sum('total_pembayaran'),
         ];
 
-        $recentBookings = Booking::with(['tour', 'dayTour'])
+        // Pemesanan terbaru (6 terakhir)
+        $pemesananTerbaru = Pemesanan::with(['user', 'destinasi'])
             ->latest()
             ->limit(6)
             ->get();
 
-        $latestInquiries = Booking::with(['tour', 'dayTour'])
-            ->where('booking_type', 'enquiry')
+        // Pemesanan menunggu verifikasi
+        $menungguVerifikasi = Pemesanan::with(['user', 'destinasi', 'pembayaran.rekening'])
+            ->where('status', Pemesanan::STATUS_MENUNGGU_VERIFIKASI)
             ->latest()
             ->limit(5)
             ->get();
 
-        $upcomingTours = Booking::with(['tour', 'dayTour'])
-            ->whereNotNull('travel_date')
-            ->where('travel_date', '>=', now()->toDateString())
-            ->whereIn('status', ['pending', 'confirmed'])
-            ->orderBy('travel_date')
+        // Grafik pemesanan 6 bulan terakhir
+        $bulanLabels = collect();
+        $bulanData   = collect();
+        for ($i = 5; $i >= 0; $i--) {
+            $tgl = now()->subMonths($i);
+            $bulanLabels->push($tgl->translatedFormat('M Y'));
+            $bulanData->push(
+                Pemesanan::whereYear('created_at', $tgl->year)
+                         ->whereMonth('created_at', $tgl->month)
+                         ->count()
+            );
+        }
+
+        // Ulasan terbaru menunggu moderasi
+        $ulasanTerbaru = Ulasan::with(['pemesanan.user', 'destinasi'])
+            ->where('status_moderasi', Ulasan::STATUS_MENUNGGU)
+            ->latest()
             ->limit(5)
             ->get();
 
-        $monthlyBookings = collect();
-        for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $key = $date->format('Y-m');
-            $monthlyBookings[$key] = Booking::whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-        }
-
-        $chartLabels = $monthlyBookings->keys()->map(fn ($m) => Carbon::createFromFormat('Y-m', $m)->format('M Y'))->values();
-        $chartData = $monthlyBookings->values();
-
-        $blogsCount = Blog::count();
-
         return view('admin.dashboard.index', compact(
-            'stats', 'recentBookings', 'latestInquiries', 'upcomingTours',
-            'chartLabels', 'chartData', 'blogsCount'
+            'stats',
+            'pemesananTerbaru',
+            'menungguVerifikasi',
+            'bulanLabels',
+            'bulanData',
+            'ulasanTerbaru'
         ));
-    }
-
-    private function estimateRevenue(): float
-    {
-        $total = 0;
-
-        Booking::with(['tour', 'dayTour'])
-            ->whereIn('status', ['confirmed', 'completed'])
-            ->get()
-            ->each(function (Booking $booking) use (&$total) {
-                if ($booking->tour) {
-                    $total += ($booking->tour->price ?? 0) * max(1, $booking->guests_count);
-                } elseif ($booking->dayTour) {
-                    $total += ($booking->dayTour->price ?? 0) * max(1, $booking->guests_count);
-                }
-            });
-
-        return round($total, 2);
     }
 }

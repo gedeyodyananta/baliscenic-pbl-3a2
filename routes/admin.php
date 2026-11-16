@@ -15,6 +15,9 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\FormOptionController;
 use App\Http\Controllers\Admin\PageContentController;
+use App\Http\Controllers\Admin\PemesananController as AdminPemesananController;
+use App\Http\Controllers\Admin\UlasanController as AdminUlasanController;
+use App\Http\Controllers\Admin\RekeningController as AdminRekeningController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -35,6 +38,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('bookings/export', [BookingController::class, 'export'])->name('bookings.export');
         Route::resource('bookings', BookingController::class)->only(['index', 'show']);
         Route::post('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
+
+        // Pemesanan (ERD baru)
+        Route::get('pemesanan/export', [AdminPemesananController::class, 'export'])->name('pemesanan.export');
+        Route::resource('pemesanan', AdminPemesananController::class)->only(['index', 'show']);
+        Route::post('pemesanan/{pemesanan}/status', [AdminPemesananController::class, 'updateStatus'])->name('pemesanan.status');
+        Route::post('pemesanan/verifikasi/{pembayaran}', [AdminPemesananController::class, 'verifikasiPembayaran'])->name('pemesanan.verifikasi');
+
+        // Ulasan
+        Route::get('ulasan', [AdminUlasanController::class, 'index'])->name('ulasan.index');
+        Route::post('ulasan/{ulasan}/approve', [AdminUlasanController::class, 'approve'])->name('ulasan.approve');
+        Route::post('ulasan/{ulasan}/reject', [AdminUlasanController::class, 'reject'])->name('ulasan.reject');
+        Route::delete('ulasan/{ulasan}', [AdminUlasanController::class, 'destroy'])->name('ulasan.destroy');
+
+        // Rekening Pembayaran
+        Route::resource('rekening', AdminRekeningController::class)->except(['show']);
+        Route::post('rekening/{rekening}/toggle', [AdminRekeningController::class, 'toggleAktif'])->name('rekening.toggle');
 
         Route::resource('inquiries', InquiryController::class)->only(['index', 'show']);
         Route::post('inquiries/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');

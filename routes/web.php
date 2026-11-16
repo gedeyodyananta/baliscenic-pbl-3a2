@@ -17,7 +17,9 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\WishlistController;
-use App\Http\Controllers\User\ReviewController;
+use App\Http\Controllers\PemesananController;
+use App\Http\Controllers\User\UlasanController;
+use App\Http\Controllers\User\NotifikasiController;
 
 // Public Front-end Routes
 Route::get('/', [HomeController::class, 'index']);
@@ -87,7 +89,7 @@ Route::middleware('auth.user')->group(function () {
     Route::get('/profile',                  [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/edit',             [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile/edit',            [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/profile/bookings',         [ProfileController::class, 'bookings'])->name('profile.bookings');
+    Route::get('/profile/pemesanan',        [ProfileController::class, 'pemesanan'])->name('profile.pemesanan');
     Route::get('/profile/change-password',  [ProfileController::class, 'changePasswordForm'])->name('profile.password');
     Route::post('/profile/change-password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
 
@@ -96,8 +98,19 @@ Route::middleware('auth.user')->group(function () {
     Route::post('/wishlist/toggle',  [WishlistController::class, 'toggle'])->name('wishlist.toggle');
     Route::post('/wishlist/remove',  [WishlistController::class, 'remove'])->name('wishlist.remove');
 
-    // Reviews
-    Route::get('/reviews/create',  [ReviewController::class, 'create'])->name('reviews.create');
-    Route::post('/reviews',        [ReviewController::class, 'store'])->name('reviews.store');
+    // Pemesanan
+    Route::get('/pemesanan/buat',                      [PemesananController::class, 'create'])->name('pemesanan.create');
+    Route::post('/pemesanan',                          [PemesananController::class, 'store'])->name('pemesanan.store');
+    Route::get('/pemesanan/{kode}',                    [PemesananController::class, 'show'])->name('pemesanan.show');
+    Route::post('/pemesanan/{kode}/upload-bukti',      [PemesananController::class, 'uploadBukti'])->name('pemesanan.upload-bukti');
+
+    // Ulasan
+    Route::get('/ulasan/tulis',  [UlasanController::class, 'create'])->name('ulasan.create');
+    Route::post('/ulasan',       [UlasanController::class, 'store'])->name('ulasan.store');
+
+    // Notifikasi
+    Route::get('/notifikasi',                      [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/{notifikasi}/baca',   [NotifikasiController::class, 'markRead'])->name('notifikasi.read');
+    Route::get('/notifikasi/unread-count',         [NotifikasiController::class, 'unreadCount'])->name('notifikasi.unread-count');
 });
 

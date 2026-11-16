@@ -90,6 +90,25 @@ body.page-home header.header-transparent .logo-text .tagline {
     color: var(--bs-charcoal-muted);
 }
 
+/* Force Sign In button always dark/visible — override luxury.css white-on-transparent */
+body.page-home header.header-transparent .nav-signin-btn,
+body.page-home header.header-transparent.scrolled .nav-signin-btn,
+header.scrolled .nav-signin-btn,
+.nav-signin-wrap .nav-signin-btn {
+    color: var(--bs-primary) !important;
+    border-color: rgba(23, 69, 47, 0.4) !important;
+    background: transparent !important;
+}
+body.page-home header.header-transparent .nav-signin-btn i,
+.nav-signin-wrap .nav-signin-btn i {
+    color: var(--bs-primary) !important;
+}
+.nav-signin-wrap .nav-signin-btn:hover {
+    background: var(--bs-primary) !important;
+    color: white !important;
+    border-color: var(--bs-primary) !important;
+}
+
 .navbar {
     max-width: 1280px;
     margin: 0 auto;

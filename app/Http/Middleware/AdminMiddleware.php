@@ -10,15 +10,16 @@ class AdminMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect()->guest(route('admin.login'));
         }
 
         $user = auth()->user();
 
-        if (!$user->is_active || !in_array($user->role, ['super_admin', 'admin', 'editor'], true)) {
+        if (! $user->is_active || $user->role !== 'admin') {
             auth()->logout();
-            return redirect()->route('admin.login')->with('error', 'You do not have admin access.');
+            return redirect()->route('admin.login')
+                ->with('error', 'Anda tidak memiliki akses admin.');
         }
 
         return $next($request);

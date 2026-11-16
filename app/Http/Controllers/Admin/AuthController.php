@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -21,41 +20,30 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|email',
+        $request->validate([
+            'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
+        // Admin login pakai username, bukan email
+        $user = User::where('username', $request->username)
+                    ->where('role', 'admin')
+                    ->first();
 
-            if (!auth()->user()->isAdmin() || !auth()->user()->is_active) {
-                Auth::logout();
-                return back()->with('error', 'You do not have admin access.');
-            }
-
-            return $this->sendToDashboard($request);
+        if (! $user) {
+            return back()->with('error', 'Username atau password salah.');
         }
 
-        // Fallback: direct hash check (fixes legacy double-hashed passwords)
-        $user = User::where('email', $credentials['email'])->first();
-        if ($user && Hash::check($credentials['password'], $user->getAuthPassword())) {
-            if (!$user->isAdmin() || !$user->is_active) {
-                return back()->with('error', 'You do not have admin access.');
-            }
-
-            Auth::login($user, $request->boolean('remember'));
-            $request->session()->regenerate();
-
-            return $this->sendToDashboard($request);
+        if (! Auth::attempt(['username' => $request->username, 'password' => $request->password], $request->boolean('remember'))) {
+            return back()->with('error', 'Username atau password salah.');
         }
 
-        return back()->with('error', 'Invalid email or password. Use admin@avondoratravels.com and check caps lock.');
-    }
+        if (! auth()->user()->is_active) {
+            Auth::logout();
+            return back()->with('error', 'Akun admin Anda dinonaktifkan.');
+        }
 
-    private function sendToDashboard(Request $request)
-    {
-        $request->session()->forget('url.intended');
+        $request->session()->regenerate();
 
         return redirect()->route('admin.dashboard');
     }
@@ -66,6 +54,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login')->with('success', 'You have been logged out.');
+        return redirect()->route('admin.login')->with('success', 'Anda telah logout.');
     }
 }

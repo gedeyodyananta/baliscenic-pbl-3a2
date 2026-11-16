@@ -6,18 +6,24 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Pemesanan;
 
 class ProfileController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
-        return view('user.profile.index', compact('user'));
+
+        $jumlahPemesanan       = $user->pemesanan()->count();
+        $jumlahBelumDibaca     = $user->notifikasiBelumDibaca()->count();
+
+        return view('user.profile.index', compact('user', 'jumlahPemesanan', 'jumlahBelumDibaca'));
     }
 
     public function edit()
     {
         $user = auth()->user();
+
         return view('user.profile.edit', compact('user'));
     }
 
@@ -26,34 +32,32 @@ class ProfileController extends Controller
         $user = auth()->user();
 
         $validated = $request->validate([
-            'name'  => 'required|string|max:100',
-            'phone' => 'nullable|string|max:30',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'nama'       => 'required|string|max:100',
+            'foto_profil'=> 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        if ($request->hasFile('photo')) {
-            // Delete old photo
-            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
-                Storage::disk('public')->delete($user->photo);
+        if ($request->hasFile('foto_profil')) {
+            if ($user->foto_profil && Storage::disk('public')->exists($user->foto_profil)) {
+                Storage::disk('public')->delete($user->foto_profil);
             }
-            $validated['photo'] = $request->file('photo')->store('profile-photos', 'public');
+            $validated['foto_profil'] = $request->file('foto_profil')->store('foto-profil', 'public');
         }
 
         $user->update($validated);
 
         return redirect()->route('profile.index')
-            ->with('success', 'Profile updated successfully.');
+            ->with('success', 'Profil berhasil diperbarui.');
     }
 
-    public function bookings()
+    public function pemesanan()
     {
-        $bookings = auth()->user()
-            ->bookings()
-            ->with(['tour', 'dayTour'])
+        $pemesanan = auth()->user()
+            ->pemesanan()
+            ->with('destinasi')
             ->latest()
             ->paginate(10);
 
-        return view('user.profile.bookings', compact('bookings'));
+        return view('user.profile.pemesanan', compact('pemesanan'));
     }
 
     public function changePasswordForm()
@@ -71,12 +75,12 @@ class ProfileController extends Controller
         $user = auth()->user();
 
         if (! Hash::check($request->current_password, $user->password)) {
-            return back()->with('error', 'Current password is incorrect.');
+            return back()->with('error', 'Password saat ini salah.');
         }
 
         $user->update(['password' => Hash::make($request->password)]);
 
         return redirect()->route('profile.index')
-            ->with('success', 'Password changed successfully.');
+            ->with('success', 'Password berhasil diubah.');
     }
 }

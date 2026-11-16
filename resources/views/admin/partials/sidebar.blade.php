@@ -23,8 +23,8 @@
         <a href="{{ route('admin.gallery.index') }}" class="{{ request()->routeIs('admin.gallery.*') ? 'active' : '' }}">
             <i class="fa-solid fa-images"></i> Gallery
         </a>
-        <a href="{{ route('admin.reviews.index') }}" class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-star"></i> Reviews
+        <a href="{{ route('admin.ulasan.index') }}" class="{{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-star"></i> Ulasan
         </a>
         <a href="{{ route('admin.blogs.index') }}" class="{{ request()->routeIs('admin.blogs.*') ? 'active' : '' }}">
             <i class="fa-solid fa-pen-nib"></i> Blog
@@ -34,8 +34,17 @@
         </a>
 
         <div class="adm-nav-section">Operations</div>
+        <a href="{{ route('admin.pemesanan.index') }}" class="{{ request()->routeIs('admin.pemesanan.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-calendar-check"></i> Pemesanan
+        </a>
+        <a href="{{ route('admin.ulasan.index') }}" class="{{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-star"></i> Ulasan
+        </a>
+        <a href="{{ route('admin.rekening.index') }}" class="{{ request()->routeIs('admin.rekening.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-building-columns"></i> Rekening Bayar
+        </a>
         <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-calendar-check"></i> Bookings
+            <i class="fa-solid fa-inbox"></i> Bookings Lama
         </a>
         <a href="{{ route('admin.inquiries.index') }}" class="{{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}">
             <i class="fa-solid fa-envelope"></i> Inquiries

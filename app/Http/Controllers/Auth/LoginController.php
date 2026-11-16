@@ -10,7 +10,7 @@ class LoginController extends Controller
 {
     public function showForm()
     {
-        if (auth()->check() && ! auth()->user()->isAdmin()) {
+        if (auth()->check()) {
             return redirect()->route('profile.index');
         }
 
@@ -29,18 +29,21 @@ class LoginController extends Controller
 
             $user = auth()->user();
 
-            // Admin → redirect to admin dashboard
+            if (! $user->is_active) {
+                Auth::logout();
+                return back()->with('error', 'Akun Anda dinonaktifkan.');
+            }
+
             if ($user->isAdmin()) {
                 return redirect()->route('admin.dashboard');
             }
 
-            // Regular user → redirect to profile or intended
             return redirect()->intended(route('profile.index'));
         }
 
         return back()
             ->withInput($request->only('email', 'remember'))
-            ->with('error', 'These credentials do not match our records.');
+            ->with('error', 'Email atau password salah.');
     }
 
     public function logout(Request $request)
@@ -49,6 +52,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('success', 'You have been signed out.');
+        return redirect('/')->with('success', 'Anda telah keluar.');
     }
 }

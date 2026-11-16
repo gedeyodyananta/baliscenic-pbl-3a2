@@ -2,83 +2,64 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $primaryKey = 'id_user';
+
     protected $fillable = [
-        'name',
+        'nama',
+        'username',
         'email',
-        'phone',
-        'photo',
         'password',
         'role',
         'is_active',
+        'foto_profil',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password'  => 'hashed',
             'is_active' => 'boolean',
         ];
     }
 
+    // ── Role helpers ──────────────────────────────────────────────────────────
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['super_admin', 'admin', 'editor'], true);
+        return $this->role === 'admin';
     }
 
-    public function canManageUsers(): bool
+    public function isCustomer(): bool
     {
-        return in_array($this->role, ['super_admin', 'admin'], true);
+        return $this->role === 'customer';
     }
 
-    public function isUser(): bool
+    // ── Relations ─────────────────────────────────────────────────────────────
+    public function pemesanan()
     {
-        return $this->role === 'user' || $this->role === null;
+        return $this->hasMany(Pemesanan::class, 'id_user', 'id_user');
     }
 
-    public function wishlists()
+    public function notifikasi()
     {
-        return $this->hasMany(\App\Models\Wishlist::class);
+        return $this->hasMany(Notifikasi::class, 'id_user', 'id_user');
     }
 
-    public function bookings()
+    public function notifikasiBelumDibaca()
     {
-        return $this->hasMany(\App\Models\Booking::class);
-    }
-
-    public function reviews()
-    {
-        return $this->hasMany(\App\Models\Review::class);
+        return $this->hasMany(Notifikasi::class, 'id_user', 'id_user')
+                    ->where('sudah_dibaca', false);
     }
 }
