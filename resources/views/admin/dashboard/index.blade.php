@@ -1,136 +1,351 @@
 @extends('layouts.admin')
 @section('title', 'Dashboard')
-@section('page_title', 'Dashboard Overview')
+@section('page_title', 'Dashboard & Rekap')
 
 @section('content')
-<div class="adm-stats">
-    <div class="adm-stat">
-        <div class="adm-stat-label">Bookings</div>
-        <div class="adm-stat-value">{{ $stats['bookings'] }}</div>
-        <i class="fa-solid fa-calendar-check adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Tours</div>
-        <div class="adm-stat-value">{{ $stats['tours'] }}</div>
-        <i class="fa-solid fa-route adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Gallery Images</div>
-        <div class="adm-stat-value">{{ $stats['gallery'] }}</div>
-        <i class="fa-solid fa-images adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Open Inquiries</div>
-        <div class="adm-stat-value">{{ $stats['messages'] }}</div>
-        <i class="fa-solid fa-envelope adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Est. Revenue</div>
-        <div class="adm-stat-value">${{ number_format($stats['revenue']) }}</div>
-        <i class="fa-solid fa-dollar-sign adm-stat-icon"></i>
+
+{{-- ── Header ─────────────────────────────────────────────────────────── --}}
+<div class="dash-header-section">
+    <p class="dash-eyebrow">Ringkasan Eksekutif &amp; Metrik Operasional</p>
+    <p class="dash-subtitle">Visibilitas konservasi, throughput pengunjung, dan prioritas tindakan di destinasi Bali.</p>
+    <div class="dash-filter-row">
+        <span class="dash-filter-badge">
+            <i class="fa-regular fa-calendar"></i>
+            {{ \Carbon\Carbon::now()->isoFormat('MMMM YYYY') }}
+        </span>
+        <span class="dash-filter-badge">Semua Destinasi</span>
+        <span class="dash-filter-badge">Semua Status</span>
+        <button class="dash-btn-export" disabled>
+            <i class="fa-solid fa-download"></i> Ekspor Rekap
+        </button>
     </div>
 </div>
 
-<div class="adm-card" style="margin-bottom:24px;">
-    <div class="adm-card-head"><h3>Monthly Booking Analytics</h3></div>
-    <div class="adm-chart-wrap"><canvas id="bookingsChart"></canvas></div>
+{{-- ── Status Pills ────────────────────────────────────────────────────── --}}
+<div class="dash-pills-row">
+    <span class="dash-pill dash-pill--yellow">
+        <span class="dash-dot-yellow"></span>
+        Menunggu Konfirmasi
+        <span class="dash-pill-count">{{ $pills['awaiting_confirmation'] }}</span>
+    </span>
+    <span class="dash-pill dash-pill--yellow">
+        <span class="dash-dot-yellow"></span>
+        Menunggu Pembayaran
+        <span class="dash-pill-count">{{ $pills['awaiting_payment'] }}</span>
+        <small style="font-size:10px;opacity:.7;">24j SLA</small>
+    </span>
+    <span class="dash-pill dash-pill--orange">
+        <span class="dash-dot-orange"></span>
+        Verifikasi Pembayaran
+        <span class="dash-pill-count">{{ $pills['verifying_payment'] }}</span>
+        <small style="font-size:10px;opacity:.7;">Tinjau</small>
+    </span>
+    <span class="dash-pill dash-pill--blue">
+        <span class="dash-dot-green"></span>
+        Dibayar
+        <span class="dash-pill-count">{{ $pills['paid_confirmed'] }}</span>
+        <small style="font-size:10px;opacity:.7;">Lunas</small>
+    </span>
+    <span class="dash-pill dash-pill--green">
+        <span class="dash-dot-green"></span>
+        Selesai
+        <span class="dash-pill-count">{{ $pills['completed'] }}</span>
+        <small style="font-size:10px;opacity:.7;">Tercatat</small>
+    </span>
+    <span class="dash-pill dash-pill--red">
+        <span class="dash-dot-red"></span>
+        Ditolak
+        <span class="dash-pill-count">{{ $pills['declined'] }}</span>
+        <small style="font-size:10px;opacity:.7;">Ditolak</small>
+    </span>
+    <span class="dash-pill dash-pill--gray">
+        <span class="dash-dot-gray"></span>
+        Kedaluwarsa
+        <span class="dash-pill-count">{{ $pills['expired'] }}</span>
+        <small style="font-size:10px;opacity:.7;">Habis</small>
+    </span>
+    <span class="dash-pill dash-pill--red">
+        <span class="dash-dot-red"></span>
+        Dibatalkan
+        <span class="dash-pill-count">{{ $pills['cancelled'] }}</span>
+        <small style="font-size:10px;opacity:.7;">Cabut</small>
+    </span>
 </div>
 
-<div class="adm-grid-2">
-    <div class="adm-card">
-        <div class="adm-card-head"><h3>Recent Bookings</h3><a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">View All</a></div>
-        <div class="adm-card-body">
-            @if($recentBookings->isEmpty())
-                <div class="adm-empty">No bookings yet.</div>
-            @else
-                <table class="adm-table">
-                    <thead><tr><th>Client</th><th>Tour</th><th>Status</th></tr></thead>
-                    <tbody>
-                        @foreach($recentBookings as $b)
-                            <tr>
-                                <td><strong>{{ $b->customer_name }}</strong></td>
-                                <td>{{ $b->tour?->title ?? $b->dayTour?->title ?? 'Custom' }}</td>
-                                <td><span class="adm-badge adm-badge-{{ $b->status }}">{{ ucfirst($b->status) }}</span></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
+{{-- ── Metrics Row ─────────────────────────────────────────────────────── --}}
+<div class="dash-metrics-row">
+    {{-- Card 1: Tickets --}}
+    <div class="dash-metric">
+        <i class="fa-solid fa-ticket dash-metric-icon"></i>
+        <div class="dash-metric-label">Tiket Terjual Bulan Ini</div>
+        <div class="dash-metric-value">{{ number_format($ticketsThisMonth) }}</div>
+        <div class="dash-metric-sub">Tiket terkonfirmasi &amp; selesai</div>
+    </div>
+
+    {{-- Card 2: Revenue --}}
+    <div class="dash-metric">
+        <i class="fa-solid fa-coins dash-metric-icon"></i>
+        <div class="dash-metric-label">Pendapatan Konservasi</div>
+        <div class="dash-metric-value" style="font-size:20px;">
+            IDR {{ number_format($revenueThisMonth) }}
+        </div>
+        <div class="dash-metric-sub">Pembayaran lunas bulan ini</div>
+    </div>
+
+    {{-- Card 3: Action backlog --}}
+    <div class="dash-metric">
+        <i class="fa-solid fa-triangle-exclamation dash-metric-icon" style="color:#ea580c;"></i>
+        <div class="dash-metric-label">Antrian Tindakan</div>
+        <div class="dash-metric-value" style="color:#ea580c;">{{ $actionBacklog }}</div>
+        <div class="dash-metric-sub">Item perlu perhatian</div>
+        <ul class="dash-metric-backlog-list">
+            <li>🟡 {{ $pills['awaiting_confirmation'] }} konfirmasi tertunda</li>
+            <li>🟠 {{ $pills['verifying_payment'] }} pembayaran perlu diverifikasi</li>
+            <li>⭐ {{ $actionBacklog - $pills['awaiting_confirmation'] - $pills['verifying_payment'] }} ulasan menunggu moderasi</li>
+        </ul>
+    </div>
+</div>
+
+{{-- ── Charts Row ──────────────────────────────────────────────────────── --}}
+<div class="dash-charts-row">
+    {{-- Left: Destination Revenue --}}
+    <div class="dash-chart-card">
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Pendapatan per Destinasi</p>
+        <div class="dash-chart-wrap">
+            <canvas id="destRevenueChart"></canvas>
         </div>
     </div>
 
-    <div class="adm-card">
-        <div class="adm-card-head"><h3>Latest Inquiries</h3><a href="{{ route('admin.inquiries.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">View All</a></div>
-        <div class="adm-card-body">
-            @if($latestInquiries->isEmpty())
-                <div class="adm-empty">No inquiries yet.</div>
-            @else
-                <table class="adm-table">
-                    <thead><tr><th>Client</th><th>Country</th><th>Status</th></tr></thead>
-                    <tbody>
-                        @foreach($latestInquiries as $inq)
-                            <tr>
-                                <td><strong>{{ $inq->customer_name }}</strong></td>
-                                <td>{{ $inq->country ?? '—' }}</td>
-                                <td><span class="adm-badge adm-badge-{{ $inq->inquiry_status ?? 'new' }}">{{ ucfirst($inq->inquiry_status ?? 'new') }}</span></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
+    {{-- Right: Weekly Revenue Trend --}}
+    <div class="dash-chart-card">
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Tren Pendapatan &amp; Volume</p>
+        <div class="dash-chart-wrap">
+            <canvas id="weeklyChart"></canvas>
         </div>
     </div>
 </div>
 
-<div class="adm-card">
-    <div class="adm-card-head"><h3>Upcoming Tours</h3></div>
-    <div class="adm-card-body">
-        @if($upcomingTours->isEmpty())
-            <div class="adm-empty">No upcoming travel dates scheduled.</div>
+{{-- ── Bottom Row: Attention + Reviews ─────────────────────────────────── --}}
+<div class="dash-bottom-row">
+
+    {{-- Needs Attention --}}
+    <div class="dash-section-card">
+        <div class="dash-section-head">
+            <h3><i class="fa-solid fa-bell" style="color:#ea580c;margin-right:6px;"></i>Perlu Perhatian
+                <span style="margin-left:8px;background:#fee2e2;color:#991b1b;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">
+                    {{ $needsAttention->count() }}
+                </span>
+            </h3>
+            <a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Lihat Semua</a>
+        </div>
+        @if($needsAttention->isEmpty())
+            <div class="dash-empty">
+                <i class="fa-solid fa-check-circle" style="font-size:24px;color:#16a34a;margin-bottom:8px;display:block;"></i>
+                Tidak ada item mendesak saat ini.
+            </div>
         @else
-            <table class="adm-table">
-                <thead><tr><th>Client</th><th>Tour</th><th>Travel Date</th><th>Guests</th><th>Payment</th></tr></thead>
+        <div style="overflow-x:auto;">
+            <table class="dash-attn-table">
+                <thead>
+                    <tr>
+                        <th>Referensi &amp; Tamu</th>
+                        <th>Kategori</th>
+                        <th>Destinasi</th>
+                        <th>Batas Waktu</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    @foreach($upcomingTours as $b)
-                        <tr>
-                            <td>{{ $b->customer_name }}</td>
-                            <td>{{ $b->tour?->title ?? $b->dayTour?->title ?? 'Custom' }}</td>
-                            <td>{{ $b->travel_date?->format('d M Y') }}</td>
-                            <td>{{ $b->guests_count }}</td>
-                            <td><span class="adm-badge adm-badge-{{ $b->payment_status ?? 'pending' }}">{{ ucfirst($b->payment_status ?? 'pending') }}</span></td>
-                        </tr>
+                    @foreach($needsAttention as $b)
+                    @php
+                        $isUrgent = $b->travel_date && \Carbon\Carbon::parse($b->travel_date)->diffInHours(now(), false) >= -48 && \Carbon\Carbon::parse($b->travel_date)->isFuture();
+                        $isVerify = $b->payment_status === 'verifying';
+                        $tagClass = $isUrgent ? 'dash-alert-tag--48h' : ($isVerify ? 'dash-alert-tag--verify' : 'dash-alert-tag--pend');
+                        $tagLabel = $isUrgent ? '48j' : ($isVerify ? 'Verifikasi' : 'Konfirmasi');
+                        $tourName = $b->tour?->title ?? $b->dayTour?->title ?? 'Custom';
+                    @endphp
+                    <tr>
+                        <td>
+                            <span class="dash-attn-ref">#{{ str_pad($b->id, 4, '0', STR_PAD_LEFT) }}</span>
+                            <span class="dash-attn-email">{{ $b->customer_name }}</span>
+                        </td>
+                        <td>
+                            <span class="dash-alert-tag {{ $tagClass }}">{{ $tagLabel }}</span>
+                        </td>
+                        <td>{{ Str::limit($tourName, 28) }}</td>
+                        <td>
+                            @if($b->travel_date)
+                                {{ \Carbon\Carbon::parse($b->travel_date)->format('d M Y') }}
+                            @else
+                                <span style="color:var(--adm-muted);">—</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($b->status === 'pending' && !$isVerify)
+                                <a href="{{ route('admin.bookings.show', $b) }}" class="dash-btn-confirm">
+                                    <i class="fa-solid fa-check"></i> Konfirmasi
+                                </a>
+                            @elseif($isVerify)
+                                <a href="{{ route('admin.bookings.show', $b) }}" class="dash-btn-verify">
+                                    <i class="fa-solid fa-eye"></i> Verifikasi
+                                </a>
+                            @else
+                                <a href="{{ route('admin.bookings.show', $b) }}" class="dash-btn-secondary">
+                                    <i class="fa-solid fa-arrow-right"></i> Tinjau
+                                </a>
+                            @endif
+                        </td>
+                    </tr>
                     @endforeach
                 </tbody>
             </table>
+        </div>
         @endif
     </div>
+
+    {{-- Latest Reviews --}}
+    <div class="dash-section-card" style="display:flex;flex-direction:column;">
+        <div class="dash-section-head">
+            <h3><i class="fa-solid fa-star" style="color:var(--adm-accent);margin-right:6px;"></i>Ulasan Terbaru</h3>
+            <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Moderasi Semua</a>
+        </div>
+
+        @if($latestPendingReviews->isEmpty())
+            <div class="dash-empty">
+                <i class="fa-solid fa-star-half-stroke" style="font-size:24px;color:var(--adm-accent);margin-bottom:8px;display:block;"></i>
+                Tidak ada ulasan menunggu moderasi.
+            </div>
+        @else
+        <div class="dash-reviews-list" style="flex:1;overflow-y:auto;">
+            @foreach($latestPendingReviews as $review)
+            <div class="dash-review-item">
+                <div class="dash-review-meta">
+                    <span class="dash-review-name">{{ $review->customer_name ?? ($review->user?->name ?? 'Tamu') }}</span>
+                    <span class="dash-review-stars">
+                        @for($s = 1; $s <= 5; $s++)
+                            {{ $s <= ($review->rating ?? 0) ? '★' : '☆' }}
+                        @endfor
+                    </span>
+                </div>
+                <p class="dash-review-excerpt">{{ Str::limit($review->content ?? '', 120) }}</p>
+                <div class="dash-review-actions">
+                    <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="dash-btn-confirm">
+                            <i class="fa-solid fa-check"></i> Setujui
+                        </button>
+                    </form>
+                    <a href="{{ route('admin.reviews.edit', $review) }}" class="dash-btn-secondary">
+                        <i class="fa-solid fa-flag"></i> Tandai
+                    </a>
+                </div>
+            </div>
+            @endforeach
+        </div>
+        @endif
+
+        <div class="dash-avg-rating">
+            <i class="fa-solid fa-star" style="color:var(--adm-accent);"></i>
+            Rata-rata: <strong>{{ $avgRating }}</strong> / 5.0
+            <span style="font-size:11px;">(semua ulasan disetujui)</span>
+        </div>
+    </div>
+
 </div>
+
 @endsection
 
 @section('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-new Chart(document.getElementById('bookingsChart'), {
-    type: 'bar',
-    data: {
-        labels: @json($chartLabels),
-        datasets: [{
-            label: 'Bookings',
-            data: @json($chartData),
-            backgroundColor: 'rgba(18, 60, 36, 0.7)',
-            borderColor: '#123C24',
-            borderWidth: 1,
-            borderRadius: 6,
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+(function () {
+    // Destination Revenue — horizontal bar
+    var destCtx = document.getElementById('destRevenueChart');
+    if (destCtx) {
+        new Chart(destCtx, {
+            type: 'bar',
+            data: {
+                labels: @json($destLabels),
+                datasets: [{
+                    label: 'Pendapatan (Rp)',
+                    data: @json($destRevenue),
+                    backgroundColor: 'rgba(18,60,36,0.72)',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(v) {
+                                return 'Rp ' + (v / 1000000).toFixed(0) + 'jt';
+                            }
+                        }
+                    }
+                }
+            }
+        });
     }
-});
-});
+
+    // Weekly Revenue + Volume — dual-axis line
+    var weeklyCtx = document.getElementById('weeklyChart');
+    if (weeklyCtx) {
+        new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: @json($weeklyLabels),
+                datasets: [
+                    {
+                        label: 'Pendapatan (Rp)',
+                        data: @json($weeklyRevenue),
+                        yAxisID: 'yRev',
+                        borderColor: '#123C24',
+                        backgroundColor: 'rgba(18,60,36,0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    },
+                    {
+                        label: 'Pemesanan',
+                        data: @json($weeklyVolume),
+                        yAxisID: 'yVol',
+                        borderColor: '#C5A85A',
+                        backgroundColor: 'transparent',
+                        tension: 0.3,
+                        pointRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' } },
+                scales: {
+                    yRev: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(v) {
+                                return 'Rp ' + (v / 1000000).toFixed(0) + 'jt';
+                            }
+                        }
+                    },
+                    yVol: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+    }
+})();
 </script>
 @endsection
