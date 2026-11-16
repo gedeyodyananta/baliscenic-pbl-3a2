@@ -12,17 +12,23 @@ class DashboardController extends Controller
     public function index()
     {
         // --- Status pills (8 counters) ---
-        $pills = [
-            'awaiting_confirmation' => Booking::where('status', 'pending')->count(),
-            'awaiting_payment'      => Booking::where('payment_status', 'pending')
-                                               ->whereNotIn('status', ['cancelled', 'declined', 'expired'])->count(),
-            'verifying_payment'     => Booking::where('payment_status', 'verifying')->count(),
-            'paid_confirmed'        => Booking::where('payment_status', 'paid')
-                                               ->whereIn('status', ['confirmed', 'completed'])->count(),
-            'completed'             => Booking::where('status', 'completed')->count(),
-            'declined'              => Booking::where('status', 'declined')->count(),
-            'expired'               => Booking::where('status', 'expired')->count(),
-            'cancelled'             => Booking::where('status', 'cancelled')->count(),
+        // $statusCounts: booking.status breakdown
+        $statusCounts = [
+            'pending'   => Booking::where('status', 'pending')->count(),
+            'confirmed' => Booking::where('status', 'confirmed')->count(),
+            'completed' => Booking::where('status', 'completed')->count(),
+            'declined'  => Booking::where('status', 'declined')->count(),
+            'expired'   => Booking::where('status', 'expired')->count(),
+            'cancelled' => Booking::where('status', 'cancelled')->count(),
+        ];
+
+        // $paymentStatusCounts: payment_status breakdown
+        $paymentStatusCounts = [
+            'unpaid'               => Booking::where('payment_status', 'pending')
+                                             ->whereNotIn('status', ['cancelled', 'declined', 'expired'])->count(),
+            'pending_verification' => Booking::where('payment_status', 'verifying')->count(),
+            'paid'                 => Booking::where('payment_status', 'paid')
+                                             ->whereIn('status', ['confirmed', 'completed'])->count(),
         ];
 
         // --- Metrics: tickets this month ---
@@ -35,7 +41,7 @@ class DashboardController extends Controller
 
         // --- Metrics: revenue this month ---
         $revenueBookings = Booking::with(['tour', 'dayTour'])
-            ->whereIn('payment_status', ['paid'])
+            ->where('payment_status', 'paid')
             ->whereIn('status', ['confirmed', 'completed'])
             ->whereBetween('created_at', [$monthStart, $monthEnd])
             ->get();
@@ -45,30 +51,62 @@ class DashboardController extends Controller
             $revenueThisMonth += $price * max(1, $b->guests_count);
         }
 
-        // --- Metrics: action backlog ---
-        $pendingConfirmations = Booking::where('status', 'pending')->count();
-        $pendingPaymentSlips  = Booking::where('payment_status', 'verifying')->count();
-        $pendingReviewsCount  = Review::where('status', 'pending')->count();
-        $actionBacklog        = $pendingConfirmations + $pendingPaymentSlips + $pendingReviewsCount;
+        // --- Metrics: revenue previous month (for % change) ---
+        $prevStart = now()->subMonth()->startOfMonth();
+        $prevEnd   = now()->subMonth()->endOfMonth();
+        $prevRevenueBookings = Booking::with(['tour', 'dayTour'])
+            ->where('payment_status', 'paid')
+            ->whereIn('status', ['confirmed', 'completed'])
+            ->whereBetween('created_at', [$prevStart, $prevEnd])
+            ->get();
+        $revenuePrevMonth = 0;
+        foreach ($prevRevenueBookings as $b) {
+            $price = $b->tour?->price ?? $b->dayTour?->price ?? 0;
+            $revenuePrevMonth += $price * max(1, $b->guests_count);
+        }
 
-        // --- Chart: per-destination revenue (horizontal bar) ---
+        // --- Metrics: action backlog ---
+        $actionBacklog = [
+            'confirm'  => Booking::where('status', 'pending')->count(),
+            'verify'   => Booking::where('payment_status', 'verifying')->count(),
+            'moderate' => Review::where('status', 'pending')->count(),
+        ];
+
+        // --- Current month label ---
+        $currentMonth = Carbon::now()->isoFormat('MMMM YYYY');
+
+        // --- Chart: per-destination revenue (horizontal bar) — paid only ---
         $allPaidBookings = Booking::with(['tour', 'dayTour'])
+            ->where('payment_status', 'paid')
             ->whereIn('status', ['confirmed', 'completed'])
             ->get();
-        $destinationRevenue = [];
+        $destRevenueMap = [];
+        $destBookingsMap = [];
         foreach ($allPaidBookings as $b) {
             $label = $b->dayTour?->destination
                     ?? $b->tour?->category
                     ?? 'Other';
             $price = $b->tour?->price ?? $b->dayTour?->price ?? 0;
-            $destinationRevenue[$label] = ($destinationRevenue[$label] ?? 0)
-                                          + ($price * max(1, $b->guests_count));
+            $destRevenueMap[$label]   = ($destRevenueMap[$label] ?? 0)
+                                        + ($price * max(1, $b->guests_count));
+            $destBookingsMap[$label]  = ($destBookingsMap[$label] ?? 0) + 1;
         }
-        arsort($destinationRevenue);
-        $destLabels  = array_keys($destinationRevenue);
-        $destRevenue = array_values($destinationRevenue);
+        arsort($destRevenueMap);
+        $destRevenueMap   = array_slice($destRevenueMap, 0, 5, true);
+        $destinationRevenue = collect(array_map(
+            fn($name) => (object)[
+                'name'           => $name,
+                'revenue'        => $destRevenueMap[$name],
+                'bookings_count' => $destBookingsMap[$name] ?? 0,
+            ],
+            array_keys($destRevenueMap)
+        ));
 
-        // --- Chart: 4-week rolling revenue + volume (line) ---
+        // For chart serialization, also keep flat arrays
+        $destLabels  = $destinationRevenue->pluck('name')->toArray();
+        $destRevenue = $destinationRevenue->pluck('revenue')->toArray();
+
+        // --- Chart: 4-week rolling revenue + volume (line) — paid only ---
         $weeklyLabels  = [];
         $weeklyRevenue = [];
         $weeklyVolume  = [];
@@ -77,6 +115,7 @@ class DashboardController extends Controller
             $end   = $start->copy()->endOfWeek();
             $weeklyLabels[] = $start->format('d M');
             $weekBookings = Booking::with(['tour', 'dayTour'])
+                ->where('payment_status', 'paid')
                 ->whereBetween('created_at', [$start, $end])
                 ->get();
             $rev = 0;
@@ -106,32 +145,37 @@ class DashboardController extends Controller
             ->orderByDesc('guests_count')
             ->limit(4)->get();
 
-        $needsAttention = $attention48h
+        $urgentBookings = $attention48h
             ->concat($pendingOldest)
             ->concat($unverifiedHighValue)
             ->unique('id')
             ->take(8);
 
         // --- Latest reviews ---
-        $latestPendingReviews = Review::where('status', 'pending')
+        $pendingReviews = Review::where('status', 'pending')
+            ->with('user')
             ->latest()
             ->limit(4)
             ->get();
 
-        $avgRating = round(Review::where('status', 'approved')->avg('rating') ?? 0, 1);
+        $avgRating = number_format(Review::where('status', 'approved')->avg('rating') ?? 0, 2);
 
         return view('admin.dashboard.index', compact(
-            'pills',
+            'statusCounts',
+            'paymentStatusCounts',
             'ticketsThisMonth',
             'revenueThisMonth',
+            'revenuePrevMonth',
             'actionBacklog',
+            'currentMonth',
+            'destinationRevenue',
             'destLabels',
             'destRevenue',
             'weeklyLabels',
             'weeklyRevenue',
             'weeklyVolume',
-            'needsAttention',
-            'latestPendingReviews',
+            'urgentBookings',
+            'pendingReviews',
             'avgRating'
         ));
     }

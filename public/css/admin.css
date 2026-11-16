@@ -1197,6 +1197,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
 .dash-dot-yellow { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ca8a04; }
 .dash-dot-orange { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ea580c; }
 .dash-dot-green  { display:inline-block; width:8px; height:8px; border-radius:50%; background:#16a34a; }
+.dash-dot-blue   { display:inline-block; width:8px; height:8px; border-radius:50%; background:#2563eb; }
 .dash-dot-red    { display:inline-block; width:8px; height:8px; border-radius:50%; background:#dc2626; }
 .dash-dot-gray   { display:inline-block; width:8px; height:8px; border-radius:50%; background:#9ca3af; }
 

@@ -11,7 +11,7 @@
     <div class="dash-filter-row">
         <span class="dash-filter-badge">
             <i class="fa-regular fa-calendar"></i>
-            {{ \Carbon\Carbon::now()->isoFormat('MMMM YYYY') }}
+            {{ $currentMonth }}
         </span>
         <span class="dash-filter-badge">Semua Destinasi</span>
         <span class="dash-filter-badge">Semua Status</span>
@@ -26,53 +26,61 @@
     <span class="dash-pill dash-pill--yellow">
         <span class="dash-dot-yellow"></span>
         Menunggu Konfirmasi
-        <span class="dash-pill-count">{{ $pills['awaiting_confirmation'] }}</span>
+        <span class="dash-pill-count">{{ $statusCounts['pending'] ?? 0 }}</span>
     </span>
     <span class="dash-pill dash-pill--yellow">
         <span class="dash-dot-yellow"></span>
         Menunggu Pembayaran
-        <span class="dash-pill-count">{{ $pills['awaiting_payment'] }}</span>
+        <span class="dash-pill-count">{{ $paymentStatusCounts['unpaid'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">24j SLA</small>
     </span>
     <span class="dash-pill dash-pill--orange">
         <span class="dash-dot-orange"></span>
         Verifikasi Pembayaran
-        <span class="dash-pill-count">{{ $pills['verifying_payment'] }}</span>
+        <span class="dash-pill-count">{{ $paymentStatusCounts['pending_verification'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Tinjau</small>
     </span>
     <span class="dash-pill dash-pill--blue">
-        <span class="dash-dot-green"></span>
+        <span class="dash-dot-blue"></span>
         Dibayar
-        <span class="dash-pill-count">{{ $pills['paid_confirmed'] }}</span>
+        <span class="dash-pill-count">{{ $paymentStatusCounts['paid'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Lunas</small>
     </span>
     <span class="dash-pill dash-pill--green">
         <span class="dash-dot-green"></span>
         Selesai
-        <span class="dash-pill-count">{{ $pills['completed'] }}</span>
+        <span class="dash-pill-count">{{ $statusCounts['completed'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Tercatat</small>
     </span>
     <span class="dash-pill dash-pill--red">
         <span class="dash-dot-red"></span>
         Ditolak
-        <span class="dash-pill-count">{{ $pills['declined'] }}</span>
+        <span class="dash-pill-count">{{ $statusCounts['declined'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Ditolak</small>
     </span>
     <span class="dash-pill dash-pill--gray">
         <span class="dash-dot-gray"></span>
         Kedaluwarsa
-        <span class="dash-pill-count">{{ $pills['expired'] }}</span>
+        <span class="dash-pill-count">{{ $statusCounts['expired'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Habis</small>
     </span>
     <span class="dash-pill dash-pill--red">
         <span class="dash-dot-red"></span>
         Dibatalkan
-        <span class="dash-pill-count">{{ $pills['cancelled'] }}</span>
+        <span class="dash-pill-count">{{ $statusCounts['cancelled'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Cabut</small>
     </span>
 </div>
 
 {{-- ── Metrics Row ─────────────────────────────────────────────────────── --}}
+@php
+    $revenueChange = $revenuePrevMonth > 0
+        ? round((($revenueThisMonth - $revenuePrevMonth) / $revenuePrevMonth) * 100, 1)
+        : null;
+    $actionTotal = ($actionBacklog['confirm'] ?? 0)
+                 + ($actionBacklog['verify'] ?? 0)
+                 + ($actionBacklog['moderate'] ?? 0);
+@endphp
 <div class="dash-metrics-row">
     {{-- Card 1: Tickets --}}
     <div class="dash-metric">
@@ -89,19 +97,30 @@
         <div class="dash-metric-value" style="font-size:20px;">
             IDR {{ number_format($revenueThisMonth) }}
         </div>
-        <div class="dash-metric-sub">Pembayaran lunas bulan ini</div>
+        @if($revenueChange !== null)
+            <div class="dash-metric-sub">
+                @if($revenueChange >= 0)
+                    <span style="color:#16a34a;">▲ {{ $revenueChange }}%</span>
+                @else
+                    <span style="color:#dc2626;">▼ {{ abs($revenueChange) }}%</span>
+                @endif
+                vs bulan lalu
+            </div>
+        @else
+            <div class="dash-metric-sub">Pembayaran lunas bulan ini</div>
+        @endif
     </div>
 
     {{-- Card 3: Action backlog --}}
     <div class="dash-metric">
         <i class="fa-solid fa-triangle-exclamation dash-metric-icon" style="color:#ea580c;"></i>
         <div class="dash-metric-label">Antrian Tindakan</div>
-        <div class="dash-metric-value" style="color:#ea580c;">{{ $actionBacklog }}</div>
+        <div class="dash-metric-value" style="color:#ea580c;">{{ $actionTotal }}</div>
         <div class="dash-metric-sub">Item perlu perhatian</div>
         <ul class="dash-metric-backlog-list">
-            <li>🟡 {{ $pills['awaiting_confirmation'] }} konfirmasi tertunda</li>
-            <li>🟠 {{ $pills['verifying_payment'] }} pembayaran perlu diverifikasi</li>
-            <li>⭐ {{ $actionBacklog - $pills['awaiting_confirmation'] - $pills['verifying_payment'] }} ulasan menunggu moderasi</li>
+            <li>🟡 {{ $actionBacklog['confirm'] ?? 0 }} konfirmasi tertunda</li>
+            <li>🟠 {{ $actionBacklog['verify'] ?? 0 }} pembayaran perlu diverifikasi</li>
+            <li>⭐ {{ $actionBacklog['moderate'] ?? 0 }} ulasan menunggu moderasi</li>
         </ul>
     </div>
 </div>
@@ -112,7 +131,7 @@
     <div class="dash-chart-card">
         <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Pendapatan per Destinasi</p>
         <div class="dash-chart-wrap">
-            <canvas id="destRevenueChart"></canvas>
+            <canvas id="destinationChart"></canvas>
         </div>
     </div>
 
@@ -120,7 +139,7 @@
     <div class="dash-chart-card">
         <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Tren Pendapatan &amp; Volume</p>
         <div class="dash-chart-wrap">
-            <canvas id="weeklyChart"></canvas>
+            <canvas id="velocityChart"></canvas>
         </div>
     </div>
 </div>
@@ -133,12 +152,12 @@
         <div class="dash-section-head">
             <h3><i class="fa-solid fa-bell" style="color:#ea580c;margin-right:6px;"></i>Perlu Perhatian
                 <span style="margin-left:8px;background:#fee2e2;color:#991b1b;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">
-                    {{ $needsAttention->count() }}
+                    {{ $urgentBookings->count() }}
                 </span>
             </h3>
             <a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Lihat Semua</a>
         </div>
-        @if($needsAttention->isEmpty())
+        @if($urgentBookings->isEmpty())
             <div class="dash-empty">
                 <i class="fa-solid fa-check-circle" style="font-size:24px;color:#16a34a;margin-bottom:8px;display:block;"></i>
                 Tidak ada item mendesak saat ini.
@@ -156,7 +175,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($needsAttention as $b)
+                    @foreach($urgentBookings as $b)
                     @php
                         $isUrgent = $b->travel_date && \Carbon\Carbon::parse($b->travel_date)->diffInHours(now(), false) >= -48 && \Carbon\Carbon::parse($b->travel_date)->isFuture();
                         $isVerify = $b->payment_status === 'verifying';
@@ -210,14 +229,14 @@
             <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Moderasi Semua</a>
         </div>
 
-        @if($latestPendingReviews->isEmpty())
+        @if($pendingReviews->isEmpty())
             <div class="dash-empty">
                 <i class="fa-solid fa-star-half-stroke" style="font-size:24px;color:var(--adm-accent);margin-bottom:8px;display:block;"></i>
                 Tidak ada ulasan menunggu moderasi.
             </div>
         @else
         <div class="dash-reviews-list" style="flex:1;overflow-y:auto;">
-            @foreach($latestPendingReviews as $review)
+            @foreach($pendingReviews as $review)
             <div class="dash-review-item">
                 <div class="dash-review-meta">
                     <span class="dash-review-name">{{ $review->customer_name ?? ($review->user?->name ?? 'Tamu') }}</span>
@@ -260,7 +279,7 @@
 <script>
 (function () {
     // Destination Revenue — horizontal bar
-    var destCtx = document.getElementById('destRevenueChart');
+    var destCtx = document.getElementById('destinationChart');
     if (destCtx) {
         new Chart(destCtx, {
             type: 'bar',
@@ -293,9 +312,9 @@
     }
 
     // Weekly Revenue + Volume — dual-axis line
-    var weeklyCtx = document.getElementById('weeklyChart');
-    if (weeklyCtx) {
-        new Chart(weeklyCtx, {
+    var velocityCtx = document.getElementById('velocityChart');
+    if (velocityCtx) {
+        new Chart(velocityCtx, {
             type: 'line',
             data: {
                 labels: @json($weeklyLabels),
