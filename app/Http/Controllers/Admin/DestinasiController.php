@@ -20,7 +20,7 @@ class DestinasiController extends Controller
                   ->orWhere('lokasi', 'like', "%$q%");
         }
 
-        $destinasi = $query->orderBy('urutan')->orderBy('id_destinasi')->paginate(15)->withQueryString();
+        $destinasi = $query->orderBy('urutan')->orderBy('id')->paginate(15)->withQueryString();
 
         return view('admin.destinasi.index', compact('destinasi'));
     }
@@ -37,7 +37,7 @@ class DestinasiController extends Controller
 
         $destinasi = Destinasi::create($data);
 
-        $this->simpanFoto($request, $destinasi->id_destinasi);
+        $this->simpanFoto($request, $destinasi->id);
 
         return redirect()->route('admin.destinasi.index')
             ->with('success', 'Destinasi berhasil ditambahkan.');
@@ -59,7 +59,7 @@ class DestinasiController extends Controller
             $base = \Illuminate\Support\Str::slug($data['nama_destinasi']);
             $slug = $base;
             $i    = 1;
-            while (Destinasi::where('slug', $slug)->where('id_destinasi', '!=', $destinasi->id_destinasi)->exists()) {
+            while (Destinasi::where('slug', $slug)->where('id', '!=', $destinasi->id)->exists()) {
                 $slug = "$base-$i";
                 $i++;
             }
@@ -68,13 +68,13 @@ class DestinasiController extends Controller
 
         $destinasi->update($data);
 
-        $this->simpanFoto($request, $destinasi->id_destinasi);
+        $this->simpanFoto($request, $destinasi->id);
 
         // Hapus foto yang diminta
         if ($request->filled('hapus_foto')) {
             foreach ((array) $request->hapus_foto as $idFoto) {
                 $foto = FotoDestinasi::find($idFoto);
-                if ($foto && $foto->id_destinasi === $destinasi->id_destinasi) {
+                if ($foto && $foto->destinasi_id === $destinasi->id) {
                     Storage::disk('public')->delete($foto->path_foto);
                     $foto->delete();
                 }
@@ -126,18 +126,16 @@ class DestinasiController extends Controller
         ]);
     }
 
-    private function simpanFoto(Request $request, int $idDestinasi): void
+    private function simpanFoto(Request $request, int $destinasiId): void
     {
-        if (! $request->hasFile('foto_baru')) {
-            return;
-        }
+        if (! $request->hasFile('foto_baru')) return;
 
-        $urutan = FotoDestinasi::where('id_destinasi', $idDestinasi)->max('urutan') ?? 0;
+        $urutan = FotoDestinasi::where('destinasi_id', $destinasiId)->max('urutan') ?? 0;
 
         foreach ($request->file('foto_baru') as $file) {
             $path = $file->store('destinasi', 'public');
             FotoDestinasi::create([
-                'id_destinasi' => $idDestinasi,
+                'destinasi_id' => $destinasiId,
                 'path_foto'    => $path,
                 'urutan'       => ++$urutan,
             ]);

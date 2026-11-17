@@ -60,8 +60,8 @@ class UlasanController extends Controller
         }
 
         Ulasan::create([
-            'id_pemesanan'    => $pemesanan->id_pemesanan,
-            'id_destinasi'    => $pemesanan->id_destinasi,
+            'pemesanan_id'    => $pemesanan->id,
+            'destinasi_id'    => $pemesanan->destinasi_id,
             'rating'          => $validated['rating'],
             'komentar'        => $validated['komentar'] ?? null,
             'status_moderasi' => Ulasan::STATUS_MENUNGGU,

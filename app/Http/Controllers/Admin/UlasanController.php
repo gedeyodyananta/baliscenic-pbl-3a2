@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Destinasi;
 use App\Models\Ulasan;
 use Illuminate\Http\Request;
 
@@ -16,12 +17,13 @@ class UlasanController extends Controller
             $query->where('status_moderasi', $request->status);
         }
         if ($request->filled('destinasi')) {
-            $query->where('id_destinasi', $request->destinasi);
+            $query->where('destinasi_id', $request->destinasi);
         }
 
-        $ulasan = $query->paginate(20)->withQueryString();
+        $ulasan    = $query->paginate(20)->withQueryString();
+        $destinasi = Destinasi::orderBy('nama_destinasi')->get(['id', 'nama_destinasi']);
 
-        return view('admin.ulasan.index', compact('ulasan'));
+        return view('admin.ulasan.index', compact('ulasan', 'destinasi'));
     }
 
     public function approve(Ulasan $ulasan)

@@ -4,17 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/*
- * Tabel users
- * role: customer = wisatawan yang sudah login, admin = pengelola website
- * email diisi untuk Customer, username diisi untuk Admin
- */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id('id_user');
+            $table->id();                                   // PK standar Laravel
             $table->string('nama', 100);
             $table->string('username', 50)->nullable()->unique();
             $table->string('email', 100)->nullable()->unique();
@@ -23,8 +18,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->string('foto_profil')->nullable();
             $table->rememberToken();
-            $table->timestamp('created_at')->useCurrent();
-            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+            $table->timestamps();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

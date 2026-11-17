@@ -3,25 +3,30 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FotoDestinasi extends Model
 {
-    protected $table      = 'foto_destinasi';
-    protected $primaryKey = 'id_foto';
+    protected $table = 'foto_destinasi';
 
-    protected $fillable = [
-        'id_destinasi',
-        'path_foto',
-        'urutan',
-    ];
+    protected $fillable = ['destinasi_id', 'path_foto', 'urutan'];
 
-    protected $casts = [
-        'urutan' => 'integer',
-    ];
+    protected $casts = ['urutan' => 'integer'];
 
-    public function destinasi(): BelongsTo
+    /**
+     * URL foto — support path dari public/images/ maupun storage/
+     * Kalau path_foto dimulai "images/" → pakai asset() langsung
+     * Kalau path_foto lainnya → pakai Storage::url()
+     */
+    public function getUrlAttribute(): string
     {
-        return $this->belongsTo(Destinasi::class, 'id_destinasi', 'id_destinasi');
+        if (str_starts_with($this->path_foto, 'images/')) {
+            return asset($this->path_foto);
+        }
+        return asset('storage/' . $this->path_foto);
+    }
+
+    public function destinasi()
+    {
+        return $this->belongsTo(Destinasi::class, 'destinasi_id');
     }
 }

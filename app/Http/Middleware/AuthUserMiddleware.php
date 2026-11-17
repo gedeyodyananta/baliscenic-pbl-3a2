@@ -12,7 +12,7 @@ class AuthUserMiddleware
     {
         if (! auth()->check()) {
             return redirect()->route('login')
-                ->with('error', 'Please sign in to access this page.');
+                ->with('error', 'Silakan login untuk mengakses halaman ini.');
         }
 
         return $next($request);

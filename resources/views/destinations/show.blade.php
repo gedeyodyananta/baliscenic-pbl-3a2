@@ -1,222 +1,185 @@
 @extends('layouts.app')
-@section('title', $dest['title'] . ' | Destination Guide — Avondora Travels')
 
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/tours.css') }}">
-<link rel="stylesheet" href="{{ asset('css/destinations.css') }}">
-@endsection
+@section('title', $destinasi->nama_destinasi . ', Bali Scenic')
+@section('meta_description', Str::limit($destinasi->deskripsi, 160))
 
 @section('content')
 
-<section class="destd-hero td-hero" style="background-image: url('{{ asset($dest['image']) }}');">
-    <div class="td-hero-overlay destd-hero-overlay"></div>
-    <div class="container td-hero-content">
-        <span class="destd-hero-region"><i class="fa-solid fa-map-pin"></i> {{ $regionTitle }}</span>
-        <h1 class="destd-hero-title">{{ $dest['title'] }}</h1>
-        <p class="destd-hero-subtitle">{{ $dest['subtitle'] }}</p>
+{{-- ── Hero foto (img, fetchpriority high, R-40) ── --}}
+<section class="relative flex min-h-[420px] items-end overflow-hidden md:min-h-[480px]">
+    @php $fotoCover = $destinasi->foto->first(); @endphp
+    <img src="{{ $fotoCover ? $fotoCover->url : asset('images/home.webp') }}"
+         alt="{{ $destinasi->nama_destinasi }}"
+         class="absolute inset-0 h-full w-full object-cover"
+         fetchpriority="high">
+    {{-- Overlay duotone: legibilitas judul serif (R-01, purpose: readability) --}}
+    <div class="absolute inset-0 [background:linear-gradient(to_top,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.25)_58%,transparent_100%)]"></div>
+
+    <div class="container-page relative z-[2] w-full pb-10 pt-24">
+        @if($destinasi->jenis_wisata_alam)
+            <span class="mb-2.5 inline-flex items-center rounded-pill border border-white/20 bg-white/15 px-3 py-1 t-eyebrow text-white backdrop-blur-sm">
+                {{ $destinasi->jenis_wisata_alam }}
+            </span>
+        @endif
+        <h1 class="t-headline-lg text-white">{{ $destinasi->nama_destinasi }}</h1>
+        <p class="mt-2 flex items-center gap-1.5 t-body-md text-white/85">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            {{ $destinasi->lokasi ?? 'Bali' }}, Indonesia
+        </p>
     </div>
 </section>
 
-<section class="container">
-    <div class="destd-layout">
+{{-- ── Konten ── --}}
+<section class="bg-canvas">
+    <div class="container-page py-12">
+        <div class="grid items-start gap-8 lg:grid-cols-[1fr_320px]">
 
-        <div class="destd-main">
-
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-compass"></i> About {{ $dest['title'] }}</h3>
-                <p class="td-overview-text">{{ $dest['about'] }}</p>
-            </div>
-
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-star"></i> Top Attractions</h3>
-                <div class="destd-attractions-grid">
-                    @foreach($dest['attractions'] as $attraction)
-                        <div class="destd-attraction">
-                            <i class="fa-solid fa-check"></i>
-                            <span>{{ $attraction }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
-            @if(!empty($dest['gallery']))
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-images"></i> Captured Moments</h3>
-                <div class="td-gallery-grid">
-                    @foreach($dest['gallery'] as $idx => $gimg)
-                        <div class="td-gallery-item {{ $idx === 0 ? 'td-gallery-wide' : ($idx === 2 ? 'td-gallery-tall' : '') }}">
-                            <img src="{{ asset($gimg) }}" alt="{{ $dest['title'] }} — {{ $idx + 1 }}" loading="lazy">
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-            @endif
-
-            @if(!empty($dest['video']))
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-circle-play"></i> Cinematic Preview</h3>
-                <div class="td-video-wrap">
-                    <video controls playsinline preload="metadata" poster="{{ asset($dest['image']) }}">
-                        <source src="{{ asset($dest['video']) }}" type="video/mp4">
-                    </video>
-                </div>
-            </div>
-            @endif
-
-            @if(!empty($dest['hotels']))
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-hotel"></i> Suggested Luxury Stays</h3>
-                <div class="td-hotels-grid">
-                    @foreach($dest['hotels'] as $hotel)
-                        <div class="td-hotel-card">
-                            <div class="td-hotel-img" style="background-image: url('{{ asset($hotel['img']) }}');"></div>
-                            <h4>{{ $hotel['name'] }}</h4>
-                            <span>{{ $hotel['type'] }}</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-            @endif
-
-            @if($dayTours->isNotEmpty())
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-sun"></i> Day Tours in {{ $dest['title'] }}</h3>
-                <div class="destd-packages-row">
-                    @foreach($dayTours as $dt)
-                        <a href="{{ url('/day-tours/' . $dt->slug) }}" class="destd-day-tour-mini">
-                            <img src="{{ asset($dt->image_path) }}" alt="{{ $dt->title }}" loading="lazy">
-                            <div>
-                                <h5>{{ $dt->title }}</h5>
-                                <span>From ${{ number_format($dt->price, 0) }} · {{ $dt->duration_hours ?? $dt->duration }}</span>
+            {{-- Kiri: detail --}}
+            <div>
+                {{-- Galeri foto --}}
+                @if($destinasi->foto->count() > 1)
+                    <div class="mb-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                        @foreach($destinasi->foto->skip(1) as $foto)
+                            <div class="aspect-[4/3] overflow-hidden rounded-icon">
+                                <img src="{{ $foto->url }}" alt="{{ $destinasi->nama_destinasi }}"
+                                     loading="lazy" decoding="async"
+                                     class="h-full w-full object-cover transition duration-500 hover:scale-105">
                             </div>
-                        </a>
-                    @endforeach
-                </div>
-            </div>
-            @endif
+                        @endforeach
+                    </div>
+                @endif
 
-            @if($tours->isNotEmpty())
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-route"></i> Recommended Journeys</h3>
-                <div class="tours-grid" style="padding:0;">
-                    @foreach($tours as $tour)
-                        <div class="tour-luxury-card">
-                            <a href="{{ url('/tours/' . $tour->slug) }}" class="tour-card-image-wrap" style="display:block;text-decoration:none;">
-                                <img src="{{ asset($tour->image_path) }}" alt="{{ $tour->title }}" loading="lazy">
-                                <span class="tour-card-badge">{{ $tour->category }}</span>
-                                <span class="tour-card-duration">{{ $tour->duration_days }}D / {{ $tour->duration_nights }}N</span>
-                            </a>
-                            <div class="tour-card-body">
-                                @if($tour->subtitle)
-                                    <p class="tour-card-subtitle">{{ $tour->subtitle }}</p>
-                                @endif
-                                <h3 class="tour-card-title"><a href="{{ url('/tours/' . $tour->slug) }}" style="color:inherit;text-decoration:none;">{{ $tour->title }}</a></h3>
-                                <div class="tour-card-footer">
-                                    <span class="tour-card-price-val">${{ number_format($tour->price) }}</span>
-                                    <a href="{{ url('/tours/' . $tour->slug) }}" class="tour-card-link-btn">View Journey <i class="fa-solid fa-chevron-right"></i></a>
+                {{-- Tentang destinasi --}}
+                @if($destinasi->deskripsi)
+                    <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
+                        <h2 class="t-headline-sm text-primary">
+                            {{ app()->getLocale() === 'id' ? 'Tentang Destinasi' : 'About This Destination' }}
+                        </h2>
+                        <p class="mt-3 t-body-md text-charcoal">{{ $destinasi->deskripsi }}</p>
+                    </div>
+                @endif
+
+                {{-- Informasi lainnya --}}
+                @if($destinasi->informasi_lainnya)
+                    <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
+                        <h2 class="t-headline-sm text-primary">
+                            {{ app()->getLocale() === 'id' ? 'Informasi Lainnya' : 'Additional Information' }}
+                        </h2>
+                        <p class="mt-3 t-body-md text-charcoal">{{ $destinasi->informasi_lainnya }}</p>
+                    </div>
+                @endif
+
+                {{-- Ulasan --}}
+                <div class="rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
+                    <div class="mb-5 flex items-center justify-between">
+                        <h2 class="t-headline-sm text-primary">
+                            {{ __('app.dest_reviews') }}
+                            @if($jumlahUlasan > 0)
+                                <span class="t-body-sm font-normal text-charcoal-muted">({{ $jumlahUlasan }})</span>
+                            @endif
+                        </h2>
+                        @if($jumlahUlasan > 0)
+                            <div class="flex items-center gap-1.5">
+                                <span class="flex gap-0.5" aria-label="{{ $rataRating }} dari 5">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <i class="fa-solid fa-star text-sm {{ $i <= round($rataRating) ? 'text-gold' : 'text-outline-variant' }}" aria-hidden="true"></i>
+                                    @endfor
+                                </span>
+                                <strong class="t-label-md text-charcoal">{{ number_format($rataRating, 1) }}</strong>
+                            </div>
+                        @endif
+                    </div>
+
+                    @forelse($ulasan as $u)
+                        <div class="border-b border-outline-variant/60 py-4 last:border-0">
+                            <div class="mb-1.5 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary t-label-sm">
+                                        {{ strtoupper(substr($u->pemesanan?->user?->nama ?? 'W', 0, 1)) }}
+                                    </span>
+                                    <strong class="t-body-sm text-charcoal">{{ $u->pemesanan?->user?->nama ?? 'Wisatawan' }}</strong>
                                 </div>
+                                <span class="flex gap-0.5" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} dari 5">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <i class="fa-solid fa-star text-xs {{ $i <= $u->rating ? 'text-gold' : 'text-outline-variant' }}" aria-hidden="true"></i>
+                                    @endfor
+                                </span>
                             </div>
+                            @if($u->komentar)
+                                <p class="t-body-sm text-charcoal-muted">{{ $u->komentar }}</p>
+                            @endif
+                            <small class="t-body-sm text-charcoal-muted">{{ $u->created_at->diffForHumans() }}</small>
                         </div>
-                    @endforeach
-                </div>
-            </div>
-            @endif
-
-            <div class="td-section td-reveal">
-                <h3 class="td-sec-title"><i class="fa-solid fa-lightbulb"></i> Travel Tips</h3>
-                <div class="destd-tips-grid">
-                    <div class="destd-tip">
-                        <h5>Best Time to Visit</h5>
-                        <p>{{ $dest['tips']['best_time'] }}</p>
-                    </div>
-                    <div class="destd-tip">
-                        <h5>What to Wear</h5>
-                        <p>{{ $dest['tips']['wear'] }}</p>
-                    </div>
-                    <div class="destd-tip">
-                        <h5>Opening Hours</h5>
-                        <p>{{ $dest['tips']['hours'] }}</p>
-                    </div>
-                    <div class="destd-tip">
-                        <h5>Weather</h5>
-                        <p>{{ $dest['tips']['weather'] }}</p>
-                    </div>
+                    @empty
+                        <p class="t-body-sm py-6 text-center text-charcoal-muted">{{ __('app.dest_no_reviews') }}</p>
+                    @endforelse
                 </div>
             </div>
 
-            @if(!empty($dest['tagline']))
-            <div class="td-section td-reveal">
-                <div class="td-closing">
-                    <p>{{ $dest['tagline'] }}</p>
-                    <span class="td-closing-brand">Operated by Avondora Travels</span>
-                </div>
-            </div>
-            @endif
-
-        </div>
-
-        <aside class="destd-sidebar">
-            <div class="destd-sidebar-box">
-                <h4>Plan Your Visit</h4>
-                <p>Combine {{ $dest['title'] }} with other incredible destinations across Sri Lanka. Every Avondora journey is 100% tailor-made.</p>
-                <a href="{{ url('/plan') }}" class="btn btn-gold" style="width:100%; text-align:center; font-size:13px;">Plan My Journey</a>
-                <a href="{{ url('/contact') }}" class="btn" style="width:100%; text-align:center; font-size:12px; margin-top:10px; background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.3);">Contact Us</a>
-                <div class="destd-sidebar-meta">
-                    <span>Region</span>
-                    <p>{{ $regionTitle }}</p>
-                    <span>Experience Type</span>
-                    <p>{{ $dest['type'] }}</p>
-                    @if(!empty($dest['is_maldives']))
-                        <span>Extension</span>
-                        <p>Sri Lanka + Maldives combined itineraries available</p>
-                    @endif
-                </div>
-            </div>
-        </aside>
-
-    </div>
-</section>
-
-@if(count($relatedDests))
-<section class="section-padding" style="background:var(--bg-warm); border-top:1px solid var(--border-color);">
-    <div class="container">
-        <h3 class="td-sec-title" style="font-size:24px; justify-content:center; margin-bottom:32px;">More Destinations to Explore</h3>
-        <div class="destd-related-grid">
-            @foreach($relatedDests as $rSlug => $rdest)
-                <a href="{{ url('/destinations/' . $rSlug) }}" class="destd-related-card">
-                    <div class="destd-related-img">
-                        <img src="{{ asset($rdest['image']) }}" alt="{{ $rdest['title'] }}" loading="lazy">
+            {{-- Kanan: sidebar booking --}}
+            <div class="lg:sticky lg:top-24">
+                <div class="rounded-card border border-outline-variant/60 bg-surface-lowest p-7 shadow-ambient">
+                    <div class="mb-5 border-b border-outline-variant/60 pb-5 text-center">
+                        <span class="mb-1 block t-body-sm text-charcoal-muted">{{ __('app.ticket_price') }}</span>
+                        <span class="font-sans text-[28px] font-extrabold text-primary">{{ $destinasi->harga_format }}</span>
+                        <span class="t-body-md text-charcoal-muted">{{ __('app.per_person') }}</span>
                     </div>
-                    <div class="destd-related-body">
-                        <h4>{{ $rdest['title'] }}</h4>
-                        <span>{{ $rdest['subtitle'] }}</span>
+
+                    @auth
+                        <a href="{{ route('pemesanan.create', ['destinasi_id' => $destinasi->id]) }}"
+                           class="mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 t-label-md text-on-primary transition hover:bg-primary-dark">
+                            <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+                            {{ __('app.dest_book_btn') }}
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                           class="mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 t-label-md text-on-primary transition hover:bg-primary-dark">
+                            <i class="fa-solid fa-user" aria-hidden="true"></i>
+                            {{ app()->getLocale() === 'id' ? 'Login untuk Pesan' : 'Login to Book' }}
+                        </a>
+                        <p class="mt-3 text-center t-body-sm text-charcoal-muted">
+                            {{ app()->getLocale() === 'id' ? 'Belum punya akun?' : "Don't have an account?" }}
+                            <a href="{{ route('register') }}" class="font-semibold text-primary hover:text-primary-dark">
+                                {{ app()->getLocale() === 'id' ? 'Daftar gratis' : 'Register free' }}
+                            </a>
+                        </p>
+                    @endauth
+
+                    <div class="mt-4 space-y-1.5 border-t border-outline-variant/60 pt-4 t-body-sm text-charcoal-muted">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock text-primary" aria-hidden="true"></i>
+                            {{ app()->getLocale() === 'id' ? 'Pembayaran dalam 24 jam' : 'Payment within 24 hours' }}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-primary" aria-hidden="true"></i>
+                            {{ app()->getLocale() === 'id' ? 'Pembayaran diverifikasi admin' : 'Admin-verified payment' }}
+                        </div>
                     </div>
-                </a>
-            @endforeach
+                </div>
+
+                {{-- Destinasi terkait --}}
+                @if($destinasiTerkait->count() > 0)
+                    <div class="mt-5 rounded-card border border-outline-variant/60 bg-surface-lowest p-5">
+                        <h3 class="mb-3.5 t-eyebrow text-primary">{{ __('app.dest_related') }}</h3>
+                        @foreach($destinasiTerkait as $terkait)
+                            @php $fotoTerkait = $terkait->foto->first(); @endphp
+                            <a href="{{ route('destinasi.show', $terkait->slug) }}"
+                               class="flex items-center gap-2.5 border-b border-outline-variant/60 py-2 transition last:border-0 hover:bg-surface-low">
+                                <img src="{{ $fotoTerkait ? $fotoTerkait->url : asset('images/home.webp') }}"
+                                     alt="{{ $terkait->nama_destinasi }}" loading="lazy" decoding="async"
+                                     class="h-10 w-12 shrink-0 rounded-md object-cover">
+                                <div>
+                                    <p class="t-body-sm font-semibold text-charcoal">{{ $terkait->nama_destinasi }}</p>
+                                    <p class="t-label-sm text-primary">{{ $terkait->harga_format }}</p>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
         </div>
     </div>
 </section>
-@endif
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.td-reveal').forEach(function (el, i) {
-        el.style.transitionDelay = (i * 0.04) + 's';
-    });
-    if ('IntersectionObserver' in window) {
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('td-visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.08 });
-        document.querySelectorAll('.td-reveal').forEach(function (el) { observer.observe(el); });
-    } else {
-        document.querySelectorAll('.td-reveal').forEach(function (el) { el.classList.add('td-visible'); });
-    }
-});
-</script>
 
 @endsection

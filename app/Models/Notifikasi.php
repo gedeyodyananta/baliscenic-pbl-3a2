@@ -3,33 +3,25 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notifikasi extends Model
 {
-    protected $table      = 'notifikasi';
-    protected $primaryKey = 'id_notifikasi';
+    protected $table = 'notifikasi';
 
     protected $fillable = [
-        'id_user',
-        'id_pemesanan',
-        'judul',
-        'pesan',
-        'sudah_dibaca',
+        'user_id', 'pemesanan_id', 'judul', 'pesan', 'sudah_dibaca',
     ];
 
-    protected $casts = [
-        'sudah_dibaca' => 'boolean',
-    ];
+    protected $casts = ['sudah_dibaca' => 'boolean'];
 
-    public function user(): BelongsTo
+    public function user()
     {
-        return $this->belongsTo(User::class, 'id_user', 'id_user');
+        return $this->belongsTo(User::class);
     }
 
-    public function pemesanan(): BelongsTo
+    public function pemesanan()
     {
-        return $this->belongsTo(Pemesanan::class, 'id_pemesanan', 'id_pemesanan');
+        return $this->belongsTo(Pemesanan::class, 'pemesanan_id');
     }
 
     public function scopeBelumDibaca($query)
@@ -37,15 +29,14 @@ class Notifikasi extends Model
         return $query->where('sudah_dibaca', false);
     }
 
-    /** Kirim notifikasi ke user */
-    public static function kirim(int $idUser, string $judul, string $pesan, ?int $idPemesanan = null): self
+    public static function kirim(int $userId, string $judul, string $pesan, ?int $pemesananId = null): self
     {
         return self::create([
-            'id_user'      => $idUser,
-            'id_pemesanan' => $idPemesanan,
-            'judul'        => $judul,
-            'pesan'        => $pesan,
-            'sudah_dibaca' => false,
+            'user_id'       => $userId,
+            'pemesanan_id'  => $pemesananId,
+            'judul'         => $judul,
+            'pesan'         => $pesan,
+            'sudah_dibaca'  => false,
         ]);
     }
 }

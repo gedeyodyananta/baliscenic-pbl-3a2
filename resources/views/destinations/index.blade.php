@@ -1,176 +1,178 @@
 @extends('layouts.app')
-@section('title', 'Destinations | Avondora Travels — Sri Lanka & Maldives')
 
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/tours.css') }}">
-<link rel="stylesheet" href="{{ asset('css/destinations.css') }}">
-@endsection
+@section('title', __('app.nav_destinations') . ', Bali Scenic')
+@section('meta_description', __('app.info_subtitle'))
 
 @section('content')
 
-<section class="dest-hero td-hero" style="background-image: url('{{ asset('images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg') }}');">
-    <div class="td-hero-overlay dest-hero-overlay"></div>
-    <div class="dest-hero-content td-hero-content">
-        <p class="dest-hero-brand">By Avondora Travels</p>
-        <h1 class="td-hero-title">Discover Our Destinations</h1>
-        <p style="font-size:16px; opacity:0.92; line-height:1.65;">From ancient kingdoms and misty tea highlands to leopard safaris, colonial forts, and Maldives island escapes — explore the Indian Ocean's most captivating destinations.</p>
+{{-- ── Header editorial (DESIGN.md: hero category) ── --}}
+<section class="bg-primary text-on-primary">
+    <div class="container-page py-14 md:py-20">
+        <span class="t-eyebrow text-white/70">{{ __('app.section_destinations') }}</span>
+        <h1 class="t-headline-lg text-on-primary mt-3 max-w-[640px]">{{ __('app.section_destinations_h') }}</h1>
     </div>
 </section>
 
-{{-- Region quick navigation --}}
-<nav class="dest-region-nav">
-    <div class="container dest-region-nav-inner">
-        @foreach($regions as $region)
-            @if($region['id'] !== 'maldives')
-                <a href="#{{ $region['id'] }}" class="dest-region-pill">
-                    <i class="fa-solid {{ $region['icon'] }}"></i> {{ $region['title'] }}
-                </a>
-            @endif
-        @endforeach
-        <a href="#maldives" class="dest-region-pill">
-            <i class="fa-solid fa-island-tropical"></i> Maldives
-        </a>
-    </div>
-</nav>
-
-<div class="container">
-    @foreach($regions as $region)
-        @if($region['id'] === 'maldives')
-            @continue
-        @endif
-
-        <section class="dest-region-section td-reveal" id="{{ $region['id'] }}">
-            <div class="dest-region-header">
-                <div class="dest-region-img">
-                    <img src="{{ asset($region['image']) }}" alt="{{ $region['title'] }}" loading="lazy">
+{{-- ── Filter bar (DESIGN.md: chips on light surface) ── --}}
+<section class="bg-surface-low border-b border-outline-variant/60">
+    <div class="container-page py-5">
+        <form action="{{ route('destinasi.index') }}" method="GET" class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-1 min-w-[220px] items-center gap-2 rounded-pill border border-outline-variant/70 bg-surface-lowest py-1.5 pl-4 pr-1.5 transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40">
+                    <i class="fa-solid fa-magnifying-glass text-sm text-primary" aria-hidden="true"></i>
+                    <input type="text" name="search" value="{{ request('search') }}"
+                           placeholder="{{ __('app.dest_search_placeholder') }}"
+                           aria-label="{{ __('app.dest_search_placeholder') }}"
+                           class="flex-1 border-0 bg-transparent text-sm text-on-surface outline-none placeholder:text-charcoal-muted">
+                    <button type="submit"
+                            class="shrink-0 rounded-pill bg-primary px-5 py-2 t-label-sm text-on-primary transition hover:bg-primary-dark">
+                        {{ __('app.dest_filter_btn') }}
+                    </button>
                 </div>
-                <div>
-                    <span class="dest-region-label"><i class="fa-solid {{ $region['icon'] }}" style="margin-right:6px;"></i> Explore Region</span>
-                    <h2 class="dest-region-title">{{ $region['title'] }}</h2>
-                    <p class="dest-region-subtitle">{{ $region['subtitle'] }}</p>
-                    <p class="dest-region-desc">{{ $region['description'] }}</p>
-                </div>
+                <input type="hidden" name="jenis" value="{{ request('jenis') }}">
+                @if(request()->hasAny(['search', 'jenis']))
+                    <a href="{{ route('destinasi.index') }}"
+                       class="inline-flex items-center gap-1.5 rounded-pill border border-outline-variant/70 px-3.5 py-2 t-label-sm text-charcoal transition hover:border-primary hover:text-primary">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ __('app.dest_reset') }}
+                    </a>
+                @endif
             </div>
 
-            <div class="dest-cards-grid">
-                @foreach($region['places'] as $placeSlug)
-                    @php $place = $places[$placeSlug] ?? null; @endphp
-                    @if($place)
-                        <a href="{{ url('/destinations/' . $placeSlug) }}" class="dest-card">
-                            <div class="dest-card-img">
-                                <img src="{{ asset($place['image']) }}" alt="{{ $place['title'] }}" loading="lazy">
-                                <span class="dest-card-badge">{{ $place['type'] }}</span>
-                            </div>
-                            <div class="dest-card-body">
-                                <span class="dest-card-type">{{ $region['title'] }}</span>
-                                <h3 class="dest-card-title">{{ $place['title'] }}</h3>
-                                <p class="dest-card-excerpt">{{ $place['excerpt'] }}</p>
-                                <span class="dest-card-link">Explore Destination <i class="fa-solid fa-arrow-right"></i></span>
-                            </div>
+            @if($jenisWisata->count() > 0)
+                @php
+                    $baseParams = array_filter(
+                        ['search' => request('search')],
+                        fn($v) => $v !== null && $v !== ''
+                    );
+                @endphp
+                <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('app.dest_filter_all') }}">
+                    <a href="?{{ http_build_query($baseParams) }}"
+                       class="chip @if(!request()->filled('jenis')) chip-active @endif"
+                       @if(!request()->filled('jenis')) aria-current="true" @endif>
+                        {{ __('app.dest_filter_all') }}
+                    </a>
+                    @foreach($jenisWisata as $jenis)
+                        @php
+                            $params = array_filter(
+                                ['search' => request('search'), 'jenis' => $jenis],
+                                fn($v) => $v !== null && $v !== ''
+                            );
+                        @endphp
+                        <a href="?{{ http_build_query($params) }}"
+                           class="chip @if(request('jenis') === $jenis) chip-active @endif"
+                           @if(request('jenis') === $jenis) aria-current="true" @endif>
+                            {{ $jenis }}
                         </a>
-                    @endif
+                    @endforeach
+                </div>
+            @endif
+        </form>
+    </div>
+</section>
+
+{{-- ── Daftar destinasi ── --}}
+<section class="bg-canvas">
+    <div class="container-page py-10 md:py-14">
+
+        @if($destinasi->isEmpty())
+            {{-- Empty state (R-27): jelaskan kenapa kosong + aksi reset --}}
+            <div class="py-20 text-center">
+                <i class="fa-solid fa-map-location-dot text-5xl text-outline-variant" aria-hidden="true"></i>
+                <p class="t-body-lg mt-4 text-charcoal-muted">{{ __('app.dest_not_found') }}</p>
+                <a href="{{ route('destinasi.index') }}"
+                   class="mt-4 inline-flex t-label-md text-primary hover:text-primary-dark">
+                    {{ __('app.dest_reset') }}
+                </a>
+            </div>
+        @else
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($destinasi as $dest)
+                    @php
+                        $foto         = $dest->foto->first();
+                        $rating       = $dest->rata_rating;
+                        $jumlahUlasan = $dest->ulasan_disetujui_count ?? 0;
+                    @endphp
+                    <article class="group flex flex-col overflow-hidden rounded-card border border-outline-variant/60 bg-surface-lowest transition duration-300 hover:-translate-y-1 hover:shadow-ambient">
+
+                        {{-- Media --}}
+                        <a href="{{ route('destinasi.show', $dest->slug) }}"
+                           class="relative block aspect-[16/10] overflow-hidden bg-surface-low">
+                            <img src="{{ $foto ? $foto->url : asset('images/home.webp') }}"
+                                 alt="{{ $dest->nama_destinasi }}" loading="lazy" decoding="async"
+                                 class="h-full w-full object-cover transition duration-700 group-hover:scale-105">
+                            @if($dest->jenis_wisata_alam)
+                                <span class="absolute left-3 top-3 rounded-pill bg-white/92 px-2.5 py-1 t-eyebrow text-primary">
+                                    {{ $dest->jenis_wisata_alam }}
+                                </span>
+                            @endif
+                        </a>
+
+                        {{-- Body --}}
+                        <div class="flex flex-1 flex-col p-5">
+                            <div class="flex items-center gap-1.5 t-body-sm text-charcoal-muted">
+                                <i class="fa-solid fa-location-dot text-primary" aria-hidden="true"></i>
+                                <span>{{ $dest->lokasi ?? 'Bali' }}, Indonesia</span>
+                            </div>
+                            <h2 class="mt-1.5">
+                                <a href="{{ route('destinasi.show', $dest->slug) }}"
+                                   class="t-headline-sm text-on-surface transition hover:text-primary">
+                                    {{ $dest->nama_destinasi }}
+                                </a>
+                            </h2>
+                            <p class="mt-2 t-body-sm text-charcoal-muted">{{ Str::limit($dest->deskripsi, 90) }}</p>
+
+                            {{-- Rating (bintang dekoratif, nilai numerik sumber aksesibel) --}}
+                            @if($jumlahUlasan > 0)
+                                <div class="mt-3 flex items-center gap-1.5">
+                                    <span class="flex gap-0.5" aria-hidden="true">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <i class="fa-solid fa-star text-xs {{ $i <= round($rating) ? 'text-gold' : 'text-outline-variant' }}"></i>
+                                        @endfor
+                                    </span>
+                                    <span class="t-body-sm text-charcoal-muted">
+                                        {{ number_format($rating, 1) }} ({{ $jumlahUlasan }} {{ __('app.dest_reviews') }})
+                                    </span>
+                                </div>
+                            @endif
+
+                            {{-- Footer: harga + aksi --}}
+                            <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/60 pt-4">
+                                <div>
+                                    <span class="block t-eyebrow text-charcoal-muted">{{ __('app.ticket_price') }}</span>
+                                    <span class="t-label-md text-primary">
+                                        {{ $dest->harga_format }}
+                                        <span class="font-normal text-charcoal-muted t-body-sm">{{ __('app.per_person') }}</span>
+                                    </span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <a href="{{ route('destinasi.show', $dest->slug) }}"
+                                       class="inline-flex items-center rounded-pill border border-outline-variant px-3.5 py-1.5 t-label-sm text-primary transition hover:border-primary hover:bg-primary hover:text-on-primary">
+                                        {{ __('app.dest_detail_btn') }}
+                                    </a>
+                                    @auth
+                                        <a href="{{ route('pemesanan.create', ['destinasi_id' => $dest->id]) }}"
+                                           class="inline-flex items-center rounded-pill bg-primary px-3.5 py-1.5 t-label-sm text-on-primary transition hover:bg-primary-dark">
+                                            {{ __('app.dest_book_btn') }}
+                                        </a>
+                                    @else
+                                        <a href="{{ route('login') }}"
+                                           class="inline-flex items-center rounded-pill bg-primary px-3.5 py-1.5 t-label-sm text-on-primary transition hover:bg-primary-dark">
+                                            {{ __('app.dest_book_btn') }}
+                                        </a>
+                                    @endauth
+                                </div>
+                            </div>
+                        </div>
+                    </article>
                 @endforeach
             </div>
-        </section>
-    @endforeach
 
-    {{-- Maldives spotlight --}}
-    @php $maldives = $places['maldives'] ?? null; @endphp
-    @if($maldives)
-    <section class="dest-maldives-spotlight td-reveal" id="maldives">
-        <div class="dest-maldives-content">
-            <span class="dest-region-label" style="color:var(--accent);">Paradise Extended</span>
-            <h2>{{ $maldives['title'] }}</h2>
-            <p>{{ $maldives['about'] }}</p>
-            <div class="dest-maldives-features">
-                <div class="dest-maldives-feat"><i class="fa-solid fa-hotel"></i> Luxury Resorts</div>
-                <div class="dest-maldives-feat"><i class="fa-solid fa-water"></i> Water Villas</div>
-                <div class="dest-maldives-feat"><i class="fa-solid fa-fish"></i> Snorkelling & Diving</div>
-                <div class="dest-maldives-feat"><i class="fa-solid fa-spa"></i> Spa Retreats</div>
+            {{-- Pagination (Tailwind default view, query string preserved) --}}
+            <div class="mt-10 flex justify-center">
+                {{ $destinasi->withQueryString()->links('pagination::tailwind') }}
             </div>
-            <a href="{{ url('/destinations/maldives') }}" class="btn btn-gold">Explore Maldives <i class="fa-solid fa-arrow-right" style="margin-left:8px;"></i></a>
-            <a href="{{ url('/plan') }}" class="btn" style="margin-left:12px; background:transparent; border:2px solid rgba(255,255,255,0.6); color:white; font-weight:600;">Plan Combined Journey</a>
-        </div>
-        <div class="dest-maldives-img">
-            <img src="{{ asset($maldives['image']) }}" alt="Maldives" loading="lazy">
-        </div>
-    </section>
-    @endif
-</div>
-
-{{-- Why visit --}}
-<section class="container" style="padding: 60px 0 20px;">
-    <div class="section-header td-reveal">
-        <span class="section-label">Outstanding Diversity</span>
-        <h2 class="section-title">Why Visit Sri Lanka?</h2>
-    </div>
-    <div class="dest-why-grid">
-        @foreach($whyVisit as $item)
-            <div class="dest-why-card td-reveal">
-                <i class="fa-solid {{ $item['icon'] }}"></i>
-                <h4>{{ $item['title'] }}</h4>
-                <p>{{ $item['text'] }}</p>
-            </div>
-        @endforeach
+        @endif
     </div>
 </section>
-
-{{-- Map --}}
-<section class="container td-reveal" style="padding: 50px 0 70px;">
-    <div class="section-header">
-        <span class="section-label">Visualise Your Journey</span>
-        <h2 class="section-title">Island Travel Map</h2>
-    </div>
-    <div class="td-map-wrap" style="height:420px;">
-        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4048039.0601369795!2d78.07727192257613!3d7.854045585098748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2593cf65a1e9d%3A0xe13da4b400e2d38c!2sSri%20Lanka!5e0!3m2!1sen!2slk!4v1714902123456!5m2!1sen!2slk" width="100%" height="100%" style="border:0;" allowfullscreen loading="lazy" title="Sri Lanka map"></iframe>
-    </div>
-</section>
-
-<section class="tours-cta-section" style="background-image: url('{{ asset('images/homepage/Images for Russia/C Beach/Anantara Tangalle - Dining by Design.jpg') }}');">
-    <div class="tours-cta-overlay"></div>
-    <div class="tours-cta-content container">
-        <h2>Ready to Explore Our Destinations?</h2>
-        <p>Let Avondora Travels craft a fully customised private itinerary across Sri Lanka and the Maldives.</p>
-        <div class="tours-cta-btns">
-            <a href="{{ url('/plan') }}" class="btn btn-gold">Plan Your Journey <i class="fa-solid fa-calendar-check" style="margin-left:8px;"></i></a>
-            <a href="{{ url('/contact') }}" class="btn" style="background:white; color:var(--primary); border:2px solid white; font-weight:700; padding:12px 28px; border-radius:6px;">Contact Us</a>
-        </div>
-    </div>
-</section>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var reveals = document.querySelectorAll('.td-reveal');
-    if ('IntersectionObserver' in window) {
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('td-visible');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
-        reveals.forEach(function (el) { observer.observe(el); });
-    } else {
-        reveals.forEach(function (el) { el.classList.add('td-visible'); });
-    }
-
-    // Highlight active region pill on scroll
-    var sections = document.querySelectorAll('.dest-region-section, .dest-maldives-spotlight');
-    var pills = document.querySelectorAll('.dest-region-pill');
-    if (sections.length && pills.length) {
-        window.addEventListener('scroll', function () {
-            var scrollY = window.scrollY + 160;
-            sections.forEach(function (sec) {
-                if (scrollY >= sec.offsetTop && scrollY < sec.offsetTop + sec.offsetHeight) {
-                    pills.forEach(function (p) { p.classList.remove('active'); });
-                    var link = document.querySelector('.dest-region-pill[href="#' + sec.id + '"]');
-                    if (link) link.classList.add('active');
-                }
-            });
-        }, { passive: true });
-    }
-});
-</script>
 
 @endsection

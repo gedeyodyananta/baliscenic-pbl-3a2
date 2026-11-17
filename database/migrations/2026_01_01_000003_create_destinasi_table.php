@@ -4,23 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/*
- * Tabel destinasi
- * Tidak ada tabel tiket/kuota — harga tiket disimpan di sini
- * Satu pemesanan = satu destinasi dengan jumlah_tiket bebas
- * total_pembayaran = harga_tiket × jumlah_tiket
- *
- * Tabel foto_destinasi
- * Foto destinasi dipisah ke tabel tersendiri (1 destinasi bisa banyak foto)
- * Jika destinasi dihapus → foto ikut terhapus (CASCADE)
- * Jika destinasi sudah punya pemesanan → tidak bisa dihapus (RESTRICT di pemesanan)
- */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('destinasi', function (Blueprint $table) {
-            $table->id('id_destinasi');
+            $table->id();                           // PK standar
             $table->string('nama_destinasi', 150);
             $table->text('deskripsi')->nullable();
             $table->string('lokasi', 255)->nullable();
@@ -34,9 +23,9 @@ return new class extends Migration
         });
 
         Schema::create('foto_destinasi', function (Blueprint $table) {
-            $table->id('id_foto');
-            $table->foreignId('id_destinasi')
-                  ->constrained('destinasi', 'id_destinasi')
+            $table->id();                           // PK standar
+            $table->foreignId('destinasi_id')
+                  ->constrained('destinasi')
                   ->cascadeOnDelete();
             $table->string('path_foto', 255);
             $table->unsignedInteger('urutan')->default(0);

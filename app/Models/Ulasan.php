@@ -3,24 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Ulasan extends Model
 {
-    protected $table      = 'ulasan';
-    protected $primaryKey = 'id_ulasan';
+    protected $table = 'ulasan';
 
     protected $fillable = [
-        'id_pemesanan',
-        'id_destinasi',
-        'rating',
-        'komentar',
-        'status_moderasi',
+        'pemesanan_id', 'destinasi_id', 'rating', 'komentar', 'status_moderasi',
     ];
 
-    protected $casts = [
-        'rating' => 'integer',
-    ];
+    protected $casts = ['rating' => 'integer'];
 
     const STATUS_MENUNGGU  = 'menunggu';
     const STATUS_DISETUJUI = 'disetujui';
@@ -30,13 +22,13 @@ class Ulasan extends Model
         return $query->where('status_moderasi', self::STATUS_DISETUJUI);
     }
 
-    public function pemesanan(): BelongsTo
+    public function pemesanan()
     {
-        return $this->belongsTo(Pemesanan::class, 'id_pemesanan', 'id_pemesanan');
+        return $this->belongsTo(Pemesanan::class, 'pemesanan_id');
     }
 
-    public function destinasi(): BelongsTo
+    public function destinasi()
     {
-        return $this->belongsTo(Destinasi::class, 'id_destinasi', 'id_destinasi');
+        return $this->belongsTo(Destinasi::class, 'destinasi_id');
     }
 }

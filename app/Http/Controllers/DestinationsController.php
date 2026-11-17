@@ -2,80 +2,81 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tour;
-use App\Models\DayTour;
-use App\Support\Destinations;
-use App\Support\Pages;
+use App\Models\Destinasi;
+use App\Models\Ulasan;
 use Illuminate\Http\Request;
 
 class DestinationsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $page = Pages::get('destinations');
-        $regions = $page['regions'] ?? config('destinations.regions', []);
-        $places = Destinations::places();
-        $whyVisit = $page['why_visit'] ?? config('destinations.why_visit', []);
+        $query = Destinasi::aktif()->withCount(['ulasanDisetujui']);
 
-        return view('destinations.index', compact('regions', 'places', 'whyVisit'));
+        if ($request->filled('search')) {
+            $q = $request->search;
+            $query->where(function ($sq) use ($q) {
+                $sq->where('nama_destinasi', 'like', "%$q%")
+                   ->orWhere('lokasi', 'like', "%$q%")
+                   ->orWhere('jenis_wisata_alam', 'like', "%$q%");
+            });
+        }
+
+        if ($request->filled('jenis')) {
+            $query->where('jenis_wisata_alam', $request->jenis);
+        }
+
+        $destinasi = $query->orderBy('urutan')->orderBy('id')->paginate(12)->withQueryString();
+
+        // Ambil semua jenis wisata alam unik untuk filter
+        $jenisWisata = Destinasi::aktif()
+            ->whereNotNull('jenis_wisata_alam')
+            ->distinct()
+            ->pluck('jenis_wisata_alam')
+            ->sort()
+            ->values();
+
+        return view('destinations.index', compact('destinasi', 'jenisWisata'));
     }
 
-    public function show($slug)
+    public function show(string $slug)
     {
-        $places = Destinations::places();
-        $dest = $places[$slug] ?? null;
+        $destinasi = Destinasi::aktif()
+            ->where('slug', $slug)
+            ->with(['foto'])
+            ->firstOrFail();
 
-        if (!$dest) {
-            abort(404);
-        }
+        $ulasan = $destinasi->ulasanDisetujui()
+            ->with('pemesanan.user')
+            ->latest()
+            ->get();
 
-        $keywords = $dest['tour_keywords'] ?? [];
-        $tours = Tour::published()
-            ->when(count($keywords), function ($q) use ($keywords) {
-                $q->where(function ($inner) use ($keywords) {
-                    foreach ($keywords as $kw) {
-                        $inner->orWhere('slug', 'like', "%{$kw}%")
-                              ->orWhere('title', 'like', "%{$kw}%")
-                              ->orWhere('overview', 'like', "%{$kw}%");
-                    }
-                });
-            })
+        $rataRating  = $ulasan->avg('rating') ?? 0;
+        $jumlahUlasan = $ulasan->count();
+
+        // Destinasi lain yang serupa (jenis wisata sama, beda slug)
+        $destinasiTerkait = Destinasi::aktif()
+            ->where('slug', '!=', $slug)
+            ->when($destinasi->jenis_wisata_alam, fn ($q) =>
+                $q->where('jenis_wisata_alam', $destinasi->jenis_wisata_alam)
+            )
             ->limit(3)
             ->get();
 
-        if ($tours->isEmpty()) {
-            $tours = Tour::published()->limit(3)->get();
-        }
-
-        $dayTourSlugs = $dest['day_tour_slugs'] ?? [];
-        $dayTours = DayTour::published()
-            ->when(count($dayTourSlugs), fn ($q) => $q->whereIn('slug', $dayTourSlugs))
-            ->limit(3)
-            ->get();
-
-        if ($dayTours->isEmpty()) {
-            $dayTours = DayTour::published()
-                ->where('destination', 'like', '%' . ($dest['title'] ?? '') . '%')
-                ->limit(3)
+        if ($destinasiTerkait->count() < 3) {
+            $ids = $destinasiTerkait->pluck('id')->push($destinasi->id);
+            $tambahan = Destinasi::aktif()
+                ->whereNotIn('id', $ids)
+                ->limit(3 - $destinasiTerkait->count())
                 ->get();
+            $destinasiTerkait = $destinasiTerkait->concat($tambahan);
         }
 
-        $relatedDests = collect($places)
-            ->filter(fn ($p, $s) => ($p['region'] ?? '') === ($dest['region'] ?? '') && $s !== $slug)
-            ->take(3)
-            ->all();
-
-        if (count($relatedDests) < 3) {
-            $extra = collect($places)
-                ->filter(fn ($p, $s) => $s !== $slug && !isset($relatedDests[$s]))
-                ->take(3 - count($relatedDests))
-                ->all();
-            $relatedDests = array_merge($relatedDests, $extra);
-        }
-
-        $regionTitle = collect(config('destinations.regions', []))
-            ->firstWhere('id', $dest['region'] ?? '')['title'] ?? 'Sri Lanka';
-
-        return view('destinations.show', compact('dest', 'slug', 'tours', 'dayTours', 'relatedDests', 'regionTitle'));
+        return view('destinations.show', compact(
+            'destinasi',
+            'ulasan',
+            'rataRating',
+            'jumlahUlasan',
+            'destinasiTerkait'
+        ));
     }
 }

@@ -3,13 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Destinasi extends Model
 {
-    protected $table      = 'destinasi';
-    protected $primaryKey = 'id_destinasi';
+    protected $table = 'destinasi';
 
     protected $fillable = [
         'nama_destinasi',
@@ -29,7 +27,7 @@ class Destinasi extends Model
         'urutan'      => 'integer',
     ];
 
-    // ── Slug otomatis dari nama ───────────────────────────────────────────────
+    // ── Helpers ───────────────────────────────────────────────────────────────
     public static function buatSlug(string $nama): string
     {
         $base = Str::slug($nama);
@@ -42,44 +40,40 @@ class Destinasi extends Model
         return $slug;
     }
 
-    // ── Harga format Rupiah ───────────────────────────────────────────────────
     public function getHargaFormatAttribute(): string
     {
         return 'Rp ' . number_format($this->harga_tiket, 0, ',', '.');
     }
 
-    // ── Rating rata-rata dari ulasan yang disetujui ───────────────────────────
     public function getRataRatingAttribute(): float
     {
         return round($this->ulasanDisetujui()->avg('rating') ?? 0, 1);
     }
 
-    // ── Scope ─────────────────────────────────────────────────────────────────
     public function scopeAktif($query)
     {
         return $query->where('is_aktif', true);
     }
 
     // ── Relations ─────────────────────────────────────────────────────────────
-    public function foto(): HasMany
+    public function foto()
     {
-        return $this->hasMany(FotoDestinasi::class, 'id_destinasi', 'id_destinasi')
-                    ->orderBy('urutan');
+        return $this->hasMany(FotoDestinasi::class, 'destinasi_id')->orderBy('urutan');
     }
 
-    public function pemesanan(): HasMany
+    public function pemesanan()
     {
-        return $this->hasMany(Pemesanan::class, 'id_destinasi', 'id_destinasi');
+        return $this->hasMany(Pemesanan::class, 'destinasi_id');
     }
 
-    public function ulasan(): HasMany
+    public function ulasan()
     {
-        return $this->hasMany(Ulasan::class, 'id_destinasi', 'id_destinasi');
+        return $this->hasMany(Ulasan::class, 'destinasi_id');
     }
 
-    public function ulasanDisetujui(): HasMany
+    public function ulasanDisetujui()
     {
-        return $this->hasMany(Ulasan::class, 'id_destinasi', 'id_destinasi')
+        return $this->hasMany(Ulasan::class, 'destinasi_id')
                     ->where('status_moderasi', 'disetujui');
     }
 }

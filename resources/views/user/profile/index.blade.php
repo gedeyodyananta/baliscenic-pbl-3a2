@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'My Profile | Avondora Travels')
+@section('title', __('app.nav_profile') . ' — Bali Scenic')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/user.css') }}">
 @endsection
@@ -11,37 +11,41 @@
         {{-- Sidebar --}}
         <aside class="usr-sidebar">
             <div class="usr-avatar">
-                @if($user->photo)
-                    <img src="{{ asset('storage/' . $user->photo) }}" alt="{{ $user->name }}">
+                @if($user->foto_profil)
+                    <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="{{ $user->nama }}">
                 @else
                     <div class="usr-avatar-placeholder">
-                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                        {{ strtoupper(substr($user->nama, 0, 1)) }}
                     </div>
                 @endif
             </div>
-            <div class="usr-sidebar-name">{{ $user->name }}</div>
+            <div class="usr-sidebar-name">{{ $user->nama }}</div>
             <div class="usr-sidebar-email">{{ $user->email }}</div>
 
             <nav class="usr-nav">
                 <a href="{{ route('profile.index') }}" class="usr-nav-link usr-nav-active">
-                    <i class="fa-solid fa-user"></i> Profile
+                    <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
                 </a>
-                <a href="{{ route('profile.bookings') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-calendar-check"></i> My Bookings
+                <a href="{{ route('profile.pemesanan') }}" class="usr-nav-link">
+                    <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
                 </a>
-                <a href="{{ route('wishlist.index') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-heart"></i> Wishlist
-                </a>
-                <a href="{{ route('reviews.create') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-star"></i> Write a Review
+                <a href="{{ route('notifikasi.index') }}" class="usr-nav-link">
+                    <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
+                    @if($jumlahBelumDibaca > 0)
+                        <span style="background:#ef4444;color:white;border-radius:999px;
+                                     font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
+                            {{ $jumlahBelumDibaca }}
+                        </span>
+                    @endif
                 </a>
                 <a href="{{ route('profile.password') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-lock"></i> Change Password
+                    <i class="fa-solid fa-lock"></i>
+                    {{ app()->getLocale() === 'id' ? 'Ganti Password' : 'Change Password' }}
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="usr-nav-link usr-nav-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                        <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
                     </button>
                 </form>
             </nav>
@@ -57,45 +61,51 @@
 
             <div class="usr-card">
                 <div class="usr-card-head">
-                    <h2>My Profile</h2>
+                    <h2>{{ __('app.nav_profile') }}</h2>
                     <a href="{{ route('profile.edit') }}" class="btn btn-gold btn-sm">
-                        <i class="fa-solid fa-pen"></i> Edit
+                        <i class="fa-solid fa-pen"></i> {{ __('app.edit') }}
                     </a>
                 </div>
 
                 <div class="usr-profile-grid">
                     <div class="usr-profile-item">
-                        <span class="usr-label">Full Name</span>
-                        <span class="usr-value">{{ $user->name }}</span>
+                        <span class="usr-label">
+                            {{ app()->getLocale() === 'id' ? 'Nama Lengkap' : 'Full Name' }}
+                        </span>
+                        <span class="usr-value">{{ $user->nama }}</span>
                     </div>
                     <div class="usr-profile-item">
                         <span class="usr-label">Email</span>
                         <span class="usr-value">{{ $user->email }}</span>
                     </div>
                     <div class="usr-profile-item">
-                        <span class="usr-label">Phone</span>
-                        <span class="usr-value">{{ $user->phone ?? '—' }}</span>
+                        <span class="usr-label">
+                            {{ app()->getLocale() === 'id' ? 'Bergabung sejak' : 'Member since' }}
+                        </span>
+                        <span class="usr-value">{{ $user->created_at->translatedFormat('M Y') }}</span>
                     </div>
                     <div class="usr-profile-item">
-                        <span class="usr-label">Member since</span>
-                        <span class="usr-value">{{ $user->created_at->format('M Y') }}</span>
+                        <span class="usr-label">
+                            {{ app()->getLocale() === 'id' ? 'Total Pemesanan' : 'Total Bookings' }}
+                        </span>
+                        <span class="usr-value">{{ $jumlahPemesanan }}</span>
                     </div>
                 </div>
             </div>
 
             {{-- Quick links --}}
             <div class="usr-quick-grid">
-                <a href="{{ route('profile.bookings') }}" class="usr-quick-card">
+                <a href="{{ route('profile.pemesanan') }}" class="usr-quick-card">
                     <i class="fa-solid fa-calendar-check"></i>
-                    <span>My Bookings</span>
+                    <span>{{ __('app.nav_my_bookings') }}</span>
                 </a>
-                <a href="{{ route('wishlist.index') }}" class="usr-quick-card">
-                    <i class="fa-solid fa-heart"></i>
-                    <span>Wishlist</span>
+                <a href="{{ route('notifikasi.index') }}" class="usr-quick-card">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>{{ __('app.nav_notifications') }}</span>
                 </a>
-                <a href="{{ route('reviews.create') }}" class="usr-quick-card">
+                <a href="{{ route('ulasan.create') }}" class="usr-quick-card">
                     <i class="fa-solid fa-star"></i>
-                    <span>Write Review</span>
+                    <span>{{ app()->getLocale() === 'id' ? 'Tulis Ulasan' : 'Write Review' }}</span>
                 </a>
             </div>
         </main>

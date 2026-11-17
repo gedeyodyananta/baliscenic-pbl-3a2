@@ -10,7 +10,7 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $primaryKey = 'id_user';
+    // id standar Laravel (tidak perlu override $primaryKey)
 
     protected $fillable = [
         'nama',
@@ -22,10 +22,7 @@ class User extends Authenticatable
         'foto_profil',
     ];
 
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
@@ -35,31 +32,21 @@ class User extends Authenticatable
         ];
     }
 
-    // ── Role helpers ──────────────────────────────────────────────────────────
-    public function isAdmin(): bool
-    {
-        return $this->role === 'admin';
-    }
+    public function isAdmin(): bool   { return $this->role === 'admin'; }
+    public function isCustomer(): bool { return $this->role === 'customer'; }
 
-    public function isCustomer(): bool
-    {
-        return $this->role === 'customer';
-    }
-
-    // ── Relations ─────────────────────────────────────────────────────────────
     public function pemesanan()
     {
-        return $this->hasMany(Pemesanan::class, 'id_user', 'id_user');
+        return $this->hasMany(Pemesanan::class);
     }
 
     public function notifikasi()
     {
-        return $this->hasMany(Notifikasi::class, 'id_user', 'id_user');
+        return $this->hasMany(Notifikasi::class);
     }
 
     public function notifikasiBelumDibaca()
     {
-        return $this->hasMany(Notifikasi::class, 'id_user', 'id_user')
-                    ->where('sudah_dibaca', false);
+        return $this->hasMany(Notifikasi::class)->where('sudah_dibaca', false);
     }
 }

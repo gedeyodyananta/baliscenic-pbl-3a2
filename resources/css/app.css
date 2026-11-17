@@ -1,11 +1,245 @@
-@import 'tailwindcss';
+/* ============================================================================
+   BALI SCENIC, Design system (DESIGN.md) via Tailwind v4 @theme
+   ----------------------------------------------------------------------------
+   Arsitektur: token DESIGN.md jadi sumber kebenaran tunggal di @theme,
+   dihasilkan utility Tailwind (bg-primary, rounded-card, gap-gutter, dst).
+   Preflight sengaja TIDAK diimpor selama transisi, agar halaman yang masih
+   memakai CSS tulisan tangan (luxury.css / per-halaman) tidak ter-reset.
+   Setelah semua halaman dimigrasi, preflight bisa diaktifkan kembali.
+   ========================================================================== */
+
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
+
+/* R-39: affordance dasar untuk kontrol native (preflight sengaja tidak diimpor) */
+a, button, summary, select, [role="button"], [role="tab"], [role="switch"] { cursor: pointer; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* ─────────────────────────────────────────────────────────────────────────
+   TOKEN, single source of truth (DESIGN.md frontmatter + prosa)
+   ───────────────────────────────────────────────────────────────────────── */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Fonts */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+    /* ── Identitas brand (prosa DESIGN.md "Colors") ── */
+    --color-primary:        #17452f;   /* Deep Forest Green, identitas */
+    --color-primary-dark:   #002e1b;   /* tonal terdalam, hover/pressed/hero-dark */
+    --color-gold:           #c59b27;   /* Ochre Gold, aksen (besar/dekoratif/di gelap) */
+    --color-gold-dark:      #735700;   /* gold AA-safe untuk teks kecil */
+    --color-plum:           #4a283d;   /* Deep Plum, identitas tersier */
+    --color-charcoal:       #303030;   /* Soft Charcoal, body */
+    --color-charcoal-muted: #5a625c;
+
+    /* ── Ramp M3: primary ── */
+    --color-on-primary:               #ffffff;
+    --color-primary-container:        #17452f;
+    --color-on-primary-container:     #83b296;
+    --color-primary-fixed:            #bceecf;
+    --color-primary-fixed-dim:        #a1d1b4;
+    --color-on-primary-fixed:         #002112;
+    --color-on-primary-fixed-variant: #224f38;
+    --color-inverse-primary:          #a1d1b4;
+
+    /* ── Ramp M3: secondary (gold) ── */
+    --color-secondary:                #775a00;
+    --color-on-secondary:             #ffffff;
+    --color-secondary-container:      #fece57;
+    --color-on-secondary-container:   #735700;
+    --color-secondary-fixed:           #ffdf98;
+    --color-secondary-fixed-dim:       #eec14b;
+    --color-on-secondary-fixed:        #251a00;
+    --color-on-secondary-fixed-variant: #5a4300;
+
+    /* ── Ramp M3: tertiary (plum) ── */
+    --color-tertiary:                  #3d1c31;
+    --color-on-tertiary:               #ffffff;
+    --color-tertiary-container:        #553247;
+    --color-on-tertiary-container:    #c99ab4;
+    --color-tertiary-fixed:            #ffd8ec;
+    --color-tertiary-fixed-dim:        #eab8d3;
+    --color-on-tertiary-fixed:         #2f1125;
+    --color-on-tertiary-fixed-variant: #603b51;
+
+    /* ── Error ── */
+    --color-error:             #ba1a1a;
+    --color-on-error:          #ffffff;
+    --color-error-container:   #ffdad6;
+    --color-on-error-container:#93000a;
+
+    /* ── Surfaces / netral ── */
+    --color-canvas:             #fbf9f8;
+    --color-surface:             #fbf9f8;
+    --color-surface-dim:         #dcd9d9;
+    --color-surface-bright:     #fbf9f8;
+    --color-surface-lowest:     #ffffff;
+    --color-surface-low:        #f6f3f2;
+    --color-surface-container:  #f0eded;
+    --color-surface-high:      #eae7e7;
+    --color-surface-highest:   #e4e2e1;
+    --color-on-surface:         #1b1c1c;
+    --color-on-surface-variant: #414943;
+    --color-surface-variant:   #e4e2e1;
+    --color-outline:           #717972;
+    --color-outline-variant:   #c1c9c1;
+    --color-inverse-surface:    #303030;
+    --color-inverse-on-surface: #f3f0f0;
+    --color-surface-tint:       #3a6747;
+    --color-input-border:      #e0e2dc;
+    --color-whatsapp:          #25d366;
+
+    /* ── Radius (DESIGN.md) ── */
+    --radius-sm:   0.25rem;
+    --radius-md:   0.75rem;
+    --radius-lg:   1rem;
+    --radius-xl:   1.5rem;
+    --radius-card: 16px;
+    --radius-icon: 10px;
+    --radius-pill: 9999px;
+
+    /* ── Spacing bernama (DESIGN.md) ── */
+    --spacing-gutter:        1.5rem;
+    --spacing-gutter-mobile: 1rem;
+    --spacing-margin:        3rem;
+    --spacing-margin-mobile: 1.25rem;
+    --spacing-xs:            0.375rem;
+    --spacing-sm:            0.75rem;
+    --spacing-md:            1.25rem;
+    --spacing-lg:            2rem;
+    --spacing-xl:            3.5rem;
+
+    /* ── Container ── */
+    --container-page: 1280px;
+
+    /* ── Shadow (DESIGN.md "Ambient Fog") ── */
+    --shadow-ambient: 0 16px 36px -8px rgba(23, 69, 47, 0.08);
+    --shadow-hover:   0 24px 48px -12px rgba(23, 69, 47, 0.14);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SKALA TIPOGRAFI, peran terbundel (DESIGN.md "Typography")
+   Dipakai sebagai class tunggal: <h1 class="t-display-hero">, <p class="t-body-md">.
+   Family mengikuti @theme; size/weight/lh/tracking persis DESIGN.md.
+   ───────────────────────────────────────────────────────────────────────── */
+@layer components {
+    .t-display-hero {
+        font-family: var(--font-serif);
+        font-weight: 700;
+        font-size: 56px;
+        line-height: 68px;
+        letter-spacing: -0.02em;
+    }
+    .t-headline-lg {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        font-size: 40px;
+        line-height: 48px;
+        letter-spacing: -0.015em;
+    }
+    .t-headline-md {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        font-size: 26px;
+        line-height: 34px;
+    }
+    .t-headline-sm {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 28px;
+    }
+    .t-subheading-italic {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 32px;
+        letter-spacing: 0.01em;
+    }
+    .t-eyebrow {
+        font-family: var(--font-sans);
+        font-weight: 700;
+        font-size: 11px;
+        line-height: 16px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+    }
+    .t-body-lg {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        font-size: 17px;
+        line-height: 28px;
+    }
+    .t-body-md {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 24px;
+    }
+    .t-body-sm {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        font-size: 13px;
+        line-height: 20px;
+    }
+    .t-label-md {
+        font-family: var(--font-sans);
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 20px;
+        letter-spacing: 0.02em;
+    }
+    .t-label-sm {
+        font-family: var(--font-sans);
+        font-weight: 600;
+        font-size: 12px;
+        line-height: 16px;
+        letter-spacing: 0.04em;
+    }
+
+    /* ── Page container (DESIGN.md: max 1280px, margin 1.25/2/3rem) ── */
+    .container-page {
+        max-width: var(--container-page);
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+    }
+    @media (min-width: 768px)  { .container-page { padding-inline: 2rem; } }
+    @media (min-width: 1024px) { .container-page { padding-inline: 3rem; } }
+
+    /* ── Filter chips (DESIGN.md "Chips & Filter Tabs", light surface) ── */
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.5rem 0.875rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(48, 48, 48, 0.12);
+        background: var(--color-surface-lowest);
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--color-charcoal);
+        text-decoration: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .chip:hover { background: var(--color-surface-low); border-color: var(--color-outline-variant); }
+    .chip-active,
+    .chip-active:hover {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border-color: var(--color-primary);
+    }
+
+    /* Varian mobile DESIGN.md (<768px) */
+    @media (max-width: 767px) {
+        .t-display-hero { font-size: 36px; line-height: 44px; letter-spacing: -0.01em; }
+        .t-headline-lg { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
+    }
 }

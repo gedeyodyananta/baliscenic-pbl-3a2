@@ -1,318 +1,249 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @php
-        $pageTitle = trim($__env->yieldContent('title')) ?: ($siteSettings['seo_title'] ?? 'Avondora Travels');
-        $pageDescription = trim($__env->yieldContent('meta_description')) ?: ($siteSettings['seo_description'] ?? 'Discover Sri Lanka with Avondora Travels.');
-        $ogImageRaw = trim($__env->yieldContent('og_image')) ?: 'images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg';
-        $ogImage = \App\Support\Media::absoluteUrl($ogImageRaw);
-        $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
-        $ogType = trim($__env->yieldContent('og_type')) ?: 'website';
-    @endphp
-    <meta name="description" content="{{ $pageDescription }}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="theme-color" content="#123C24">
-    <meta name="author" content="{{ $siteSettings['company_name'] ?? 'Avondora Travels' }}">
-    <link rel="canonical" href="{{ $canonical }}">
-    <title>{{ $pageTitle }}</title>
-
-    {{-- Open Graph --}}
-    <meta property="og:type" content="{{ $ogType }}">
-    <meta property="og:site_name" content="{{ $siteSettings['company_name'] ?? 'Avondora Travels' }}">
-    <meta property="og:title" content="{{ $pageTitle }}">
-    <meta property="og:description" content="{{ $pageDescription }}">
-    <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:image" content="{{ $ogImage }}">
-    <meta property="og:image:secure_url" content="{{ $ogImage }}">
-    <meta property="og:image:alt" content="{{ $pageTitle }}">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:locale" content="en_LK">
-
-    {{-- Twitter Card --}}
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $pageTitle }}">
-    <meta name="twitter:description" content="{{ $pageDescription }}">
-    <meta name="twitter:image" content="{{ $ogImage }}">
-    <meta name="twitter:image:alt" content="{{ $pageTitle }}">
-    <meta name="twitter:url" content="{{ $canonical }}">
-
+    <title>@yield('title', 'Bali Scenic')</title>
+    <meta name="description" content="@yield('meta_description', __('app.hero_subtitle'))">
+    <meta name="theme-color" content="#17452F">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ asset('images/logo.png') }}" type="image/png">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
-    @yield('head_preload')
-    <!-- Fonts & Icons -->
+
+    <!-- Fonts: Playfair Display + Plus Jakarta Sans (DESIGN.md) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
-    <link rel="preload" href="{{ asset('css/luxury.css') }}" as="style">
-    <link rel="preload" href="{{ asset('css/stitch-design.css') }}" as="style">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-    <!-- Base Style + Stitch Design Override -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    {{-- Design system (DESIGN.md) via Tailwind v4, sumber token tunggal --}}
+    @vite(['resources/css/app.css'])
+
+    {{-- CSS tulisan tangan (TRANSISI, dilepas bertahap saat halaman dimigrasi ke utility) --}}
     <link rel="stylesheet" href="{{ asset('css/luxury.css') }}">
     <link rel="stylesheet" href="{{ asset('css/stitch-design.css') }}">
     @yield('styles')
-
-    @php
-        $orgSchema = \App\Support\StructuredData::organization();
-        $webSchema = \App\Support\StructuredData::website();
-    @endphp
-    <script type="application/ld+json">
-    {!! \App\Support\StructuredData::encode($orgSchema, $webSchema) !!}
-    </script>
-    @yield('structured_data')
 </head>
 <body class="@yield('body_class')">
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-    @php
-        $currentUri  = request()->path();
-        $isHome      = $currentUri === '/';
-        $siteSettings = $siteSettings ?? \App\Support\Site::all();
-        $whatsappUrl = $whatsappUrl ?? \App\Support\Site::whatsappUrl();
-    @endphp
 
-    <!-- ═══════════════════════════════════════════════════════
-         HEADER — Premium Mega-Menu Navigation
-    ═══════════════════════════════════════════════════════ -->
-    <header id="siteHeader" class="{{ $isHome ? 'header-transparent' : '' }}">
-        <div class="container navbar">
+@php $uri = request()->path(); $locale = app()->getLocale(); @endphp
 
-            <!-- Logo -->
-            <a href="{{ url('/') }}" class="logo-container">
-                <img src="{{ asset('images/logo.png') }}" alt="Avondora Travels Logo" class="logo-img" width="52" height="52" decoding="async" fetchpriority="high">
-                <div class="logo-text">
-                    <span class="brand">Bali</span>
-                    <span class="tagline">Scenic</span>
-                </div>
-            </a>
+{{-- ═══ HEADER ═══ --}}
+<header id="siteHeader" class="{{ $uri === '/' ? 'header-transparent' : '' }}">
+    <div class="container navbar">
 
-            <!-- Mobile Toggle -->
-            <button type="button" class="nav-toggle" id="navToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navMenu">
-                <span></span><span></span><span></span>
+        {{-- Logo --}}
+        <a href="{{ route('home') }}" class="logo-container" style="text-decoration:none;">
+            <div class="logo-text">
+                <span class="brand">BALI</span>
+                <span class="tagline">SCENIC</span>
+            </div>
+        </a>
+
+        {{-- Mobile toggle --}}
+        <button type="button" id="navToggle" class="nav-toggle"
+                aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
+            <span></span><span></span><span></span>
+        </button>
+
+        {{-- Nav links --}}
+        <ul class="nav-menu" id="navMenu">
+            <li>
+                <a href="{{ route('home') }}"
+                   class="nav-link {{ $uri === '/' ? 'nav-active' : '' }}">
+                   {{ __('app.nav_home') }}
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('destinasi.index') }}"
+                   class="nav-link {{ str_starts_with($uri, 'destinasi') ? 'nav-active' : '' }}">
+                   {{ __('app.nav_destinations') }}
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('about') }}"
+                   class="nav-link {{ $uri === 'tentang' ? 'nav-active' : '' }}">
+                   {{ __('app.nav_about') }}
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('informasi.index') }}"
+                   class="nav-link {{ str_starts_with($uri, 'informasi') ? 'nav-active' : '' }}">
+                   {{ __('app.nav_information') }}
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('contact') }}"
+                   class="nav-link {{ $uri === 'kontak' ? 'nav-active' : '' }}">
+                   {{ __('app.nav_contact') }}
+                </a>
+            </li>
+            {{-- Tombol bahasa di mobile menu (hanya tampil di mobile) --}}
+            <li class="nav-mobile-lang">
+                @php $targetLocaleMobile = app()->getLocale() === 'id' ? 'en' : 'id'; @endphp
+                <button type="button"
+                        class="nav-lang-btn nav-lang-btn--mobile"
+                        data-locale="{{ $targetLocaleMobile }}"
+                        data-url="{{ route('lang.switch', $targetLocaleMobile) }}"
+                        title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Indonesia' }}">
+                    {{ app()->getLocale() === 'id' ? 'English' : 'Indonesia' }}
+                </button>
+            </li>
+        </ul>
+
+        {{-- Auth + Language toggle --}}
+        <div class="nav-signin-wrap" style="display:flex;align-items:center;gap:8px;">
+
+            {{-- Tombol ganti bahasa --}}
+            @php $targetLocale = app()->getLocale() === 'id' ? 'en' : 'id'; @endphp
+            <button type="button"
+                    id="langSwitchBtn"
+                    data-locale="{{ $targetLocale }}"
+                    data-url="{{ route('lang.switch', $targetLocale) }}"
+                    title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Indonesia' }}"
+                    class="nav-lang-btn">
+                @if(app()->getLocale() === 'id')
+                    <span>EN</span>
+                @else
+                    <span>ID</span>
+                @endif
             </button>
 
-            <!-- Nav Menu -->
-            <ul class="nav-menu" id="navMenu">
-
-                <!-- Home -->
-                <li>
-                    <a href="{{ url('/') }}" class="nav-link {{ $currentUri === '/' ? 'nav-active' : '' }}">Home</a>
-                </li>
-
-                <!-- Destinations Dropdown -->
-                <li class="nav-item-dropdown">
-                    <a href="{{ url('/destinations') }}" class="nav-link {{ str_starts_with($currentUri, 'destinations') ? 'nav-active' : '' }}">
-                        Destinations <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-2col">
-                        <li class="dropdown-item"><a href="{{ url('/destinations#waterfalls') }}"><i class="fa-solid fa-water" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Waterfalls</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#rice-terraces') }}"><i class="fa-solid fa-seedling" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Rice Terraces</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#sacred-lakes') }}"><i class="fa-solid fa-droplet" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Sacred Lakes</a></li>
-                        <li class="dropdown-item"><a href="{{ url('/destinations#mountains') }}"><i class="fa-solid fa-mountain" style="color:var(--accent);margin-right:6px;font-size:11px;"></i>Mountains &amp; Calderas</a></li>
-                    </ul>
-                </li>
-
-                <!-- About -->
-                <li>
-                    <a href="{{ url('/about') }}" class="nav-link {{ $currentUri === 'about' ? 'nav-active' : '' }}">About</a>
-                </li>
-
-                <!-- Informations -->
-                <li>
-                    <a href="{{ url('/blog') }}" class="nav-link {{ str_starts_with($currentUri, 'blog') ? 'nav-active' : '' }}">Informations</a>
-                </li>
-
-                <!-- Contact -->
-                <li>
-                    <a href="{{ url('/contact') }}" class="nav-link {{ $currentUri === 'contact' ? 'nav-active' : '' }}">Contact</a>
-                </li>
-
-                <!-- CTA Button / Auth -->
-                @auth
-                    @if(!auth()->user()->isAdmin())
-                    {{-- Logged-in user dropdown --}}
-                    <li class="nav-item-dropdown nav-user-dropdown">
-                        <button type="button" class="nav-user-btn">
-                            @if(auth()->user()->photo)
-                                <img src="{{ asset('storage/' . auth()->user()->photo) }}" class="nav-user-avatar" alt="{{ auth()->user()->name }}">
-                            @else
-                                <span class="nav-user-initials">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                            @endif
-                            <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
-                            <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                        </button>
-                        <ul class="dropdown-menu nav-user-menu">
-                            <li class="dropdown-item">
-                                <a href="{{ route('profile.index') }}"><i class="fa-solid fa-user"></i> My Profile</a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('profile.bookings') }}"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('wishlist.index') }}"><i class="fa-solid fa-heart"></i> Wishlist</a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('reviews.create') }}"><i class="fa-solid fa-star"></i> Write a Review</a>
-                            </li>
-                            <li class="dropdown-item dropdown-divider"></li>
-                            <li class="dropdown-item">
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="nav-logout-btn">
-                                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </li>
-                    @endif
-                @else
-                    <li class="nav-cta">
-                        <a href="{{ route('login') }}" class="nav-signin-btn">
-                            <i class="fa-solid fa-user"></i> Sign In
-                        </a>
-                    </li>
-                @endauth
-
-            </ul>
-
-            {{-- Sign In / User button outside nav-menu, stays at far right --}}
-            <div class="nav-signin-wrap">
-                @auth
-                    @if(!auth()->user()->isAdmin())
-                    <div class="nav-item-dropdown nav-user-dropdown" style="list-style:none;">
-                        <button type="button" class="nav-user-btn">
-                            @if(auth()->user()->photo)
-                                <img src="{{ asset('storage/' . auth()->user()->photo) }}" class="nav-user-avatar" alt="{{ auth()->user()->name }}">
-                            @else
-                                <span class="nav-user-initials">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                            @endif
-                            <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
-                            <i class="fa-solid fa-chevron-down nav-chevron"></i>
-                        </button>
-                        <ul class="dropdown-menu nav-user-menu">
-                            <li class="dropdown-item"><a href="{{ route('profile.index') }}"><i class="fa-solid fa-user"></i> My Profile</a></li>
-                            <li class="dropdown-item"><a href="{{ route('profile.bookings') }}"><i class="fa-solid fa-calendar-check"></i> My Bookings</a></li>
-                            <li class="dropdown-item"><a href="{{ route('wishlist.index') }}"><i class="fa-solid fa-heart"></i> Wishlist</a></li>
-                            <li class="dropdown-item"><a href="{{ route('reviews.create') }}"><i class="fa-solid fa-star"></i> Write a Review</a></li>
-                            <li class="dropdown-item dropdown-divider"></li>
-                            <li class="dropdown-item">
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-                    @endif
-                @else
-                    <a href="{{ route('login') }}" class="nav-signin-btn">
-                        <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;">person</span> Sign In
-                    </a>
-                @endauth
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content Area -->
-    <main id="main-content" class="@yield('main_class', 'main-default')" style="min-height: 70vh;">
-        @if(session('success'))
-            <div class="container" style="margin-top: 20px;">
-                <div class="alert alert-success">
-                    <i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i> {{ session('success') }}
-                </div>
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="container" style="margin-top: 20px;">
-                <div class="alert alert-error">
-                    <i class="fa-solid fa-circle-xmark" style="margin-right: 8px;"></i> {{ session('error') }}
-                </div>
-            </div>
-        @endif
-        @yield('content')
-    </main>
-
-    <!-- ═══════════════════════════════════════════════════════
-         FOOTER — Bali Scenic Light Design (Stitch)
-    ═══════════════════════════════════════════════════════ -->
-    <footer class="bs-footer">
-        <div class="container">
-            <div class="bs-footer-grid">
-
-                {{-- Brand Column --}}
-                <div class="bs-footer-brand">
-                    <h3>BALI SCENIC</h3>
-                    <p>Immersive nature and cultural journeys crafted through Bali's pristine landscapes, protected sanctuaries, and living traditions.</p>
-                    <div class="bs-footer-pledge">
-                        <h4>SUSTAINABLE TRAVEL PLEDGE</h4>
-                        <p>We tread lightly, preserve biodiversity, and empower local Balinese banjars with every expedition.</p>
-                    </div>
-                </div>
-
-                {{-- Navigation Column --}}
-                <div class="bs-footer-nav">
-                    <h4>EXPLORE &amp; MANAGE</h4>
-                    <ul>
-                        <li><a href="{{ url('/') }}">Home</a></li>
-                        <li><a href="{{ url('/destinations') }}">Destinations</a></li>
-                        <li><a href="{{ url('/about') }}">About</a></li>
-                        <li><a href="{{ url('/blog') }}">Informations</a></li>
-                        <li><a href="{{ url('/contact') }}">Contact</a></li>
-                        <li><a href="{{ url('/privacy-policy') }}">Privacy Policy</a></li>
-                        <li><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></li>
+            @auth
+                @if(auth()->user()->isCustomer())
+                <div class="nav-item-dropdown" style="position:relative;">
+                    <button type="button" class="nav-user-btn" id="userMenuBtn">
+                        @if(auth()->user()->foto_profil)
+                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}"
+                                 class="nav-user-avatar" alt="{{ auth()->user()->nama }}">
+                        @else
+                            <span class="nav-user-initials">
+                                {{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}
+                            </span>
+                        @endif
+                        <span class="nav-user-name">{{ explode(' ', auth()->user()->nama)[0] }}</span>
+                        <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                    </button>
+                    <ul class="dropdown-menu nav-user-menu" id="userDropdown">
+                        <li class="dropdown-item">
+                            <a href="{{ route('profile.index') }}">
+                                <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
+                            </a>
+                        </li>
+                        <li class="dropdown-item">
+                            <a href="{{ route('profile.pemesanan') }}">
+                                <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
+                            </a>
+                        </li>
+                        <li class="dropdown-item">
+                            <a href="{{ route('notifikasi.index') }}">
+                                <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
+                                @php $unread = auth()->user()->notifikasiBelumDibaca()->count(); @endphp
+                                @if($unread > 0)
+                                    <span style="background:#ef4444;color:white;border-radius:999px;
+                                                 font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
+                                        {{ $unread }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+                        <li style="height:1px;background:var(--bs-outline);margin:4px 6px;"></li>
+                        <li class="dropdown-item">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="nav-logout-btn">
+                                    <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
+                                </button>
+                            </form>
+                        </li>
                     </ul>
                 </div>
+                @endif
+            @else
+                <a href="{{ route('login') }}" class="nav-signin-btn">
+                    <i class="fa-solid fa-user" style="font-size:12px;"></i>
+                    {{ __('app.nav_signin') }}
+                </a>
+            @endauth
+        </div>
 
-                {{-- Newsletter Column --}}
-                <div class="bs-footer-newsletter">
-                    <h4>SANCTUARY JOURNAL</h4>
-                    <p>Receive quiet dispatches, seasonal trail availability, and ecological conservation updates.</p>
-                    <form class="bs-newsletter-form" action="{{ url('/newsletter-subscribe') }}" method="POST">
-                        @csrf
-                        <input type="email" name="email" placeholder="Your email address" required>
-                        <button type="submit">Subscribe</button>
-                    </form>
-                    <div class="bs-footer-socials">
-                        @if(!empty($siteSettings['social_instagram']))
-                        <a href="{{ $siteSettings['social_instagram'] }}" target="_blank" rel="noopener" aria-label="Instagram">
-                            <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg>
-                        </a>
-                        @endif
-                        @if(!empty($siteSettings['social_facebook']))
-                        <a href="{{ $siteSettings['social_facebook'] }}" target="_blank" rel="noopener" aria-label="Facebook">
-                            <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                        </a>
-                        @endif
-                        <a href="mailto:{{ $siteSettings['contact_email'] ?? 'info@baliscenic.com' }}" aria-label="Email">
-                            <svg viewBox="0 0 24 24"><path d="M12 12.713l-11.985-8.713h23.97l-11.985 8.713zm0 2.574l-12-8.725v13.438h24v-13.438l-12 8.725z"></path></svg>
-                        </a>
-                    </div>
-                </div>
+    </div>
+</header>
 
-            </div>
-
-            {{-- Footer Bottom --}}
-            <div class="bs-footer-bottom">
-                <p>&copy; {{ date('Y') }} BALI SCENIC. All rights reserved.</p>
-                <div class="bs-footer-bottom-links">
-                    <a href="{{ url('/privacy-policy') }}">Privacy Policy</a>
-                    <a href="{{ url('/terms-and-conditions') }}">Terms of Travel</a>
-                </div>
+{{-- ═══ MAIN ═══ --}}
+<main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;">
+    @if(session('success'))
+        <div class="container" style="margin-top:20px;">
+            <div class="alert alert-success">
+                <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>
+                {{ session('success') }}
             </div>
         </div>
-    </footer>
+    @endif
+    @if(session('error'))
+        <div class="container" style="margin-top:20px;">
+            <div class="alert alert-error">
+                <i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>
+                {{ session('error') }}
+            </div>
+        </div>
+    @endif
+    @yield('content')
+</main>
 
-    <!-- Floating WhatsApp -->
-    <a href="{{ $whatsappUrl }}" class="whatsapp-float" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
+{{-- ═══ FOOTER ═══ --}}
+<footer class="bs-footer">
+    <div class="container">
+        <div class="bs-footer-grid">
 
-    <!-- Navigation Scripts -->
-    <script src="{{ asset('js/site.js') }}" defer></script>
-    @yield('scripts')
+            <div class="bs-footer-brand">
+                <h3>BALI SCENIC</h3>
+                <p>{{ __('app.footer_tagline') }}</p>
+            </div>
+
+            <div class="bs-footer-nav">
+                <h4>{{ strtoupper(__('app.footer_nav')) }}</h4>
+                <ul>
+                    <li><a href="{{ route('home') }}">{{ __('app.nav_home') }}</a></li>
+                    <li><a href="{{ route('destinasi.index') }}">{{ __('app.nav_destinations') }}</a></li>
+                    <li><a href="{{ route('about') }}">{{ __('app.nav_about') }}</a></li>
+                    <li><a href="{{ route('informasi.index') }}">{{ __('app.nav_information') }}</a></li>
+                    <li><a href="{{ route('contact') }}">{{ __('app.nav_contact') }}</a></li>
+                    @guest
+                        <li><a href="{{ route('login') }}">{{ __('app.nav_signin') }}</a></li>
+                        <li><a href="{{ route('register') }}">{{ __('app.footer_register') }}</a></li>
+                    @endguest
+                    @auth
+                        @if(auth()->user()->isCustomer())
+                            <li><a href="{{ route('profile.pemesanan') }}">{{ __('app.nav_my_bookings') }}</a></li>
+                        @endif
+                    @endauth
+                </ul>
+            </div>
+
+            <div class="bs-footer-newsletter">
+                <h4>{{ strtoupper(__('app.footer_contact')) }}</h4>
+                <p>{{ __('app.footer_contact_text') }}</p>
+                <a href="{{ route('contact') }}"
+                   style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+                          padding:10px 20px;background:var(--bs-primary);color:white;
+                          border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;">
+                    <i class="fa-solid fa-envelope"></i> {{ __('app.footer_send_msg') }}
+                </a>
+            </div>
+        </div>
+
+        <div class="bs-footer-bottom">
+            <p>&copy; {{ date('Y') }} Bali Scenic. {{ __('app.footer_rights') }}</p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/6281234567890" class="whatsapp-float"
+   target="_blank" rel="noopener" aria-label="Chat WhatsApp">
+    <i class="fa-brands fa-whatsapp" style="font-size:24px;color:white;"></i>
+</a>
+
+<script src="{{ asset('js/site.js') }}" defer></script>
+@yield('scripts')
 </body>
 </html>

@@ -1,22 +1,8 @@
 @extends('layouts.app')
-
 @section('body_class', 'page-home')
 @section('main_class', 'main-home')
-
-@section('title', 'BALI SCENIC — Mindful Nature Travel & Sanctuary Exploration')
-@section('meta_description', 'Explore hidden lakes, misty forests, cascading waterfalls, and protected landscapes in Bali beyond the ordinary.')
-
-@section('og_image')
-images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg
-@endsection
-
-@section('head_preload')
-@php
-    $heroPoster = 'images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg';
-    $heroWebp = \App\Support\Media::bestSource($heroPoster);
-@endphp
-<link rel="preload" as="image" href="{{ asset($heroWebp) }}" fetchpriority="high">
-@endsection
+@section('title', 'Bali Scenic — ' . __('app.hero_subtitle'))
+@section('meta_description', __('app.hero_subtitle'))
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/homepage.css') }}">
@@ -24,183 +10,240 @@ images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg
 
 @section('content')
 
-{{-- ═══ HERO ═══ --}}
-<section class="bs-hero" id="home">
-    <div class="bs-hero-bg"
-         style="background-image: url('{{ asset($heroWebp) }}');">
-    </div>
-    <div class="bs-hero-overlay"></div>
+{{-- ═══════════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════════ --}}
+<section class="hp-hero" id="home">
+    <div class="hp-hero-bg"
+         style="background-image:url('{{ asset('images/home.webp') }}');
+                @if(!file_exists(public_path('images/home.webp')))
+                background: linear-gradient(135deg, #002e1b 0%, #17452f 40%, #1f5a3d 70%, #0a3d26 100%);
+                @endif"></div>
+    <div class="hp-hero-overlay"></div>
 
-    <div class="bs-hero-content">
+    <div class="hp-hero-content">
 
-        {{-- Badge --}}
-        <div class="bs-hero-badge">
-            <span class="bs-hero-badge-dot"></span>
-            <span>DISCOVER BALI'S NATURAL SANCTUARIES</span>
+        <div class="hp-hero-badge">
+            <span class="hp-hero-badge-star">✦</span>
+            <span>{{ __('app.hero_badge') }}</span>
+            <span class="hp-hero-badge-star">✦</span>
         </div>
 
-        {{-- Headline --}}
-        <h1 class="bs-hero-title">Find Your Quiet Place in Bali.</h1>
-        <p class="bs-hero-subtitle">
-            Explore hidden lakes, misty forests, cascading waterfalls, and protected landscapes beyond the ordinary.
-        </p>
+        <h1 class="hp-hero-title">{!! __('app.hero_title') !!}</h1>
+        <p class="hp-hero-subtitle">{{ __('app.hero_subtitle') }}</p>
 
-        {{-- Search bar --}}
-        <div class="bs-hero-search">
-            <form action="{{ url('/destinations') }}" method="GET">
-                <span class="bs-search-icon material-symbols-outlined">search</span>
-                <input type="text" name="q" placeholder="Search sanctuaries, waterfalls, or serene lakes...">
-                <button type="submit">
-                    <span>SEARCH</span>
-                    <span class="material-symbols-outlined">arrow_forward</span>
-                </button>
+        <div class="hp-search">
+            <form action="{{ route('destinasi.index') }}" method="GET">
+                <div class="hp-search-inner">
+                    <i class="fa-solid fa-magnifying-glass hp-search-icon"></i>
+                    <input type="text" name="search"
+                           placeholder="{{ __('app.hero_search_placeholder') }}">
+                    <button type="submit" class="hp-search-btn">
+                        {{ __('app.hero_search_btn') }}
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
             </form>
         </div>
 
-        {{-- CTA Buttons --}}
-        <div class="bs-hero-btns">
-            <a href="{{ url('/destinations') }}" class="bs-btn-primary-hero">EXPLORE DESTINATIONS</a>
-            <a href="{{ url('/about') }}" class="bs-btn-ghost-hero">OUR STORY</a>
+        <div class="hp-hero-btns">
+            <a href="{{ route('destinasi.index') }}" class="hp-btn-primary">
+                {{ __('app.hero_explore_btn') }}
+            </a>
+            @guest
+            <a href="{{ route('about') }}" class="hp-btn-ghost">
+                {{ app()->getLocale() === 'id' ? 'CERITA KAMI' : 'OUR STORY' }}
+            </a>
+            @endguest
+        </div>
+
+    </div>
+</section>
+
+{{-- ═══════════════════════════════════════════════════════
+     DESTINASI PILIHAN
+═══════════════════════════════════════════════════════ --}}
+<section class="hp-section" style="background:var(--bs-surface);">
+    <div class="hp-inner">
+
+        <div class="hp-section-header hp-reveal">
+            <div>
+                <span class="hp-eyebrow">{{ __('app.section_destinations') }}</span>
+                <h2 class="hp-section-title">{{ __('app.section_destinations_h') }}</h2>
+            </div>
+            <a href="{{ route('destinasi.index') }}" class="hp-view-all">
+                {{ __('app.view_all') }} <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i>
+            </a>
+        </div>
+
+        <div class="hp-dest-grid">
+            @forelse($destinasi as $i => $dest)
+            <a href="{{ route('destinasi.show', $dest->slug) }}"
+               class="hp-dest-card hp-reveal hp-reveal-d{{ min($i+1, 3) }}">
+                <div class="hp-dest-card-media">
+                    @php $foto = $dest->foto->first(); @endphp
+                    <img src="{{ $foto ? $foto->url : asset('images/home.webp') }}"
+                         alt="{{ $dest->nama_destinasi }}" loading="lazy" decoding="async">
+                    @if($dest->jenis_wisata_alam)
+                        <span class="hp-dest-card-badge">
+                            {{ strtoupper($dest->jenis_wisata_alam) }}
+                        </span>
+                    @endif
+                </div>
+                <div class="hp-dest-card-body">
+                    <div>
+                        <div class="hp-dest-card-loc">
+                            <i class="fa-solid fa-location-dot"></i>
+                            {{ $dest->lokasi ?? 'Bali' }}, Indonesia
+                        </div>
+                        <h3 class="hp-dest-card-name">{{ $dest->nama_destinasi }}</h3>
+                        <p class="hp-dest-card-desc">{{ Str::limit($dest->deskripsi, 90) }}</p>
+                    </div>
+                    <div class="hp-dest-card-footer">
+                        <div>
+                            <span class="hp-dest-price-label">{{ __('app.ticket_price') }}</span>
+                            <span class="hp-dest-price">
+                                {{ $dest->harga_format }}
+                                <span class="hp-dest-price-unit">{{ __('app.per_person') }}</span>
+                            </span>
+                        </div>
+                        <span class="hp-dest-arrow">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+            @empty
+            <p style="grid-column:1/-1;text-align:center;padding:60px 0;
+                      font-family:var(--font-sans);font-size:14px;color:var(--bs-on-surface-var);">
+                {{ __('app.no_destinations') }}
+            </p>
+            @endforelse
+        </div>
+
+    </div>
+</section>
+
+{{-- ═══════════════════════════════════════════════════════
+     STORY / ETHOS
+═══════════════════════════════════════════════════════ --}}
+<section class="hp-section hp-story">
+    <div class="hp-inner">
+        <div class="hp-story-grid">
+
+            <div class="hp-story-media hp-reveal">
+                @php $fotoStory = $destinasi->get(2)?->foto->first() ?? $destinasi->first()?->foto->first(); @endphp
+                <img src="{{ $fotoStory ? $fotoStory->url : asset('images/home.webp') }}"
+                     alt="Bali Scenic" loading="lazy">
+                <div class="hp-story-caption">
+                    <span class="hp-story-caption-title">
+                        {{ app()->getLocale()==='id' ? 'Danau Tamblingan · Ketenangan Terjaga' : 'Lake Tamblingan · Serenity Preserved' }}
+                    </span>
+                    <span class="hp-story-caption-loc">Buleleng</span>
+                </div>
+            </div>
+
+            <div class="hp-story-copy hp-reveal hp-reveal-d1">
+                <span class="hp-eyebrow">
+                    {{ app()->getLocale()==='id' ? 'PERJALANAN BERMAKNA' : 'MINDFUL JOURNEYS' }}
+                </span>
+                <h2 class="hp-story-title">
+                    {{ app()->getLocale()==='id'
+                        ? 'Pelan. Biarkan Alam Memimpin.'
+                        : 'Slow Down. Let Nature Lead.' }}
+                </h2>
+                <p class="hp-story-text">
+                    {{ app()->getLocale()==='id'
+                        ? 'Di tepi air, waktu berjalan berbeda. Di antara hutan tua dan kabut pagi, danau-danau suci Bali menyimpan ketenangan yang dalam. Kami melangkah ringan untuk menghormati alam dan mendukung para penjaga desa setempat.'
+                        : "At the water's edge, time moves differently. Between ancient forests and morning mist, Bali's sacred lakes hold a quiet, humble grace. We tread lightly to honor these waters and support village stewards." }}
+                </p>
+                <div class="hp-story-feats">
+                    <div class="hp-story-feat">
+                        <i class="fa-solid fa-leaf"></i>
+                        <span class="hp-story-feat-title">
+                            {{ app()->getLocale()==='id' ? 'Dukung Banjar Lokal' : 'Local Banjar Support' }}
+                        </span>
+                        <span class="hp-story-feat-desc">
+                            {{ app()->getLocale()==='id' ? 'Kontribusi langsung ke desa' : 'Direct village welfare contributions' }}
+                        </span>
+                    </div>
+                    <div class="hp-story-feat">
+                        <i class="fa-solid fa-recycle"></i>
+                        <span class="hp-story-feat-title">
+                            {{ app()->getLocale()==='id' ? 'Bebas Plastik' : 'Plastic-Free Policy' }}
+                        </span>
+                        <span class="hp-story-feat-desc">
+                            {{ app()->getLocale()==='id' ? 'Tanpa plastik sekali pakai' : 'Zero single-use plastic sanctuaries' }}
+                        </span>
+                    </div>
+                </div>
+                <a href="{{ route('about') }}" class="hp-btn-cta">
+                    {{ app()->getLocale()==='id' ? 'JELAJAHI ETIKA KAMI' : 'EXPLORE OUR ETHOS' }}
+                    <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+                </a>
+            </div>
+
         </div>
     </div>
 </section>
 
-{{-- ═══ CURATED DESTINATIONS ═══ --}}
-<section class="bs-destinations" id="destinations">
-    <div class="bs-destinations-inner">
-
-        <div class="bs-section-header">
-            <div class="bs-section-header-left">
-                <span class="bs-section-label">CURATED FOR YOUR JOURNEY</span>
-                <h2>Places Worth Longing For</h2>
+{{-- ═══════════════════════════════════════════════════════
+     ULASAN
+═══════════════════════════════════════════════════════ --}}
+@if($ulasanTerbaru->count() > 0)
+<section class="hp-section hp-reviews">
+    <div class="hp-inner">
+        <div class="hp-section-header hp-reveal">
+            <div>
+                <span class="hp-eyebrow">{{ __('app.section_reviews') }}</span>
+                <h2 class="hp-section-title">{{ __('app.section_reviews_h') }}</h2>
             </div>
-            <a href="{{ url('/destinations') }}" class="bs-view-all">
-                VIEW ALL DESTINATIONS
-                <span class="material-symbols-outlined" style="font-size:15px;">arrow_forward</span>
-            </a>
         </div>
-
-        <div class="bs-dest-grid">
-            @foreach($destinations->take(3) as $dest)
-            <article class="bs-dest-card">
-                <div class="bs-dest-card-media">
-                    @if($dest->image_path)
-                    <img src="{{ asset($dest->image_path) }}" alt="{{ $dest->name }}" loading="lazy" decoding="async">
-                    @else
-                    <img src="{{ asset('images/placeholder.jpg') }}" alt="{{ $dest->name }}" loading="lazy" decoding="async">
-                    @endif
-                    <span class="bs-dest-card-badge">{{ $dest->region ?? 'BALI' }}</span>
+        <div class="hp-reviews-grid">
+            @foreach($ulasanTerbaru as $i => $ulasan)
+            <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i+1, 3) }}">
+                <div class="hp-review-stars">
+                    @for($s=1;$s<=5;$s++)
+                        <i class="fa-solid fa-star"
+                           style="color:{{ $s<=$ulasan->rating ? '#c59b27' : '#e0e2dc' }};"></i>
+                    @endfor
                 </div>
-                <div class="bs-dest-card-body">
-                    <div>
-                        <div class="bs-dest-card-location">
-                            <span class="material-symbols-outlined">location_on</span>
-                            <span>{{ $dest->region ?? 'Bali' }}, Indonesia</span>
-                        </div>
-                        <h3 class="bs-dest-card-title">{{ $dest->name }}</h3>
-                        <p class="bs-dest-card-desc">{{ Str::limit($dest->description, 90) }}</p>
-                    </div>
-                    <div class="bs-dest-card-footer">
-                        <div>
-                            <span class="bs-dest-card-price-label">Starting from</span>
-                            <span class="bs-dest-card-price">IDR 25,000<span class="bs-dest-card-price-unit">/ person</span></span>
-                        </div>
-                        <a href="{{ url('/destinations/' . $dest->slug) }}" class="bs-dest-card-arrow" aria-label="Details {{ $dest->name }}">
-                            <span class="material-symbols-outlined">arrow_forward</span>
-                        </a>
-                    </div>
-                </div>
-            </article>
+                <p class="hp-review-text">"{{ Str::limit($ulasan->komentar, 120) }}"</p>
+                <p class="hp-review-author">{{ $ulasan->pemesanan?->user?->nama ?? 'Wisatawan' }}</p>
+                <p class="hp-review-dest">{{ $ulasan->destinasi?->nama_destinasi ?? '' }}</p>
+            </div>
             @endforeach
         </div>
     </div>
 </section>
+@endif
 
-{{-- ═══ STORY / ETHOS ═══ --}}
-<section class="bs-story" id="about">
-    <div class="bs-story-inner">
-
-        {{-- Image --}}
-        <div class="bs-story-media">
-            <img src="{{ asset($page['about']['image_main'] ?? 'images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg') }}"
-                 alt="Bali Scenic — Mindful Nature" loading="lazy" decoding="async">
-            <div class="bs-story-media-caption">
-                <span class="bs-story-media-caption-title">Danau Tamblingan · Serenity Preserved</span>
-                <span class="bs-story-media-caption-loc">Buleleng</span>
-            </div>
+{{-- ═══════════════════════════════════════════════════════
+     FAQ
+═══════════════════════════════════════════════════════ --}}
+<section class="hp-section hp-faq">
+    <div class="hp-faq-inner">
+        <div class="hp-faq-header hp-reveal">
+            <span class="hp-eyebrow">{{ __('app.faq_label') }}</span>
+            <h2 class="hp-section-title">{{ __('app.faq_title') }}</h2>
+            <p>{{ __('app.faq_subtitle') }}</p>
         </div>
-
-        {{-- Copy --}}
-        <div class="bs-story-copy">
-            <span class="bs-story-label">MINDFUL JOURNEYS</span>
-            <h2 class="bs-story-title">Slow Down. Let Nature Lead.</h2>
-            <p class="bs-story-text">
-                At the water's edge, time moves differently. Between ancient forests and morning mist,
-                Bali's sacred lakes hold a quiet, humble grace. We tread lightly to honor these waters
-                and support village stewards.
-            </p>
-            <div class="bs-story-features">
-                <div class="bs-story-feat">
-                    <span class="material-symbols-outlined">eco</span>
-                    <p class="bs-story-feat-title">Local Banjar Support</p>
-                    <p class="bs-story-feat-desc">Direct village welfare contributions</p>
-                </div>
-                <div class="bs-story-feat">
-                    <span class="material-symbols-outlined">delete_sweep</span>
-                    <p class="bs-story-feat-title">Plastic-Free Policy</p>
-                    <p class="bs-story-feat-desc">Zero single-use plastic sanctuaries</p>
-                </div>
-            </div>
-            <a href="{{ url('/about') }}" class="bs-btn-cta">
-                EXPLORE OUR ETHOS
-                <span class="material-symbols-outlined">arrow_forward</span>
-            </a>
-        </div>
-    </div>
-</section>
-
-{{-- ═══ FAQ ═══ --}}
-<section class="bs-faq" id="faq">
-    <div class="bs-faq-inner">
-        <div class="bs-faq-header">
-            <span class="bs-section-label">BEFORE YOU EMBARK</span>
-            <h2>Frequently Asked Questions</h2>
-            <p>Essential guidance for a smooth, respectful sanctuary journey.</p>
-        </div>
-        <div class="bs-faq-list">
-            <details class="bs-faq-item" open>
+        <div class="hp-faq-list">
+            @foreach([
+                ['q' => __('app.faq_1_q'), 'a' => __('app.faq_1_a')],
+                ['q' => __('app.faq_2_q'), 'a' => __('app.faq_2_a')],
+                ['q' => __('app.faq_3_q'), 'a' => __('app.faq_3_a')],
+            ] as $i => $faq)
+            <details class="hp-faq-item hp-reveal hp-reveal-d{{ $i+1 }}" {{ $i===0?'open':'' }}>
                 <summary>
-                    <h3>How do I reserve sanctuary visit passes?</h3>
-                    <div class="bs-faq-icon">
-                        <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                    <h3>{{ $faq['q'] }}</h3>
+                    <div class="hp-faq-icon">
+                        <i class="fa-solid fa-chevron-down"></i>
                     </div>
                 </summary>
-                <div class="bs-faq-answer">
-                    Select your destination and preferred date. Upon confirmation, your digital QR pass is issued instantly for contactless sanctuary admission.
-                </div>
+                <div class="hp-faq-answer">{{ $faq['a'] }}</div>
             </details>
-            <details class="bs-faq-item">
-                <summary>
-                    <h3>Are daily visitor limits enforced?</h3>
-                    <div class="bs-faq-icon">
-                        <span class="material-symbols-outlined">keyboard_arrow_down</span>
-                    </div>
-                </summary>
-                <div class="bs-faq-answer">
-                    Yes, strict carrying capacity limits safeguard fragile environments and preserve the tranquil, serene atmosphere of each sanctuary.
-                </div>
-            </details>
-            <details class="bs-faq-item">
-                <summary>
-                    <h3>What etiquette is expected at water sanctuaries?</h3>
-                    <div class="bs-faq-icon">
-                        <span class="material-symbols-outlined">keyboard_arrow_down</span>
-                    </div>
-                </summary>
-                <div class="bs-faq-answer">
-                    Wear modest attire near sacred water sources, carry reusable water containers, and maintain quiet respect for ceremonies and natural stillness.
-                </div>
-            </details>
+            @endforeach
         </div>
     </div>
 </section>
@@ -208,5 +251,18 @@ images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg
 @endsection
 
 @section('scripts')
-<script src="{{ asset('js/home.js') }}" defer></script>
+<script>
+(function() {
+    const io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('hp-visible');
+                io.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.hp-reveal').forEach(function(el) { io.observe(el); });
+})();
+</script>
 @endsection

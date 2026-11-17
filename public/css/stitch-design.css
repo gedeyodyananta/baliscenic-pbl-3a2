@@ -3,32 +3,120 @@
    Color palette, fonts, and components from Stitch UI
    ===================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap');
 
-/* ── Override root variables ── */
+/* ── Design tokens — single source of truth ── */
 :root {
-    --bs-primary:           #17452F;
-    --bs-primary-dark:      #0F3322;
-    --bs-primary-container: #17452F;
-    --bs-surface:           #FBF9F8;
-    --bs-surface-ivory:     #F8F7F2;
-    --bs-surface-muted:     #F3F2EC;
-    --bs-charcoal:          #222523;
-    --bs-charcoal-muted:    #5A625C;
-    --bs-outline:           #E3E1DA;
-    --bs-accent-gold:       #B79247;
-    --bs-sage:              #E3EAE4;
-    --bs-bg-page:           #FAF9F5;
+    /* Brand */
+    --bs-primary:              #17452F;
+    --bs-primary-dark:         #002e1b;
+    --bs-primary-container:    #1f5a3d;
+    --bs-secondary:            #C59B27;
+    --bs-tertiary:             #4A283D;
 
-    /* Override luxury.css vars so shared components adapt */
+    /* Surfaces */
+    --bs-surface:              #FBF9F8;
+    --bs-surface-low:          #F6F3F2;
+    --bs-surface-ivory:        #F8F7F2;
+    --bs-surface-container:    #F0EDED;
+    --bs-bg-page:              #FAF9F5;
+
+    /* Text */
+    --bs-on-surface:           #1B1C1C;
+    --bs-on-surface-var:       #414943;
+    --bs-charcoal:             #1B1C1C;
+    --bs-charcoal-muted:       #5A625C;
+
+    /* Borders */
+    --bs-outline:              #E3E1DA;
+    --bs-outline-strong:       #C1C9C1;
+
+    /* Status */
+    --bs-status-success:       #17452F;
+    --bs-status-warning:       #D97706;
+    --bs-status-error:         #DC2626;
+
+    /* Radius */
+    --bs-radius-pill:          9999px;
+    --bs-radius-card:          16px;
+    --bs-radius-icon:          10px;
+
+    /* Shadows */
+    --bs-shadow-ambient:       0 16px 36px -8px rgba(23, 69, 47, 0.08);
+    --bs-shadow-hover:         0 24px 48px -12px rgba(23, 69, 47, 0.14);
+
+    /* Typography */
+    --font-serif:              'Playfair Display', Georgia, serif;
+    --font-sans:               'Plus Jakarta Sans', system-ui, sans-serif;
+
+    /* ── Extended surfaces & status (DESIGN.md) ── */
+    --bs-on-primary:               #ffffff;
+    --bs-on-secondary:             #ffffff;
+    --bs-on-tertiary:              #ffffff;
+    --bs-error:                    #BA1A1A;
+    --bs-on-error:                 #ffffff;
+    --bs-outline-variant:          #C1C9C1;
+    --bs-surface-container-lowest: #ffffff;
+    --bs-surface-container-low:    #f6f3f2;
+    --bs-surface-container:        #f0eded;
+    --bs-surface-container-high:   #eae7e7;
+    --bs-surface-container-highest:#e4e2e1;
+    --bs-inverse-surface:          #303030;
+    --bs-inverse-on-surface:       #f3f0f0;
+
+    /* ── Typography scale (DESIGN.md) ── */
+    --type-display-hero:        700 56px/68px var(--font-serif);
+    --type-display-hero-track:  -0.02em;
+    --type-display-hero-mobile: 700 36px/44px var(--font-serif);
+    --type-headline-lg:         600 40px/48px var(--font-serif);
+    --type-headline-lg-track:   -0.015em;
+    --type-headline-lg-mobile:  600 28px/36px var(--font-serif);
+    --type-headline-md:         600 26px/34px var(--font-serif);
+    --type-headline-sm:         600 20px/28px var(--font-serif);
+    --type-subheading-italic:   italic 400 22px/32px var(--font-serif);
+    --type-eyebrow:             700 11px/16px var(--font-sans);
+    --type-eyebrow-track:       0.15em;
+    --type-body-lg:             400 17px/28px var(--font-sans);
+    --type-body-md:             400 15px/24px var(--font-sans);
+    --type-body-sm:             400 13px/20px var(--font-sans);
+    --type-label-md:            600 14px/20px var(--font-sans);
+    --type-label-sm:            600 12px/16px var(--font-sans);
+
+    /* ── Spacing scale (DESIGN.md) ── */
+    --space-gutter:             1.5rem;
+    --space-gutter-mobile:      1rem;
+    --space-margin:             3rem;
+    --space-margin-mobile:      1.25rem;
+    --space-xs:                 0.375rem;
+    --space-sm:                 0.75rem;
+    --space-md:                 1.25rem;
+    --space-lg:                 2rem;
+    --space-xl:                 3.5rem;
+
+    /* ── Rounded scale (DESIGN.md) ── */
+    --bs-radius-sm:             0.25rem;
+    --bs-radius:                0.5rem;
+    --bs-radius-md:             0.75rem;
+    --bs-radius-lg:             1rem;
+    --bs-radius-xl:             1.5rem;
+
+    /* ── Layout ── */
+    --bs-container-max:         1280px;
+
+    /* Legacy aliases for older components */
     --primary:        #17452F;
-    --accent:         #B79247;
+    --accent:         #C59B27;
     --bg-warm:        #FAF9F5;
     --border-color:   #E3E1DA;
-    --dark:           #222523;
+    --dark:           #1B1C1C;
     --gray-dark:      #5A625C;
-    --font-sans:      'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    --white:          #FFFFFF;
+    --secondary:      #C59B27;
+    --shadow:         0 1px 4px rgba(0,0,0,0.04);
+    --shadow-hover:   0 8px 28px rgba(23,69,47,0.1);
+    --transition:     all 0.3s cubic-bezier(0.4,0,0.2,1);
+    --font-serif:     'Playfair Display', Georgia, serif;
 }
 
 body {
@@ -129,7 +217,7 @@ body.page-home header.header-transparent .nav-signin-btn i,
     align-items: center;
     gap: 28px;
     list-style: none;
-    pointer-events: none; /* re-enabled per item below */
+    pointer-events: auto;
 }
 .navbar .nav-menu > li {
     pointer-events: auto;
@@ -223,6 +311,71 @@ body.page-home header.header-transparent .nav-signin-btn i,
     background: var(--bs-primary);
     color: white;
     transform: none;
+}
+
+/* Language toggle button */
+.nav-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(23, 69, 47, 0.3);
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--bs-charcoal-muted);
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.nav-lang-btn:hover {
+    border-color: var(--bs-primary);
+    color: var(--bs-primary);
+    background: rgba(23, 69, 47, 0.05);
+}
+.nav-lang-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+/* Mobile lang item — hidden on desktop, shown inside mobile menu */
+.nav-mobile-lang {
+    display: none;
+}
+
+@media (max-width: 992px) {
+    /* Sembunyikan tombol lang dari nav-signin-wrap di mobile */
+    .nav-signin-wrap #langSwitchBtn {
+        display: none;
+    }
+
+    /* Tampilkan item lang di dalam mobile menu */
+    .nav-mobile-lang {
+        display: flex;
+        justify-content: center;
+        padding-top: 8px;
+        border-top: 1px solid var(--bs-outline);
+        margin-top: 8px;
+        width: 100%;
+    }
+
+    .nav-lang-btn--mobile {
+        height: 36px;
+        padding: 0 24px;
+        font-size: 12px;
+        border-color: rgba(23, 69, 47, 0.3);
+        color: var(--bs-charcoal-muted);
+        width: auto;
+    }
+    .nav-lang-btn--mobile:hover {
+        border-color: var(--bs-primary);
+        color: var(--bs-primary);
+        background: rgba(23, 69, 47, 0.05);
+    }
 }
 
 /* Dropdown menus — adapt to light theme */

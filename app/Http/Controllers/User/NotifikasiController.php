@@ -4,7 +4,6 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
-use Illuminate\Http\Request;
 
 class NotifikasiController extends Controller
 {
@@ -22,17 +21,10 @@ class NotifikasiController extends Controller
         return view('user.notifikasi.index', compact('notifikasi'));
     }
 
-    public function markRead(Notifikasi $notifikasi)
-    {
-        abort_if($notifikasi->id_user !== auth()->id(), 403);
-        $notifikasi->update(['sudah_dibaca' => true]);
-
-        return response()->json(['ok' => true]);
-    }
-
     public function unreadCount()
     {
-        $count = auth()->user()->notifikasi()->where('sudah_dibaca', false)->count();
+        $count = auth()->user()->notifikasiBelumDibaca()->count();
+
         return response()->json(['count' => $count]);
     }
 }

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Edit Profile | Avondora Travels')
+@section('title', __('app.edit') . ' ' . __('app.nav_profile') . ' — Bali Scenic')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/user.css') }}">
 @endsection
@@ -13,9 +13,9 @@
         <main class="usr-main">
             <div class="usr-card">
                 <div class="usr-card-head">
-                    <h2>Edit Profile</h2>
+                    <h2>{{ __('app.edit') }} {{ __('app.nav_profile') }}</h2>
                     <a href="{{ route('profile.index') }}" class="usr-back-link">
-                        <i class="fa-solid fa-arrow-left"></i> Back
+                        <i class="fa-solid fa-arrow-left"></i> {{ __('app.back') }}
                     </a>
                 </div>
 
@@ -25,44 +25,48 @@
                     </div>
                 @endif
 
+                @if($errors->any())
+                    <div class="usr-alert usr-alert-error">
+                        <ul style="margin:0;padding-left:16px;">
+                            @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="usr-form">
                     @csrf
 
-                    {{-- Photo --}}
+                    {{-- Foto profil --}}
                     <div class="usr-form-group">
-                        <label>Profile Photo</label>
+                        <label>{{ app()->getLocale() === 'id' ? 'Foto Profil' : 'Profile Photo' }}</label>
                         <div class="usr-photo-wrap">
-                            @if($user->photo)
-                                <img src="{{ asset('storage/' . $user->photo) }}" class="usr-photo-preview" id="photoPreview" alt="Photo">
+                            @if($user->foto_profil)
+                                <img src="{{ asset('storage/' . $user->foto_profil) }}"
+                                     class="usr-photo-preview" id="photoPreview" alt="{{ $user->nama }}">
                             @else
                                 <div class="usr-avatar-placeholder large" id="photoPreview">
-                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                    {{ strtoupper(substr($user->nama, 0, 1)) }}
                                 </div>
                             @endif
                             <label class="usr-photo-btn">
-                                <i class="fa-solid fa-camera"></i> Change Photo
-                                <input type="file" name="photo" accept="image/*" class="sr-only" id="photoInput">
+                                <i class="fa-solid fa-camera"></i>
+                                {{ app()->getLocale() === 'id' ? 'Ganti Foto' : 'Change Photo' }}
+                                <input type="file" name="foto_profil" accept="image/*" class="sr-only" id="photoInput">
                             </label>
                         </div>
-                        @error('photo')<span class="usr-error">{{ $message }}</span>@enderror
+                        @error('foto_profil')<span class="usr-error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="usr-form-group">
-                        <label for="name">Full Name</label>
-                        <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required>
-                        @error('name')<span class="usr-error">{{ $message }}</span>@enderror
-                    </div>
-
-                    <div class="usr-form-group">
-                        <label for="phone">Phone Number</label>
-                        <input type="text" id="phone" name="phone" value="{{ old('phone', $user->phone) }}"
-                            placeholder="+1 234 567 8900">
-                        @error('phone')<span class="usr-error">{{ $message }}</span>@enderror
+                        <label for="nama">{{ __('app.register_name') }}</label>
+                        <input type="text" id="nama" name="nama"
+                               value="{{ old('nama', $user->nama) }}" required>
+                        @error('nama')<span class="usr-error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="usr-form-actions">
-                        <button type="submit" class="btn btn-gold">Save Changes</button>
-                        <a href="{{ route('profile.index') }}" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-gold">{{ __('app.save') }}</button>
+                        <a href="{{ route('profile.index') }}" class="btn btn-outline">{{ __('app.cancel') }}</a>
                     </div>
                 </form>
             </div>

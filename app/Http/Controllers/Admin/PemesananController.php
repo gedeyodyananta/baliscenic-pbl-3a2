@@ -7,7 +7,6 @@ use App\Models\Notifikasi;
 use App\Models\Pemesanan;
 use App\Models\Pembayaran;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class PemesananController extends Controller
 {
@@ -41,7 +40,6 @@ class PemesananController extends Controller
         return view('admin.pemesanan.show', compact('pemesanan'));
     }
 
-    // ── Update status pemesanan ───────────────────────────────────────────────
     public function updateStatus(Request $request, Pemesanan $pemesanan)
     {
         $request->validate([
@@ -49,42 +47,39 @@ class PemesananController extends Controller
             'alasan' => 'nullable|string|max:1000',
         ]);
 
-        $statusBaru = $request->status;
+        $statusBaru    = $request->status;
         $pemesanan->status = $statusBaru;
 
         if ($request->filled('alasan')) {
             $pemesanan->alasan = $request->alasan;
         }
 
-        // Tandai dana dikembalikan jika admin set dibatalkan dan centang refund
         if ($statusBaru === Pemesanan::STATUS_DIBATALKAN && $request->boolean('dana_dikembalikan')) {
-            $pemesanan->dana_dikembalikan    = true;
+            $pemesanan->dana_dikembalikan     = true;
             $pemesanan->tgl_dana_dikembalikan = now();
         }
 
         $pemesanan->save();
 
-        // Notifikasi ke customer
         $pesanMap = [
-            Pemesanan::STATUS_DIBAYAR    => "Pembayaran #{$pemesanan->kode_booking} telah diverifikasi. Sampai jumpa di lokasi!",
-            Pemesanan::STATUS_SELESAI    => "Pemesanan #{$pemesanan->kode_booking} telah selesai. Terima kasih telah berkunjung!",
-            Pemesanan::STATUS_DIBATALKAN => "Pemesanan #{$pemesanan->kode_booking} dibatalkan. " . ($pemesanan->alasan ?? ''),
+            Pemesanan::STATUS_DIBAYAR     => "Pembayaran #{$pemesanan->kode_booking} telah diverifikasi. Sampai jumpa di lokasi!",
+            Pemesanan::STATUS_SELESAI     => "Pemesanan #{$pemesanan->kode_booking} selesai. Terima kasih!",
+            Pemesanan::STATUS_DIBATALKAN  => "Pemesanan #{$pemesanan->kode_booking} dibatalkan. " . ($pemesanan->alasan ?? ''),
             Pemesanan::STATUS_KEDALUWARSA => "Pemesanan #{$pemesanan->kode_booking} kedaluwarsa.",
         ];
 
         if (isset($pesanMap[$statusBaru])) {
             Notifikasi::kirim(
-                $pemesanan->id_user,
+                $pemesanan->user_id,
                 'Update Pemesanan #' . $pemesanan->kode_booking,
                 $pesanMap[$statusBaru],
-                $pemesanan->id_pemesanan
+                $pemesanan->id
             );
         }
 
         return back()->with('success', 'Status pemesanan diperbarui.');
     }
 
-    // ── Verifikasi bukti pembayaran ───────────────────────────────────────────
     public function verifikasiBayar(Request $request, Pembayaran $pembayaran)
     {
         $request->validate([
@@ -103,10 +98,10 @@ class PemesananController extends Controller
             $pemesanan->update(['status' => Pemesanan::STATUS_DIBAYAR]);
 
             Notifikasi::kirim(
-                $pemesanan->id_user,
+                $pemesanan->user_id,
                 'Pembayaran Terverifikasi',
-                "Pembayaran #{$pemesanan->kode_booking} telah diverifikasi. Tunjukkan kode booking saat tiba di lokasi.",
-                $pemesanan->id_pemesanan
+                "Pembayaran #{$pemesanan->kode_booking} diverifikasi. Tunjukkan kode booking saat tiba di lokasi.",
+                $pemesanan->id
             );
         } else {
             $pembayaran->update([
@@ -117,28 +112,27 @@ class PemesananController extends Controller
             $pemesanan->update(['status' => Pemesanan::STATUS_MENUNGGU_PEMBAYARAN]);
 
             Notifikasi::kirim(
-                $pemesanan->id_user,
+                $pemesanan->user_id,
                 'Bukti Pembayaran Tidak Valid',
                 "Bukti pembayaran #{$pemesanan->kode_booking} tidak valid. " .
-                ($request->alasan_tidak_valid ?? '') . ' Silakan upload ulang sebelum batas waktu.',
-                $pemesanan->id_pemesanan
+                ($request->alasan_tidak_valid ?? '') . ' Silakan upload ulang.',
+                $pemesanan->id
             );
         }
 
         return back()->with('success', 'Verifikasi pembayaran disimpan.');
     }
 
-    // ── Ekspor CSV ────────────────────────────────────────────────────────────
     public function export()
     {
         $filename = 'pemesanan-' . now()->format('Y-m-d') . '.csv';
 
         return response()->streamDownload(function () {
             $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM UTF-8
+            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($handle, ['Kode', 'Nama', 'Email', 'Telepon', 'Destinasi', 'Tgl Kunjungan', 'Tiket', 'Total', 'Status', 'Dibuat']);
 
-            Pemesanan::with('destinasi')->orderBy('id_pemesanan')->chunk(100, function ($rows) use ($handle) {
+            Pemesanan::with('destinasi')->orderBy('id')->chunk(100, function ($rows) use ($handle) {
                 foreach ($rows as $p) {
                     fputcsv($handle, [
                         $p->kode_booking,

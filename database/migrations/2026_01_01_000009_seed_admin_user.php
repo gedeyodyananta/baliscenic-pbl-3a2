@@ -4,16 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
-/*
- * Seed akun Admin pertama
- * Login Admin menggunakan username + password (bukan email)
- */
 return new class extends Migration
 {
     public function up(): void
     {
         $now = now();
-
         DB::table('users')->updateOrInsert(
             ['username' => 'admin'],
             [
