@@ -15,19 +15,21 @@
 @section('content')
 @php
     use Illuminate\Support\Facades\Storage;
-    $s = fn(string $k, string $d = '') => \App\Models\SiteSetting::get($k, $d);
+    $s        = fn(string $k, string $d = '') => \App\Models\SiteSetting::get($k, $d);
+    $qrisPath = \App\Models\SiteSetting::get('payment_qris_image_path', '');
+    $qrisUrl  = $qrisPath ? Storage::url($qrisPath) : null;
 @endphp
 
-{{-- Flash --}}
+{{-- ── Flash ──────────────────────────────────────────────────────────── --}}
 @if(session('success'))
 <div class="pay-flash-success">
     <i class="fa-solid fa-circle-check"></i>
-    {{ session('success') }}
+    <span>{{ session('success') }}</span>
     <button type="button" onclick="this.parentElement.remove()" class="pay-flash-close">&times;</button>
 </div>
 @endif
 
-{{-- Page header --}}
+{{-- ── Page header ─────────────────────────────────────────────────────── --}}
 <div class="pay-page-header">
     <div>
         <p class="pay-eyebrow">
@@ -37,42 +39,39 @@
         <h2 class="pay-page-title">Payment Settings</h2>
         <p class="pay-page-desc">Configure manual settlement channels for approved visitor reservations.</p>
     </div>
-    <div style="display:flex;gap:8px;align-items:flex-start;">
-        <span class="pay-policy-badge">Steward Policy v{{ $s('payment_policy_version', '3.1') }}</span>
-    </div>
+    <span class="pay-policy-badge">Steward Policy v{{ $s('payment_policy_version', '3.1') }}</span>
 </div>
 
-<form action="{{ route('admin.settings.payment.update') }}" method="POST" id="paymentSettingsForm" enctype="multipart/form-data">
+<form action="{{ route('admin.settings.payment.update') }}" method="POST" enctype="multipart/form-data">
 @csrf
 
 {{-- ── Customer Display Notice ───────────────────────────────────────── --}}
-<div class="pay-card pay-notice-card">
-    <div class="pay-card-icon" style="background:#e0f2fe;">
-        <i class="fa-solid fa-circle-info" style="color:#0284c7;"></i>
+<div class="pay-notice-card">
+    <div class="pay-card-icon" style="background:#e0f2fe;flex-shrink:0;">
+        <i class="fa-solid fa-circle-info" style="color:#0284c7;font-size:16px;"></i>
     </div>
-    <div style="flex:1;">
+    <div style="flex:1;min-width:0;">
         <div class="pay-notice-label">Customer Settlement Display Notice</div>
-        <textarea name="payment_display_notice" class="adm-form-control pay-notice-textarea"
-            placeholder="These financial credentials and QR codes are displayed exclusively to customers...">{{ old('payment_display_notice', $s('payment_display_notice', 'These financial credentials and QR codes are displayed exclusively to customers whose booking has been vetted and granted steward approval. No public checkout takes place prior to conservation quota validation.')) }}</textarea>
+        <textarea name="payment_display_notice" class="adm-form-control pay-notice-textarea" rows="3">{{ old('payment_display_notice', $s('payment_display_notice', 'These financial credentials and QR codes are displayed exclusively to customers whose booking has been vetted and granted steward approval. No public checkout takes place prior to conservation quota validation.')) }}</textarea>
     </div>
 </div>
 
-{{-- ── Two gateways side by side ───────────────────────────────────────── --}}
+{{-- ── Two gateways ────────────────────────────────────────────────────── --}}
 <div class="pay-gateways-row">
 
-    {{-- ── Bank Transfer ─────────────────────────────────── --}}
+    {{-- Bank Transfer --}}
     <div class="pay-card">
         <div class="pay-gateway-head">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <div class="pay-gateway-icon" style="background:#dcfce7;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="pay-gateway-icon" style="background:#dcfce7;flex-shrink:0;">
                     <i class="fa-solid fa-building-columns" style="color:#15803d;font-size:18px;"></i>
                 </div>
-                <div>
+                <div style="min-width:0;">
                     <div class="pay-gateway-title">Bank Transfer <span class="pay-primary-badge">Primary</span></div>
                     <div class="pay-gateway-sub">Manual verification channel via Indonesian RTGS / BI-FAST</div>
                 </div>
             </div>
-            <label class="pay-toggle">
+            <label class="pay-toggle" style="flex-shrink:0;">
                 <input type="checkbox" name="payment_bank_transfer_enabled" value="1"
                     {{ $s('payment_bank_transfer_enabled', '1') == '1' ? 'checked' : '' }}>
                 <span class="pay-toggle-track"></span>
@@ -80,27 +79,27 @@
             </label>
         </div>
 
-        {{-- Vault card --}}
         <div class="pay-vault-card">
             <div class="pay-vault-label">
-                <i class="fa-solid fa-vault" style="margin-right:4px;"></i> Designated Vault
-                <i class="fa-solid fa-circle-check" style="color:#22c55e;margin-left:6px;font-size:11px;"></i>
+                <i class="fa-solid fa-vault" style="margin-right:4px;"></i>Designated Vault
+                <i class="fa-solid fa-circle-check" style="color:#22c55e;margin-left:6px;font-size:10px;"></i>
             </div>
             <div class="pay-vault-bank">{{ $s('payment_bank_name', 'Bank Mandiri (Persero)') }}</div>
             <div class="pay-vault-account">{{ $s('payment_account_number', '0000  0000  0148') }}</div>
             <div class="pay-vault-holder-label">Beneficiary Account</div>
             <div class="pay-vault-holder">{{ $s('payment_account_name', 'Bali Scenic Sanctuary Reserve') }}</div>
-            <a href="#" class="pay-vault-link"><i class="fa-solid fa-arrow-up-right-from-square" style="margin-right:4px;"></i>Bingo Branch</a>
+            <a href="#" class="pay-vault-link">
+                <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right:3px;"></i>Bingo Branch
+            </a>
         </div>
 
-        {{-- Fields --}}
         <div class="pay-fields">
             <div class="pay-field-group">
                 <label class="pay-label">Settlement Financial Institution</label>
-                <select name="payment_bank_name" class="adm-form-control pay-select">
+                <select name="payment_bank_name" class="adm-form-control">
                     @php
                         $banks = ['Bank Mandiri (Persero)','Bank BCA','Bank BRI','Bank BNI','Bank CIMB Niaga','Bank Danamon','Other'];
-                        $cur = $s('payment_bank_name', 'Bank Mandiri (Persero)');
+                        $cur   = $s('payment_bank_name', 'Bank Mandiri (Persero)');
                     @endphp
                     @foreach($banks as $bank)
                         <option value="{{ $bank }}" {{ $cur === $bank ? 'selected' : '' }}>{{ $bank }}</option>
@@ -141,21 +140,21 @@
         </div>
     </div>
 
-    {{-- ── QRIS ──────────────────────────────────────────── --}}
+    {{-- QRIS --}}
     <div class="pay-card">
         <div class="pay-gateway-head">
-            <div style="display:flex;align-items:center;gap:10px;">
-                <div class="pay-gateway-icon" style="background:#fef9c3;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="pay-gateway-icon" style="background:#fef9c3;flex-shrink:0;">
                     <i class="fa-solid fa-qrcode" style="color:#ca8a04;font-size:18px;"></i>
                 </div>
-                <div>
-                    <div class="pay-gateway-title">
-                        QRIS <span style="display:block;font-size:11px;font-weight:500;color:var(--adm-muted);">Dynamic &amp; Static</span>
+                <div style="min-width:0;">
+                    <div class="pay-gateway-title">QRIS
+                        <span style="font-size:11px;font-weight:500;color:var(--adm-muted);margin-left:4px;">Dynamic &amp; Static</span>
                     </div>
                     <div class="pay-gateway-sub">Instant settlement across all e-wallets and Indonesian m-Banking</div>
                 </div>
             </div>
-            <label class="pay-toggle">
+            <label class="pay-toggle" style="flex-shrink:0;">
                 <input type="checkbox" name="payment_qris_enabled" value="1"
                     {{ $s('payment_qris_enabled', '1') == '1' ? 'checked' : '' }}>
                 <span class="pay-toggle-track"></span>
@@ -163,48 +162,48 @@
             </label>
         </div>
 
-        {{-- QR preview area --}}
-        @php
-            $qrisPath = \App\Models\SiteSetting::get('payment_qris_image_path', '');
-            $qrisUrl  = $qrisPath ? Storage::url($qrisPath) : null;
-        @endphp
         <div class="pay-qr-area">
+            {{-- Preview box --}}
             <div class="pay-qr-box" id="qrisPreviewBox">
                 @if($qrisUrl)
-                    <img id="qrisPreviewImg" src="{{ $qrisUrl }}" alt="QRIS Code"
+                    <img src="{{ $qrisUrl }}" alt="QRIS"
                          style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;"
-                         onclick="openQrisModal(this.src)">
+                         onclick="openQrisModal('{{ $qrisUrl }}')">
                 @else
-                    <div class="pay-qr-placeholder" id="qrisPlaceholder">
-                        <i class="fa-solid fa-qrcode" style="font-size:64px;color:var(--adm-border);"></i>
-                        <div style="font-size:11px;color:var(--adm-muted);margin-top:8px;">BALI SCENIC ECOTOURISM</div>
+                    <div style="text-align:center;">
+                        <i class="fa-solid fa-qrcode" style="font-size:48px;color:#d1d5db;"></i>
+                        <div style="font-size:10px;color:var(--adm-muted);margin-top:6px;line-height:1.3;">BALI SCENIC<br>ECOTOURISM</div>
                     </div>
                 @endif
             </div>
-            <div class="pay-qr-meta">
-                <div class="pay-qr-meta-row">
-                    <span class="pay-qr-meta-label">Active QR Code Payload</span>
+
+            {{-- Meta + upload --}}
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
+                <div>
+                    <div class="pay-qr-meta-label">Active QR Code Payload</div>
                     @if($qrisUrl)
-                        <span class="pay-qr-meta-value pay-qr-payload">{{ basename($qrisPath) }}</span>
-                        <span class="pay-qr-meta-hint">• Gambar tersimpan di server</span>
+                        <div class="pay-qr-payload">{{ basename($qrisPath) }}</div>
+                        <div style="font-size:11px;color:var(--adm-muted);">• Tersimpan di server</div>
                     @else
-                        <span class="pay-qr-meta-value pay-qr-payload" style="color:var(--adm-muted);">Belum ada gambar diupload</span>
+                        <div style="font-size:12px;color:var(--adm-muted);">Belum ada gambar diupload</div>
                     @endif
                 </div>
-                <div class="pay-qr-upload-row">
-                    <label class="pay-upload-btn" for="qrisFileInput">
+
+                {{-- Custom upload button — file input hidden, label acts as trigger --}}
+                <div>
+                    <label for="qrisFileInput" class="pay-upload-btn">
                         <i class="fa-solid fa-upload"></i> Upload New QRIS Image
-                        <span style="font-size:10px;">(PNG/JPG, Maks 2MB)</span>
-                        <input type="file" id="qrisFileInput" name="payment_qris_image"
-                               accept="image/png,image/jpeg"
-                               onchange="previewQrisImage(this)">
+                        <span style="font-size:10px;opacity:.7;">(PNG/JPG, Maks 2MB)</span>
                     </label>
-                    <span id="qrisFileName" style="font-size:11px;color:var(--adm-muted);margin-top:4px;display:block;"></span>
+                    <input type="file" id="qrisFileInput" name="payment_qris_image"
+                           accept="image/png,image/jpeg"
+                           style="display:none;"
+                           onchange="previewQrisImage(this)">
+                    <div id="qrisFileName" style="font-size:11px;color:#15803d;margin-top:4px;"></div>
                 </div>
             </div>
         </div>
 
-        {{-- Fields --}}
         <div class="pay-fields">
             <div class="pay-fields-row">
                 <div class="pay-field-group">
@@ -230,23 +229,22 @@
 
             <div class="pay-reconcile-row">
                 <span class="pay-field-hint">• Two payment processing surcharge</span>
-                @php $qrisUrlForTest = \App\Models\SiteSetting::get('payment_qris_image_path','') ? Storage::url(\App\Models\SiteSetting::get('payment_qris_image_path')) : null; @endphp
-                @if($qrisUrlForTest)
-                    <a href="#" class="pay-link" onclick="openQrisModal('{{ $qrisUrlForTest }}'); return false;">Test QR Payload →</a>
+                @if($qrisUrl)
+                    <a href="#" class="pay-link" onclick="openQrisModal('{{ $qrisUrl }}'); return false;">Test QR Payload →</a>
                 @else
-                    <span class="pay-link" style="opacity:.4;cursor:not-allowed;" title="Upload gambar QRIS terlebih dahulu">Test QR Payload →</span>
+                    <span style="font-size:12px;color:#9ca3af;cursor:not-allowed;" title="Upload gambar QRIS terlebih dahulu">Test QR Payload →</span>
                 @endif
             </div>
         </div>
     </div>
 
-</div>{{-- /gateways row --}}
+</div>{{-- /gateways --}}
 
 {{-- ── Security & Operational Settlement Rules ──────────────────────── --}}
 <div class="pay-card pay-rules-card">
     <div class="pay-rules-head">
         <div style="display:flex;align-items:center;gap:10px;">
-            <div class="pay-gateway-icon" style="background:#f3e8ff;">
+            <div class="pay-gateway-icon" style="background:#f3e8ff;flex-shrink:0;">
                 <i class="fa-solid fa-shield-halved" style="color:#7c3aed;font-size:16px;"></i>
             </div>
             <div>
@@ -260,21 +258,19 @@
     </div>
 
     <div class="pay-rules-grid">
-        {{-- Expiry window --}}
         <div class="pay-rule-block">
             <div class="pay-rule-head">
                 <div>
                     <div class="pay-rule-title">
-                        <i class="fa-regular fa-clock" style="color:var(--adm-accent);margin-right:6px;"></i>
-                        Payment Expiration Window
+                        <i class="fa-regular fa-clock" style="color:var(--adm-accent);margin-right:6px;"></i>Payment Expiration Window
                     </div>
                     <p class="pay-rule-desc">Duration allocated to guest for submitting authentic proof of transfer before a system releases conservation reservation to pool.</p>
                 </div>
-                <i class="fa-solid fa-clock-rotate-left" style="color:var(--adm-muted);font-size:14px;"></i>
+                <i class="fa-solid fa-clock-rotate-left" style="color:var(--adm-muted);font-size:13px;flex-shrink:0;"></i>
             </div>
-            <select name="payment_expiry_hours" class="adm-form-control pay-select">
-                @foreach([6 => '6 Hours from steward approval (Standard)', 12 => '12 Hours', 24 => '24 Hours', 48 => '48 Hours'] as $h => $label)
-                    <option value="{{ $h }}" {{ (int)$s('payment_expiry_hours', '6') === $h ? 'selected' : '' }}>{{ $label }}</option>
+            <select name="payment_expiry_hours" class="adm-form-control">
+                @foreach([6=>'6 Hours from steward approval (Standard)',12=>'12 Hours',24=>'24 Hours',48=>'48 Hours'] as $h=>$lbl)
+                    <option value="{{ $h }}" {{ (int)$s('payment_expiry_hours','6')===$h ? 'selected' : '' }}>{{ $lbl }}</option>
                 @endforeach
             </select>
             <div class="pay-rule-note">
@@ -283,45 +279,41 @@
             </div>
         </div>
 
-        {{-- Steward alerts --}}
         <div class="pay-rule-block">
             <div class="pay-rule-head">
                 <div>
                     <div class="pay-rule-title">
-                        <i class="fa-solid fa-bell" style="color:var(--adm-accent);margin-right:6px;"></i>
-                        Steward Notification &amp; Auto-Alerts
+                        <i class="fa-solid fa-bell" style="color:var(--adm-accent);margin-right:6px;"></i>Steward Notification &amp; Auto-Alerts
                     </div>
                     <p class="pay-rule-desc">Trigger proactive internal dispatch alerts to duty stewards when an approved reservation slip remains unverified.</p>
                 </div>
-                <i class="fa-solid fa-clock-rotate-left" style="color:var(--adm-muted);font-size:14px;"></i>
+                <i class="fa-solid fa-clock-rotate-left" style="color:var(--adm-muted);font-size:13px;flex-shrink:0;"></i>
             </div>
-            <select name="payment_steward_alert_hours" class="adm-form-control pay-select">
-                @foreach([1 => '1 Hour', 2 => '2 Hours before expiry (Recommended)', 4 => '4 Hours', 6 => '6 Hours'] as $h => $label)
-                    <option value="{{ $h }}" {{ (int)$s('payment_steward_alert_hours', '2') === $h ? 'selected' : '' }}>{{ $label }}</option>
+            <select name="payment_steward_alert_hours" class="adm-form-control">
+                @foreach([1=>'1 Hour',2=>'2 Hours before expiry (Recommended)',4=>'4 Hours',6=>'6 Hours'] as $h=>$lbl)
+                    <option value="{{ $h }}" {{ (int)$s('payment_steward_alert_hours','2')===$h ? 'selected' : '' }}>{{ $lbl }}</option>
                 @endforeach
             </select>
-            <label class="pay-check-row" style="margin-top:10px;">
+            <label class="pay-check-row" style="margin-top:8px;">
                 <input type="checkbox" name="payment_whatsapp_ping" value="1"
-                    {{ $s('payment_whatsapp_ping', '1') == '1' ? 'checked' : '' }}>
+                    {{ $s('payment_whatsapp_ping','1')=='1' ? 'checked' : '' }}>
                 WhatsApp dispatch ping sent to duty station
             </label>
         </div>
     </div>
 </div>
 
-{{-- ── Audit trail --}}
+{{-- ── Audit trail ──────────────────────────────────────────────────── --}}
 <div class="pay-audit-row">
-    <i class="fa-solid fa-file-shield" style="color:var(--adm-muted);margin-right:6px;"></i>
+    <i class="fa-solid fa-file-shield" style="color:var(--adm-muted);"></i>
     <span class="pay-audit-label">Steward Audit Trail Logged</span>
     <span class="pay-audit-meta">Last modified by {{ auth()->user()->name }} on {{ now()->format('d M Y \a\t h:i A') }}</span>
 </div>
 
-{{-- ── Footer actions --}}
+{{-- ── Footer actions ───────────────────────────────────────────────── --}}
 <div class="pay-footer-actions">
-    <a href="{{ route('admin.settings.index') }}" class="adm-btn adm-btn-outline">
-        Discard Changes
-    </a>
-    <button type="submit" class="adm-btn adm-btn-primary pay-save-btn">
+    <a href="{{ route('admin.settings.index') }}" class="adm-btn adm-btn-outline">Discard Changes</a>
+    <button type="submit" class="adm-btn adm-btn-primary" style="min-width:140px;">
         <i class="fa-solid fa-floppy-disk"></i> Save Settings
     </button>
 </div>
@@ -329,61 +321,52 @@
 </form>
 
 {{-- ── QRIS Preview Modal ────────────────────────────────────────────── --}}
-<div id="qrisModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;">
-    <div style="background:white;border-radius:12px;padding:24px;max-width:400px;width:90%;text-align:center;position:relative;">
-        <button onclick="closeQrisModal()" style="position:absolute;top:10px;right:12px;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280;">&times;</button>
-        <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin:0 0 12px;">QR Code Preview</p>
-        <img id="qrisModalImg" src="" alt="QRIS"
-             style="max-width:100%;border:1px solid #e5e7eb;border-radius:8px;">
-        <p style="font-size:11px;color:#9ca3af;margin:10px 0 0;">Scan untuk memverifikasi gateway aktif</p>
-        <a id="qrisModalDownload" href="#" download class="adm-btn adm-btn-outline adm-btn-sm" style="margin-top:12px;display:inline-block;">
+<div id="qrisModal" class="pay-modal-backdrop" style="display:none;">
+    <div class="pay-modal-box">
+        <button onclick="closeQrisModal()" class="pay-modal-close">&times;</button>
+        <p class="pay-modal-title">QR Code Preview</p>
+        <img id="qrisModalImg" src="" alt="QRIS" class="pay-modal-img">
+        <p style="font-size:11px;color:#9ca3af;margin:8px 0 12px;">Scan untuk memverifikasi gateway aktif</p>
+        <a id="qrisModalDownload" href="#" download class="adm-btn adm-btn-outline adm-btn-sm">
             <i class="fa-solid fa-download"></i> Download
         </a>
     </div>
 </div>
 
+@endsection
+
 @section('scripts')
 <script>
-// Live preview saat memilih file
 function previewQrisImage(input) {
     const file = input.files[0];
     if (!file) return;
-
-    // Validasi ukuran (2MB)
     if (file.size > 2 * 1024 * 1024) {
         alert('Ukuran file terlalu besar. Maksimal 2MB.');
         input.value = '';
         return;
     }
-
     const reader = new FileReader();
     reader.onload = function(e) {
         const box = document.getElementById('qrisPreviewBox');
-        // Ganti placeholder dengan preview
-        box.innerHTML = '<img src="' + e.target.result + '" alt="QRIS Preview" ' +
-            'style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;" ' +
-            'onclick="openQrisModal(this.src)">';
-        // Tampilkan nama file
+        box.innerHTML = '<img src="' + e.target.result + '" alt="QRIS Preview"'
+            + ' style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;"'
+            + ' onclick="openQrisModal(this.src)">';
         const nameEl = document.getElementById('qrisFileName');
         if (nameEl) nameEl.textContent = '✓ ' + file.name;
     };
     reader.readAsDataURL(file);
 }
 
-// Buka modal preview
 function openQrisModal(src) {
     document.getElementById('qrisModalImg').src = src;
     document.getElementById('qrisModalDownload').href = src;
-    const modal = document.getElementById('qrisModal');
-    modal.style.display = 'flex';
+    document.getElementById('qrisModal').style.display = 'flex';
 }
 
-// Tutup modal
 function closeQrisModal() {
     document.getElementById('qrisModal').style.display = 'none';
 }
 
-// Tutup jika klik di luar modal
 document.getElementById('qrisModal').addEventListener('click', function(e) {
     if (e.target === this) closeQrisModal();
 });
