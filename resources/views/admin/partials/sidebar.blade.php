@@ -1,3 +1,7 @@
+@php
+    $payBadge    = \App\Models\Booking::where('payment_status','verifying')->count();
+    $reviewBadge = \App\Models\Review::where('status','pending')->count();
+@endphp
 <aside class="adm-sidebar">
     <div class="adm-brand">
         <h1>BALI SCENIC</h1>
@@ -6,29 +10,46 @@
 
     <nav class="adm-nav">
         <div class="adm-nav-section">Ikhtisar</div>
-        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+        <a href="{{ route('admin.dashboard') }}"
+           class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
             <i class="fa-solid fa-house"></i> Dashboard
         </a>
 
         <div class="adm-nav-section">Konten</div>
-        <a href="{{ route('admin.destinations.index') }}" class="{{ request()->routeIs('admin.destinations.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.destinations.index') }}"
+           class="{{ request()->routeIs('admin.destinations.*') ? 'active' : '' }}">
             <i class="fa-solid fa-location-dot"></i> Destinasi
         </a>
 
         <div class="adm-nav-section">Operasi</div>
-        <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-calendar-check"></i> Pemesanan
+        <a href="{{ route('admin.bookings.index') }}"
+           class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-calendar-check"></i> Bookings
         </a>
-        <a href="{{ route('admin.reviews.index') }}" class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-star"></i> Ulasan
+        <a href="{{ route('admin.bookings.index', ['tab' => 'verifying']) }}"
+           class="{{ request()->routeIs('admin.bookings.*') && request('tab') === 'verifying' ? 'active' : '' }}"
+           style="padding-left:36px;font-size:12px;">
+            <i class="fa-solid fa-shield-check"></i> Payment Verification
+            @if($payBadge > 0)
+                <span class="adm-nav-badge adm-nav-badge--warn">{{ $payBadge }} Pending</span>
+            @endif
+        </a>
+        <a href="{{ route('admin.reviews.index') }}"
+           class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-star"></i> Reviews
+            @if($reviewBadge > 0)
+                <span class="adm-nav-badge">{{ $reviewBadge }} Pending</span>
+            @endif
         </a>
 
         @if(auth()->user()->canManageUsers())
             <div class="adm-nav-section">Sistem</div>
-            <a href="{{ route('admin.settings.index') }}" class="{{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
+            <a href="{{ route('admin.settings.index') }}"
+               class="{{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
                 <i class="fa-solid fa-gear"></i> Pengaturan
             </a>
-            <a href="{{ route('admin.settings.payment') }}" class="{{ request()->routeIs('admin.settings.payment*') ? 'active' : '' }}">
+            <a href="{{ route('admin.settings.payment') }}"
+               class="{{ request()->routeIs('admin.settings.payment*') ? 'active' : '' }}">
                 <i class="fa-solid fa-credit-card"></i> Payment Settings
             </a>
         @endif
@@ -44,7 +65,8 @@
         </div>
         <form action="{{ route('admin.logout') }}" method="POST">
             @csrf
-            <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm" style="width:100%;color:white;border-color:rgba(255,255,255,0.2);">
+            <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm"
+                    style="width:100%;color:white;border-color:rgba(255,255,255,0.2);">
                 <i class="fa-solid fa-right-from-bracket"></i> Logout
             </button>
         </form>
