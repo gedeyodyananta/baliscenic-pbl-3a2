@@ -135,7 +135,6 @@
                 <label class="pay-check-row">
                     <input type="checkbox" checked disabled> Manual reconciliation enabled
                 </label>
-                <a href="#" class="pay-link">Verify API Connection →</a>
             </div>
         </div>
     </div>
@@ -179,7 +178,7 @@
 
             {{-- Meta + upload --}}
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;">
-                <div>
+                <div id="qrisPayloadLabel">
                     <div class="pay-qr-meta-label">Active QR Code Payload</div>
                     @if($qrisUrl)
                         <div class="pay-qr-payload">{{ basename($qrisPath) }}</div>
@@ -229,11 +228,7 @@
 
             <div class="pay-reconcile-row">
                 <span class="pay-field-hint">• Two payment processing surcharge</span>
-                @if($qrisUrl)
-                    <a href="#" class="pay-link" onclick="openQrisModal('{{ $qrisUrl }}'); return false;">Test QR Payload →</a>
-                @else
-                    <span style="font-size:12px;color:#9ca3af;cursor:not-allowed;" title="Upload gambar QRIS terlebih dahulu">Test QR Payload →</span>
-                @endif
+                <a href="#" class="pay-link" id="testQrBtn" onclick="testQrPayload(); return false;">Test QR Payload →</a>
             </div>
         </div>
     </div>
@@ -337,6 +332,12 @@
 
 @section('scripts')
 <script>
+// Saved URL from server (populated after save)
+var savedQrisUrl = @json($qrisUrl ?? '');
+
+// Tracks the data-URL of a newly selected file (before save)
+var pendingQrisPreview = null;
+
 function previewQrisImage(input) {
     const file = input.files[0];
     if (!file) return;
@@ -347,14 +348,36 @@ function previewQrisImage(input) {
     }
     const reader = new FileReader();
     reader.onload = function(e) {
+        pendingQrisPreview = e.target.result;
+
+        // Update preview box
         const box = document.getElementById('qrisPreviewBox');
         box.innerHTML = '<img src="' + e.target.result + '" alt="QRIS Preview"'
             + ' style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;"'
             + ' onclick="openQrisModal(this.src)">';
+
+        // Update file name label
         const nameEl = document.getElementById('qrisFileName');
         if (nameEl) nameEl.textContent = '✓ ' + file.name;
+
+        // Update payload label
+        const payloadEl = document.getElementById('qrisPayloadLabel');
+        if (payloadEl) {
+            payloadEl.innerHTML = '<div class="pay-qr-payload">' + file.name + '</div>'
+                + '<div style="font-size:11px;color:#ca8a04;">• Belum disimpan — klik Save Settings</div>';
+        }
     };
     reader.readAsDataURL(file);
+}
+
+function testQrPayload() {
+    // Priority: newly selected file > saved server image
+    const src = pendingQrisPreview || savedQrisUrl;
+    if (!src) {
+        alert('Belum ada gambar QRIS. Pilih file terlebih dahulu atau simpan setelah upload.');
+        return;
+    }
+    openQrisModal(src);
 }
 
 function openQrisModal(src) {
