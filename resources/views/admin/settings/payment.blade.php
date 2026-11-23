@@ -13,7 +13,10 @@
 @endsection
 
 @section('content')
-@php $s = fn(string $k, string $d = '') => \App\Models\SiteSetting::get($k, $d); @endphp
+@php
+    use Illuminate\Support\Facades\Storage;
+    $s = fn(string $k, string $d = '') => \App\Models\SiteSetting::get($k, $d);
+@endphp
 
 {{-- Flash --}}
 @if(session('success'))
@@ -39,7 +42,7 @@
     </div>
 </div>
 
-<form action="{{ route('admin.settings.payment.update') }}" method="POST" id="paymentSettingsForm">
+<form action="{{ route('admin.settings.payment.update') }}" method="POST" id="paymentSettingsForm" enctype="multipart/form-data">
 @csrf
 
 {{-- ── Customer Display Notice ───────────────────────────────────────── --}}
@@ -161,25 +164,42 @@
         </div>
 
         {{-- QR preview area --}}
+        @php
+            $qrisPath = \App\Models\SiteSetting::get('payment_qris_image_path', '');
+            $qrisUrl  = $qrisPath ? Storage::url($qrisPath) : null;
+        @endphp
         <div class="pay-qr-area">
-            <div class="pay-qr-box">
-                <div class="pay-qr-placeholder">
-                    <i class="fa-solid fa-qrcode" style="font-size:64px;color:var(--adm-border);"></i>
-                    <div style="font-size:11px;color:var(--adm-muted);margin-top:8px;">BALI SCENIC ECOTOURISM</div>
-                </div>
+            <div class="pay-qr-box" id="qrisPreviewBox">
+                @if($qrisUrl)
+                    <img id="qrisPreviewImg" src="{{ $qrisUrl }}" alt="QRIS Code"
+                         style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;"
+                         onclick="openQrisModal(this.src)">
+                @else
+                    <div class="pay-qr-placeholder" id="qrisPlaceholder">
+                        <i class="fa-solid fa-qrcode" style="font-size:64px;color:var(--adm-border);"></i>
+                        <div style="font-size:11px;color:var(--adm-muted);margin-top:8px;">BALI SCENIC ECOTOURISM</div>
+                    </div>
+                @endif
             </div>
             <div class="pay-qr-meta">
                 <div class="pay-qr-meta-row">
                     <span class="pay-qr-meta-label">Active QR Code Payload</span>
-                    <span class="pay-qr-meta-value pay-qr-payload">{{ $s('payment_qris_payload', 'qris_sanctuary_bali_scan_28k.png') }}</span>
-                    <span class="pay-qr-meta-hint">• Validated by vQris.donesia</span>
+                    @if($qrisUrl)
+                        <span class="pay-qr-meta-value pay-qr-payload">{{ basename($qrisPath) }}</span>
+                        <span class="pay-qr-meta-hint">• Gambar tersimpan di server</span>
+                    @else
+                        <span class="pay-qr-meta-value pay-qr-payload" style="color:var(--adm-muted);">Belum ada gambar diupload</span>
+                    @endif
                 </div>
                 <div class="pay-qr-upload-row">
-                    <label class="pay-upload-btn">
+                    <label class="pay-upload-btn" for="qrisFileInput">
                         <i class="fa-solid fa-upload"></i> Upload New QRIS Image
-                        <span style="font-size:10px;">(PNG/JPG, Max 2MB)</span>
-                        <input type="file" name="payment_qris_image" accept="image/png,image/jpeg" style="display:none;">
+                        <span style="font-size:10px;">(PNG/JPG, Maks 2MB)</span>
+                        <input type="file" id="qrisFileInput" name="payment_qris_image"
+                               accept="image/png,image/jpeg"
+                               onchange="previewQrisImage(this)">
                     </label>
+                    <span id="qrisFileName" style="font-size:11px;color:var(--adm-muted);margin-top:4px;display:block;"></span>
                 </div>
             </div>
         </div>
@@ -210,7 +230,12 @@
 
             <div class="pay-reconcile-row">
                 <span class="pay-field-hint">• Two payment processing surcharge</span>
-                <a href="#" class="pay-link">Test QR Payload →</a>
+                @php $qrisUrlForTest = \App\Models\SiteSetting::get('payment_qris_image_path','') ? Storage::url(\App\Models\SiteSetting::get('payment_qris_image_path')) : null; @endphp
+                @if($qrisUrlForTest)
+                    <a href="#" class="pay-link" onclick="openQrisModal('{{ $qrisUrlForTest }}'); return false;">Test QR Payload →</a>
+                @else
+                    <span class="pay-link" style="opacity:.4;cursor:not-allowed;" title="Upload gambar QRIS terlebih dahulu">Test QR Payload →</span>
+                @endif
             </div>
         </div>
     </div>
@@ -302,4 +327,65 @@
 </div>
 
 </form>
+
+{{-- ── QRIS Preview Modal ────────────────────────────────────────────── --}}
+<div id="qrisModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;">
+    <div style="background:white;border-radius:12px;padding:24px;max-width:400px;width:90%;text-align:center;position:relative;">
+        <button onclick="closeQrisModal()" style="position:absolute;top:10px;right:12px;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280;">&times;</button>
+        <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin:0 0 12px;">QR Code Preview</p>
+        <img id="qrisModalImg" src="" alt="QRIS"
+             style="max-width:100%;border:1px solid #e5e7eb;border-radius:8px;">
+        <p style="font-size:11px;color:#9ca3af;margin:10px 0 0;">Scan untuk memverifikasi gateway aktif</p>
+        <a id="qrisModalDownload" href="#" download class="adm-btn adm-btn-outline adm-btn-sm" style="margin-top:12px;display:inline-block;">
+            <i class="fa-solid fa-download"></i> Download
+        </a>
+    </div>
+</div>
+
+@section('scripts')
+<script>
+// Live preview saat memilih file
+function previewQrisImage(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    // Validasi ukuran (2MB)
+    if (file.size > 2 * 1024 * 1024) {
+        alert('Ukuran file terlalu besar. Maksimal 2MB.');
+        input.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const box = document.getElementById('qrisPreviewBox');
+        // Ganti placeholder dengan preview
+        box.innerHTML = '<img src="' + e.target.result + '" alt="QRIS Preview" ' +
+            'style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;" ' +
+            'onclick="openQrisModal(this.src)">';
+        // Tampilkan nama file
+        const nameEl = document.getElementById('qrisFileName');
+        if (nameEl) nameEl.textContent = '✓ ' + file.name;
+    };
+    reader.readAsDataURL(file);
+}
+
+// Buka modal preview
+function openQrisModal(src) {
+    document.getElementById('qrisModalImg').src = src;
+    document.getElementById('qrisModalDownload').href = src;
+    const modal = document.getElementById('qrisModal');
+    modal.style.display = 'flex';
+}
+
+// Tutup modal
+function closeQrisModal() {
+    document.getElementById('qrisModal').style.display = 'none';
+}
+
+// Tutup jika klik di luar modal
+document.getElementById('qrisModal').addEventListener('click', function(e) {
+    if (e.target === this) closeQrisModal();
+});
+</script>
 @endsection
