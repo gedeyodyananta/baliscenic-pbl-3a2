@@ -42,6 +42,12 @@
     </span>
     <span class="dash-pill dash-pill--blue">
         <span class="dash-dot-blue"></span>
+        Dikonfirmasi
+        <span class="dash-pill-count">{{ $statusCounts['confirmed'] ?? 0 }}</span>
+        <small style="font-size:10px;opacity:.7;">Aktif</small>
+    </span>
+    <span class="dash-pill dash-pill--blue">
+        <span class="dash-dot-blue"></span>
         Dibayar
         <span class="dash-pill-count">{{ $paymentStatusCounts['paid'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Lunas</small>
@@ -255,7 +261,7 @@
                         </button>
                     </form>
                     <a href="{{ route('admin.reviews.edit', $review) }}" class="dash-btn-secondary">
-                        <i class="fa-solid fa-flag"></i> Tandai
+                        <i class="fa-solid fa-pen"></i> Edit
                     </a>
                 </div>
             </div>
