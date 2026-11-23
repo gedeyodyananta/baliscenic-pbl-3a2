@@ -25,8 +25,11 @@
 
         @if(auth()->user()->canManageUsers())
             <div class="adm-nav-section">Sistem</div>
-            <a href="{{ route('admin.settings.index') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.settings.index') }}" class="{{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
                 <i class="fa-solid fa-gear"></i> Pengaturan
+            </a>
+            <a href="{{ route('admin.settings.payment') }}" class="{{ request()->routeIs('admin.settings.payment*') ? 'active' : '' }}">
+                <i class="fa-solid fa-credit-card"></i> Payment Settings
             </a>
         @endif
     </nav>

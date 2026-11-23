@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\FormOptionController;
 use App\Http\Controllers\Admin\PageContentController;
+use App\Http\Controllers\Admin\PaymentSettingController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -61,6 +62,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('users', UserController::class)->except(['show']);
             Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
             Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::get('settings/payment', [PaymentSettingController::class, 'index'])->name('settings.payment');
+            Route::post('settings/payment', [PaymentSettingController::class, 'update'])->name('settings.payment.update');
             Route::get('form-options', [FormOptionController::class, 'index'])->name('form-options.index');
             Route::post('form-options', [FormOptionController::class, 'update'])->name('form-options.update');
             Route::post('form-options/reset', [FormOptionController::class, 'reset'])->name('form-options.reset');
