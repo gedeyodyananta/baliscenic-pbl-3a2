@@ -1,13 +1,68 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ── Cinematic page intro curtain reveal ──────────────────────────────────
+    const curtain = document.getElementById('pageIntroCurtain');
+    if (curtain) {
+        // Check if user prefers reduced motion
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        
+        // Check if curtain was already shown in this session
+        const curtainShown = sessionStorage.getItem('baliScenicCurtainShown') === 'true';
+        
+        // Check if this is a locale switch (language change)
+        const urlParams = new URLSearchParams(window.location.search);
+        const isLocaleSwitched = urlParams.has('_locale_switched');
+        
+        console.log('Curtain check:', { prefersReducedMotion, curtainShown, isLocaleSwitched }); // Debug
+        
+        if (prefersReducedMotion || curtainShown || isLocaleSwitched) {
+            // Skip animation entirely
+            curtain.style.display = 'none';
+            console.log('Curtain skipped'); // Debug
+            
+            // Clean up URL if it has locale switch parameter
+            if (isLocaleSwitched) {
+                urlParams.delete('_locale_switched');
+                const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
+                window.history.replaceState({}, '', cleanUrl);
+            }
+        } else {
+            // Mark curtain as shown for this session (set before animation)
+            sessionStorage.setItem('baliScenicCurtainShown', 'true');
+            console.log('Curtain will play'); // Debug
+            
+            // Wait for page to be ready, then start animation after brief hold
+            requestAnimationFrame(function() {
+                setTimeout(function() {
+                    curtain.classList.add('is-animating');
+                    
+                    // Remove curtain from DOM after animation completes
+                    setTimeout(function() {
+                        curtain.classList.add('is-complete');
+                    }, 1100);
+                }, 600); // Hold title for 600ms so it can be read
+            });
+        }
+    }
+
     // ── Mobile nav toggle ─────────────────────────────────────────────────────
     const navToggle = document.getElementById('navToggle');
     const navMenu   = document.getElementById('navMenu');
+
+    function setNav(open) {
+        if (!navToggle || !navMenu) return;
+        navMenu.classList.toggle('active', open);
+        navToggle.classList.toggle('open', open);
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
     if (navToggle && navMenu) {
         navToggle.addEventListener('click', function () {
-            const open = navMenu.classList.toggle('active');
-            navToggle.classList.toggle('open');
-            navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            setNav(!navMenu.classList.contains('active'));
+        });
+
+        navMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () { setNav(false); });
         });
     }
 
@@ -23,22 +78,50 @@ document.addEventListener('DOMContentLoaded', function () {
         }, { passive: true });
     }
 
-    // ── User dropdown toggle (klik tombol nama user) ──────────────────────────
+    // ── User dropdown (click, keyboard, Escape) ───────────────────────────────
     const userBtn      = document.getElementById('userMenuBtn');
     const userDropdown = document.getElementById('userDropdown');
+
+    function setUserMenu(open) {
+        if (!userBtn || !userDropdown) return;
+        userDropdown.style.opacity    = open ? '1' : '';
+        userDropdown.style.visibility = open ? 'visible' : '';
+        userDropdown.style.transform  = open ? 'translateY(5px)' : '';
+        userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeUserMenu(returnFocus) {
+        if (!userBtn || !userDropdown) return;
+        if (userDropdown.style.visibility !== 'visible') return;
+        setUserMenu(false);
+        if (returnFocus) userBtn.focus();
+    }
+
     if (userBtn && userDropdown) {
         userBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            const isOpen = userDropdown.style.opacity === '1';
-            userDropdown.style.opacity    = isOpen ? '' : '1';
-            userDropdown.style.visibility = isOpen ? '' : 'visible';
-            userDropdown.style.transform  = isOpen ? '' : 'translateY(5px)';
+            setUserMenu(userDropdown.style.visibility !== 'visible');
+        });
+
+        userDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeUserMenu(true);
+                setNav(false);
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.nav-item-dropdown')) closeUserMenu(false);
         });
     }
 
-    // ── Tombol ganti bahasa (AJAX → reload) ──────────────────────────────────
+    // ── Language switch (AJAX without reload) ────────────────────────────────
     function switchLang(btn) {
         const url = btn.dataset.url;
+        const newLocale = btn.dataset.locale;
+        
         btn.style.opacity = '0.5';
         btn.style.cursor  = 'wait';
         btn.disabled      = true;
@@ -52,8 +135,18 @@ document.addEventListener('DOMContentLoaded', function () {
             },
         })
         .then(function (res) { return res.json(); })
-        .then(function (data) { if (data.ok) window.location.reload(); })
-        .catch(function () { window.location.reload(); });
+        .then(function (data) { 
+            if (data.ok) {
+                // Update URL with locale parameter to trigger View Transition
+                const currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set('_locale_switched', '1');
+                window.location.href = currentUrl.toString();
+            }
+        })
+        .catch(function () { 
+            // Fallback: reload on error
+            window.location.reload(); 
+        });
     }
 
     const langBtn = document.getElementById('langSwitchBtn');
@@ -61,27 +154,14 @@ document.addEventListener('DOMContentLoaded', function () {
         langBtn.addEventListener('click', function () { switchLang(this); });
     }
 
-    // Tombol bahasa di dalam mobile menu
     document.querySelectorAll('.nav-lang-btn--mobile').forEach(function (btn) {
         btn.addEventListener('click', function () { switchLang(this); });
     });
-    document.addEventListener('click', function (e) {
-        if (!e.target.closest('.nav-item-dropdown')) {
-            document.querySelectorAll('.dropdown-menu').forEach(function (el) {
-                el.style.opacity    = '';
-                el.style.visibility = '';
-                el.style.transform  = '';
-            });
-        }
-    });
 
-    // ── Hover dropdown untuk desktop (nav-item-dropdown) ─────────────────────
+    // ── Hover dropdown for other nav items ───────────────────────────────────
     document.querySelectorAll('.nav-item-dropdown').forEach(function (item) {
         const dropdown = item.querySelector('.dropdown-menu');
-        if (!dropdown) return;
-
-        // Hanya hover effect, bukan untuk user menu (itu pakai klik)
-        if (dropdown.id === 'userDropdown') return;
+        if (!dropdown || dropdown.id === 'userDropdown') return;
 
         item.addEventListener('mouseenter', function () {
             dropdown.style.opacity    = '1';

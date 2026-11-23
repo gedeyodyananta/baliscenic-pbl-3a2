@@ -1,11 +1,15 @@
 @extends('layouts.app')
 @section('body_class', 'page-home')
 @section('main_class', 'main-home')
-@section('title', 'Bali Scenic — ' . __('app.hero_subtitle'))
+@section('title', 'Bali Scenic | ' . __('app.hero_subtitle'))
 @section('meta_description', __('app.hero_subtitle'))
+@section('page_intro_title', __('app.nav_home'))
 
 @section('styles')
+{{-- R-40: preload the hero image; it is the LCP element --}}
+<link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
 <link rel="stylesheet" href="{{ asset('css/homepage.css') }}">
+<noscript><style>.hp-reveal { opacity: 1; transform: none; }</style></noscript>
 @endsection
 
 @section('content')
@@ -14,20 +18,14 @@
      HERO
 ═══════════════════════════════════════════════════════ --}}
 <section class="hp-hero" id="home">
-    <div class="hp-hero-bg"
-         style="background-image:url('{{ asset('images/home.webp') }}');
-                @if(!file_exists(public_path('images/home.webp')))
-                background: linear-gradient(135deg, #002e1b 0%, #17452f 40%, #1f5a3d 70%, #0a3d26 100%);
-                @endif"></div>
+    <div class="hp-hero-bg">
+        <img src="{{ asset('images/home-hero-coastal-landscape.webp') }}"
+             alt="Coastal landscape with green cliffs above a calm sea" width="2048" height="1536"
+             fetchpriority="high" decoding="async">
+    </div>
     <div class="hp-hero-overlay"></div>
 
     <div class="hp-hero-content">
-
-        <div class="hp-hero-badge">
-            <span class="hp-hero-badge-star">✦</span>
-            <span>{{ __('app.hero_badge') }}</span>
-            <span class="hp-hero-badge-star">✦</span>
-        </div>
 
         <h1 class="hp-hero-title">{!! __('app.hero_title') !!}</h1>
         <p class="hp-hero-subtitle">{{ __('app.hero_subtitle') }}</p>
@@ -35,12 +33,12 @@
         <div class="hp-search">
             <form action="{{ route('destinasi.index') }}" method="GET">
                 <div class="hp-search-inner">
-                    <i class="fa-solid fa-magnifying-glass hp-search-icon"></i>
-                    <input type="text" name="search"
+                    <i class="fa-solid fa-magnifying-glass hp-search-icon" aria-hidden="true"></i>
+                    <label for="hp-search-input" class="sr-only">{{ __('app.hero_search_placeholder') }}</label>
+                    <input type="text" id="hp-search-input" name="search"
                            placeholder="{{ __('app.hero_search_placeholder') }}">
                     <button type="submit" class="hp-search-btn">
                         {{ __('app.hero_search_btn') }}
-                        <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
             </form>
@@ -52,7 +50,7 @@
             </a>
             @guest
             <a href="{{ route('about') }}" class="hp-btn-ghost">
-                {{ app()->getLocale() === 'id' ? 'CERITA KAMI' : 'OUR STORY' }}
+                {{ __('app.hp_ghost_btn') }}
             </a>
             @endguest
         </div>
@@ -61,7 +59,7 @@
 </section>
 
 {{-- ═══════════════════════════════════════════════════════
-     DESTINASI PILIHAN
+     FEATURED DESTINATIONS
 ═══════════════════════════════════════════════════════ --}}
 <section class="hp-section" style="background:var(--bs-surface);">
     <div class="hp-inner">
@@ -72,18 +70,19 @@
                 <h2 class="hp-section-title">{{ __('app.section_destinations_h') }}</h2>
             </div>
             <a href="{{ route('destinasi.index') }}" class="hp-view-all">
-                {{ __('app.view_all') }} <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i>
+                {{ __('app.view_all') }}
             </a>
         </div>
 
         <div class="hp-dest-grid">
             @forelse($destinasi as $i => $dest)
             <a href="{{ route('destinasi.show', $dest->slug) }}"
-               class="hp-dest-card hp-reveal hp-reveal-d{{ min($i+1, 3) }}">
+               class="hp-dest-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
                 <div class="hp-dest-card-media">
                     @php $foto = $dest->foto->first(); @endphp
                     <img src="{{ $foto ? $foto->url : asset('images/home.webp') }}"
-                         alt="{{ $dest->nama_destinasi }}" loading="lazy" decoding="async">
+                         alt="{{ $foto ? $dest->nama_destinasi : 'Bali nature landscape' }}" width="600" height="400"
+                         loading="lazy" decoding="async">
                     @if($dest->jenis_wisata_alam)
                         <span class="hp-dest-card-badge">
                             {{ strtoupper($dest->jenis_wisata_alam) }}
@@ -93,7 +92,7 @@
                 <div class="hp-dest-card-body">
                     <div>
                         <div class="hp-dest-card-loc">
-                            <i class="fa-solid fa-location-dot"></i>
+                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                             {{ $dest->lokasi ?? 'Bali' }}, Indonesia
                         </div>
                         <h3 class="hp-dest-card-name">{{ $dest->nama_destinasi }}</h3>
@@ -107,9 +106,6 @@
                                 <span class="hp-dest-price-unit">{{ __('app.per_person') }}</span>
                             </span>
                         </div>
-                        <span class="hp-dest-arrow">
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </span>
                     </div>
                 </div>
             </a>
@@ -131,55 +127,61 @@
     <div class="hp-inner">
         <div class="hp-story-grid">
 
+            @php
+                $storyDest = $destinasi->get(2) ?? $destinasi->first();
+                $fotoStory = $storyDest?->foto->first();
+                // Only label the image with the destination name when a real
+                // destination photo is shown; the fallback is a generic landscape.
+                $hasStoryPhoto = (bool) $fotoStory;
+                $storyImage = $fotoStory?->url ?? asset('images/misty-mountain-landscape.webp');
+                $storyAlt = $hasStoryPhoto
+                    ? $storyDest->nama_destinasi
+                    : 'Misty mountain landscape in the tropical highlands';
+            @endphp
+
             <div class="hp-story-media hp-reveal">
-                @php $fotoStory = $destinasi->get(2)?->foto->first() ?? $destinasi->first()?->foto->first(); @endphp
-                <img src="{{ $fotoStory ? $fotoStory->url : asset('images/home.webp') }}"
-                     alt="Bali Scenic" loading="lazy">
-                <div class="hp-story-caption">
-                    <span class="hp-story-caption-title">
-                        {{ app()->getLocale()==='id' ? 'Danau Tamblingan · Ketenangan Terjaga' : 'Lake Tamblingan · Serenity Preserved' }}
-                    </span>
-                    <span class="hp-story-caption-loc">Buleleng</span>
-                </div>
+                <img src="{{ $storyImage }}" alt="{{ $storyAlt }}"
+                     width="2048" height="1365" loading="lazy" decoding="async">
+                @if($hasStoryPhoto)
+                    <div class="hp-story-caption">
+                        <span class="hp-story-caption-title">{{ $storyDest->nama_destinasi }}</span>
+                        <span class="hp-story-caption-loc">{{ $storyDest->lokasi ?? 'Bali' }}</span>
+                    </div>
+                @endif
             </div>
 
             <div class="hp-story-copy hp-reveal hp-reveal-d1">
                 <span class="hp-eyebrow">
-                    {{ app()->getLocale()==='id' ? 'PERJALANAN BERMAKNA' : 'MINDFUL JOURNEYS' }}
+                    {{ __('app.hp_story_eyebrow') }}
                 </span>
                 <h2 class="hp-story-title">
-                    {{ app()->getLocale()==='id'
-                        ? 'Pelan. Biarkan Alam Memimpin.'
-                        : 'Slow Down. Let Nature Lead.' }}
+                    {{ __('app.hp_story_title') }}
                 </h2>
                 <p class="hp-story-text">
-                    {{ app()->getLocale()==='id'
-                        ? 'Di tepi air, waktu berjalan berbeda. Di antara hutan tua dan kabut pagi, danau-danau suci Bali menyimpan ketenangan yang dalam. Kami melangkah ringan untuk menghormati alam dan mendukung para penjaga desa setempat.'
-                        : "At the water's edge, time moves differently. Between ancient forests and morning mist, Bali's sacred lakes hold a quiet, humble grace. We tread lightly to honor these waters and support village stewards." }}
+                    {{ __('app.hp_story_body') }}
                 </p>
                 <div class="hp-story-feats">
                     <div class="hp-story-feat">
-                        <i class="fa-solid fa-leaf"></i>
+                        <i class="fa-solid fa-leaf" aria-hidden="true"></i>
                         <span class="hp-story-feat-title">
-                            {{ app()->getLocale()==='id' ? 'Dukung Banjar Lokal' : 'Local Banjar Support' }}
+                            {{ __('app.hp_story_feat_1_title') }}
                         </span>
                         <span class="hp-story-feat-desc">
-                            {{ app()->getLocale()==='id' ? 'Kontribusi langsung ke desa' : 'Direct village welfare contributions' }}
+                            {{ __('app.hp_story_feat_1_desc') }}
                         </span>
                     </div>
                     <div class="hp-story-feat">
-                        <i class="fa-solid fa-recycle"></i>
+                        <i class="fa-solid fa-recycle" aria-hidden="true"></i>
                         <span class="hp-story-feat-title">
-                            {{ app()->getLocale()==='id' ? 'Bebas Plastik' : 'Plastic-Free Policy' }}
+                            {{ __('app.hp_story_feat_2_title') }}
                         </span>
                         <span class="hp-story-feat-desc">
-                            {{ app()->getLocale()==='id' ? 'Tanpa plastik sekali pakai' : 'Zero single-use plastic sanctuaries' }}
+                            {{ __('app.hp_story_feat_2_desc') }}
                         </span>
                     </div>
                 </div>
                 <a href="{{ route('about') }}" class="hp-btn-cta">
-                    {{ app()->getLocale()==='id' ? 'JELAJAHI ETIKA KAMI' : 'EXPLORE OUR ETHOS' }}
-                    <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>
+                    {{ __('app.hp_story_cta') }}
                 </a>
             </div>
 
@@ -188,7 +190,7 @@
 </section>
 
 {{-- ═══════════════════════════════════════════════════════
-     ULASAN
+     REVIEWS
 ═══════════════════════════════════════════════════════ --}}
 @if($ulasanTerbaru->count() > 0)
 <section class="hp-section hp-reviews">
@@ -201,15 +203,15 @@
         </div>
         <div class="hp-reviews-grid">
             @foreach($ulasanTerbaru as $i => $ulasan)
-            <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i+1, 3) }}">
-                <div class="hp-review-stars">
-                    @for($s=1;$s<=5;$s++)
-                        <i class="fa-solid fa-star"
-                           style="color:{{ $s<=$ulasan->rating ? '#c59b27' : '#e0e2dc' }};"></i>
+            <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
+                <div class="hp-review-stars" aria-label="{{ $ulasan->rating }} {{ __('app.dest_rating_of') }} 5">
+                    @for($s = 1; $s <= 5; $s++)
+                        <i class="fa-solid fa-star" aria-hidden="true"
+                           style="color:{{ $s <= $ulasan->rating ? '#c59b27' : '#e0e2dc' }};"></i>
                     @endfor
                 </div>
                 <p class="hp-review-text">"{{ Str::limit($ulasan->komentar, 120) }}"</p>
-                <p class="hp-review-author">{{ $ulasan->pemesanan?->user?->nama ?? 'Wisatawan' }}</p>
+                <p class="hp-review-author">{{ $ulasan->pemesanan?->user?->nama ?? __('app.dest_visitor') }}</p>
                 <p class="hp-review-dest">{{ $ulasan->destinasi?->nama_destinasi ?? '' }}</p>
             </div>
             @endforeach
@@ -234,10 +236,10 @@
                 ['q' => __('app.faq_2_q'), 'a' => __('app.faq_2_a')],
                 ['q' => __('app.faq_3_q'), 'a' => __('app.faq_3_a')],
             ] as $i => $faq)
-            <details class="hp-faq-item hp-reveal hp-reveal-d{{ $i+1 }}" {{ $i===0?'open':'' }}>
+            <details class="hp-faq-item hp-reveal hp-reveal-d{{ $i + 1 }}" {{ $i === 0 ? 'open' : '' }}>
                 <summary>
                     <h3>{{ $faq['q'] }}</h3>
-                    <div class="hp-faq-icon">
+                    <div class="hp-faq-icon" aria-hidden="true">
                         <i class="fa-solid fa-chevron-down"></i>
                     </div>
                 </summary>
@@ -253,6 +255,14 @@
 @section('scripts')
 <script>
 (function() {
+    const items = document.querySelectorAll('.hp-reveal');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach(function(el) { el.classList.add('hp-visible'); });
+        return;
+    }
+
     const io = new IntersectionObserver(function(entries) {
         entries.forEach(function(e) {
             if (e.isIntersecting) {
@@ -262,7 +272,7 @@
         });
     }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
-    document.querySelectorAll('.hp-reveal').forEach(function(el) { io.observe(el); });
+    items.forEach(function(el) { io.observe(el); });
 })();
 </script>
 @endsection
