@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\FormOptionController;
 use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PaymentSettingController;
+use App\Http\Controllers\Admin\PaymentVerificationController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
 
@@ -36,6 +37,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('bookings/export', [BookingController::class, 'export'])->name('bookings.export');
         Route::resource('bookings', BookingController::class)->only(['index', 'show']);
         Route::post('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
+
+        // Payment Verification — separate page
+        Route::get('payment-verification', [PaymentVerificationController::class, 'index'])->name('payment-verification.index');
+        Route::post('payment-verification/{booking}/approve', [PaymentVerificationController::class, 'approve'])->name('payment-verification.approve');
+        Route::post('payment-verification/{booking}/decline', [PaymentVerificationController::class, 'decline'])->name('payment-verification.decline');
+        Route::post('payment-verification/{booking}/upload', [PaymentVerificationController::class, 'uploadProof'])->name('payment-verification.upload');
 
         Route::resource('inquiries', InquiryController::class)->only(['index', 'show']);
         Route::post('inquiries/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');

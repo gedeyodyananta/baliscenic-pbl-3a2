@@ -26,15 +26,13 @@
            class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
             <i class="fa-solid fa-calendar-check"></i> Bookings
         </a>
-        <a href="{{ route('admin.bookings.index', ['tab' => 'verifying']) }}"
-           class="{{ request()->routeIs('admin.bookings.*') && request('tab') === 'verifying' ? 'active' : '' }}"
-           style="padding-left:36px;font-size:12px;">
+        <a href="{{ route('admin.payment-verification.index') }}"
+           class="{{ request()->routeIs('admin.payment-verification.*') ? 'active' : '' }}">
             <i class="fa-solid fa-shield-check"></i> Payment Verification
             @if($payBadge > 0)
                 <span class="adm-nav-badge adm-nav-badge--warn">{{ $payBadge }} Pending</span>
             @endif
-        </a>
-        <a href="{{ route('admin.reviews.index') }}"
+        </a>        <a href="{{ route('admin.reviews.index') }}"
            class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
             <i class="fa-solid fa-star"></i> Reviews
             @if($reviewBadge > 0)

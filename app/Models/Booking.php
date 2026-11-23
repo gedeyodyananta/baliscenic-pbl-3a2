@@ -24,14 +24,19 @@ class Booking extends Model
         'admin_notes',
         'country',
         'replied_at',
+        'payment_proof_path',
+        'payment_proof_uploaded_at',
+        'payment_bank',
+        'payment_ref',
     ];
 
     protected $casts = [
-        'tour_id' => 'integer',
-        'day_tour_id' => 'integer',
-        'travel_date' => 'date',
-        'guests_count' => 'integer',
-        'replied_at' => 'datetime',
+        'tour_id'                    => 'integer',
+        'day_tour_id'                => 'integer',
+        'travel_date'                => 'date',
+        'guests_count'               => 'integer',
+        'replied_at'                 => 'datetime',
+        'payment_proof_uploaded_at'  => 'datetime',
     ];
 
     public function tour(): BelongsTo
