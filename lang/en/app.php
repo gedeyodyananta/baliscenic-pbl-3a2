@@ -79,6 +79,13 @@ return [
 
     // Story section from home
     'hp_story_eyebrow' => 'DISCOVER BALI',
+    'hp_story_title'   => 'Preserving Paradise, One Journey at a Time',
+    'hp_story_body'    => 'Every ticket you book directly supports local communities who protect these sacred landscapes. We partner with village cooperatives to ensure sustainable tourism that respects Bali\'s ecological balance and cultural heritage.',
+    'hp_story_feat_1_title' => 'Community-Led Conservation',
+    'hp_story_feat_1_desc'  => 'Revenue funds trail maintenance and habitat protection',
+    'hp_story_feat_2_title' => 'Zero Plastic Commitment',
+    'hp_story_feat_2_desc'  => 'All destinations follow strict waste management protocols',
+    'hp_story_cta'          => 'Learn Our Story',
 
     // ── About ─────────────────────────────────────────────────────────────────
     'about_title'      => 'About Bali Scenic',

@@ -79,6 +79,13 @@ return [
 
     // Bagian story dari home
     'hp_story_eyebrow' => 'JELAJAHI BALI',
+    'hp_story_title'   => 'Melestarikan Surga, Satu Perjalanan pada Satu Waktu',
+    'hp_story_body'    => 'Setiap tiket yang Anda pesan langsung mendukung komunitas lokal yang melindungi lanskap suci ini. Kami bermitra dengan koperasi desa untuk memastikan pariwisata berkelanjutan yang menghormati keseimbangan ekologi dan warisan budaya Bali.',
+    'hp_story_feat_1_title' => 'Konservasi Berbasis Komunitas',
+    'hp_story_feat_1_desc'  => 'Pendapatan mendanai pemeliharaan jalur dan perlindungan habitat',
+    'hp_story_feat_2_title' => 'Komitmen Bebas Plastik',
+    'hp_story_feat_2_desc'  => 'Semua destinasi mengikuti protokol pengelolaan sampah yang ketat',
+    'hp_story_cta'          => 'Pelajari Kisah Kami',
 
     // ── About ─────────────────────────────────────────────────────────────────
     'about_title'      => 'Tentang Bali Scenic',
