@@ -70,7 +70,7 @@
                 </div>
             </div>
 
-            <div class="about-sanctuary-image" style="border-radius:16px;height:420px;">
+            <div class="about-origin-image">
                 <img src="{{ asset('images/jatiluwih.webp') }}" alt="{{ __('app.about_image_alt') }}" loading="lazy">
                 <span class="about-pill-badge">{{ __('app.about_image_zone') }}</span>
                 <div style="position:absolute;left:14px;bottom:14px;color:#ffffff;font-size:11px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,0.45);line-height:1.4;">
