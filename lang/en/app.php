@@ -64,6 +64,21 @@ return [
     'dest_no_reviews'  => 'No reviews yet.',
     'dest_related'     => 'Other Destinations',
 
+    // Destinations page hero
+    'dest_hero_title'    => 'Discover Bali\'s Natural Sanctuaries',
+    'dest_hero_subtitle' => 'Explore waterfalls, rice terraces, volcanic peaks, and hidden forests managed by local communities.',
+    'dest_filter_label'  => 'Filter by destination type',
+    'dest_starting_from' => 'From',
+    'dest_view_details'  => 'View details for :name',
+
+    // Destinations section
+    'dest_section_eyebrow' => 'ALL DESTINATIONS',
+    'dest_section_title'   => 'Curated Natural Experiences',
+    'dest_section_desc'    => 'Each destination is carefully selected and managed by local stewards to ensure sustainable tourism and authentic experiences.',
+
+    // Story section from home
+    'hp_story_eyebrow' => 'DISCOVER BALI',
+
     // ── About ─────────────────────────────────────────────────────────────────
     'about_title'      => 'About Bali Scenic',
     'about_subtitle'   => 'Your trusted platform for Bali nature tourism information and booking.',
@@ -85,11 +100,140 @@ return [
     'about_cta_p'      => 'Find your dream destination and book your ticket now.',
     'about_cta_btn'    => 'Explore Destinations',
 
+    // About page hero
+    'about_hero_title' => 'Guardians of Bali\'s Natural Heritage',
+    'about_hero_desc'  => 'We connect travelers with Bali\'s pristine natural sanctuaries while preserving their ecological integrity and empowering local communities.',
+
+    // About stats
+    'about_stat_1_label' => 'Community-managed destinations',
+    'about_stat_2_label' => 'Local stewards trained',
+    'about_stat_3_label' => 'Years protecting Bali\'s nature',
+
+    // Origin story
+    'about_origin_tag'    => 'OUR BEGINNING',
+    'about_origin_title'  => 'Born from Bali\'s Mountains and Forests',
+    'about_origin_p1'     => 'Bali Scenic began in 2012 when three village cooperatives in the highlands realized that managing visitor access to sacred waterfalls and forest trails required better coordination and technology.',
+    'about_origin_p2'     => 'What started as a simple booking system for a handful of waterfalls has grown into a platform that serves dozens of community-managed natural destinations across the island.',
+    'about_origin_p3'     => 'Today, we work hand-in-hand with local banjars (village councils) to ensure every visit supports conservation efforts and benefits the people who have protected these lands for generations.',
+    'about_origin_banjars' => 'Founded by Wongaya Mekar, Kintamani Selatan, and Dukuh Anyar banjars',
+
+    // About image
+    'about_image_alt'     => 'Jatiluwih Rice Terraces',
+    'about_image_zone'    => 'UNESCO Heritage',
+    'about_image_caption' => 'Jatiluwih Rice Terraces',
+    'about_image_location'=> 'Tabanan, Bali',
+    'about_image_note'    => 'Photo: Traditional Subak irrigation system at Jatiluwih, managed by local farmers and designated as a UNESCO World Heritage site.',
+
+    // Guiding principles
+    'about_principles_tag'   => 'HOW WE WORK',
+    'about_principles_title' => 'Guiding Principles',
+    'about_principles_desc'  => 'Every decision we make is guided by three core values that honor Bali\'s ecological and cultural heritage.',
+
+    'about_principle_1_h'      => 'Ecological Stewardship',
+    'about_principle_1_p'      => 'We manage visitor capacity to protect fragile ecosystems and ensure nature can regenerate.',
+    'about_principle_1_check1' => 'Daily capacity limits',
+    'about_principle_1_check2' => 'Seasonal trail closures',
+
+    'about_principle_2_h'      => 'Community Empowerment',
+    'about_principle_2_p'      => 'Revenue from every booking goes directly to local communities who manage and protect these lands.',
+    'about_principle_2_check1' => '70% to local stewards',
+    'about_principle_2_check2' => 'Training & employment',
+
+    'about_principle_3_h'      => 'Cultural Respect',
+    'about_principle_3_p'      => 'We honor Balinese Hindu traditions and work with local pemangku (temple priests) to protect sacred sites.',
+    'about_principle_3_check1' => 'Ceremony-aware scheduling',
+    'about_principle_3_check2' => 'Sacred site protocols',
+
+    // Sanctuary enclaves
+    'about_enclaves_tag'   => 'FEATURED SANCTUARIES',
+    'about_enclaves_title' => 'Explore Our Natural Enclaves',
+    'about_enclaves_desc'  => 'From mist-shrouded waterfalls to ancient rice terraces, each destination is managed by local communities dedicated to conservation.',
+    'about_view_all_sanctuaries' => 'View All Sanctuaries',
+
+    'about_enclave_1_name'   => 'Sekumpul Waterfall',
+    'about_enclave_1_region' => 'North Bali',
+    'about_enclave_1_type'   => 'Waterfall',
+    'about_enclave_1_desc'   => 'Twin cascades hidden in jungle ravines, accessible via traditional village trails.',
+    'about_enclave_1_quota'  => 'Max 150 visitors/day',
+
+    'about_enclave_2_name'   => 'Jatiluwih Rice Terraces',
+    'about_enclave_2_region' => 'Tabanan',
+    'about_enclave_2_type'   => 'Rice Terrace',
+    'about_enclave_2_desc'   => 'UNESCO-listed subak irrigation terraces maintained by local farming communities.',
+    'about_enclave_2_quota'  => 'Max 200 visitors/day',
+
+    'about_enclave_3_name'   => 'Mount Batur Caldera',
+    'about_enclave_3_region' => 'Kintamani',
+    'about_enclave_3_type'   => 'Mountain',
+    'about_enclave_3_desc'   => 'Sacred volcano and crater lake, sunrise trekking by certified local guides.',
+    'about_enclave_3_quota'  => 'Max 100 trekkers/day',
+
+    'about_explore_link' => 'Explore',
+
     // ── Information / Blog ────────────────────────────────────────────────────
     'info_title'       => 'Travel Information',
     'info_subtitle'    => 'Tips, guides, and information about Bali nature tourism.',
     'info_read_more'   => 'Read More →',
     'info_tip_label'   => 'TIPS & GUIDES',
+
+    // Information page hero
+    'info_hero_title' => 'Visitor Information & Guidelines',
+    'info_hero_desc'  => 'Everything you need to know before your visit: booking process, etiquette, operating hours, and practical tips for responsible travel.',
+
+    // Gate status
+    'info_gate_status' => 'BOOKING SYSTEM STATUS',
+    'info_gate_active' => 'Active',
+    'info_operating_hours' => 'TYPICAL OPERATING HOURS',
+    'info_booking_fee' => 'PLATFORM FEE',
+    'info_booking_fee_value' => 'Free',
+
+    // Workflow
+    'info_workflow_tag'   => 'HOW IT WORKS',
+    'info_workflow_title' => 'Your Journey with Bali Scenic',
+    'info_workflow_desc'  => 'From browsing to entry, we\'ve streamlined every step.',
+
+    'info_step_1_title' => 'Browse Destinations',
+    'info_step_1_desc'  => 'Explore our curated list of natural sanctuaries with photos, descriptions, and visitor reviews.',
+
+    'info_step_2_title' => 'Reserve Your Slot',
+    'info_step_2_desc'  => 'Choose your date and number of visitors. Daily capacity limits ensure a peaceful experience.',
+
+    'info_step_3_title' => 'Complete Payment',
+    'info_step_3_desc'  => 'Pay securely via bank transfer or QRIS. Upload proof and wait for admin verification.',
+
+    'info_step_4_title' => 'Visit & Enjoy',
+    'info_step_4_desc'  => 'Show your e-ticket QR code at the entrance. Local stewards will guide your experience.',
+
+    // Etiquette
+    'info_etiquette_tag'   => 'VISITOR ETIQUETTE',
+    'info_etiquette_title' => 'Respect Nature, Honor Culture',
+    'info_etiquette_desc'  => 'Help us preserve Bali\'s natural and cultural heritage by following these simple guidelines.',
+
+    'info_etiquette_1_h' => 'Dress Appropriately',
+    'info_etiquette_1_p' => 'Wear modest clothing, comfortable footwear, and bring layers for changing weather.',
+
+    'info_etiquette_2_h' => 'Visit Early',
+    'info_etiquette_2_p' => 'Arrive in the morning for cooler temperatures, better light, and fewer crowds.',
+
+    'info_etiquette_3_h' => 'Leave No Trace',
+    'info_etiquette_3_p' => 'Take all trash with you. Never pick plants or disturb wildlife.',
+
+    'info_etiquette_4_h' => 'Respect Traditions',
+    'info_etiquette_4_p' => 'Honor temple ceremonies, ask before photographing rituals, and follow local steward guidance.',
+
+    // FAQ
+    'info_faq_tag'   => 'COMMON QUESTIONS',
+    'info_faq_title' => 'Frequently Asked',
+    'info_faq_desc'  => 'Quick answers to help you plan your visit.',
+
+    'info_faq_1_q' => 'Do I need to book in advance?',
+    'info_faq_1_a' => 'Yes. Many destinations have daily capacity limits, so advance booking is required to guarantee entry.',
+
+    'info_faq_2_q' => 'Can I cancel or reschedule my booking?',
+    'info_faq_2_a' => 'Cancellations are only possible before payment verification. After verification, contact our support team for assistance.',
+
+    'info_faq_3_q' => 'What if it rains on my visit day?',
+    'info_faq_3_a' => 'Most destinations remain open during light rain. Check with the specific destination for weather policies and trail closures.',
 
     // ── Contact ───────────────────────────────────────────────────────────────
     'contact_title'    => 'Contact Us',

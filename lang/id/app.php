@@ -64,6 +64,21 @@ return [
     'dest_no_reviews'  => 'Belum ada ulasan.',
     'dest_related'     => 'Destinasi Lainnya',
 
+    // Halaman Destinations hero
+    'dest_hero_title'    => 'Temukan Cagar Alam Bali',
+    'dest_hero_subtitle' => 'Jelajahi air terjun, sawah terasering, puncak vulkanik, dan hutan tersembunyi yang dikelola oleh komunitas lokal.',
+    'dest_filter_label'  => 'Filter berdasarkan jenis destinasi',
+    'dest_starting_from' => 'Mulai',
+    'dest_view_details'  => 'Lihat detail untuk :name',
+
+    // Bagian Destinations
+    'dest_section_eyebrow' => 'SEMUA DESTINASI',
+    'dest_section_title'   => 'Pengalaman Alam Terkurasi',
+    'dest_section_desc'    => 'Setiap destinasi dipilih dengan cermat dan dikelola oleh petugas lokal untuk memastikan pariwisata berkelanjutan dan pengalaman autentik.',
+
+    // Bagian story dari home
+    'hp_story_eyebrow' => 'JELAJAHI BALI',
+
     // ── About ─────────────────────────────────────────────────────────────────
     'about_title'      => 'Tentang Bali Scenic',
     'about_subtitle'   => 'Platform informasi dan booking wisata alam Bali yang terpercaya.',
@@ -85,11 +100,140 @@ return [
     'about_cta_p'      => 'Temukan destinasi impian Anda dan pesan tiket sekarang.',
     'about_cta_btn'    => 'Jelajahi Destinasi',
 
+    // Halaman About hero
+    'about_hero_title' => 'Penjaga Warisan Alam Bali',
+    'about_hero_desc'  => 'Kami menghubungkan wisatawan dengan cagar alam Bali yang masih alami sambil menjaga integritas ekologis dan memberdayakan komunitas lokal.',
+
+    // About statistik
+    'about_stat_1_label' => 'Destinasi kelola komunitas',
+    'about_stat_2_label' => 'Petugas lokal terlatih',
+    'about_stat_3_label' => 'Tahun menjaga alam Bali',
+
+    // Kisah asal
+    'about_origin_tag'    => 'AWAL MULA KAMI',
+    'about_origin_title'  => 'Lahir dari Pegunungan dan Hutan Bali',
+    'about_origin_p1'     => 'Bali Scenic dimulai pada tahun 2012 ketika tiga koperasi desa di dataran tinggi menyadari bahwa mengelola akses pengunjung ke air terjun suci dan jalur hutan memerlukan koordinasi dan teknologi yang lebih baik.',
+    'about_origin_p2'     => 'Yang dimulai sebagai sistem booking sederhana untuk beberapa air terjun telah berkembang menjadi platform yang melayani puluhan destinasi alam kelola komunitas di seluruh pulau.',
+    'about_origin_p3'     => 'Hari ini, kami bekerja sama dengan banjar lokal (dewan desa) untuk memastikan setiap kunjungan mendukung upaya konservasi dan memberikan manfaat bagi masyarakat yang telah melindungi tanah ini selama beberapa generasi.',
+    'about_origin_banjars' => 'Didirikan oleh banjar Wongaya Mekar, Kintamani Selatan, dan Dukuh Anyar',
+
+    // Gambar About
+    'about_image_alt'     => 'Sawah Terasering Jatiluwih',
+    'about_image_zone'    => 'Warisan UNESCO',
+    'about_image_caption' => 'Sawah Terasering Jatiluwih',
+    'about_image_location'=> 'Tabanan, Bali',
+    'about_image_note'    => 'Foto: Sistem irigasi Subak tradisional di Jatiluwih, dikelola oleh petani lokal dan ditetapkan sebagai Situs Warisan Dunia UNESCO.',
+
+    // Prinsip panduan
+    'about_principles_tag'   => 'CARA KAMI BEKERJA',
+    'about_principles_title' => 'Prinsip Panduan',
+    'about_principles_desc'  => 'Setiap keputusan yang kami buat dipandu oleh tiga nilai inti yang menghormati warisan ekologi dan budaya Bali.',
+
+    'about_principle_1_h'      => 'Pengelolaan Ekologi',
+    'about_principle_1_p'      => 'Kami mengelola kapasitas pengunjung untuk melindungi ekosistem yang rapuh dan memastikan alam dapat beregenerasi.',
+    'about_principle_1_check1' => 'Batas kapasitas harian',
+    'about_principle_1_check2' => 'Penutupan jalur musiman',
+
+    'about_principle_2_h'      => 'Pemberdayaan Komunitas',
+    'about_principle_2_p'      => 'Pendapatan dari setiap pemesanan langsung ke komunitas lokal yang mengelola dan melindungi tanah ini.',
+    'about_principle_2_check1' => '70% untuk petugas lokal',
+    'about_principle_2_check2' => 'Pelatihan & pekerjaan',
+
+    'about_principle_3_h'      => 'Penghormatan Budaya',
+    'about_principle_3_p'      => 'Kami menghormati tradisi Hindu Bali dan bekerja dengan pemangku lokal (pendeta pura) untuk melindungi situs suci.',
+    'about_principle_3_check1' => 'Penjadwalan sadar upacara',
+    'about_principle_3_check2' => 'Protokol situs suci',
+
+    // Enklave cagar
+    'about_enclaves_tag'   => 'CAGAR UNGGULAN',
+    'about_enclaves_title' => 'Jelajahi Enklave Alam Kami',
+    'about_enclaves_desc'  => 'Dari air terjun berselimut kabut hingga sawah terasering kuno, setiap destinasi dikelola oleh komunitas lokal yang berdedikasi untuk konservasi.',
+    'about_view_all_sanctuaries' => 'Lihat Semua Cagar',
+
+    'about_enclave_1_name'   => 'Air Terjun Sekumpul',
+    'about_enclave_1_region' => 'Bali Utara',
+    'about_enclave_1_type'   => 'Air Terjun',
+    'about_enclave_1_desc'   => 'Air terjun kembar tersembunyi di ngarai hutan, dapat diakses melalui jalur desa tradisional.',
+    'about_enclave_1_quota'  => 'Maks 150 pengunjung/hari',
+
+    'about_enclave_2_name'   => 'Sawah Terasering Jatiluwih',
+    'about_enclave_2_region' => 'Tabanan',
+    'about_enclave_2_type'   => 'Sawah Terasering',
+    'about_enclave_2_desc'   => 'Terasering irigasi subak terdaftar UNESCO yang dipelihara oleh komunitas petani lokal.',
+    'about_enclave_2_quota'  => 'Maks 200 pengunjung/hari',
+
+    'about_enclave_3_name'   => 'Kaldera Gunung Batur',
+    'about_enclave_3_region' => 'Kintamani',
+    'about_enclave_3_type'   => 'Gunung',
+    'about_enclave_3_desc'   => 'Gunung berapi suci dan danau kawah, trekking sunrise oleh pemandu lokal bersertifikat.',
+    'about_enclave_3_quota'  => 'Maks 100 pendaki/hari',
+
+    'about_explore_link' => 'Jelajahi',
+
     // ── Information / Blog ────────────────────────────────────────────────────
     'info_title'       => 'Informasi Wisata',
     'info_subtitle'    => 'Tips, panduan, dan informasi seputar wisata alam Bali.',
     'info_read_more'   => 'Baca Selengkapnya →',
     'info_tip_label'   => 'TIPS & PANDUAN',
+
+    // Halaman Information hero
+    'info_hero_title' => 'Informasi & Panduan Pengunjung',
+    'info_hero_desc'  => 'Semua yang perlu Anda ketahui sebelum berkunjung: proses pemesanan, etika, jam operasional, dan tips praktis untuk perjalanan yang bertanggung jawab.',
+
+    // Status gate
+    'info_gate_status' => 'STATUS SISTEM BOOKING',
+    'info_gate_active' => 'Aktif',
+    'info_operating_hours' => 'JAM OPERASIONAL UMUM',
+    'info_booking_fee' => 'BIAYA PLATFORM',
+    'info_booking_fee_value' => 'Gratis',
+
+    // Alur kerja
+    'info_workflow_tag'   => 'CARA KERJANYA',
+    'info_workflow_title' => 'Perjalanan Anda dengan Bali Scenic',
+    'info_workflow_desc'  => 'Dari pencarian hingga masuk, kami telah menyederhanakan setiap langkah.',
+
+    'info_step_1_title' => 'Jelajahi Destinasi',
+    'info_step_1_desc'  => 'Jelajahi daftar cagar alam terkurasi kami dengan foto, deskripsi, dan ulasan pengunjung.',
+
+    'info_step_2_title' => 'Pesan Slot Anda',
+    'info_step_2_desc'  => 'Pilih tanggal dan jumlah pengunjung. Batas kapasitas harian memastikan pengalaman yang damai.',
+
+    'info_step_3_title' => 'Selesaikan Pembayaran',
+    'info_step_3_desc'  => 'Bayar dengan aman melalui transfer bank atau QRIS. Upload bukti dan tunggu verifikasi admin.',
+
+    'info_step_4_title' => 'Kunjungi & Nikmati',
+    'info_step_4_desc'  => 'Tunjukkan kode QR e-ticket Anda di pintu masuk. Petugas lokal akan memandu pengalaman Anda.',
+
+    // Etika
+    'info_etiquette_tag'   => 'ETIKA PENGUNJUNG',
+    'info_etiquette_title' => 'Hormati Alam, Hargai Budaya',
+    'info_etiquette_desc'  => 'Bantu kami melestarikan warisan alam dan budaya Bali dengan mengikuti panduan sederhana ini.',
+
+    'info_etiquette_1_h' => 'Berpakaian Pantas',
+    'info_etiquette_1_p' => 'Kenakan pakaian sopan, alas kaki yang nyaman, dan bawa lapisan untuk cuaca yang berubah.',
+
+    'info_etiquette_2_h' => 'Kunjungi Pagi Hari',
+    'info_etiquette_2_p' => 'Tiba di pagi hari untuk suhu lebih sejuk, cahaya lebih baik, dan lebih sedikit kerumunan.',
+
+    'info_etiquette_3_h' => 'Jangan Tinggalkan Jejak',
+    'info_etiquette_3_p' => 'Bawa semua sampah Anda. Jangan pernah memetik tanaman atau mengganggu satwa liar.',
+
+    'info_etiquette_4_h' => 'Hormati Tradisi',
+    'info_etiquette_4_p' => 'Hormati upacara pura, minta izin sebelum memotret ritual, dan ikuti panduan petugas lokal.',
+
+    // FAQ
+    'info_faq_tag'   => 'PERTANYAAN UMUM',
+    'info_faq_title' => 'Sering Ditanyakan',
+    'info_faq_desc'  => 'Jawaban cepat untuk membantu Anda merencanakan kunjungan.',
+
+    'info_faq_1_q' => 'Apakah saya perlu memesan terlebih dahulu?',
+    'info_faq_1_a' => 'Ya. Banyak destinasi memiliki batas kapasitas harian, jadi pemesanan terlebih dahulu diperlukan untuk menjamin masuk.',
+
+    'info_faq_2_q' => 'Bisakah saya membatalkan atau menjadwal ulang pemesanan saya?',
+    'info_faq_2_a' => 'Pembatalan hanya dimungkinkan sebelum verifikasi pembayaran. Setelah verifikasi, hubungi tim dukungan kami untuk bantuan.',
+
+    'info_faq_3_q' => 'Bagaimana jika hujan pada hari kunjungan saya?',
+    'info_faq_3_a' => 'Sebagian besar destinasi tetap buka selama hujan ringan. Periksa dengan destinasi spesifik untuk kebijakan cuaca dan penutupan jalur.',
 
     // ── Contact ───────────────────────────────────────────────────────────────
     'contact_title'    => 'Hubungi Kami',
