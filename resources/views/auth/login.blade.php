@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Sign In | Avondora Travels')
-@section('meta_description', 'Sign in to your Avondora Travels account to manage bookings, wishlist, and reviews.')
+@section('title', __('app.login_title') . ' — Bali Scenic')
+@section('meta_description', __('app.about_subtitle'))
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
@@ -13,15 +13,14 @@
 
         {{-- Logo --}}
         <div class="auth-logo">
-            <img src="{{ asset('images/logo.png') }}" alt="Avondora Travels" width="52" height="52">
             <div class="auth-logo-text">
-                <span class="auth-brand">Bali</span>
-                <span class="auth-tagline">Scenic</span>
+                <span class="auth-brand">BALI</span>
+                <span class="auth-tagline">SCENIC</span>
             </div>
         </div>
 
-        <h1 class="auth-title">Welcome back</h1>
-        <p class="auth-subtitle">Sign in to manage your bookings & wishlist</p>
+        <h1 class="auth-title">{{ __('app.login_title') }}</h1>
+        <p class="auth-subtitle">{{ __('app.login_subtitle') }}</p>
 
         @if(session('error'))
             <div class="auth-alert auth-alert-error">
@@ -33,17 +32,17 @@
             @csrf
 
             <div class="auth-field">
-                <label for="email">Email address</label>
+                <label for="email">{{ __('app.login_email') }}</label>
                 <div class="auth-input-wrap">
                     <i class="fa-solid fa-envelope"></i>
                     <input type="email" id="email" name="email" value="{{ old('email') }}"
-                        placeholder="you@example.com" autocomplete="email" required>
+                        placeholder="email@contoh.com" autocomplete="email" required>
                 </div>
                 @error('email')<span class="auth-error">{{ $message }}</span>@enderror
             </div>
 
             <div class="auth-field">
-                <label for="password">Password</label>
+                <label for="password">{{ __('app.login_password') }}</label>
                 <div class="auth-input-wrap">
                     <i class="fa-solid fa-lock"></i>
                     <input type="password" id="password" name="password"
@@ -54,18 +53,18 @@
 
             <div class="auth-row">
                 <label class="auth-checkbox">
-                    <input type="checkbox" name="remember"> Remember me
+                    <input type="checkbox" name="remember"> {{ __('app.login_remember') }}
                 </label>
             </div>
 
             <button type="submit" class="btn btn-gold auth-btn">
-                Sign In <i class="fa-solid fa-arrow-right"></i>
+                {{ __('app.login_btn') }} <i class="fa-solid fa-arrow-right"></i>
             </button>
         </form>
 
         <p class="auth-switch">
-            Don't have an account?
-            <a href="{{ route('register') }}">Create one</a>
+            {{ __('app.login_no_account') }}
+            <a href="{{ route('register') }}">{{ __('app.login_register') }}</a>
         </p>
 
     </div>
