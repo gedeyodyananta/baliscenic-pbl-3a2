@@ -133,17 +133,29 @@ document.addEventListener('DOMContentLoaded', function () {
                 'Accept'          : 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
             },
+            credentials: 'same-origin', // Important: include session cookie
         })
-        .then(function (res) { return res.json(); })
+        .then(function (res) { 
+            if (!res.ok) {
+                throw new Error('HTTP ' + res.status);
+            }
+            return res.json(); 
+        })
         .then(function (data) { 
             if (data.ok) {
-                // Update URL with locale parameter to trigger View Transition
-                const currentUrl = new URL(window.location.href);
-                currentUrl.searchParams.set('_locale_switched', '1');
-                window.location.href = currentUrl.toString();
+                // Force session save by adding small delay, then reload
+                setTimeout(function() {
+                    // Update URL with locale parameter to trigger View Transition
+                    const currentUrl = new URL(window.location.href);
+                    currentUrl.searchParams.set('_locale_switched', '1');
+                    window.location.href = currentUrl.toString();
+                }, 100); // 100ms delay to ensure session is saved
+            } else {
+                window.location.reload();
             }
         })
-        .catch(function () { 
+        .catch(function (error) { 
+            console.error('Language switch error:', error);
             // Fallback: reload on error
             window.location.reload(); 
         });
