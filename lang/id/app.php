@@ -31,6 +31,7 @@ return [
     'hero_search_btn'  => 'CARI',
     'hero_explore_btn' => 'JELAJAHI DESTINASI',
     'hero_register_btn'=> 'DAFTAR GRATIS',
+    'hp_ghost_btn'     => 'Cara Kerjanya',
 
     'section_destinations'   => 'DESTINASI PILIHAN',
     'section_destinations_h' => 'Tempat yang Wajib Dikunjungi',

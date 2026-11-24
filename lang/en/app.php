@@ -31,6 +31,7 @@ return [
     'hero_search_btn'  => 'SEARCH',
     'hero_explore_btn' => 'EXPLORE DESTINATIONS',
     'hero_register_btn'=> 'REGISTER FREE',
+    'hp_ghost_btn'     => 'How It Works',
 
     'section_destinations'   => 'FEATURED DESTINATIONS',
     'section_destinations_h' => 'Places Worth Visiting',

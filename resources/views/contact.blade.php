@@ -6,7 +6,7 @@
 @section('page_intro_title', __('app.nav_contact'))
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/contact.css') }}">
+<link rel="stylesheet" href="{{ asset('css/contact-new.css') }}">
 @endsection
 
 @section('content')
