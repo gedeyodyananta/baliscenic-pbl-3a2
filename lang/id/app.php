@@ -65,6 +65,17 @@ return [
     'dest_no_reviews'  => 'Belum ada ulasan.',
     'dest_related'     => 'Destinasi Lainnya',
 
+    // Halaman detail destinasi
+    'dest_about'       => 'Tentang Destinasi Ini',
+    'dest_additional'  => 'Informasi Tambahan',
+    'dest_rating_of'   => 'dari',
+    'dest_visitor'     => 'Pengunjung',
+    'dest_login_book'  => 'Masuk untuk Memesan',
+    'dest_no_account'  => 'Belum punya akun?',
+    'dest_register'    => 'Daftar di sini',
+    'dest_pay_24h'     => 'Pembayaran dalam 24 jam',
+    'dest_pay_verified'=> 'Terverifikasi admin',
+
     // Halaman Destinations hero
     'dest_hero_title'    => 'Temukan Cagar Alam Bali',
     'dest_hero_subtitle' => 'Jelajahi air terjun, sawah terasering, puncak vulkanik, dan hutan tersembunyi yang dikelola oleh komunitas lokal.',

@@ -64,6 +64,17 @@ return [
     'dest_reviews'     => 'Reviews',
     'dest_no_reviews'  => 'No reviews yet.',
     'dest_related'     => 'Other Destinations',
+    
+    // Destination detail page
+    'dest_about'       => 'About This Destination',
+    'dest_additional'  => 'Additional Information',
+    'dest_rating_of'   => 'of',
+    'dest_visitor'     => 'Visitor',
+    'dest_login_book'  => 'Sign In to Book',
+    'dest_no_account'  => 'Don\'t have an account?',
+    'dest_register'    => 'Register here',
+    'dest_pay_24h'     => 'Payment within 24h',
+    'dest_pay_verified'=> 'Admin verified',
 
     // Destinations page hero
     'dest_hero_title'    => 'Discover Bali\'s Natural Sanctuaries',
