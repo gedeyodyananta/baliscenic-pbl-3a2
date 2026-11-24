@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Language Switch</title>
+</head>
+<body>
+    <h1>Language Switch Debug</h1>
+    
+    <h2>Test Instructions:</h2>
+    <ol>
+        <li>Open browser DevTools (F12)</li>
+        <li>Go to Console tab</li>
+        <li>Visit: <a href="http://127.0.0.1:8090/">http://127.0.0.1:8090/</a></li>
+        <li>Click EN/ID button in navbar</li>
+        <li>Check console for errors</li>
+    </ol>
+    
+    <h2>Common Issues:</h2>
+    <ul>
+        <li><strong>CSRF Token Missing:</strong> Check if meta tag exists in &lt;head&gt;</li>
+        <li><strong>Button Not Clickable:</strong> Check if site.js loaded</li>
+        <li><strong>419 Error:</strong> CSRF token mismatch (clear cookies)</li>
+        <li><strong>500 Error:</strong> Server error (check Laravel logs)</li>
+        <li><strong>JavaScript Error:</strong> Check console for red errors</li>
+    </ul>
+    
+    <h2>Manual Test:</h2>
+    <p>Open browser console and run:</p>
+    <pre>
+// Check if button exists
+document.getElementById('langSwitchBtn')
+
+// Check if data attributes exist
+document.getElementById('langSwitchBtn')?.dataset
+
+// Check if CSRF token exists
+document.querySelector('meta[name="csrf-token"]')?.content
+
+// Check current locale
+console.log('Current URL:', window.location.href);
+console.log('Session storage:', sessionStorage.getItem('locale'));
+    </pre>
+    
+    <h2>Fix Steps if Broken:</h2>
+    <ol>
+        <li><strong>Clear browser cache:</strong> Ctrl + Shift + Delete</li>
+        <li><strong>Clear Laravel cache:</strong> php artisan cache:clear</li>
+        <li><strong>Clear sessions:</strong> Delete storage/framework/sessions/*</li>
+        <li><strong>Hard reload:</strong> Ctrl + F5</li>
+        <li><strong>Test in incognito:</strong> Ctrl + Shift + N</li>
+    </ol>
+</body>
+</html>

@@ -149,7 +149,7 @@
             {{ __('app.info_faq_desc') }}
         </p>
 
-        <div style="max-width:900px;">
+        <div style="max-width:900px;margin:0 auto;">
             <details class="info-faq" open>
                 <summary>
                     {{ __('app.info_faq_1_q') }}
