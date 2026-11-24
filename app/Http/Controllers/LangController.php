@@ -26,19 +26,28 @@ class LangController extends Controller
         Session::put('locale', $locale);
         Session::save(); // Force immediate write to storage
         
-        // Also store in cookie for 1 year (backup persistence)
-        Cookie::queue('app_locale', $locale, 525600); // 365 days
+        // Debug logging
+        if (config('app.debug')) {
+            \Log::info('LangController: Language switched', [
+                'locale' => $locale,
+                'session_id' => Session::getId(),
+                'session_saved' => Session::get('locale'),
+            ]);
+        }
 
-        // AJAX request → return JSON
+        // AJAX request → return JSON with cookie attached
         if ($request->wantsJson() || $request->ajax()) {
+            $cookie = cookie('app_locale', $locale, 525600, '/', null, false, false); // 365 days
+            
             return response()->json([
                 'locale' => $locale,
                 'ok' => true,
                 'message' => 'Language switched successfully'
-            ]);
+            ])->cookie($cookie);
         }
 
-        // Fallback: standard redirect
-        return redirect()->back();
+        // Fallback: standard redirect with cookie
+        return redirect()->back()
+            ->cookie('app_locale', $locale, 525600);
     }
 }
