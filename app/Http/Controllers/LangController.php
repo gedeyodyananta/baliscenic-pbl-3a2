@@ -12,11 +12,19 @@ class LangController extends Controller
     {
         // Validate locale
         if (! in_array($locale, ['id', 'en'])) {
-            $locale = config('app.locale');
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json([
+                    'ok' => false,
+                    'error' => 'Invalid locale',
+                    'locale' => config('app.locale')
+                ], 400);
+            }
+            return redirect()->back();
         }
 
-        // Store in session (primary)
+        // Store in session (primary) with explicit save
         Session::put('locale', $locale);
+        Session::save(); // Force immediate write to storage
         
         // Also store in cookie for 1 year (backup persistence)
         Cookie::queue('app_locale', $locale, 525600); // 365 days
@@ -25,7 +33,8 @@ class LangController extends Controller
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
                 'locale' => $locale,
-                'ok' => true
+                'ok' => true,
+                'message' => 'Language switched successfully'
             ]);
         }
 

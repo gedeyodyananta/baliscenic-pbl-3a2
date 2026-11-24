@@ -117,14 +117,31 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ── Language switch (AJAX without reload) ────────────────────────────────
+    // ── Language switch with graceful reload ──────────────────────────────────
+    let isLanguageSwitching = false; // Global lock to prevent race conditions
+    
     function switchLang(btn) {
         const url = btn.dataset.url;
         const newLocale = btn.dataset.locale;
         
-        btn.style.opacity = '0.5';
-        btn.style.cursor  = 'wait';
-        btn.disabled      = true;
+        // Prevent concurrent switches
+        if (isLanguageSwitching || btn.disabled) {
+            console.log('Language switch already in progress');
+            return;
+        }
+        
+        // Lock all language buttons
+        isLanguageSwitching = true;
+        
+        // Disable ALL language buttons to prevent double-click
+        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn');
+        allLangButtons.forEach(function(b) {
+            b.disabled = true;
+            b.style.opacity = '0.6';
+            b.style.cursor = 'wait';
+        });
+
+        console.log('Switching to locale:', newLocale, 'URL:', url);
 
         fetch(url, {
             method : 'POST',
@@ -133,41 +150,73 @@ document.addEventListener('DOMContentLoaded', function () {
                 'Accept'          : 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
             },
-            credentials: 'same-origin', // Important: include session cookie
+            credentials: 'same-origin',
         })
         .then(function (res) { 
+            console.log('Fetch response status:', res.status, res.ok);
             if (!res.ok) {
                 throw new Error('HTTP ' + res.status);
             }
             return res.json(); 
         })
         .then(function (data) { 
-            if (data.ok) {
-                // Force session save by adding small delay, then reload
+            console.log('Fetch response data:', data);
+            
+            if (data.ok && data.locale === newLocale) {
+                // Session saved successfully, now reload with parameter
+                // Longer delay to ensure session write completes
                 setTimeout(function() {
-                    // Update URL with locale parameter to trigger View Transition
                     const currentUrl = new URL(window.location.href);
                     currentUrl.searchParams.set('_locale_switched', '1');
-                    window.location.href = currentUrl.toString();
-                }, 100); // 100ms delay to ensure session is saved
+                    
+                    console.log('Reloading to:', currentUrl.toString());
+                    
+                    // Use location.replace for cleaner history
+                    window.location.replace(currentUrl.toString());
+                }, 150); // Increased from 100ms to 150ms for session flush
             } else {
-                window.location.reload();
+                // Server said not ok, or locale mismatch
+                console.error('Language switch rejected by server:', data);
+                resetLanguageButtons();
             }
         })
         .catch(function (error) { 
             console.error('Language switch error:', error);
-            // Fallback: reload on error
-            window.location.reload(); 
+            resetLanguageButtons();
+            alert(__('app.error_language_switch', 'Failed to switch language. Please try again.'));
+        });
+    }
+    
+    function resetLanguageButtons() {
+        isLanguageSwitching = false;
+        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn');
+        allLangButtons.forEach(function(b) {
+            b.disabled = false;
+            b.style.opacity = '';
+            b.style.cursor = '';
+        });
+    }
+    
+    // Helper function for client-side translation (fallback)
+    function __(key, fallback) {
+        // Could be enhanced to load translations from Laravel
+        return fallback || key;
+    }
+
+    // Attach event listeners with event delegation for reliability
+    const langBtn = document.getElementById('langSwitchBtn');
+    if (langBtn) {
+        langBtn.addEventListener('click', function (e) { 
+            e.preventDefault();
+            switchLang(this); 
         });
     }
 
-    const langBtn = document.getElementById('langSwitchBtn');
-    if (langBtn) {
-        langBtn.addEventListener('click', function () { switchLang(this); });
-    }
-
     document.querySelectorAll('.nav-lang-btn--mobile').forEach(function (btn) {
-        btn.addEventListener('click', function () { switchLang(this); });
+        btn.addEventListener('click', function (e) { 
+            e.preventDefault();
+            switchLang(this); 
+        });
     });
 
     // ── Hover dropdown for other nav items ───────────────────────────────────
