@@ -101,6 +101,56 @@ return [
     'contact_send'     => 'Send Message',
     'contact_success'  => 'Your message has been received. We will get back to you shortly.',
 
+    // Contact page hero
+    'contact_hero_title' => 'Get in Touch with Bali Scenic',
+    'contact_hero_desc'  => 'Whether you have questions about destinations, bookings, partnerships, or just want to share your experience, we\'re here to listen.',
+
+    // Headquarters
+    'contact_hq_tag'     => 'MAIN OFFICE',
+    'contact_hq_title'   => 'Bali Scenic Headquarters',
+    'contact_hq_address' => 'Jalan Raya Penelokan, Kintamani, Bangli Regency, Bali 80652, Indonesia',
+    'contact_hq_hours'   => 'Open Daily 08:00 – 18:00 WITA',
+
+    // Contact channels
+    'contact_channels_title' => 'Contact Channels',
+    'contact_inquiry_desks'  => 'Inquiry Desks',
+    'contact_phone_line'     => 'Phone Line',
+    'contact_phone_hours'    => 'Available Mon-Sat, 09:00 – 17:00 WITA',
+    'contact_radio_label'    => 'Community Radio',
+    'contact_radio_desc'     => 'Tune in to our weekly nature updates on Radio Kintamani 101.5 FM',
+
+    // Care & support
+    'contact_care_title' => 'Guest Care & Safety',
+    'contact_care_desc'  => 'For urgent matters during your visit (safety concerns, medical assistance, or trail emergencies), contact our field stewards directly at stewards@baliscenic.com or call +62 361 8849 2026.',
+
+    // Social networks
+    'contact_networks_tag' => 'CONNECT WITH US',
+
+    // Contact form
+    'contact_form_tag'   => 'SEND US A MESSAGE',
+    'contact_form_title' => 'We\'d Love to Hear from You',
+    'contact_form_desc'  => 'Fill out the form below and we\'ll get back to you within 24 hours during business days.',
+
+    'contact_label_name'        => 'Full Name',
+    'contact_placeholder_name'  => 'Your full name',
+    'contact_label_email'       => 'Email Address',
+    'contact_placeholder_email' => 'your.email@example.com',
+    'contact_label_subject'     => 'Subject',
+    'contact_subject_default'   => 'Select a subject...',
+    'contact_subject_general'   => 'General Inquiry',
+    'contact_subject_capacity'  => 'Booking & Capacity',
+    'contact_subject_trail'     => 'Trail Conditions',
+    'contact_subject_partnership'=> 'Partnership & Collaboration',
+    'contact_subject_reservation'=> 'Reservation Issue',
+    'contact_subject_other'     => 'Other',
+    'contact_label_ref'         => 'Booking Reference',
+    'contact_ref_hint'          => 'Optional',
+    'contact_placeholder_ref'   => 'e.g. BK2024-12345',
+    'contact_label_message'     => 'Your Message',
+    'contact_placeholder_message' => 'Tell us more about your inquiry...',
+    'contact_consent'           => 'I agree to allow Bali Scenic to process my personal information for the purpose of responding to this inquiry.',
+    'contact_send_btn'          => 'Send Message',
+
     // ── Auth ──────────────────────────────────────────────────────────────────
     'login_title'      => 'Sign In to Your Account',
     'login_email'      => 'Email',

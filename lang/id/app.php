@@ -101,6 +101,56 @@ return [
     'contact_send'     => 'Kirim Pesan',
     'contact_success'  => 'Pesan Anda telah kami terima. Kami akan menghubungi Anda segera.',
 
+    // Halaman kontak hero
+    'contact_hero_title' => 'Hubungi Bali Scenic',
+    'contact_hero_desc'  => 'Apakah Anda memiliki pertanyaan tentang destinasi, pemesanan, kemitraan, atau hanya ingin berbagi pengalaman Anda, kami siap mendengarkan.',
+
+    // Kantor pusat
+    'contact_hq_tag'     => 'KANTOR PUSAT',
+    'contact_hq_title'   => 'Kantor Pusat Bali Scenic',
+    'contact_hq_address' => 'Jalan Raya Penelokan, Kintamani, Kabupaten Bangli, Bali 80652, Indonesia',
+    'contact_hq_hours'   => 'Buka Setiap Hari 08:00 – 18:00 WITA',
+
+    // Saluran kontak
+    'contact_channels_title' => 'Saluran Komunikasi',
+    'contact_inquiry_desks'  => 'Meja Informasi',
+    'contact_phone_line'     => 'Telepon',
+    'contact_phone_hours'    => 'Tersedia Sen-Sab, 09:00 – 17:00 WITA',
+    'contact_radio_label'    => 'Radio Komunitas',
+    'contact_radio_desc'     => 'Dengarkan update wisata alam mingguan kami di Radio Kintamani 101.5 FM',
+
+    // Layanan tamu
+    'contact_care_title' => 'Layanan & Keamanan Tamu',
+    'contact_care_desc'  => 'Untuk urusan mendesak selama kunjungan (kekhawatiran keamanan, bantuan medis, atau darurat di jalur pendakian), hubungi petugas lapangan kami langsung di stewards@baliscenic.com atau telepon +62 361 8849 2026.',
+
+    // Media sosial
+    'contact_networks_tag' => 'TERHUBUNG DENGAN KAMI',
+
+    // Formulir kontak
+    'contact_form_tag'   => 'KIRIM PESAN',
+    'contact_form_title' => 'Kami Ingin Mendengar dari Anda',
+    'contact_form_desc'  => 'Isi formulir di bawah ini dan kami akan menghubungi Anda dalam 24 jam pada hari kerja.',
+
+    'contact_label_name'        => 'Nama Lengkap',
+    'contact_placeholder_name'  => 'Nama lengkap Anda',
+    'contact_label_email'       => 'Alamat Email',
+    'contact_placeholder_email' => 'email.anda@contoh.com',
+    'contact_label_subject'     => 'Subjek',
+    'contact_subject_default'   => 'Pilih subjek...',
+    'contact_subject_general'   => 'Pertanyaan Umum',
+    'contact_subject_capacity'  => 'Pemesanan & Kapasitas',
+    'contact_subject_trail'     => 'Kondisi Jalur',
+    'contact_subject_partnership'=> 'Kemitraan & Kolaborasi',
+    'contact_subject_reservation'=> 'Masalah Reservasi',
+    'contact_subject_other'     => 'Lainnya',
+    'contact_label_ref'         => 'Referensi Pemesanan',
+    'contact_ref_hint'          => 'Opsional',
+    'contact_placeholder_ref'   => 'contoh: BK2024-12345',
+    'contact_label_message'     => 'Pesan Anda',
+    'contact_placeholder_message' => 'Ceritakan lebih lanjut tentang pertanyaan Anda...',
+    'contact_consent'           => 'Saya setuju untuk mengizinkan Bali Scenic memproses informasi pribadi saya untuk tujuan menanggapi pertanyaan ini.',
+    'contact_send_btn'          => 'Kirim Pesan',
+
     // ── Auth ──────────────────────────────────────────────────────────────────
     'login_title'      => 'Masuk ke Akun',
     'login_email'      => 'Email',
