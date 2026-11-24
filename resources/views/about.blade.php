@@ -5,10 +5,6 @@
 @section('meta_description', __('app.about_hero_desc'))
 @section('page_intro_title', __('app.nav_about'))
 
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/about.css') }}">
-@endsection
-
 @section('content')
 
 {{-- Hero --}}
