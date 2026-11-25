@@ -50,7 +50,7 @@ class AuthController extends Controller
             return $this->sendToDashboard($request);
         }
 
-        return back()->with('error', 'Invalid email or password. Use admin@avondoratravels.com and check caps lock.');
+        return back()->with('error', 'Incorrect username or password. Please check your credentials or contact system administrator.');
     }
 
     private function sendToDashboard(Request $request)

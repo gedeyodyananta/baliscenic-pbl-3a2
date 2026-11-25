@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 @section('title', 'Manage Destinations')
 @section('page_title', '')
 @section('top_actions'){{-- empty --}}@endsection

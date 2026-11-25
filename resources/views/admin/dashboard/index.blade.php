@@ -64,12 +64,6 @@
         <span class="dash-pill-count">{{ $statusCounts['declined'] ?? 0 }}</span>
         <small style="font-size:10px;opacity:.7;">Ditolak</small>
     </span>
-    <span class="dash-pill dash-pill--gray">
-        <span class="dash-dot-gray"></span>
-        Kedaluwarsa
-        <span class="dash-pill-count">{{ $statusCounts['expired'] ?? 0 }}</span>
-        <small style="font-size:10px;opacity:.7;">Habis</small>
-    </span>
     <span class="dash-pill dash-pill--red">
         <span class="dash-dot-red"></span>
         Dibatalkan

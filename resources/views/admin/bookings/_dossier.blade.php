@@ -8,8 +8,7 @@
         'confirmed'  => ['bg'=>'#dcfce7','color'=>'#15803d'],
         'completed'  => ['bg'=>'#d1fae5','color'=>'#065f46'],
         'cancelled','declined' => ['bg'=>'#fee2e2','color'=>'#991b1b'],
-        'expired'    => ['bg'=>'#f3f4f6','color'=>'#374151'],
-        default      => ($booking->payment_status === 'verifying'
+                default      => ($booking->payment_status === 'verifying'
                          ? ['bg'=>'#ffedd5','color'=>'#9a3412']
                          : ['bg'=>'#fef9c3','color'=>'#854d0e']),
     };
@@ -19,8 +18,7 @@
         'completed'  => 'COMPLETED',
         'cancelled'  => 'CANCELLED',
         'declined'   => 'DECLINED',
-        'expired'    => 'EXPIRED',
-        default      => strtoupper($booking->status),
+                default      => strtoupper($booking->status),
     };
 @endphp
 

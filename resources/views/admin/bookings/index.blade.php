@@ -123,8 +123,7 @@
                             'confirmed'  => '#22c55e',
                             'completed'  => '#16a34a',
                             'cancelled','declined' => '#ef4444',
-                            'expired'    => '#9ca3af',
-                            default      => ($b->payment_status === 'verifying' ? '#f97316' : '#eab308'),
+                                                        default      => ($b->payment_status === 'verifying' ? '#f97316' : '#eab308'),
                         };
                     @endphp
                     <tr class="bk-row {{ $isSelected ? 'bk-row--selected' : '' }} {{ $isUrgent ? 'bk-row--urgent' : '' }}"

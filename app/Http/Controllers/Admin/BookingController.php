@@ -19,7 +19,7 @@ class BookingController extends Controller
         match ($tab) {
             'awaiting_confirmation' => $query->where('status', 'pending'),
             'awaiting_payment'      => $query->where('payment_status', 'pending')
-                                             ->whereNotIn('status', ['cancelled', 'declined', 'expired']),
+                                             ->whereNotIn('status', ['cancelled', 'declined']),
             'verifying'             => $query->where('payment_status', 'verifying'),
             'confirmed'             => $query->where('status', 'confirmed'),
             'completed'             => $query->where('status', 'completed'),
@@ -62,7 +62,7 @@ class BookingController extends Controller
             'all'                   => Booking::count(),
             'awaiting_confirmation' => Booking::where('status', 'pending')->count(),
             'awaiting_payment'      => Booking::where('payment_status', 'pending')
-                                              ->whereNotIn('status', ['cancelled', 'declined', 'expired'])->count(),
+                                              ->whereNotIn('status', ['cancelled', 'declined'])->count(),
             'verifying'             => Booking::where('payment_status', 'verifying')->count(),
         ];
 

@@ -18,9 +18,7 @@ class DashboardController extends Controller
             'confirmed' => Booking::where('status', 'confirmed')->count(),
             'completed' => Booking::where('status', 'completed')->count(),
             'declined'  => Booking::where('status', 'declined')->count(),
-            'expired'   => Booking::where('status', 'expired')->count(),
-            'cancelled' => Booking::where('status', 'cancelled')->count(),
-        ];
+                    ];
 
         // $paymentStatusCounts: payment_status breakdown
         $paymentStatusCounts = [
