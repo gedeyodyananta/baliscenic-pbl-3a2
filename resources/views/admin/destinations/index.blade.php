@@ -658,7 +658,7 @@ body.adm-body { background:#f0f2ee; }
       </div>
 
       <div class="d2-form-group">
-        <label class="d2-label">Gallery Images</label>
+        <label class="d2-label">Gallery Images <span id="d2GalleryCount" style="font-weight:400;color:#9aab96;">0 / 8 foto</span></label>
         <div class="d2-gallery-wrap" id="d2GalleryWrap"></div>
         <label class="d2-gallery-add" for="d2GalleryInput" title="Tambah foto">＋</label>
         <input type="file" id="d2GalleryInput" name="gallery_upload[]" accept="image/*" multiple style="display:none;" onchange="d2AddGallery(this)">
@@ -715,6 +715,7 @@ function d2OpenAdd() {
   document.getElementById('d2Form').reset();
   d2GalleryArr = [];
   d2RenderGallery();
+  d2SetCoverPreview(null);
   document.getElementById('d2Drawer').classList.add('d2-open');
   document.getElementById('d2Backdrop').classList.add('d2-open');
 }
@@ -752,9 +753,10 @@ function d2CloseDrawer() {
 }
 
 function d2SaveForm() {
-  document.getElementById('d2Gallery').value = JSON.stringify(d2GalleryArr);
+  // Sync gallery — only send server-side paths (not data: URLs, those go via file input)
+  const serverPaths = d2GalleryArr.filter(x => typeof x === 'string' && !x.startsWith('data:'));
+  document.getElementById('d2Gallery').value = JSON.stringify(serverPaths);
   const form = document.getElementById('d2Form');
-  // Ensure enctype is set for file upload
   form.enctype = 'multipart/form-data';
   form.submit();
 }
@@ -795,25 +797,36 @@ function d2ApplyFilters() {
 function d2RenderGallery() {
   const wrap = document.getElementById('d2GalleryWrap');
   wrap.innerHTML = '';
+
   d2GalleryArr.forEach((item, i) => {
     const src = typeof item === 'string' ? d2Fmt(item) : item.preview;
     const div = document.createElement('div');
     div.style.cssText = 'position:relative;display:inline-block;';
+
     const img = document.createElement('img');
     img.src = src;
     img.className = 'd2-gallery-item';
+    img.onerror = function() { this.src = ''; this.style.background='#f0f2ee'; };
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.innerHTML = '×';
+    btn.title = 'Hapus foto ini';
     btn.style.cssText = 'position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;border:none;cursor:pointer;font-size:13px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;';
     btn.onclick = () => { d2GalleryArr.splice(i, 1); d2RenderGallery(); };
+
     div.appendChild(img);
     div.appendChild(btn);
     wrap.appendChild(div);
   });
-  // Sync hidden field with existing path-only items
+
+  // Update count label
+  const countEl = document.getElementById('d2GalleryCount');
+  if (countEl) countEl.textContent = d2GalleryArr.length + ' / 8 foto';
+
+  // Sync hidden field — only real server paths (not data: previews)
   document.getElementById('d2Gallery').value = JSON.stringify(
-    d2GalleryArr.filter(x => typeof x === 'string')
+    d2GalleryArr.filter(x => typeof x === 'string' && !x.startsWith('data:'))
   );
 }
 

@@ -38,15 +38,9 @@ class DestinationController extends Controller
             'draft'     => Destination::where('status', 'draft')->count(),
         ];
 
-        // Selected destination for edit panel
-        $selected = null;
-        if ($request->filled('edit')) {
-            $selected = Destination::find($request->edit);
-        }
-
         $natureTypes = ['Waterfall','Lake','Rice Terrace','Mountain','Beach','Temple','Forest','Other'];
 
-        return view('admin.destinations.index', compact('destinations', 'stats', 'selected', 'natureTypes'));
+        return view('admin.destinations.index', compact('destinations', 'stats', 'natureTypes'));
     }
 
     public function create()
@@ -58,39 +52,85 @@ class DestinationController extends Controller
     {
         $data = $this->validated($request);
         $data['slug']       = $this->slugify($data['name'], Destination::class);
-        $data['image_path'] = $this->storeUpload($request->file('cover_image'), 'destinations') ?? $data['image_path'] ?? null;
+        $data['image_path'] = $this->storeUpload($request->file('cover_image'), 'destinations')
+                              ?? $data['image_path']
+                              ?? null;
+
+        // Handle gallery uploads
+        $data['gallery'] = $this->processGallery($request, []);
 
         Destination::create($data);
 
-        return redirect()->route('admin.destinations.index')->with('success', 'Destination created successfully.');
+        return redirect()->route('admin.destinations.index')
+            ->with('success', 'Destination created successfully.');
     }
 
     public function edit(Destination $destination)
     {
-        // Inline panel via index with ?edit= param
         return redirect()->route('admin.destinations.index', ['edit' => $destination->id]);
     }
 
     public function update(Request $request, Destination $destination)
     {
         $data = $this->validated($request);
+
+        // Cover image — only replace if a new file was uploaded
         if ($path = $this->storeUpload($request->file('cover_image'), 'destinations')) {
             $data['image_path'] = $path;
         }
+        // Otherwise keep the existing image_path from hidden field (already in $data)
+
+        // Handle gallery — merge new uploads with existing kept paths
+        $data['gallery'] = $this->processGallery($request, $destination->gallery ?? []);
 
         $destination->update($data);
 
-        return redirect()
-            ->route('admin.destinations.index')
+        return redirect()->route('admin.destinations.index')
             ->with('success', "Destination \"{$destination->name}\" updated.");
     }
 
     public function destroy(Destination $destination)
     {
         $destination->delete();
-        return redirect()
-            ->route('admin.destinations.index')
-            ->with('success', "Destination deleted.");
+        return redirect()->route('admin.destinations.index')
+            ->with('success', 'Destination deleted.');
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Process gallery uploads + merge with kept existing paths.
+     * The form sends:
+     *   - gallery_upload[]  — new File objects
+     *   - gallery           — JSON array of existing paths to keep
+     */
+    private function processGallery(Request $request, array $existing): array
+    {
+        // Paths the user wants to keep (sent as JSON hidden field)
+        $kept = [];
+        if ($request->filled('gallery')) {
+            $decoded = json_decode($request->input('gallery'), true);
+            if (is_array($decoded)) {
+                // Only keep real server paths (not data: URLs from JS previews)
+                $kept = array_values(array_filter($decoded, fn($p) => is_string($p) && !str_starts_with($p, 'data:')));
+            }
+        }
+
+        // Upload new files
+        $newPaths = [];
+        if ($request->hasFile('gallery_upload')) {
+            foreach ($request->file('gallery_upload') as $file) {
+                if ($file && $file->isValid()) {
+                    $path = $this->storeUpload($file, 'destinations/gallery');
+                    if ($path) {
+                        $newPaths[] = $path;
+                    }
+                }
+            }
+        }
+
+        // Merge: kept existing + newly uploaded, max 8
+        return array_slice(array_merge($kept, $newPaths), 0, 8);
     }
 
     private function validated(Request $request): array
