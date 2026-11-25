@@ -498,7 +498,9 @@ body.adm-body { background:#f0f2ee; }
           >
             <td>
               @if($d->image_path)
-                <img src="{{asset($d->image_path)}}" alt="{{$d->name}}" class="d2-thumb">
+                <img src="{{ url($d->image_path) }}" alt="{{$d->name}}" class="d2-thumb"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                <div class="d2-thumb-placeholder" style="display:none;">🏔</div>
               @else
                 <div class="d2-thumb-placeholder">🏔</div>
               @endif
@@ -647,7 +649,8 @@ body.adm-body { background:#f0f2ee; }
             <span style="font-size:13px;color:#6b7280;">Drag & drop foto atau <label for="d2CoverInput" style="color:#123C24;cursor:pointer;text-decoration:underline;font-weight:600;">klik untuk upload</label></span>
             <span style="font-size:11px;color:#9ca3af;display:block;margin-top:4px;">JPG, PNG, WEBP — maks 5MB</span>
           </div>
-          <img id="d2CoverPreview" src="" alt="" style="display:none;width:100%;height:160px;object-fit:cover;border-radius:8px;">
+          <img id="d2CoverPreview" src="" alt="" style="display:none;width:100%;height:160px;object-fit:cover;border-radius:8px;"
+               onerror="this.style.display='none';document.getElementById('d2CoverDropInner').style.display='block'">
           <button type="button" id="d2CoverRemove" onclick="d2RemoveCover()" style="display:none;position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:14px;line-height:1;">×</button>
         </div>
         <input type="file" id="d2CoverInput" name="cover_image" accept="image/*" style="display:none;" onchange="d2HandleCover(this)">
@@ -698,6 +701,7 @@ body.adm-body { background:#f0f2ee; }
 const D2_STORE_URL   = '{{route("admin.destinations.store")}}';
 const D2_UPDATE_BASE = '{{url("admin/destinations")}}';
 const D2_DELETE_BASE = '{{url("admin/destinations")}}';
+const D2_BASE_URL    = '{{rtrim(url("/"), "/")}}'; // e.g. http://127.0.0.1:8000
 
 let d2CurrentType = 'all';
 let d2GalleryArr  = [];
@@ -731,8 +735,11 @@ function d2OpenEdit(d) {
   document.getElementById('d2DailyQuota') && (document.getElementById('d2DailyQuota').value = d.daily_quota ?? '');
   document.getElementById('d2Notes').value      = d.notes ?? '';
   document.getElementById('d2ImagePath').value  = d.image_path ?? '';
-  // Show existing cover image preview
-  d2SetCoverPreview(d.image_path ? '/'+d.image_path : null);
+  // Show existing cover image preview — use relative URL for Laragon/artisan serve compatibility
+  const imgPath = d.image_path
+    ? (d.image_path.startsWith('http') ? d.image_path : D2_BASE_URL + '/' + d.image_path)
+    : null;
+  d2SetCoverPreview(imgPath);
   d2GalleryArr = Array.isArray(d.gallery) ? d.gallery : (d.gallery ? JSON.parse(d.gallery) : []);
   d2RenderGallery();
   document.getElementById('d2Drawer').classList.add('d2-open');
@@ -826,7 +833,7 @@ function d2AddGallery(input) {
 
 function d2Fmt(path) {
   if (!path) return '';
-  if (path.startsWith('http') || path.startsWith('/')) return path;
+  if (path.startsWith('http') || path.startsWith('data:') || path.startsWith('/')) return path;
   return '/' + path;
 }
 
