@@ -100,7 +100,7 @@ class DestinationController extends Controller
             'region'          => 'nullable|string|max:80',
             'description'     => 'nullable|string',
             'map_embed'       => 'nullable|string',
-            'status'          => 'required|in:draft,published',
+            'status'          => 'required|in:draft,published,restricted,seasonal',
             'sort_order'      => 'nullable|integer|min:0',
             'image_path'      => 'nullable|string|max:255',
             'highlights_text' => 'nullable|string',

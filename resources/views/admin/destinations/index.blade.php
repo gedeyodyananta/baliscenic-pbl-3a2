@@ -314,6 +314,17 @@ body.adm-body { background:#f0f2ee; }
 }
 .d2-gallery-add:hover { border-color:#123C24; color:#123C24; }
 
+/* ── Cover Upload Drop Zone ── */
+.d2-cover-drop {
+  position:relative; border:2px dashed #d1d5db; border-radius:10px;
+  background:#fafafa; cursor:pointer; transition:all 0.2s ease;
+  overflow:hidden; min-height:80px;
+}
+.d2-cover-drop:hover, .d2-cover-drop.drag-over {
+  border-color:#123C24; background:#f0fdf4;
+}
+.d2-cover-drop.drag-over { border-style:solid; }
+
 /* ── Delete Modal ── */
 .d2-modal-wrap {
   position:fixed; inset:0; background:rgba(0,0,0,.45);
@@ -487,7 +498,7 @@ body.adm-body { background:#f0f2ee; }
           >
             <td>
               @if($d->image_path)
-                <img src="{{asset('storage/'.$d->image_path)}}" alt="{{$d->name}}" class="d2-thumb">
+                <img src="{{asset($d->image_path)}}" alt="{{$d->name}}" class="d2-thumb">
               @else
                 <div class="d2-thumb-placeholder">🏔</div>
               @endif
@@ -561,7 +572,7 @@ body.adm-body { background:#f0f2ee; }
     <button class="d2-drawer-close" onclick="d2CloseDrawer()">✕</button>
   </div>
   <div class="d2-drawer-body">
-    <form id="d2Form">
+    <form id="d2Form" method="POST" enctype="multipart/form-data">
       @csrf
       <input type="hidden" name="_method" id="d2Method" value="POST">
       <input type="hidden" name="id" id="d2Id">
@@ -619,16 +630,6 @@ body.adm-body { background:#f0f2ee; }
         </div>
       </div>
 
-      <div class="d2-form-row">
-        <div>
-          <label class="d2-label">Daily Quota</label>
-          <input type="number" name="daily_quota" id="d2DailyQuota" class="d2-input" placeholder="250" min="0">
-        </div>
-        <div>
-          <label class="d2-label">Sort Order</label>
-          <input type="number" name="sort_order" id="d2SortOrder" class="d2-input" placeholder="0" min="0">
-        </div>
-      </div>
 
       <div class="d2-form-group">
         <label class="d2-label">Notes (internal)</label>
@@ -636,14 +637,28 @@ body.adm-body { background:#f0f2ee; }
       </div>
 
       <div class="d2-form-group">
-        <label class="d2-label">Main Image URL / Path</label>
-        <input type="text" name="image_path" id="d2ImagePath" class="d2-input" placeholder="e.g. destinations/sekumpul.jpg">
+        <label class="d2-label">Foto Utama (Cover)</label>
+        <div class="d2-cover-drop" id="d2CoverDrop"
+             ondragover="event.preventDefault();this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="d2DropCover(event)">
+          <div id="d2CoverDropInner" style="text-align:center;padding:24px 16px;">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size:28px;color:#9ca3af;display:block;margin-bottom:8px;"></i>
+            <span style="font-size:13px;color:#6b7280;">Drag & drop foto atau <label for="d2CoverInput" style="color:#123C24;cursor:pointer;text-decoration:underline;font-weight:600;">klik untuk upload</label></span>
+            <span style="font-size:11px;color:#9ca3af;display:block;margin-top:4px;">JPG, PNG, WEBP — maks 5MB</span>
+          </div>
+          <img id="d2CoverPreview" src="" alt="" style="display:none;width:100%;height:160px;object-fit:cover;border-radius:8px;">
+          <button type="button" id="d2CoverRemove" onclick="d2RemoveCover()" style="display:none;position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:14px;line-height:1;">×</button>
+        </div>
+        <input type="file" id="d2CoverInput" name="cover_image" accept="image/*" style="display:none;" onchange="d2HandleCover(this)">
+        <input type="hidden" name="image_path" id="d2ImagePath">
       </div>
 
       <div class="d2-form-group">
         <label class="d2-label">Gallery Images</label>
         <div class="d2-gallery-wrap" id="d2GalleryWrap"></div>
-        <div class="d2-gallery-add" onclick="d2AddGallery()" title="Add image">＋</div>
+        <label class="d2-gallery-add" for="d2GalleryInput" title="Tambah foto">＋</label>
+        <input type="file" id="d2GalleryInput" name="gallery_upload[]" accept="image/*" multiple style="display:none;" onchange="d2AddGallery(this)">
         <input type="hidden" name="gallery" id="d2Gallery">
       </div>
     </form>
@@ -713,10 +728,11 @@ function d2OpenEdit(d) {
   document.getElementById('d2Desc').value       = d.description ?? '';
   document.getElementById('d2OpenTime').value   = d.open_time ?? '';
   document.getElementById('d2CloseTime').value  = d.close_time ?? '';
-  document.getElementById('d2DailyQuota').value = d.daily_quota ?? '';
-  document.getElementById('d2SortOrder').value  = d.sort_order ?? '';
+  document.getElementById('d2DailyQuota') && (document.getElementById('d2DailyQuota').value = d.daily_quota ?? '');
   document.getElementById('d2Notes').value      = d.notes ?? '';
   document.getElementById('d2ImagePath').value  = d.image_path ?? '';
+  // Show existing cover image preview
+  d2SetCoverPreview(d.image_path ? '/'+d.image_path : null);
   d2GalleryArr = Array.isArray(d.gallery) ? d.gallery : (d.gallery ? JSON.parse(d.gallery) : []);
   d2RenderGallery();
   document.getElementById('d2Drawer').classList.add('d2-open');
@@ -730,7 +746,10 @@ function d2CloseDrawer() {
 
 function d2SaveForm() {
   document.getElementById('d2Gallery').value = JSON.stringify(d2GalleryArr);
-  document.getElementById('d2Form').submit();
+  const form = document.getElementById('d2Form');
+  // Ensure enctype is set for file upload
+  form.enctype = 'multipart/form-data';
+  form.submit();
 }
 
 function d2OpenDelete(id, name) {
@@ -769,29 +788,46 @@ function d2ApplyFilters() {
 function d2RenderGallery() {
   const wrap = document.getElementById('d2GalleryWrap');
   wrap.innerHTML = '';
-  d2GalleryArr.forEach((src, i) => {
+  d2GalleryArr.forEach((item, i) => {
+    const src = typeof item === 'string' ? d2Fmt(item) : item.preview;
+    const div = document.createElement('div');
+    div.style.cssText = 'position:relative;display:inline-block;';
     const img = document.createElement('img');
-    img.src = d2Fmt(src);
+    img.src = src;
     img.className = 'd2-gallery-item';
-    img.title = 'Click to remove';
-    img.style.cursor = 'pointer';
-    img.onclick = () => { d2GalleryArr.splice(i, 1); d2RenderGallery(); };
-    wrap.appendChild(img);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '×';
+    btn.style.cssText = 'position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;border:none;cursor:pointer;font-size:13px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;';
+    btn.onclick = () => { d2GalleryArr.splice(i, 1); d2RenderGallery(); };
+    div.appendChild(img);
+    div.appendChild(btn);
+    wrap.appendChild(div);
   });
+  // Sync hidden field with existing path-only items
+  document.getElementById('d2Gallery').value = JSON.stringify(
+    d2GalleryArr.filter(x => typeof x === 'string')
+  );
 }
 
-function d2AddGallery() {
-  const url = prompt('Enter image URL or storage path:');
-  if (url && url.trim()) {
-    d2GalleryArr.push(url.trim());
-    d2RenderGallery();
-  }
+function d2AddGallery(input) {
+  if (!input || !input.files) return;
+  Array.from(input.files).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      d2GalleryArr.push({ preview: e.target.result, isNew: true });
+      d2RenderGallery();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
 }
 
 function d2Fmt(path) {
   if (!path) return '';
-  if (path.startsWith('http')) return path;
-  return '/storage/' + path;
+  if (path.startsWith('http') || path.startsWith('/')) return path;
+  return '/' + path;
 }
 
 // Wire up search
@@ -800,5 +836,60 @@ document.getElementById('d2SearchTop').addEventListener('input', d2ApplyFilters)
 // Auto-dismiss toast after 4s
 const t = document.getElementById('d2Toast');
 if (t) setTimeout(() => t.remove(), 4000);
+
+// ── Cover image upload functions ──────────────────────────────────────────────
+function d2HandleCover(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  if (file.size > 5 * 1024 * 1024) { alert('File terlalu besar. Maksimal 5MB.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = e => d2SetCoverPreview(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+function d2DropCover(event) {
+  event.preventDefault();
+  document.getElementById('d2CoverDrop').classList.remove('drag-over');
+  const file = event.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  if (file.size > 5 * 1024 * 1024) { alert('File terlalu besar. Maksimal 5MB.'); return; }
+  // Transfer to file input
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  const input = document.getElementById('d2CoverInput');
+  input.files = dt.files;
+  const reader = new FileReader();
+  reader.onload = e => d2SetCoverPreview(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+function d2SetCoverPreview(src) {
+  const preview  = document.getElementById('d2CoverPreview');
+  const inner    = document.getElementById('d2CoverDropInner');
+  const removeBtn = document.getElementById('d2CoverRemove');
+  if (src) {
+    preview.src = src;
+    preview.style.display = 'block';
+    inner.style.display   = 'none';
+    removeBtn.style.display = 'block';
+  } else {
+    preview.src = '';
+    preview.style.display   = 'none';
+    inner.style.display     = 'block';
+    removeBtn.style.display = 'none';
+  }
+}
+
+function d2RemoveCover() {
+  document.getElementById('d2CoverInput').value = '';
+  document.getElementById('d2ImagePath').value  = '';
+  d2SetCoverPreview(null);
+}
+
+// Make cover drop zone clickable
+document.getElementById('d2CoverDrop') && document.getElementById('d2CoverDrop').addEventListener('click', function(e) {
+  if (e.target.closest('#d2CoverRemove')) return;
+  document.getElementById('d2CoverInput').click();
+});
 </script>
 @endsection
