@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+﻿@extends('layouts.admin')
 @section('title', 'Manage Destinations')
 @section('page_title', '')
 @section('top_actions'){{-- empty --}}@endsection
@@ -704,7 +704,8 @@ const D2_DELETE_BASE = '{{url("admin/destinations")}}';
 const D2_BASE_URL    = '{{rtrim(url("/"), "/")}}'; // e.g. http://127.0.0.1:8000
 
 let d2CurrentType = 'all';
-let d2GalleryArr  = [];
+let d2GalleryArr   = [];
+let d2GalleryFiles = []; // tracks File objects for new uploads
 let d2DeleteId    = null;
 
 function d2OpenAdd() {
@@ -714,6 +715,8 @@ function d2OpenAdd() {
   document.getElementById('d2Id').value = '';
   document.getElementById('d2Form').reset();
   d2GalleryArr = [];
+  d2GalleryFiles = [];
+  document.getElementById('d2GalleryInput').value = '';
   d2RenderGallery();
   d2SetCoverPreview(null);
   document.getElementById('d2Drawer').classList.add('d2-open');
@@ -741,7 +744,9 @@ function d2OpenEdit(d) {
     ? (d.image_path.startsWith('http') ? d.image_path : D2_BASE_URL + '/' + d.image_path)
     : null;
   d2SetCoverPreview(imgPath);
-  d2GalleryArr = Array.isArray(d.gallery) ? d.gallery : (d.gallery ? JSON.parse(d.gallery) : []);
+  d2GalleryArr = Array.isArray(d.gallery) ? d.gallery.filter(p => typeof p === 'string') : (d.gallery ? JSON.parse(d.gallery) : []);
+  d2GalleryFiles = [];
+  document.getElementById('d2GalleryInput').value = '';
   d2RenderGallery();
   document.getElementById('d2Drawer').classList.add('d2-open');
   document.getElementById('d2Backdrop').classList.add('d2-open');
@@ -753,9 +758,19 @@ function d2CloseDrawer() {
 }
 
 function d2SaveForm() {
-  // Sync gallery — only send server-side paths (not data: URLs, those go via file input)
+  // Build file input from only the File objects still present in d2GalleryArr
+  const dt = new DataTransfer();
+  d2GalleryArr.forEach(item => {
+    if (item && item.isNew && d2GalleryFiles[item.fileIdx]) {
+      dt.items.add(d2GalleryFiles[item.fileIdx]);
+    }
+  });
+  document.getElementById('d2GalleryInput').files = dt.files;
+
+  // Sync server-side paths to hidden field
   const serverPaths = d2GalleryArr.filter(x => typeof x === 'string' && !x.startsWith('data:'));
   document.getElementById('d2Gallery').value = JSON.stringify(serverPaths);
+
   const form = document.getElementById('d2Form');
   form.enctype = 'multipart/form-data';
   form.submit();
@@ -797,36 +812,30 @@ function d2ApplyFilters() {
 function d2RenderGallery() {
   const wrap = document.getElementById('d2GalleryWrap');
   wrap.innerHTML = '';
-
   d2GalleryArr.forEach((item, i) => {
     const src = typeof item === 'string' ? d2Fmt(item) : item.preview;
     const div = document.createElement('div');
     div.style.cssText = 'position:relative;display:inline-block;';
-
     const img = document.createElement('img');
     img.src = src;
     img.className = 'd2-gallery-item';
-    img.onerror = function() { this.src = ''; this.style.background='#f0f2ee'; };
-
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.innerHTML = '×';
-    btn.title = 'Hapus foto ini';
+    btn.innerHTML = '\u00d7';
     btn.style.cssText = 'position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;border:none;cursor:pointer;font-size:13px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;';
-    btn.onclick = () => { d2GalleryArr.splice(i, 1); d2RenderGallery(); };
-
+    btn.onclick = (() => {
+      const idx = i;
+      return () => {
+        d2GalleryArr.splice(idx, 1);
+        d2RenderGallery();
+      };
+    })();
     div.appendChild(img);
     div.appendChild(btn);
     wrap.appendChild(div);
   });
-
-  // Update count label
-  const countEl = document.getElementById('d2GalleryCount');
-  if (countEl) countEl.textContent = d2GalleryArr.length + ' / 8 foto';
-
-  // Sync hidden field — only real server paths (not data: previews)
   document.getElementById('d2Gallery').value = JSON.stringify(
-    d2GalleryArr.filter(x => typeof x === 'string' && !x.startsWith('data:'))
+    d2GalleryArr.filter(x => typeof x === 'string')
   );
 }
 
@@ -834,13 +843,17 @@ function d2AddGallery(input) {
   if (!input || !input.files) return;
   Array.from(input.files).forEach(file => {
     if (!file.type.startsWith('image/')) return;
+    if (d2GalleryArr.length >= 8) return;
+    const fileIdx = d2GalleryFiles.length;
+    d2GalleryFiles.push(file);
     const reader = new FileReader();
     reader.onload = e => {
-      d2GalleryArr.push({ preview: e.target.result, isNew: true });
+      d2GalleryArr.push({ preview: e.target.result, isNew: true, fileIdx: fileIdx });
       d2RenderGallery();
     };
     reader.readAsDataURL(file);
   });
+  // Reset so the same file can be re-selected next time
   input.value = '';
 }
 
