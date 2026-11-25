@@ -128,9 +128,10 @@
                                    class="adm-btn adm-btn-outline adm-btn-sm {{ $isActive ? 'dest-btn-active' : '' }}">
                                     <i class="fa-solid fa-pen"></i> Edit
                                 </a>
-                                <button type="button"
-                                        class="adm-btn adm-btn-danger adm-btn-sm"
-                                        onclick="openDeleteModal({{ $d->id }}, '{{ addslashes($d->name) }}', {{ Booking::where('status','pending')->count() }})">
+                                @php $activeCount = \App\Models\Booking::where('status','pending')->count(); @endphp
+                        <button type="button"
+                                class="adm-btn adm-btn-danger adm-btn-sm"
+                                onclick="openDeleteModal({{ $d->id }}, '{{ addslashes($d->name) }}', {{ $activeCount }})">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </div>
