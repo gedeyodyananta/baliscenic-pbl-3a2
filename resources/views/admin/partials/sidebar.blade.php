@@ -12,13 +12,13 @@
         <div class="adm-nav-section">Ikhtisar</div>
         <a href="{{ route('admin.dashboard') }}"
            class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <i class="fa-solid fa-house"></i> Dashboard
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
         </a>
 
         <div class="adm-nav-section">Konten</div>
         <a href="{{ route('admin.destinations.index') }}"
            class="{{ request()->routeIs('admin.destinations.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-location-dot"></i> Destinasi
+            <i class="fa-solid fa-location-dot"></i> Destinations
         </a>
 
         <div class="adm-nav-section">Operasi</div>
@@ -28,11 +28,12 @@
         </a>
         <a href="{{ route('admin.payment-verification.index') }}"
            class="{{ request()->routeIs('admin.payment-verification.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-shield-check"></i> Payment Verification
+            <i class="fa-solid fa-shield-halved"></i> Payment Verification
             @if($payBadge > 0)
                 <span class="adm-nav-badge adm-nav-badge--warn">{{ $payBadge }} Pending</span>
             @endif
-        </a>        <a href="{{ route('admin.reviews.index') }}"
+        </a>
+        <a href="{{ route('admin.reviews.index') }}"
            class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
             <i class="fa-solid fa-star"></i> Reviews
             @if($reviewBadge > 0)

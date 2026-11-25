@@ -3011,3 +3011,48 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     .pv-summary-grid { grid-template-columns: 1fr; }
     .pv-summary-block { border-right: none; }
 }
+
+/* ── Payment Verification v2 fixes ──────────────────────────────────────────── */
+
+/* Receipt wrap: adds padding around the card inside the panel */
+.pv-receipt-wrap {
+    padding: 16px 16px 0;
+}
+
+/* Amount section: centered block between bank header and detail rows */
+.pv-receipt-amount-section {
+    text-align: center;
+    padding: 14px 0 10px;
+    border-top: 1px solid var(--adm-border);
+    border-bottom: 1px solid var(--adm-border);
+    margin: 0 0 10px;
+}
+
+/* Make receipt card itself white with subtle shadow */
+.pv-receipt-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 6px rgba(0,0,0,.06);
+}
+
+/* Amount number — larger, bolder */
+.pv-receipt-amount {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--adm-primary);
+    letter-spacing: -0.5px;
+}
+
+/* Approve button full-width inside form */
+.pv-btn-approve,
+.pv-btn-decline {
+    width: 100%;
+}
+
+/* Queue card active — stronger green border */
+.pv-queue-card--active {
+    border-color: var(--adm-primary) !important;
+    border-width: 2px !important;
+}
