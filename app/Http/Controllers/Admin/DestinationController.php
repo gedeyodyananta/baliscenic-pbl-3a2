@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Booking;
 use App\Models\Destination;
 use Illuminate\Http\Request;
 
@@ -27,6 +26,10 @@ class DestinationController extends Controller
             $query->where('status', $request->status);
         }
 
+        if ($request->filled('nature_type') && $request->nature_type !== 'all') {
+            $query->where('nature_type', $request->nature_type);
+        }
+
         $destinations = $query->get();
 
         $stats = [
@@ -41,7 +44,9 @@ class DestinationController extends Controller
             $selected = Destination::find($request->edit);
         }
 
-        return view('admin.destinations.index', compact('destinations', 'stats', 'selected'));
+        $natureTypes = ['Waterfall','Lake','Rice Terrace','Mountain','Beach','Temple','Forest','Other'];
+
+        return view('admin.destinations.index', compact('destinations', 'stats', 'selected', 'natureTypes'));
     }
 
     public function create()
@@ -99,6 +104,13 @@ class DestinationController extends Controller
             'sort_order'      => 'nullable|integer|min:0',
             'image_path'      => 'nullable|string|max:255',
             'highlights_text' => 'nullable|string',
+            'nature_type'     => 'nullable|string|max:60',
+            'regency'         => 'nullable|string|max:80',
+            'zone'            => 'nullable|string|max:80',
+            'open_time'       => 'nullable|string|max:10',
+            'close_time'      => 'nullable|string|max:10',
+            'daily_quota'     => 'nullable|integer|min:0',
+            'notes'           => 'nullable|string',
         ]);
 
         $data['highlights'] = $this->linesToArray($data['highlights_text'] ?? '');
