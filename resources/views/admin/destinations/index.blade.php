@@ -7,8 +7,9 @@
 <style>
 /* Hide default topbar and reset padding */
 .adm-topbar { display:none !important; }
-.adm-content { padding:0 !important; }
-.adm-main { background:#f0f2ee; }
+.adm-content { padding:0 !important; background:#f0f2ee !important; }
+.adm-main { background:#f0f2ee !important; }
+body.adm-body { background:#f0f2ee; }
 
 /* ── Custom Topbar ── */
 .d2-topbar {
@@ -62,7 +63,7 @@
 }
 
 /* ── Page wrapper ── */
-.d2-page { padding:28px 32px; }
+.d2-page { padding:28px 32px; background:#f0f2ee; min-height:calc(100vh - 57px); }
 
 /* ── Page Header ── */
 .d2-breadcrumb {
@@ -197,14 +198,11 @@
 .d2-status-draft { background:#f3f4f6; color:#6b7280; }
 
 /* Quota */
-.d2-quota-text { font-size:13px; font-weight:600; color:#374151; margin-bottom:5px; }
-.d2-quota-bar {
-  width:100px; height:5px; background:#f0f2ee;
-  border-radius:3px; overflow:hidden;
-}
-.d2-quota-fill { height:100%; background:#22c55e; border-radius:3px; transition:width .3s; }
-.d2-quota-fill--warn { background:#f59e0b; }
-.d2-quota-fill--danger { background:#ef4444; }
+.d2-quota-num  { font-size:12px; font-weight:600; color:#374151; display:block; margin-bottom:3px; }
+.d2-quota-bar  { height:4px; border-radius:2px; background:#e5e7eb; min-width:70px; }
+.d2-quota-fill { height:100%; border-radius:2px; background:#15803d; }
+.d2-quota-fill--warn   { background:#ea580c; }
+.d2-quota-fill--danger { background:#dc2626; }
 
 /* Action buttons */
 .d2-act-edit {
@@ -265,7 +263,7 @@
   display:flex; align-items:center; justify-content:center;
   cursor:pointer; color:#6b7c72; font-size:16px;
 }
-.d2-drawer-body { padding:24px 28px; flex:1; }
+.d2-drawer-body { padding:24px 28px; flex:1; background:#fff; }
 .d2-drawer-foot {
   padding:16px 28px; border-top:1.5px solid #e8ede6;
   display:flex; gap:10px; justify-content:flex-end;
@@ -515,10 +513,14 @@
             <td><span class="d2-badge {{$badgeCls}}">{{$badgeLabel}}</span></td>
             <td><span class="d2-status {{$stInfo['cls']}}">{{$stInfo['label']}}</span></td>
             <td>
-              <div class="d2-quota-text">{{$booked}}/{{$quota}}</div>
-              <div class="d2-quota-bar">
-                <div class="d2-quota-fill {{$fillCls}}" style="width:{{$pct}}%"></div>
-              </div>
+              @if($quota > 0)
+                <span class="d2-quota-num">{{$booked}}/{{$quota}}</span>
+                <div class="d2-quota-bar">
+                  <div class="d2-quota-fill {{$fillCls}}" style="width:{{$pct}}%"></div>
+                </div>
+              @else
+                <span style="color:#9ca3af;font-size:12px;">—</span>
+              @endif
             </td>
             <td style="white-space:nowrap">
               <button class="d2-act-edit" onclick='d2OpenEdit(@json($d))'>✏ Edit</button>
