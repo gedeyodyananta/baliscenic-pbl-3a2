@@ -149,7 +149,6 @@ class DestinationController extends Controller
             'zone'            => 'nullable|string|max:80',
             'open_time'       => 'nullable|string|max:10',
             'close_time'      => 'nullable|string|max:10',
-            'daily_quota'     => 'nullable|integer|min:0',
             'notes'           => 'nullable|string',
         ]);
 

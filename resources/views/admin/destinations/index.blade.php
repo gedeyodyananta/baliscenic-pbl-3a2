@@ -197,13 +197,6 @@ body.adm-body { background:#f0f2ee; }
 .d2-status-seasonal { background:#f3f4f6; color:#6b7280; }
 .d2-status-draft { background:#f3f4f6; color:#6b7280; }
 
-/* Quota */
-.d2-quota-num  { font-size:12px; font-weight:600; color:#374151; display:block; margin-bottom:3px; }
-.d2-quota-bar  { height:4px; border-radius:2px; background:#e5e7eb; min-width:70px; }
-.d2-quota-fill { height:100%; border-radius:2px; background:#15803d; }
-.d2-quota-fill--warn   { background:#ea580c; }
-.d2-quota-fill--danger { background:#dc2626; }
-
 /* Action buttons */
 .d2-act-edit {
   display:inline-flex; align-items:center; gap:5px;
@@ -463,7 +456,6 @@ body.adm-body { background:#f0f2ee; }
           <th>REGENCY / LOCATION</th>
           <th>NATURE TYPE</th>
           <th>STATUS</th>
-          <th>DAILY QUOTA</th>
           <th>ACTIONS</th>
         </tr>
       </thead>
@@ -486,10 +478,6 @@ body.adm-body { background:#f0f2ee; }
               'seasonal'   => ['label'=>'Seasonal Maintenance','cls'=>'d2-status-seasonal'],
               default      => ['label'=>'Inactive',            'cls'=>'d2-status-draft'],
             };
-            $quota  = (int)($d->daily_quota ?? 0);
-            $booked = (int)($d->booked_today ?? 0);
-            $pct    = $quota > 0 ? round($booked / $quota * 100) : 0;
-            $fillCls = $pct >= 90 ? 'd2-quota-fill--danger' : ($pct >= 70 ? 'd2-quota-fill--warn' : '');
           @endphp
           <tr
             data-id="{{$d->id}}"
@@ -525,23 +513,13 @@ body.adm-body { background:#f0f2ee; }
             </td>
             <td><span class="d2-badge {{$badgeCls}}">{{$badgeLabel}}</span></td>
             <td><span class="d2-status {{$stInfo['cls']}}">{{$stInfo['label']}}</span></td>
-            <td>
-              @if($quota > 0)
-                <span class="d2-quota-num">{{$booked}}/{{$quota}}</span>
-                <div class="d2-quota-bar">
-                  <div class="d2-quota-fill {{$fillCls}}" style="width:{{$pct}}%"></div>
-                </div>
-              @else
-                <span style="color:#9ca3af;font-size:12px;">—</span>
-              @endif
-            </td>
             <td style="white-space:nowrap">
               <button class="d2-act-edit" onclick='d2OpenEdit(@json($d))'>✏ Edit</button>
               <button class="d2-act-del" onclick="d2OpenDelete({{$d->id}}, '{{addslashes($d->name)}}')">🗑</button>
             </td>
           </tr>
         @empty
-          <tr><td colspan="7" style="text-align:center;padding:40px;color:#9aab96;">No destinations found.</td></tr>
+          <tr><td colspan="6" style="text-align:center;padding:40px;color:#9aab96;">No destinations found.</td></tr>
         @endforelse
       </tbody>
     </table>
@@ -736,7 +714,6 @@ function d2OpenEdit(d) {
   document.getElementById('d2Desc').value       = d.description ?? '';
   document.getElementById('d2OpenTime').value   = d.open_time ?? '';
   document.getElementById('d2CloseTime').value  = d.close_time ?? '';
-  document.getElementById('d2DailyQuota') && (document.getElementById('d2DailyQuota').value = d.daily_quota ?? '');
   document.getElementById('d2Notes').value      = d.notes ?? '';
   document.getElementById('d2ImagePath').value  = d.image_path ?? '';
   // Show existing cover image preview — use relative URL for Laragon/artisan serve compatibility

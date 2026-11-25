@@ -10,7 +10,7 @@ class Destination extends Model
         'slug', 'name', 'region', 'description', 'image_path',
         'map_embed', 'highlights', 'gallery', 'status', 'sort_order', 'meta',
         'nature_type', 'regency', 'zone', 'open_time', 'close_time',
-        'daily_quota', 'booked_today', 'notes',
+        'notes',
     ];
 
     protected $casts = [
@@ -18,7 +18,5 @@ class Destination extends Model
         'gallery'      => 'array',
         'meta'         => 'array',
         'sort_order'   => 'integer',
-        'daily_quota'  => 'integer',
-        'booked_today' => 'integer',
     ];
 }
