@@ -12,15 +12,22 @@ class ReviewController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Review::with(['tour', 'dayTour'])->latest();
+        $query = Review::with(['tour', 'dayTour', 'user'])->latest();
+
+        $pendingCount  = Review::where('status', 'pending')->count();
+        $approvedCount = Review::where('status', 'approved')->count();
+        $flaggedCount  = Review::where('status', 'flagged')->count();
+        $totalCount    = Review::count();
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $reviews = $query->paginate(20)->withQueryString();
+        $reviews = $query->paginate(50)->withQueryString();
 
-        return view('admin.reviews.index', compact('reviews'));
+        return view('admin.reviews.index', compact(
+            'reviews', 'pendingCount', 'approvedCount', 'flaggedCount', 'totalCount'
+        ));
     }
 
     public function create()
