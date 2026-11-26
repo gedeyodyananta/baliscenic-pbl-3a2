@@ -2,25 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Destinasi;
-use App\Models\Ulasan;
+use App\Models\Destination;
+use App\Models\Review;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $destinasi = Destinasi::aktif()
-            ->withCount(['ulasanDisetujui'])
-            ->orderBy('urutan')
+        $destinations = Destination::active()
+            ->withCount('approvedReviews')
+            ->orderBy('sort_order')
             ->limit(6)
             ->get();
 
-        $ulasanTerbaru = Ulasan::disetujui()
-            ->with(['pemesanan.user', 'destinasi'])
+        $latestReviews = Review::approved()
+            ->with(['booking.user', 'destination'])
             ->latest()
             ->limit(6)
             ->get();
 
-        return view('home', compact('destinasi', 'ulasanTerbaru'));
+        return view('home', compact('destinations', 'latestReviews'));
     }
 }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Bali Scenic')</title>
-    <meta name="description" content="@yield('meta_description', 'Bali Scenic — Your gateway to Bali\'s natural sanctuaries.')">
+    <meta name="description" content="@yield('meta_description', 'Bali Scenic, your gateway to Bali\'s natural sanctuaries.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#17452F">
 

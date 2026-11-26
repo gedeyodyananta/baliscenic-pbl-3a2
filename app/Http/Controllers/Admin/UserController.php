@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::latest('id_user');
+        $query = User::latest('id');
 
         if ($request->filled('role')) {
             $query->where('role', $request->role);
@@ -20,7 +20,7 @@ class UserController extends Controller
         if ($request->filled('search')) {
             $q = $request->search;
             $query->where(function ($sq) use ($q) {
-                $sq->where('nama', 'like', "%$q%")
+                $sq->where('name', 'like', "%$q%")
                    ->orWhere('email', 'like', "%$q%")
                    ->orWhere('username', 'like', "%$q%");
             });
@@ -41,7 +41,7 @@ class UserController extends Controller
         $data = $this->validated($request, creating: true);
 
         User::create([
-            'nama'      => $data['nama'],
+            'name'      => $data['name'],
             'username'  => $data['username'] ?? null,
             'email'     => $data['email'] ?? null,
             'password'  => Hash::make($data['password']),
@@ -62,7 +62,7 @@ class UserController extends Controller
         $data = $this->validated($request, creating: false, user: $user);
 
         $update = [
-            'nama'      => $data['nama'],
+            'name'      => $data['name'],
             'username'  => $data['username'] ?? null,
             'email'     => $data['email'] ?? null,
             'role'      => $data['role'],
@@ -80,7 +80,7 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        if ($user->id_user === auth()->id()) {
+        if ($user->id === auth()->id()) {
             return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
 
@@ -89,9 +89,9 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'User dihapus.');
     }
 
-    public function toggleAktif(User $user)
+    public function toggleActive(User $user)
     {
-        if ($user->id_user === auth()->id()) {
+        if ($user->id === auth()->id()) {
             return back()->with('error', 'Tidak bisa menonaktifkan akun sendiri.');
         }
 
@@ -103,10 +103,10 @@ class UserController extends Controller
     private function validated(Request $request, bool $creating, ?User $user = null): array
     {
         $rules = [
-            'nama'     => 'required|string|max:100',
+            'name'     => 'required|string|max:100',
             'role'     => 'required|in:customer,admin',
-            'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user?->id_user, 'id_user')],
-            'email'    => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id_user, 'id_user')],
+            'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user?->id)],
+            'email'    => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id)],
             'is_active'=> 'nullable|boolean',
             'password' => $creating
                 ? 'required|string|min:8|confirmed'

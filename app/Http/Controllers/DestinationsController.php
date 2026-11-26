@@ -2,81 +2,75 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Destinasi;
-use App\Models\Ulasan;
+use App\Models\Destination;
 use Illuminate\Http\Request;
 
 class DestinationsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Destinasi::aktif()->withCount(['ulasanDisetujui']);
+        $query = Destination::active()->withCount('approvedReviews');
 
         if ($request->filled('search')) {
-            $q = $request->search;
-            $query->where(function ($sq) use ($q) {
-                $sq->where('nama_destinasi', 'like', "%$q%")
-                   ->orWhere('lokasi', 'like', "%$q%")
-                   ->orWhere('jenis_wisata_alam', 'like', "%$q%");
+            $search = $request->string('search')->toString();
+            $query->where(function ($query) use ($search): void {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%");
             });
         }
 
-        if ($request->filled('jenis')) {
-            $query->where('jenis_wisata_alam', $request->jenis);
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
         }
 
-        $destinasi = $query->orderBy('urutan')->orderBy('id')->paginate(12)->withQueryString();
-
-        // Ambil semua jenis wisata alam unik untuk filter
-        $jenisWisata = Destinasi::aktif()
-            ->whereNotNull('jenis_wisata_alam')
+        $destinations = $query->orderBy('sort_order')->orderBy('id')->paginate(12)->withQueryString();
+        $categories = Destination::active()
+            ->whereNotNull('category')
             ->distinct()
-            ->pluck('jenis_wisata_alam')
+            ->pluck('category')
             ->sort()
             ->values();
 
-        return view('destinations.index', compact('destinasi', 'jenisWisata'));
+        return view('destinations.index', compact('destinations', 'categories'));
     }
 
     public function show(string $slug)
     {
-        $destinasi = Destinasi::aktif()
+        $destination = Destination::active()
             ->where('slug', $slug)
-            ->with(['foto'])
+            ->with('photos')
             ->firstOrFail();
 
-        $ulasan = $destinasi->ulasanDisetujui()
-            ->with('pemesanan.user')
+        $reviews = $destination->approvedReviews()
+            ->with('booking.user')
             ->latest()
             ->get();
 
-        $rataRating  = $ulasan->avg('rating') ?? 0;
-        $jumlahUlasan = $ulasan->count();
+        $averageRating = $reviews->avg('rating') ?? 0;
+        $reviewCount = $reviews->count();
 
-        // Destinasi lain yang serupa (jenis wisata sama, beda slug)
-        $destinasiTerkait = Destinasi::aktif()
+        $relatedDestinations = Destination::active()
             ->where('slug', '!=', $slug)
-            ->when($destinasi->jenis_wisata_alam, fn ($q) =>
-                $q->where('jenis_wisata_alam', $destinasi->jenis_wisata_alam)
-            )
+            ->when($destination->category, fn ($query) => $query->where('category', $destination->category))
             ->limit(3)
             ->get();
 
-        if ($destinasiTerkait->count() < 3) {
-            $ids = $destinasiTerkait->pluck('id')->push($destinasi->id);
-            $tambahan = Destinasi::aktif()
+        if ($relatedDestinations->count() < 3) {
+            $ids = $relatedDestinations->pluck('id')->push($destination->id);
+            $additionalDestinations = Destination::active()
                 ->whereNotIn('id', $ids)
-                ->limit(3 - $destinasiTerkait->count())
+                ->limit(3 - $relatedDestinations->count())
                 ->get();
-            $destinasiTerkait = $destinasiTerkait->concat($tambahan);
+            $relatedDestinations = $relatedDestinations->concat($additionalDestinations);
         }
 
         return view('destinations.show', compact(
-            'destinasi',
-            'ulasan',
-            'rataRating',
-            'jumlahUlasan',
-            'destinasiTerkait'
+            'destination',
+            'reviews',
+            'averageRating',
+            'reviewCount',
+            'relatedDestinations'
         ));
     }
 }

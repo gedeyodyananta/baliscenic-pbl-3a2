@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Models\Destinasi;
+use App\Models\Destination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -59,25 +59,25 @@ class CustomerAuthenticationRedirect
 
         $path = rtrim($path, '/') ?: '/';
 
-        if ($path === $this->routePath('destinasi.index')) {
-            return route('destinasi.index');
+        if ($path === $this->routePath('destinations.index')) {
+            return route('destinations.index');
         }
 
-        $detailPrefix = $this->routePath('destinasi.index');
+        $detailPrefix = $this->routePath('destinations.index');
         if (str_starts_with($path, $detailPrefix.'/')) {
             $slug = rawurldecode(substr($path, strlen($detailPrefix) + 1));
             if ($slug === '' || str_contains($slug, '/')) {
                 return null;
             }
 
-            $destination = Destinasi::aktif()->where('slug', $slug)->first();
+            $destination = Destination::active()->where('slug', $slug)->first();
 
-            return $destination ? route('destinasi.show', $destination->slug) : null;
+            return $destination ? route('destinations.show', $destination->slug) : null;
         }
 
-        if ($path === $this->routePath('pemesanan.create')) {
+        if ($path === $this->routePath('bookings.create')) {
             parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
-            $destinationId = $query['destinasi_id'] ?? null;
+            $destinationId = $query['destination_id'] ?? null;
             if (! is_string($destinationId) && ! is_int($destinationId)) {
                 return null;
             }
@@ -88,11 +88,11 @@ class CustomerAuthenticationRedirect
                 ['options' => ['min_range' => 1]]
             );
             $destination = $destinationId
-                ? Destinasi::aktif()->find($destinationId)
+                ? Destination::active()->find($destinationId)
                 : null;
 
             return $destination
-                ? route('pemesanan.create', ['destinasi_id' => $destination->id])
+                ? route('bookings.create', ['destination_id' => $destination->id])
                 : null;
         }
 
@@ -105,10 +105,10 @@ class CustomerAuthenticationRedirect
             return null;
         }
 
-        $destination = Destinasi::aktif()->where('slug', $slug)->first();
+        $destination = Destination::active()->where('slug', $slug)->first();
 
         return $destination
-            ? route('pemesanan.create', ['destinasi_id' => $destination->id])
+            ? route('bookings.create', ['destination_id' => $destination->id])
             : null;
     }
 

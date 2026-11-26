@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', __('app.login_title') . ' — Bali Scenic')
+@section('title', __('app.login_title') . ' | Bali Scenic')
 @section('meta_description', 'Sign in to manage your Bali Scenic bookings.')
 
 @section('content')

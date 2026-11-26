@@ -220,7 +220,7 @@ return [
 
     // Status gate
     'info_gate_status' => 'STATUS SISTEM BOOKING',
-    'info_gate_active' => 'Tidak Aktif — Tidak Tersedia',
+    'info_gate_active' => 'Tidak Aktif, Tidak Tersedia',
     'info_operating_hours' => 'JAM OPERASIONAL UMUM',
     'info_booking_fee' => 'BIAYA PLATFORM',
     'info_booking_fee_value' => 'Gratis',

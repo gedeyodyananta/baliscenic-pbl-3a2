@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Destinasi;
+use App\Models\Destination;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,7 +21,7 @@ class PublicSiteTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Bali Scenic')
-            ->assertSee('images/home.webp', false);
+            ->assertSee('images/home-hero-coastal-landscape.webp', false);
     }
 
     public function test_default_locale_is_english(): void
@@ -36,18 +36,18 @@ class PublicSiteTest extends TestCase
 
     public function test_public_pages_load(): void
     {
-        foreach (['/', '/destinasi', '/tentang', '/informasi', '/kontak', '/login', '/daftar'] as $path) {
+        foreach (['/', '/destinasi', '/tentang', '/information', '/kontak', '/login', '/daftar'] as $path) {
             $this->get($path)->assertOk("Failed to load {$path}");
         }
     }
 
     public function test_destination_detail_loads(): void
     {
-        $destinasi = Destinasi::firstOrFail();
+        $destination = Destination::active()->firstOrFail();
 
-        $this->get('/destinasi/'.$destinasi->slug)
+        $this->get('/destinasi/'.$destination->slug)
             ->assertOk()
-            ->assertSee($destinasi->nama_destinasi);
+            ->assertSee($destination->name);
     }
 
     public function test_unknown_destination_returns_404(): void
@@ -62,7 +62,7 @@ class PublicSiteTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $response->assertSee('<urlset', false);
-        $response->assertSee(route('destinasi.index'), false);
+        $response->assertSee(route('destinations.index'), false);
     }
 
     public function test_robots_points_to_sitemap(): void
@@ -130,7 +130,7 @@ class PublicSiteTest extends TestCase
     public function test_customer_profile_displays_account_data_and_preserves_edit_validation(): void
     {
         $this->post('/daftar', [
-            'nama' => 'Profile Owner',
+            'name' => 'Profile Owner',
             'email' => 'profile-owner@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -149,15 +149,15 @@ class PublicSiteTest extends TestCase
 
         $this->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('name="nama"', false)
+            ->assertSee('name="name"', false)
             ->assertSee('action="' . route('profile.update') . '"', false);
 
         $this->from(route('profile.edit'))
-            ->post(route('profile.update'), ['nama' => str_repeat('N', 101)])
+            ->post(route('profile.update'), ['name' => str_repeat('N', 101)])
             ->assertRedirect(route('profile.edit'))
-            ->assertSessionHasErrors('nama');
+            ->assertSessionHasErrors('name');
 
-        $this->post(route('profile.update'), ['nama' => 'Updated Profile Owner'])
+        $this->post(route('profile.update'), ['name' => 'Updated Profile Owner'])
             ->assertRedirect(route('profile.index'))
             ->assertSessionHas('success');
 
@@ -169,7 +169,7 @@ class PublicSiteTest extends TestCase
     public function test_customer_can_register_and_sign_in(): void
     {
         $this->post('/daftar', [
-            'nama' => 'New Customer',
+            'name' => 'New Customer',
             'email' => 'new-customer@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
@@ -202,7 +202,7 @@ class PublicSiteTest extends TestCase
         foreach ($retired as $name => $slug) {
             $index->assertDontSee($name);
             $this->get('/destinasi/'.$slug)->assertNotFound();
-            $this->assertDatabaseMissing('destinasi', ['slug' => $slug]);
+            $this->assertDatabaseHas('destinations', ['slug' => $slug, 'is_active' => false]);
         }
     }
 
@@ -210,13 +210,13 @@ class PublicSiteTest extends TestCase
     {
         $this->get('/destinasi?search=Sekumpul')
             ->assertOk()
-            ->assertSee('Sekumpul Waterfall')
-            ->assertDontSee('Mount Batur');
+            ->assertSee('Air Terjun Sekumpul')
+            ->assertDontSee('Gunung Batur');
 
-        $this->get('/destinasi?jenis=Mountain')
+        $this->get('/destinasi?category=Gunung')
             ->assertOk()
-            ->assertSee('Mount Batur')
-            ->assertDontSee('Jatiluwih Rice Terraces');
+            ->assertSee('Gunung Batur')
+            ->assertDontSee('Sawah Terasering Jatiluwih');
 
         $this->get('/destinasi?search=not-a-real-destination')
             ->assertOk()
@@ -225,7 +225,7 @@ class PublicSiteTest extends TestCase
 
     public function test_public_pages_do_not_leak_legacy_branding_or_em_dashes(): void
     {
-        foreach (['/', '/destinasi', '/tentang', '/informasi', '/kontak', '/login', '/daftar'] as $path) {
+        foreach (['/', '/destinasi', '/tentang', '/information', '/kontak', '/login', '/daftar'] as $path) {
             $response = $this->get($path)->assertOk();
 
             $response->assertDontSee('Avondora');

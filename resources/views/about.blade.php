@@ -117,7 +117,7 @@
                 <p class="about-section-tag" style="margin-bottom:12px;">{{ __('app.about_enclaves_tag') }}</p>
                 <h2 class="t-headline-lg" style="color:var(--color-primary);margin:0;">{{ __('app.about_enclaves_title') }}</h2>
             </div>
-            <a href="{{ route('destinasi.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_view_all_sanctuaries') }} &rarr;</a>
+            <a href="{{ route('destinations.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_view_all_sanctuaries') }} &rarr;</a>
         </div>
         <p class="t-body-md" style="color:var(--color-charcoal-muted);margin-bottom:40px;">
             {{ __('app.about_enclaves_desc') }}
@@ -135,7 +135,7 @@
                     <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:16px;">
                         {{ __('app.about_enclave_1_desc') }}
                     </p>
-                    <a href="{{ route('destinasi.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_explore_link') }} &rarr;</a>
+                    <a href="{{ route('destinations.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_explore_link') }} &rarr;</a>
                 </div>
             </article>
 
@@ -150,7 +150,7 @@
                     <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:16px;">
                         {{ __('app.about_enclave_2_desc') }}
                     </p>
-                    <a href="{{ route('destinasi.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_explore_link') }} &rarr;</a>
+                    <a href="{{ route('destinations.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_explore_link') }} &rarr;</a>
                 </div>
             </article>
 
@@ -165,7 +165,7 @@
                     <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:16px;">
                         {{ __('app.about_enclave_3_desc') }}
                     </p>
-                    <a href="{{ route('destinasi.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_explore_link') }} &rarr;</a>
+                    <a href="{{ route('destinations.index') }}" style="font-size:13px;font-weight:700;color:var(--color-primary);text-decoration:none;">{{ __('app.about_explore_link') }} &rarr;</a>
                 </div>
             </article>
         </div>

@@ -25,9 +25,9 @@
         <h1 id="dest-hero-title" class="dest-hero-title">{{ __('app.dest_hero_title') }}</h1>
         <p class="dest-hero-subtitle">{{ __('app.dest_hero_subtitle') }}</p>
 
-        <form action="{{ route('destinasi.index') }}" method="GET" class="dest-hero-search" role="search">
-            @if(request()->filled('jenis'))
-                <input type="hidden" name="jenis" value="{{ request('jenis') }}">
+        <form action="{{ route('destinations.index') }}" method="GET" class="dest-hero-search" role="search">
+            @if(request()->filled('category'))
+                <input type="hidden" name="category" value="{{ request('category') }}">
             @endif
 
             <i class="fa-solid fa-magnifying-glass dest-hero-search-icon" aria-hidden="true"></i>
@@ -47,34 +47,34 @@
 {{-- Type filters --}}
 <section class="dest-filter-bar" aria-label="{{ __('app.dest_filter_label') }}">
     <div class="container-page dest-filter-inner">
-        @if($jenisWisata->count() > 0)
+        @if($categories->count() > 0)
             <div class="dest-filter-chips" role="group" aria-label="{{ __('app.dest_filter_label') }}">
-                <a href="{{ route('destinasi.index', array_filter(['search' => request('search')], fn ($value) => $value !== null && $value !== '')) }}"
-                   class="chip @if(!request()->filled('jenis')) chip-active @endif"
-                   @if(!request()->filled('jenis')) aria-current="true" @endif>
+                <a href="{{ route('destinations.index', array_filter(['search' => request('search')], fn ($value) => $value !== null && $value !== '')) }}"
+                   class="chip @if(!request()->filled('category')) chip-active @endif"
+                   @if(!request()->filled('category')) aria-current="true" @endif>
                     {{ __('app.dest_filter_all') }}
                 </a>
 
-                @foreach($jenisWisata as $jenis)
-                    <a href="{{ route('destinasi.index', array_filter(['search' => request('search'), 'jenis' => $jenis], fn ($value) => $value !== null && $value !== '')) }}"
-                       class="chip @if(request('jenis') === $jenis) chip-active @endif"
-                       @if(request('jenis') === $jenis) aria-current="true" @endif>
-                        {{ $jenis }}
+                @foreach($categories as $category)
+                    <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category], fn ($value) => $value !== null && $value !== '')) }}"
+                       class="chip @if(request('category') === $category) chip-active @endif"
+                       @if(request('category') === $category) aria-current="true" @endif>
+                        {{ $category }}
                     </a>
                 @endforeach
             </div>
         @endif
 
         <div class="dest-filter-meta">
-            @if(request()->hasAny(['search', 'jenis']))
-                <a href="{{ route('destinasi.index') }}" class="dest-reset">
+            @if(request()->hasAny(['search', 'category']))
+                <a href="{{ route('destinations.index') }}" class="dest-reset">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     {{ __('app.dest_reset') }}
                 </a>
             @endif
 
             <span class="dest-result-count">
-                {{ $destinasi->total() }} {{ Str::plural('destination', $destinasi->total()) }}
+                {{ $destinations->total() }} {{ Str::plural('destination', $destinations->total()) }}
             </span>
         </div>
     </div>
@@ -92,18 +92,18 @@
             <p class="dest-section-desc">{{ __('app.dest_section_desc') }}</p>
         </div>
 
-        @if($destinasi->isEmpty())
+        @if($destinations->isEmpty())
             <div class="dest-empty-state">
                 <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
                 <p>{{ __('app.dest_not_found') }}</p>
-                <a href="{{ route('destinasi.index') }}">{{ __('app.dest_reset') }}</a>
+                <a href="{{ route('destinations.index') }}">{{ __('app.dest_reset') }}</a>
             </div>
         @else
             <div class="dest-grid">
-                @foreach($destinasi as $dest)
+                @foreach($destinations as $dest)
                     @php
-                        $foto = $dest->foto->first();
-                        $icon = match ($dest->jenis_wisata_alam) {
+                        $photo = $dest->photos->first();
+                        $icon = match ($dest->category) {
                             'Beach' => 'fa-umbrella-beach',
                             'Mountain' => 'fa-mountain',
                             'Rice Terrace' => 'fa-seedling',
@@ -112,19 +112,19 @@
                         };
                     @endphp
 
-                    <a href="{{ route('destinasi.show', $dest->slug) }}"
+                    <a href="{{ route('destinations.show', $dest->slug) }}"
                        class="dest-listing-card"
-                       aria-label="{{ __('app.dest_view_details', ['name' => $dest->nama_destinasi]) }}">
+                       aria-label="{{ __('app.dest_view_details', ['name' => $dest->name]) }}">
                         <div class="dest-listing-media">
-                            <img src="{{ $foto ? $foto->url : asset('images/home.webp') }}"
-                                 alt="{{ $foto ? $dest->nama_destinasi : 'Bali nature landscape' }}"
+                            <img src="{{ $photo ? $photo->url : asset('images/home.webp') }}"
+                                 alt="{{ $photo ? $dest->name : 'Bali nature landscape' }}"
                                  width="600" height="375"
                                  loading="lazy" decoding="async">
 
-                            @if($dest->jenis_wisata_alam)
+                            @if($dest->category)
                                 <span class="dest-listing-badge">
                                     <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
-                                    {{ $dest->jenis_wisata_alam }}
+                                    {{ $dest->category }}
                                 </span>
                             @endif
                         </div>
@@ -132,16 +132,16 @@
                         <div class="dest-listing-body">
                             <p class="dest-listing-location">
                                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                                <span>{{ $dest->lokasi ?? 'Bali' }}, Bali</span>
+                                <span>{{ $dest->location ?? 'Bali' }}, Bali</span>
                             </p>
 
-                            <h3 class="dest-listing-title">{{ $dest->nama_destinasi }}</h3>
+                            <h3 class="dest-listing-title">{{ $dest->name }}</h3>
 
                             <div class="dest-listing-footer">
                                 <div class="dest-listing-price">
                                     <span class="dest-listing-price-label">{{ __('app.dest_starting_from') }}</span>
                                     <span class="dest-listing-price-value">
-                                        IDR {{ number_format((float) $dest->harga_tiket, 0, ',', ',') }}
+                                        IDR {{ number_format((float) $dest->ticket_price, 0, ',', ',') }}
                                         <span class="dest-listing-price-unit">{{ __('app.per_person') }}</span>
                                     </span>
                                 </div>
@@ -155,9 +155,9 @@
                 @endforeach
             </div>
 
-            @if($destinasi->hasPages())
+            @if($destinations->hasPages())
                 <div class="dest-pagination">
-                    {{ $destinasi->withQueryString()->links('pagination::tailwind') }}
+                    {{ $destinations->withQueryString()->links('pagination::tailwind') }}
                 </div>
             @endif
         @endif

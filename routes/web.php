@@ -1,47 +1,72 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\DestinationsController;
-use App\Http\Controllers\ContactController;
 use App\Http\Controllers\AboutController;
-use App\Http\Controllers\InformasiController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DestinationsController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InformationController;
 use App\Http\Controllers\LangController;
-use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\ProfileController;
-use App\Http\Controllers\User\UlasanController;
-use App\Http\Controllers\User\NotifikasiController;
+use App\Http\Controllers\User\ReviewController;
+use Illuminate\Support\Facades\Route;
 
-// ── Admin routes ──────────────────────────────────────────────────────────────
 require __DIR__ . '/admin.php';
 
-// ── Public ────────────────────────────────────────────────────────────────────
 Route::get('/', [HomeController::class, 'index'])->name('home');
-
-// Ganti bahasa (AJAX - tidak redirect)
 Route::post('/bahasa/{locale}', [LangController::class, 'switch'])
     ->where('locale', 'id|en')
     ->name('lang.switch');
 
-// Destinasi
-Route::get('/destinasi', [DestinationsController::class, 'index'])->name('destinasi.index');
-Route::get('/destinasi/{slug}', [DestinationsController::class, 'show'])->name('destinasi.show');
+Route::get('/destinasi', [DestinationsController::class, 'index'])->name('destinations.index');
+Route::get('/destinasi/{slug}', [DestinationsController::class, 'show'])->name('destinations.show');
 
-// About
 Route::get('/tentang', [AboutController::class, 'index'])->name('about');
-
-// Informasi
-Route::get('/informasi', [InformasiController::class, 'index'])->name('informasi.index');
-Route::get('/informasi/{slug}', [InformasiController::class, 'show'])->name('informasi.show');
-
-// Kontak
+Route::get('/information', [InformationController::class, 'index'])->name('information.index');
+Route::get('/information/{slug}', [InformationController::class, 'show'])->name('information.show');
+Route::get('/informasi', fn() => redirect('/information', 301))->name('informasi.index');
+Route::get('/informasi/{slug}', fn($slug) => redirect('/information/' . $slug, 301))->name('informasi.show');
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact');
 Route::post('/kontak', [ContactController::class, 'submit'])->name('contact.submit');
 
-Route::post('/midtrans/notification', [PemesananController::class, 'midtransNotification'])
+Route::post('/midtrans/notification', [BookingController::class, 'midtransNotification'])
     ->name('midtrans.notification');
+
+Route::get('/sitemap.xml', function () {
+    $urls = collect([
+        url('/'),
+        url('/destinasi'),
+        url('/tentang'),
+        url('/information'),
+        url('/kontak'),
+    ]);
+
+    $destinations = \App\Models\Destination::where('is_active', true)->pluck('slug');
+    foreach ($destinations as $slug) {
+        $urls->push(url('/destinasi/' . $slug));
+    }
+
+    $articles = \App\Models\Article::published()->pluck('slug');
+    foreach ($articles as $slug) {
+        $urls->push(url('/information/' . $slug));
+    }
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+
+    foreach ($urls as $loc) {
+        $xml .= '    <url><loc>' . e($loc) . '</loc></url>' . "\n";
+    }
+
+    $xml .= '</urlset>';
+
+    return response($xml, 200)
+        ->header('Content-Type', 'application/xml; charset=UTF-8')
+        ->header('Cache-Control', 'public, max-age=86400');
+})->name('sitemap');
 
 Route::get('/robots.txt', function () {
     return response(
@@ -50,40 +75,33 @@ Route::get('/robots.txt', function () {
     )->header('Content-Type', 'text/plain');
 });
 
-// ── Auth ──────────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
-    Route::get('/login',    [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login',   [LoginController::class, 'login'])->name('login.submit');
-    Route::get('/daftar',   [RegisterController::class, 'showForm'])->name('register');
-    Route::post('/daftar',  [RegisterController::class, 'register'])->name('register.submit');
+    Route::get('/login', [LoginController::class, 'showForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::get('/daftar', [RegisterController::class, 'showForm'])->name('register');
+    Route::post('/daftar', [RegisterController::class, 'register'])->name('register.submit');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-// ── Customer (harus login) ────────────────────────────────────────────────────
 Route::middleware('auth.user')->group(function () {
+    Route::get('/profil', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profil/edit', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profil/pemesanan', [ProfileController::class, 'bookings'])->name('profile.bookings');
+    Route::get('/profil/ganti-password', [ProfileController::class, 'changePasswordForm'])->name('profile.password');
+    Route::post('/profil/ganti-password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
 
-    // Profil
-    Route::get('/profil',                   [ProfileController::class, 'index'])->name('profile.index');
-    Route::get('/profil/edit',              [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::post('/profil/edit',             [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/profil/pemesanan',         [ProfileController::class, 'pemesanan'])->name('profile.pemesanan');
-    Route::get('/profil/ganti-password',    [ProfileController::class, 'changePasswordForm'])->name('profile.password');
-    Route::post('/profil/ganti-password',   [ProfileController::class, 'changePassword'])->name('profile.password.update');
+    Route::get('/pesan', [BookingController::class, 'create'])->name('bookings.create');
+    Route::post('/pesan', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('/pesan/{code}', [BookingController::class, 'show'])->name('bookings.show');
+    Route::get('/pesan/{code}/status', [BookingController::class, 'status'])->name('bookings.status');
+    Route::post('/pesan/{code}/payment/token', [BookingController::class, 'createPaymentToken'])->name('bookings.payment.token');
+    Route::post('/pesan/{code}/batalkan', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
-    // Pemesanan
-    Route::get('/pesan',                            [PemesananController::class, 'create'])->name('pemesanan.create');
-    Route::post('/pesan',                           [PemesananController::class, 'store'])->name('pemesanan.store');
-    Route::get('/pesan/{kode}',                     [PemesananController::class, 'show'])->name('pemesanan.show');
-    Route::get('/pesan/{kode}/status',              [PemesananController::class, 'status'])->name('pemesanan.status');
-    Route::post('/pesan/{kode}/payment/token',      [PemesananController::class, 'createPaymentToken'])->name('pemesanan.payment.token');
-    Route::post('/pesan/{kode}/batalkan',           [PemesananController::class, 'batalkan'])->name('pemesanan.batalkan');
+    Route::get('/ulasan/tulis', [ReviewController::class, 'create'])->name('reviews.create');
+    Route::post('/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
 
-    // Ulasan
-    Route::get('/ulasan/tulis',     [UlasanController::class, 'create'])->name('ulasan.create');
-    Route::post('/ulasan',          [UlasanController::class, 'store'])->name('ulasan.store');
-
-    // Notifikasi
-    Route::get('/notifikasi',               [NotifikasiController::class, 'index'])->name('notifikasi.index');
-    Route::get('/notifikasi/jumlah',        [NotifikasiController::class, 'unreadCount'])->name('notifikasi.unread-count');
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifikasi/jumlah', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
 });

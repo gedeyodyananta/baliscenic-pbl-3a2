@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class PaymentAttempt extends Model
 {
     protected $fillable = [
-        'pemesanan_id', 'order_id', 'gross_amount', 'snap_token',
+        'booking_id', 'order_id', 'gross_amount', 'snap_token',
         'snap_redirect_url', 'transaction_id', 'transaction_status',
         'payment_type', 'fraud_status', 'status', 'settlement_time',
         'notified_at', 'notification_payload',
@@ -20,8 +20,8 @@ class PaymentAttempt extends Model
         'notification_payload' => 'array',
     ];
 
-    public function pemesanan()
+    public function booking()
     {
-        return $this->belongsTo(Pemesanan::class, 'pemesanan_id');
+        return $this->belongsTo(Booking::class);
     }
 }

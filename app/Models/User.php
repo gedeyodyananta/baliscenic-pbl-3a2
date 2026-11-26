@@ -13,13 +13,13 @@ class User extends Authenticatable
     // id standar Laravel (tidak perlu override $primaryKey)
 
     protected $fillable = [
-        'nama',
+        'name',
         'username',
         'email',
         'password',
         'role',
         'is_active',
-        'foto_profil',
+        'photo',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -35,18 +35,18 @@ class User extends Authenticatable
     public function isAdmin(): bool   { return $this->role === 'admin'; }
     public function isCustomer(): bool { return $this->role === 'customer'; }
 
-    public function pemesanan()
+    public function bookings()
     {
-        return $this->hasMany(Pemesanan::class);
+        return $this->hasMany(Booking::class);
     }
 
-    public function notifikasi()
+    public function userNotifications()
     {
-        return $this->hasMany(Notifikasi::class);
+        return $this->hasMany(UserNotification::class);
     }
 
-    public function notifikasiBelumDibaca()
+    public function unreadUserNotifications()
     {
-        return $this->hasMany(Notifikasi::class)->where('sudah_dibaca', false);
+        return $this->userNotifications()->where('is_read', false);
     }
 }

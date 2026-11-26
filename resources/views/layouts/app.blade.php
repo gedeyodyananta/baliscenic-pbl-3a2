@@ -73,8 +73,8 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('destinasi.index') }}"
-                   class="nav-link {{ str_starts_with($uri, 'destinasi') ? 'nav-active' : '' }}">
+                <a href="{{ route('destinations.index') }}"
+                   class="nav-link {{ str_starts_with($uri, 'destination') ? 'nav-active' : '' }}">
                    {{ __('app.nav_destinations') }}
                 </a>
             </li>
@@ -85,8 +85,8 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('informasi.index') }}"
-                   class="nav-link {{ str_starts_with($uri, 'informasi') ? 'nav-active' : '' }}">
+                <a href="{{ route('information.index') }}"
+                   class="nav-link {{ str_starts_with($uri, 'information') ? 'nav-active' : '' }}">
                    {{ __('app.nav_information') }}
                 </a>
             </li>
@@ -133,20 +133,20 @@
                 <div class="nav-item-dropdown" style="position:relative;">
                     <button type="button" class="nav-user-btn" id="userMenuBtn"
                             aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
-                        @if(auth()->user()->foto_profil)
-                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}"
-                                 class="nav-user-avatar" alt="{{ auth()->user()->nama }}">
+                        @if(auth()->user()->photo)
+                            <img src="{{ asset('storage/' . auth()->user()->photo) }}"
+                                 class="nav-user-avatar" alt="{{ auth()->user()->name }}">
                         @else
                             <span class="nav-user-initials">
-                                {{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </span>
                         @endif
-                        <span class="nav-user-name">{{ explode(' ', auth()->user()->nama)[0] }}</span>
+                        <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
                         <i class="fa-solid fa-chevron-down nav-chevron"></i>
                     </button>
                     <ul class="dropdown-menu nav-user-menu" id="userDropdown">
                         <li class="nav-user-menu-header">
-                            <span class="nav-user-menu-header-name">{{ auth()->user()->nama }}</span>
+                            <span class="nav-user-menu-header-name">{{ auth()->user()->name }}</span>
                             <span class="nav-user-menu-header-label">{{ auth()->user()->email }}</span>
                         </li>
                         <li class="dropdown-item">
@@ -155,14 +155,14 @@
                             </a>
                         </li>
                         <li class="dropdown-item">
-                            <a href="{{ route('profile.pemesanan') }}">
+                            <a href="{{ route('profile.bookings') }}">
                                 <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
                             </a>
                         </li>
                         <li class="dropdown-item">
-                            <a href="{{ route('notifikasi.index') }}">
+                            <a href="{{ route('notifications.index') }}">
                                 <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
-                                @php $unread = auth()->user()->notifikasiBelumDibaca()->count(); @endphp
+                                @php $unread = auth()->user()->unreadUserNotifications()->count(); @endphp
                                 @if($unread > 0)
                                     <span style="background:#ef4444;color:white;border-radius:999px;
                                                  font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
@@ -233,10 +233,10 @@
                 <h4>EXPLORE &amp; MANAGE</h4>
                 <ul>
                     <li><a href="{{ route('home') }}">Home</a></li>
-                    <li><a href="{{ route('destinasi.index') }}">Destinations</a></li>
+                    <li><a href="{{ route('destinations.index') }}">Destinations</a></li>
                     <li><a href="{{ route('about') }}">About Us</a></li>
-                    <li><a href="{{ route('informasi.index') }}">Informations</a></li>
-                    <li><a href="{{ route('profile.pemesanan') }}">My Bookings</a></li>
+                    <li><a href="{{ route('information.index') }}">Information</a></li>
+                    <li><a href="{{ route('profile.bookings') }}">My Bookings</a></li>
                     <li><a href="{{ route('contact') }}">Contact</a></li>
                 </ul>
             </div>

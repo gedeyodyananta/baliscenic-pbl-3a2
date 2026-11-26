@@ -3,134 +3,349 @@
 @section('page_title', 'Dashboard Overview')
 
 @section('content')
-<div class="adm-stats">
-    <div class="adm-stat">
-        <div class="adm-stat-label">Bookings</div>
-        <div class="adm-stat-value">{{ $stats['bookings'] }}</div>
-        <i class="fa-solid fa-calendar-check adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Tours</div>
-        <div class="adm-stat-value">{{ $stats['tours'] }}</div>
-        <i class="fa-solid fa-route adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Gallery Images</div>
-        <div class="adm-stat-value">{{ $stats['gallery'] }}</div>
-        <i class="fa-solid fa-images adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Open Inquiries</div>
-        <div class="adm-stat-value">{{ $stats['messages'] }}</div>
-        <i class="fa-solid fa-envelope adm-stat-icon"></i>
-    </div>
-    <div class="adm-stat">
-        <div class="adm-stat-label">Est. Revenue</div>
-        <div class="adm-stat-value">${{ number_format($stats['revenue']) }}</div>
-        <i class="fa-solid fa-dollar-sign adm-stat-icon"></i>
+
+{{-- ── Header ─────────────────────────────────────────────────────────── --}}
+<div class="dash-header-section">
+    <p class="dash-eyebrow">Executive Summary &amp; Operational Metrics</p>
+    <p class="dash-subtitle">Monitor bookings, destination tickets, customer reviews, and revenue in one view.</p>
+    <div class="dash-filter-row">
+        <span class="dash-filter-badge">
+            <i class="fa-regular fa-calendar"></i>
+            {{ now()->format('F Y') }}
+        </span>
+        <span class="dash-filter-badge">All Destinations</span>
+        <span class="dash-filter-badge">All Statuses</span>
+        <button type="button" class="dash-btn-export" disabled>
+            <i class="fa-solid fa-download"></i> Export Summary
+        </button>
     </div>
 </div>
 
-<div class="adm-card" style="margin-bottom:24px;">
-    <div class="adm-card-head"><h3>Monthly Booking Analytics</h3></div>
-    <div class="adm-chart-wrap"><canvas id="bookingsChart"></canvas></div>
+{{-- ── Status Pills ────────────────────────────────────────────────────── --}}
+<div class="dash-pills-row">
+    <span class="dash-pill dash-pill--blue">
+        <span class="dash-dot-blue"></span>
+        Total Bookings
+        <span class="dash-pill-count">{{ $stats['total_bookings'] }}</span>
+    </span>
+    <span class="dash-pill dash-pill--green">
+        <span class="dash-dot-green"></span>
+        Active Destinations
+        <span class="dash-pill-count">{{ $stats['total_destinations'] }}</span>
+    </span>
+    <span class="dash-pill dash-pill--yellow">
+        <span class="dash-dot-yellow"></span>
+        Pending Reviews
+        <span class="dash-pill-count">{{ $stats['pending_reviews'] }}</span>
+    </span>
+    <span class="dash-pill dash-pill--blue">
+        <span class="dash-dot-blue"></span>
+        Customers
+        <span class="dash-pill-count">{{ $stats['total_customers'] }}</span>
+    </span>
 </div>
 
-<div class="adm-grid-2">
-    <div class="adm-card">
-        <div class="adm-card-head"><h3>Recent Bookings</h3><a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">View All</a></div>
-        <div class="adm-card-body">
-            @if($recentBookings->isEmpty())
-                <div class="adm-empty">No bookings yet.</div>
-            @else
-                <table class="adm-table">
-                    <thead><tr><th>Client</th><th>Tour</th><th>Status</th></tr></thead>
-                    <tbody>
-                        @foreach($recentBookings as $b)
-                            <tr>
-                                <td><strong>{{ $b->customer_name }}</strong></td>
-                                <td>{{ $b->tour?->title ?? $b->dayTour?->title ?? 'Custom' }}</td>
-                                <td><span class="adm-badge adm-badge-{{ $b->status }}">{{ ucfirst($b->status) }}</span></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
+{{-- ── Metrics Row ─────────────────────────────────────────────────────── --}}
+<div class="dash-metrics-row">
+    {{-- Card 1: Total Bookings --}}
+    <div class="dash-metric">
+        <i class="fa-solid fa-ticket dash-metric-icon"></i>
+        <div class="dash-metric-label">Total Bookings</div>
+        <div class="dash-metric-value">{{ number_format($stats['total_bookings']) }}</div>
+        <div class="dash-metric-sub">{{ $stats['total_destinations'] }} active destinations</div>
+    </div>
+
+    {{-- Card 2: Total Revenue --}}
+    @php
+        $revenueChange = $revenuePrevMonth > 0
+            ? round((($revenueThisMonth - $revenuePrevMonth) / $revenuePrevMonth) * 100, 1)
+            : null;
+    @endphp
+    <div class="dash-metric">
+        <i class="fa-solid fa-coins dash-metric-icon"></i>
+        <div class="dash-metric-label">Total Revenue</div>
+        <div class="dash-metric-value" style="font-size:20px;">
+            Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
         </div>
-    </div>
-
-    <div class="adm-card">
-        <div class="adm-card-head"><h3>Latest Inquiries</h3><a href="{{ route('admin.inquiries.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">View All</a></div>
-        <div class="adm-card-body">
-            @if($latestInquiries->isEmpty())
-                <div class="adm-empty">No inquiries yet.</div>
-            @else
-                <table class="adm-table">
-                    <thead><tr><th>Client</th><th>Country</th><th>Status</th></tr></thead>
-                    <tbody>
-                        @foreach($latestInquiries as $inq)
-                            <tr>
-                                <td><strong>{{ $inq->customer_name }}</strong></td>
-                                <td>{{ $inq->country ?? '—' }}</td>
-                                <td><span class="adm-badge adm-badge-{{ $inq->inquiry_status ?? 'new' }}">{{ ucfirst($inq->inquiry_status ?? 'new') }}</span></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            @endif
-        </div>
-    </div>
-</div>
-
-<div class="adm-card">
-    <div class="adm-card-head"><h3>Upcoming Tours</h3></div>
-    <div class="adm-card-body">
-        @if($upcomingTours->isEmpty())
-            <div class="adm-empty">No upcoming travel dates scheduled.</div>
+        @if($revenueChange !== null)
+            <div class="dash-metric-sub">
+                @if($revenueChange >= 0)
+                    <span style="color:#16a34a;">▲ {{ $revenueChange }}%</span>
+                @else
+                    <span style="color:#dc2626;">▼ {{ abs($revenueChange) }}%</span>
+                @endif
+                vs last month
+            </div>
         @else
-            <table class="adm-table">
-                <thead><tr><th>Client</th><th>Tour</th><th>Travel Date</th><th>Guests</th><th>Payment</th></tr></thead>
+            <div class="dash-metric-sub">Paid &amp; completed bookings</div>
+        @endif
+    </div>
+
+    {{-- Card 3: Action Backlog --}}
+    <div class="dash-metric">
+        <i class="fa-solid fa-triangle-exclamation dash-metric-icon" style="color:#ea580c;"></i>
+        <div class="dash-metric-label">Pending Reviews</div>
+        <div class="dash-metric-value" style="color:#ea580c;">{{ $stats['pending_reviews'] }}</div>
+        <div class="dash-metric-sub">Items awaiting attention</div>
+        <ul class="dash-metric-backlog-list">
+            <li><span class="dash-backlog-dot dash-backlog-dot--gold"></span>{{ $stats['pending_reviews'] }} reviews awaiting moderation</li>
+            <li><span class="dash-backlog-dot dash-backlog-dot--yellow"></span>{{ $stats['total_customers'] }} registered customers</li>
+        </ul>
+    </div>
+</div>
+
+{{-- ── Charts Row ──────────────────────────────────────────────────────── --}}
+<div class="dash-charts-row">
+    {{-- Left: Destination Revenue --}}
+    <div class="dash-chart-card">
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Revenue by Destination</p>
+        <div class="dash-chart-wrap">
+            <canvas id="destinationChart"></canvas>
+        </div>
+    </div>
+
+    {{-- Right: Weekly Revenue & Volume Trend --}}
+    <div class="dash-chart-card">
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Booking Velocity &amp; Revenue</p>
+        <div class="dash-chart-wrap">
+            <canvas id="velocityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{{-- ── Bottom Row: Recent Bookings + Latest Reviews ────────────────────── --}}
+<div class="dash-bottom-row">
+
+    {{-- Recent Bookings --}}
+    <div class="dash-section-card">
+        <div class="dash-section-head">
+            <h3><i class="fa-solid fa-calendar-check" style="color:var(--adm-accent);margin-right:6px;"></i>Recent Bookings
+                <span style="margin-left:8px;background:#e0f2fe;color:#0369a1;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">
+                    {{ $recentBookings->count() }}
+                </span>
+            </h3>
+            <a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">View All</a>
+        </div>
+        @if($recentBookings->isEmpty())
+            <div class="dash-empty">
+                <i class="fa-solid fa-check-circle" style="font-size:24px;color:#16a34a;margin-bottom:8px;display:block;"></i>
+                No bookings yet.
+            </div>
+        @else
+        <div style="overflow-x:auto;">
+            <table class="dash-attn-table">
+                <thead>
+                    <tr>
+                        <th>Booking &amp; Guest</th>
+                        <th>Destination</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    @foreach($upcomingTours as $b)
-                        <tr>
-                            <td>{{ $b->customer_name }}</td>
-                            <td>{{ $b->tour?->title ?? $b->dayTour?->title ?? 'Custom' }}</td>
-                            <td>{{ $b->travel_date?->format('d M Y') }}</td>
-                            <td>{{ $b->guests_count }}</td>
-                            <td><span class="adm-badge adm-badge-{{ $b->payment_status ?? 'pending' }}">{{ ucfirst($b->payment_status ?? 'pending') }}</span></td>
-                        </tr>
+                    @foreach($recentBookings as $b)
+                    <tr>
+                        <td>
+                            <span class="dash-attn-ref">{{ $b->booking_code }}</span>
+                            <span class="dash-attn-email">{{ $b->customer_name }}</span>
+                        </td>
+                        <td>{{ Str::limit($b->destination?->name ?? '-', 28) }}</td>
+                        <td>
+                            <span class="dash-alert-tag dash-alert-tag--pend">{{ \App\Models\Booking::statusLabel($b->status) }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ route('admin.bookings.show', $b) }}" class="dash-btn-secondary">
+                                <i class="fa-solid fa-arrow-right"></i> View
+                            </a>
+                        </td>
+                    </tr>
                     @endforeach
                 </tbody>
             </table>
+        </div>
         @endif
     </div>
+
+    {{-- Latest Reviews --}}
+    <div class="dash-section-card" style="display:flex;flex-direction:column;">
+        <div class="dash-section-head">
+            <h3><i class="fa-solid fa-star" style="color:var(--adm-accent);margin-right:6px;"></i>Latest Reviews</h3>
+            <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Moderate All</a>
+        </div>
+
+        @if($latestReviews->isEmpty())
+            <div class="dash-empty">
+                <i class="fa-solid fa-star-half-stroke" style="font-size:24px;color:var(--adm-accent);margin-bottom:8px;display:block;"></i>
+                No reviews awaiting moderation.
+            </div>
+        @else
+        <div class="dash-reviews-list" style="flex:1;overflow-y:auto;">
+            @foreach($latestReviews as $review)
+            <div class="dash-review-item">
+                <div class="dash-review-meta">
+                    <span class="dash-review-name">{{ $review->booking?->customer_name ?? ($review->booking?->user?->name ?? 'Guest') }}</span>
+                    <span class="dash-review-stars">
+                        @for($s = 1; $s <= 5; $s++)
+                            {{ $s <= ($review->rating ?? 0) ? '★' : '☆' }}
+                        @endfor
+                    </span>
+                </div>
+                <p class="dash-review-excerpt">{{ Str::limit($review->comment ?? '', 120) }}</p>
+                <div class="dash-review-actions">
+                    <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="dash-btn-confirm">
+                            <i class="fa-solid fa-check"></i> Approve
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endforeach
+        </div>
+        @endif
+    </div>
+
 </div>
+
 @endsection
 
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-new Chart(document.getElementById('bookingsChart'), {
-    type: 'bar',
-    data: {
-        labels: @json($chartLabels),
-        datasets: [{
-            label: 'Bookings',
-            data: @json($chartData),
-            backgroundColor: 'rgba(18, 60, 36, 0.7)',
-            borderColor: '#123C24',
-            borderWidth: 1,
-            borderRadius: 6,
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    var destCtx = document.getElementById('destinationChart');
+    if (destCtx) {
+        new Chart(destCtx, {
+            type: 'bar',
+            data: {
+                labels: @json($destLabels),
+                datasets: [{
+                    label: 'Revenue (IDR)',
+                    data: @json($destRevenue),
+                    backgroundColor: 'rgba(18,60,36,0.72)',
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#123C24',
+                        titleFont: { family: 'Inter', weight: '600' },
+                        bodyFont: { family: 'Inter' },
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: '#edf1ea' },
+                        ticks: {
+                            color: '#7a887f',
+                            font: { family: 'Inter', size: 11 },
+                            callback: function(v) {
+                                return 'Rp ' + (v / 1000000).toFixed(1) + 'M';
+                            }
+                        }
+                    },
+                    y: {
+                        border: { display: false },
+                        grid: { display: false },
+                        ticks: { color: '#7a887f', font: { family: 'Inter', size: 11 } }
+                    }
+                }
+            }
+        });
     }
-});
+
+    var velocityCtx = document.getElementById('velocityChart');
+    if (velocityCtx) {
+        new Chart(velocityCtx, {
+            type: 'line',
+            data: {
+                labels: @json($weeklyLabels),
+                datasets: [
+                    {
+                        label: 'Revenue (IDR)',
+                        data: @json($weeklyRevenue),
+                        yAxisID: 'yRev',
+                        borderColor: '#123C24',
+                        backgroundColor: 'rgba(18,60,36,0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#123C24'
+                    },
+                    {
+                        label: 'Bookings',
+                        data: @json($weeklyVolume),
+                        yAxisID: 'yVol',
+                        borderColor: '#C5A85A',
+                        backgroundColor: 'transparent',
+                        tension: 0.3,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#C5A85A'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            color: '#68766d',
+                            font: { family: 'Inter', size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#123C24',
+                        titleFont: { family: 'Inter', weight: '600' },
+                        bodyFont: { family: 'Inter' },
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    yRev: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: '#edf1ea' },
+                        ticks: {
+                            color: '#7a887f',
+                            font: { family: 'Inter', size: 11 },
+                            callback: function(v) {
+                                return 'Rp ' + (v / 1000000).toFixed(1) + 'M';
+                            }
+                        }
+                    },
+                    yVol: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: '#7a887f', font: { family: 'Inter', size: 11 }, stepSize: 1 }
+                    }
+                }
+            }
+        });
+    }
 });
 </script>
 @endsection

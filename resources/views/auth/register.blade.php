@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', __('app.register_title') . ' — Bali Scenic')
+@section('title', __('app.register_title') . ' | Bali Scenic')
 @section('meta_description', 'Create your Bali Scenic account to book tickets for Bali\'s natural sanctuaries.')
 
 @section('content')
@@ -61,19 +61,19 @@
 
             {{-- Full name --}}
             <div class="auth-field">
-                <label for="nama">{{ __('app.register_name') }}</label>
+                <label for="name">{{ __('app.register_name') }}</label>
                 <div class="auth-input-wrap">
                     <i class="fa-solid fa-user auth-input-icon" aria-hidden="true"></i>
                     <input type="text"
-                           id="nama"
-                           name="nama"
-                           value="{{ old('nama') }}"
+                           id="name"
+                           name="name"
+                           value="{{ old('name') }}"
                            placeholder="{{ app()->getLocale() === 'id' ? 'Nama lengkap Anda' : 'Your full name' }}"
                            autocomplete="name"
                            required
                            autofocus>
                 </div>
-                @error('nama')
+                @error('name')
                     <span class="auth-error" role="alert">{{ $message }}</span>
                 @enderror
             </div>

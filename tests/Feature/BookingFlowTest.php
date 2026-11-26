@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Destinasi;
-use App\Models\Pemesanan;
-use App\Models\RekeningPembayaran;
+use App\Models\Destination;
+use App\Models\Booking;
+use App\Models\PaymentAccount;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -18,7 +18,7 @@ class BookingFlowTest extends TestCase
 
     private User $customer;
 
-    private Destinasi $destinasi;
+    private Destination $destination;
 
     protected function setUp(): void
     {
@@ -26,14 +26,14 @@ class BookingFlowTest extends TestCase
         $this->seed();
 
         $this->customer = User::create([
-            'nama' => 'Flow Tester',
+            'name' => 'Flow Tester',
             'email' => 'flow@example.com',
             'password' => Hash::make('password123'),
             'role' => 'customer',
             'is_active' => true,
         ]);
 
-        $this->destinasi = Destinasi::firstOrFail();
+        $this->destination = Destination::active()->firstOrFail();
     }
 
     public function test_customer_pages_load(): void
@@ -48,9 +48,9 @@ class BookingFlowTest extends TestCase
     public function test_booking_form_loads_with_destination(): void
     {
         $this->actingAs($this->customer)
-            ->get('/pesan?destinasi_id='.$this->destinasi->id)
+            ->get('/pesan?destination_id='.$this->destination->id)
             ->assertOk()
-            ->assertSee($this->destinasi->nama_destinasi);
+            ->assertSee($this->destination->name);
     }
 
     public function test_customer_can_create_booking(): void
@@ -58,52 +58,52 @@ class BookingFlowTest extends TestCase
         $this->actingAs($this->customer);
 
         $response = $this->post('/pesan', [
-            'destinasi_id' => $this->destinasi->id,
-            'nama_pemesan' => 'Flow Tester',
-            'alamat' => 'Denpasar',
-            'no_telepon' => '081234567890',
+            'destination_id' => $this->destination->id,
+            'customer_name' => 'Flow Tester',
+            'address' => 'Denpasar',
+            'phone' => '081234567890',
             'email' => 'flow@example.com',
-            'tanggal_kunjungan' => now()->addDays(3)->toDateString(),
-            'jumlah_tiket' => 2,
+            'visit_date' => now()->addDays(3)->toDateString(),
+            'ticket_quantity' => 2,
         ]);
 
-        $booking = Pemesanan::firstOrFail();
+        $booking = Booking::firstOrFail();
 
-        $response->assertRedirect(route('pemesanan.show', $booking->kode_booking));
+        $response->assertRedirect(route('bookings.show', $booking->booking_code));
         $this->assertSame($this->customer->id, $booking->user_id);
-        $this->assertSame($this->destinasi->id, $booking->destinasi_id);
-        $this->assertSame(2, $booking->jumlah_tiket);
-        $this->assertSame(Pemesanan::STATUS_MENUNGGU_PEMBAYARAN, $booking->status);
+        $this->assertSame($this->destination->id, $booking->destination_id);
+        $this->assertSame(2, $booking->ticket_quantity);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->status);
 
-        $this->get(route('pemesanan.show', $booking->kode_booking))
+        $this->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertSee($booking->kode_booking);
+            ->assertSee($booking->booking_code);
     }
 
 
     public function test_customer_can_review_a_completed_booking(): void
     {
         $booking = $this->makeBooking();
-        $booking->update(['status' => Pemesanan::STATUS_SELESAI]);
+        $booking->update(['status' => Booking::STATUS_COMPLETED]);
 
         $this->actingAs($this->customer)
-            ->get(route('ulasan.create', ['kode_booking' => $booking->kode_booking]))
+            ->get(route('reviews.create', ['booking_code' => $booking->booking_code]))
             ->assertOk()
-            ->assertSee($booking->kode_booking);
+            ->assertSee($booking->booking_code);
 
-        $this->post(route('ulasan.store'), [
-            'id_pemesanan' => $booking->id,
+        $this->post(route('reviews.store'), [
+            'booking_id' => $booking->id,
             'rating' => 5,
-            'komentar' => 'A beautiful destination and an easy booking process.',
+            'comment' => 'A beautiful destination and an easy booking process.',
         ])
-            ->assertRedirect(route('profile.pemesanan'))
+            ->assertRedirect(route('profile.bookings'))
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('ulasan', [
-            'pemesanan_id' => $booking->id,
-            'destinasi_id' => $this->destinasi->id,
+        $this->assertDatabaseHas('reviews', [
+            'booking_id' => $booking->id,
+            'destination_id' => $this->destination->id,
             'rating' => 5,
-            'status_moderasi' => 'menunggu',
+            'status' => 'menunggu',
         ]);
     }
 
@@ -112,27 +112,27 @@ class BookingFlowTest extends TestCase
         $booking = $this->makeBooking();
 
         $this->actingAs($this->customer)
-            ->post(route('pemesanan.batalkan', $booking->kode_booking))
-            ->assertRedirect(route('profile.pemesanan'));
+            ->post(route('bookings.cancel', $booking->booking_code))
+            ->assertRedirect(route('profile.bookings'));
 
-        $this->assertSame(Pemesanan::STATUS_DIBATALKAN, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
     }
 
-    private function makeBooking(): Pemesanan
+    private function makeBooking(): Booking
     {
-        return Pemesanan::create([
-            'kode_booking' => Pemesanan::generateKode(),
+        return Booking::create([
+            'booking_code' => Booking::generateCode(),
             'user_id' => $this->customer->id,
-            'destinasi_id' => $this->destinasi->id,
-            'nama_pemesan' => $this->customer->nama,
-            'alamat' => 'Denpasar',
-            'no_telepon' => '081234567890',
+            'destination_id' => $this->destination->id,
+            'customer_name' => $this->customer->name,
+            'address' => 'Denpasar',
+            'phone' => '081234567890',
             'email' => $this->customer->email,
-            'tanggal_kunjungan' => now()->addDays(2)->toDateString(),
-            'jumlah_tiket' => 1,
-            'total_pembayaran' => $this->destinasi->harga_tiket,
-            'status' => Pemesanan::STATUS_MENUNGGU_PEMBAYARAN,
-            'batas_waktu_pembayaran' => now()->addDay(),
+            'visit_date' => now()->addDays(2)->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $this->destination->ticket_price,
+            'status' => Booking::STATUS_AWAITING_PAYMENT,
+            'payment_deadline' => now()->addDay(),
         ]);
     }
 }

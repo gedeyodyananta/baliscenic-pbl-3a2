@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\Destinasi;
-use App\Models\Pemesanan;
+use App\Models\Destination;
+use App\Models\Booking;
 use App\Models\PaymentAttempt;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -13,12 +14,13 @@ use Tests\TestCase;
 
 class MidtransPaymentTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutMiddleware();
-        $this->artisan('migrate:fresh', ['--force' => true])->assertExitCode(0);
-        $this->artisan('db:seed', ['--force' => true])->assertExitCode(0);
+        $this->seed();
 
         config([
             'midtrans.is_production' => false,
@@ -42,19 +44,19 @@ class MidtransPaymentTest extends TestCase
         ]);
 
         $this->actingAs($customer)
-            ->postJson(route('pemesanan.payment.token', $booking->kode_booking))
+            ->postJson(route('bookings.payment.token', $booking->booking_code))
             ->assertOk()
             ->assertJsonPath('snap_token', 'sandbox-snap-token');
 
         $this->assertDatabaseHas('payment_attempts', [
-            'pemesanan_id' => $booking->id,
+            'booking_id' => $booking->id,
             'snap_token' => 'sandbox-snap-token',
-            'gross_amount' => $booking->total_pembayaran,
+            'gross_amount' => $booking->total_amount,
         ]);
 
         Http::assertSent(function (ClientRequest $request) use ($booking): bool {
             return ($request->data()['callbacks']['finish'] ?? null)
-                === 'https://tunnel.example/pesan/' . $booking->kode_booking;
+                === 'https://tunnel.example/pesan/' . $booking->booking_code;
         });
     }
 
@@ -65,12 +67,12 @@ class MidtransPaymentTest extends TestCase
         $booking = $this->makeBooking($owner);
 
         $this->actingAs($owner)
-            ->getJson(route('pemesanan.status', $booking->kode_booking))
+            ->getJson(route('bookings.status', $booking->booking_code))
             ->assertOk()
-            ->assertExactJson(['status' => Pemesanan::STATUS_MENUNGGU_PEMBAYARAN]);
+            ->assertExactJson(['status' => Booking::STATUS_AWAITING_PAYMENT]);
 
         $this->actingAs($otherCustomer)
-            ->getJson(route('pemesanan.status', $booking->kode_booking))
+            ->getJson(route('bookings.status', $booking->booking_code))
             ->assertNotFound();
     }
 
@@ -78,15 +80,15 @@ class MidtransPaymentTest extends TestCase
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        $booking->update(['batas_waktu_pembayaran' => now()->subMinute()]);
+        $booking->update(['payment_deadline' => now()->subMinute()]);
 
         $this->actingAs($customer)
-            ->getJson(route('pemesanan.status', $booking->kode_booking))
+            ->getJson(route('bookings.status', $booking->booking_code))
             ->assertOk()
-            ->assertExactJson(['status' => Pemesanan::STATUS_KEDALUWARSA]);
+            ->assertExactJson(['status' => Booking::STATUS_EXPIRED]);
 
         $this->assertSame(
-            Pemesanan::STATUS_MENUNGGU_PEMBAYARAN,
+            Booking::STATUS_AWAITING_PAYMENT,
             $booking->fresh()->status
         );
     }
@@ -104,10 +106,10 @@ class MidtransPaymentTest extends TestCase
         Http::fake();
 
         $this->actingAs($customer)
-            ->postJson(route('pemesanan.payment.token', $booking->kode_booking))
+            ->postJson(route('bookings.payment.token', $booking->booking_code))
             ->assertStatus(503);
 
-        $this->assertDatabaseMissing('payment_attempts', ['pemesanan_id' => $booking->id]);
+        $this->assertDatabaseMissing('payment_attempts', ['booking_id' => $booking->id]);
     }
 
     public function test_midtrans_api_rejection_is_recorded_as_failed_and_returns_safe_message(): void
@@ -120,11 +122,11 @@ class MidtransPaymentTest extends TestCase
         ]);
 
         $this->actingAs($customer)
-            ->postJson(route('pemesanan.payment.token', $booking->kode_booking))
+            ->postJson(route('bookings.payment.token', $booking->booking_code))
             ->assertStatus(502)
             ->assertJsonMissing(['error' => 'Access denied']);
 
-        $attempt = \App\Models\PaymentAttempt::where('pemesanan_id', $booking->id)->firstOrFail();
+        $attempt = \App\Models\PaymentAttempt::where('booking_id', $booking->id)->firstOrFail();
         $this->assertSame('failed', $attempt->status);
     }
 
@@ -132,13 +134,13 @@ class MidtransPaymentTest extends TestCase
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        $orderId = 'BS-' . $booking->kode_booking . '-' . 'ABC123';
-        $grossAmount = number_format((float) $booking->total_pembayaran, 2, '.', '');
+        $orderId = 'BS-' . $booking->booking_code . '-' . 'ABC123';
+        $grossAmount = number_format((float) $booking->total_amount, 2, '.', '');
 
         PaymentAttempt::create([
-            'pemesanan_id' => $booking->id,
+            'booking_id' => $booking->id,
             'order_id' => $orderId,
-            'gross_amount' => $booking->total_pembayaran,
+            'gross_amount' => $booking->total_amount,
             'status' => 'pending',
         ]);
 
@@ -156,10 +158,10 @@ class MidtransPaymentTest extends TestCase
             'payment_type' => 'bank_transfer',
         ]);
 
-        $this->assertSame(Pemesanan::STATUS_DIBAYAR, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
 
         $this->actingAs($customer)
-            ->get(route('pemesanan.show', $booking->kode_booking))
+            ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
             ->assertSee('bk-eticket');
     }
@@ -168,7 +170,7 @@ class MidtransPaymentTest extends TestCase
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        $orderId = 'BS-' . $booking->kode_booking . '-ABC123';
+        $orderId = 'BS-' . $booking->booking_code . '-ABC123';
 
         $this->postJson(route('midtrans.notification'), [
             'order_id' => $orderId,
@@ -179,19 +181,19 @@ class MidtransPaymentTest extends TestCase
             'fraud_status' => 'accept',
         ])->assertUnauthorized();
 
-        $this->assertSame(Pemesanan::STATUS_MENUNGGU_PEMBAYARAN, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
     }
 
     public function test_notification_gross_amount_must_match_booking_attempt(): void
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        $orderId = 'BS-' . $booking->kode_booking . '-GROSS01';
+        $orderId = 'BS-' . $booking->booking_code . '-GROSS01';
 
         PaymentAttempt::create([
-            'pemesanan_id' => $booking->id,
+            'booking_id' => $booking->id,
             'order_id' => $orderId,
-            'gross_amount' => $booking->total_pembayaran,
+            'gross_amount' => $booking->total_amount,
             'status' => 'pending',
         ]);
 
@@ -210,7 +212,7 @@ class MidtransPaymentTest extends TestCase
             'payment_type' => 'bank_transfer',
         ])->assertUnprocessable();
 
-        $this->assertSame(Pemesanan::STATUS_MENUNGGU_PEMBAYARAN, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
         $this->assertSame('pending', PaymentAttempt::where('order_id', $orderId)->firstOrFail()->status);
     }
 
@@ -218,13 +220,13 @@ class MidtransPaymentTest extends TestCase
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        $orderId = 'BS-' . $booking->kode_booking . '-IDEMP01';
-        $grossAmount = number_format((float) $booking->total_pembayaran, 2, '.', '');
+        $orderId = 'BS-' . $booking->booking_code . '-IDEMP01';
+        $grossAmount = number_format((float) $booking->total_amount, 2, '.', '');
 
         PaymentAttempt::create([
-            'pemesanan_id' => $booking->id,
+            'booking_id' => $booking->id,
             'order_id' => $orderId,
-            'gross_amount' => $booking->total_pembayaran,
+            'gross_amount' => $booking->total_amount,
             'status' => 'pending',
         ]);
 
@@ -245,7 +247,7 @@ class MidtransPaymentTest extends TestCase
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
         $this->postJson(route('midtrans.notification'), $payload)->assertOk();
 
-        $this->assertSame(Pemesanan::STATUS_DIBAYAR, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
         $this->assertSame('paid', PaymentAttempt::where('order_id', $orderId)->firstOrFail()->status);
     }
 
@@ -254,7 +256,7 @@ class MidtransPaymentTest extends TestCase
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
         $admin = User::create([
-            'nama' => 'Midtrans Admin',
+            'name' => 'Midtrans Admin',
             'email' => 'midtrans-admin@example.com',
             'password' => Hash::make('password123'),
             'role' => 'admin',
@@ -262,23 +264,23 @@ class MidtransPaymentTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->post(route('admin.pemesanan.status', $booking), [
-                'status' => Pemesanan::STATUS_DIBAYAR,
+            ->post(route('admin.bookings.status', $booking), [
+                'status' => Booking::STATUS_PAID,
             ])
             ->assertRedirect()
             ->assertSessionHas('error');
 
-        $this->assertSame(Pemesanan::STATUS_MENUNGGU_PEMBAYARAN, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
     }
 
     public function test_e_ticket_is_hidden_without_a_verified_payment_attempt(): void
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        $booking->update(['status' => Pemesanan::STATUS_DIBAYAR]);
+        $booking->update(['status' => Booking::STATUS_PAID]);
 
         $this->actingAs($customer)
-            ->get(route('pemesanan.show', $booking->kode_booking))
+            ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
             ->assertDontSee('OFFICIAL ENTRY PASS')
             ->assertDontSee('TIKET MASUK RESMI');
@@ -287,7 +289,7 @@ class MidtransPaymentTest extends TestCase
     private function makeCustomer(string $email = 'midtrans@example.com'): User
     {
         return User::create([
-            'nama' => 'Midtrans Tester',
+            'name' => 'Midtrans Tester',
             'email' => $email,
             'password' => Hash::make('password123'),
             'role' => 'customer',
@@ -295,23 +297,23 @@ class MidtransPaymentTest extends TestCase
         ]);
     }
 
-    private function makeBooking(User $customer): Pemesanan
+    private function makeBooking(User $customer): Booking
     {
-        $destinasi = Destinasi::firstOrFail();
+        $destination = Destination::firstOrFail();
 
-        return Pemesanan::create([
-            'kode_booking' => Pemesanan::generateKode(),
+        return Booking::create([
+            'booking_code' => Booking::generateCode(),
             'user_id' => $customer->id,
-            'destinasi_id' => $destinasi->id,
-            'nama_pemesan' => $customer->nama,
-            'alamat' => 'Denpasar',
-            'no_telepon' => '081234567890',
+            'destination_id' => $destination->id,
+            'customer_name' => $customer->name,
+            'address' => 'Denpasar',
+            'phone' => '081234567890',
             'email' => $customer->email,
-            'tanggal_kunjungan' => now()->addDays(2)->toDateString(),
-            'jumlah_tiket' => 1,
-            'total_pembayaran' => $destinasi->harga_tiket,
-            'status' => Pemesanan::STATUS_MENUNGGU_PEMBAYARAN,
-            'batas_waktu_pembayaran' => now()->addDay(),
+            'visit_date' => now()->addDays(2)->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_AWAITING_PAYMENT,
+            'payment_deadline' => now()->addDay(),
         ]);
     }
 }

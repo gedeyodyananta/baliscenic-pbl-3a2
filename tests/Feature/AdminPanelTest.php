@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\Destinasi;
-use App\Models\Pemesanan;
-use App\Models\Ulasan;
+use App\Models\Destination;
+use App\Models\Booking;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -59,8 +59,6 @@ class AdminPanelTest extends TestCase
             '/admin/destinasi/tambah',
             '/admin/pemesanan',
             '/admin/ulasan',
-            '/admin/rekening',
-            '/admin/rekening/tambah',
             '/admin/users',
             '/admin/users/tambah',
         ];
@@ -70,44 +68,79 @@ class AdminPanelTest extends TestCase
         }
     }
 
+    public function test_dashboard_shows_destination_ticket_booking_metrics(): void
+    {
+        $customer = User::create([
+            'name' => 'Dashboard Customer',
+            'email' => 'dashboard-customer@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'customer',
+            'is_active' => true,
+        ]);
+        $destination = Destination::firstOrFail();
+        $booking = Booking::create([
+            'booking_code' => Booking::generateCode(),
+            'user_id' => $customer->id,
+            'destination_id' => $destination->id,
+            'customer_name' => 'Dashboard Customer',
+            'phone' => '081234567890',
+            'email' => 'dashboard-customer@example.com',
+            'visit_date' => now()->addDay()->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_COMPLETED,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee($booking->booking_code)
+            ->assertSee($destination->name)
+            ->assertSee('Rp ' . number_format($destination->ticket_price, 0, ',', '.'))
+            ->assertDontSee('Day Tours')
+            ->assertDontSee('Latest Inquiries');
+    }
+
     public function test_admin_can_create_destination(): void
     {
         $this->actingAs($this->admin)
             ->post('/admin/destinasi', [
-                'nama_destinasi' => 'Test Hidden Beach',
-                'deskripsi' => 'A test destination.',
-                'lokasi' => 'Bali',
-                'jenis_wisata_alam' => 'Beach',
-                'informasi_lainnya' => 'Test information.',
-                'harga_tiket' => 25000,
-                'is_aktif' => 1,
-                'urutan' => 99,
+                'name' => 'Test Hidden Beach',
+                'description' => 'A test destination.',
+                'location' => 'Bali',
+                'category' => 'Beach',
+                'additional_information' => 'Test information.',
+                'ticket_price' => 25000,
+                'is_active' => 1,
+                'sort_order' => 99,
             ])
-            ->assertRedirect(route('admin.destinasi.index'));
+            ->assertRedirect(route('admin.destinations.index'));
 
-        $this->assertDatabaseHas('destinasi', ['nama_destinasi' => 'Test Hidden Beach']);
+        $this->assertDatabaseHas('destinations', ['name' => 'Test Hidden Beach']);
     }
 
-    public function test_admin_can_create_payment_account(): void
+    public function test_payment_account_routes_are_retired(): void
     {
         $this->actingAs($this->admin)
-            ->post('/admin/rekening', [
-                'jenis' => 'bank',
-                'nama_bank' => 'Mandiri',
-                'nomor_rekening' => '9876543210',
-                'atas_nama' => 'Bali Scenic',
-                'is_aktif' => 1,
-            ])
-            ->assertRedirect(route('admin.rekening.index'));
+            ->get('/admin/rekening')
+            ->assertNotFound();
 
-        $this->assertDatabaseHas('rekening_pembayaran', ['nomor_rekening' => '9876543210']);
+        $this->actingAs($this->admin)
+            ->post('/admin/rekening', [
+                'type' => 'bank',
+                'bank_name' => 'Mandiri',
+                'account_number' => '9876543210',
+                'account_holder' => 'Bali Scenic',
+                'is_active' => 1,
+            ])
+            ->assertNotFound();
     }
 
     public function test_admin_can_create_user(): void
     {
         $this->actingAs($this->admin)
             ->post('/admin/users', [
-                'nama' => 'Second Admin',
+                'name' => 'Second Admin',
                 'username' => 'second-admin',
                 'email' => 'second-admin@example.com',
                 'role' => 'admin',
@@ -123,74 +156,113 @@ class AdminPanelTest extends TestCase
     public function test_admin_can_update_booking_status(): void
     {
         $customer = User::create([
-            'nama' => 'Customer',
+            'name' => 'Customer',
             'email' => 'customer@example.com',
             'password' => Hash::make('password123'),
             'role' => 'customer',
             'is_active' => true,
         ]);
-        $destinasi = Destinasi::firstOrFail();
+        $destination = Destination::firstOrFail();
 
-        $booking = Pemesanan::create([
-            'kode_booking' => Pemesanan::generateKode(),
+        $booking = Booking::create([
+            'booking_code' => Booking::generateCode(),
             'user_id' => $customer->id,
-            'destinasi_id' => $destinasi->id,
-            'nama_pemesan' => 'Customer',
-            'no_telepon' => '081234567890',
+            'destination_id' => $destination->id,
+            'customer_name' => 'Customer',
+            'phone' => '081234567890',
             'email' => 'customer@example.com',
-            'tanggal_kunjungan' => now()->addDay()->toDateString(),
-            'jumlah_tiket' => 1,
-            'total_pembayaran' => $destinasi->harga_tiket,
-            'status' => Pemesanan::STATUS_MENUNGGU_PEMBAYARAN,
-            'batas_waktu_pembayaran' => now()->addDay(),
+            'visit_date' => now()->addDay()->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_AWAITING_PAYMENT,
+            'payment_deadline' => now()->addDay(),
         ]);
 
         $this->actingAs($this->admin)
             ->get('/admin/pemesanan/'.$booking->id)->assertOk();
 
         $this->post('/admin/pemesanan/'.$booking->id.'/status', [
-            'status' => Pemesanan::STATUS_SELESAI,
+            'status' => Booking::STATUS_COMPLETED,
         ])->assertRedirect();
 
-        $this->assertSame(Pemesanan::STATUS_SELESAI, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
     }
 
     public function test_admin_can_approve_review(): void
     {
         $customer = User::create([
-            'nama' => 'Reviewer',
+            'name' => 'Reviewer',
             'email' => 'reviewer@example.com',
             'password' => Hash::make('password123'),
             'role' => 'customer',
             'is_active' => true,
         ]);
-        $destinasi = Destinasi::firstOrFail();
+        $destination = Destination::firstOrFail();
 
-        $booking = Pemesanan::create([
-            'kode_booking' => Pemesanan::generateKode(),
+        $booking = Booking::create([
+            'booking_code' => Booking::generateCode(),
             'user_id' => $customer->id,
-            'destinasi_id' => $destinasi->id,
-            'nama_pemesan' => 'Reviewer',
-            'no_telepon' => '081234567890',
+            'destination_id' => $destination->id,
+            'customer_name' => 'Reviewer',
+            'phone' => '081234567890',
             'email' => 'reviewer@example.com',
-            'tanggal_kunjungan' => now()->subDay()->toDateString(),
-            'jumlah_tiket' => 1,
-            'total_pembayaran' => $destinasi->harga_tiket,
-            'status' => Pemesanan::STATUS_SELESAI,
+            'visit_date' => now()->subDay()->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_COMPLETED,
         ]);
 
-        $review = Ulasan::create([
-            'pemesanan_id' => $booking->id,
-            'destinasi_id' => $destinasi->id,
+        $review = Review::create([
+            'booking_id' => $booking->id,
+            'destination_id' => $destination->id,
             'rating' => 4,
-            'komentar' => 'A pleasant visit.',
-            'status_moderasi' => Ulasan::STATUS_MENUNGGU,
+            'comment' => 'A pleasant visit.',
+            'status' => Review::STATUS_PENDING,
         ]);
 
         $this->actingAs($this->admin)
             ->post('/admin/ulasan/'.$review->id.'/approve')
             ->assertRedirect();
 
-        $this->assertSame(Ulasan::STATUS_DISETUJUI, $review->fresh()->status_moderasi);
+        $this->assertSame(Review::STATUS_APPROVED, $review->fresh()->status);
+    }
+
+    public function test_admin_cannot_delete_review(): void
+    {
+        $customer = User::create([
+            'name' => 'Protected Reviewer',
+            'email' => 'protected-reviewer@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'customer',
+            'is_active' => true,
+        ]);
+        $destination = Destination::active()->firstOrFail();
+
+        $booking = Booking::create([
+            'booking_code' => Booking::generateCode(),
+            'user_id' => $customer->id,
+            'destination_id' => $destination->id,
+            'customer_name' => 'Protected Reviewer',
+            'phone' => '081234567890',
+            'email' => 'protected-reviewer@example.com',
+            'visit_date' => now()->subDay()->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_COMPLETED,
+        ]);
+
+        $review = Review::create([
+            'booking_id' => $booking->id,
+            'destination_id' => $destination->id,
+            'rating' => 5,
+            'comment' => 'Protected review record.',
+            'status' => Review::STATUS_APPROVED,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->delete('/admin/ulasan/'.$review->id)
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('reviews', ['id' => $review->id]);
     }
 }

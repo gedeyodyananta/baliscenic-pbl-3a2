@@ -9,7 +9,7 @@
     <div class="container usr-wrap">
         @include('user.profile._sidebar', [
             'active' => 'profile',
-            'unreadCount' => $jumlahBelumDibaca,
+            'unreadCount' => $unreadNotificationCount,
         ])
 
         <div class="usr-main">
@@ -38,7 +38,7 @@
                         <dt class="usr-label">
                             {{ app()->getLocale() === 'id' ? 'Nama Lengkap' : 'Full Name' }}
                         </dt>
-                        <dd class="usr-value">{{ $user->nama }}</dd>
+                        <dd class="usr-value">{{ $user->name }}</dd>
                     </div>
                     <div class="usr-profile-item">
                         <dt class="usr-label">Email</dt>
@@ -54,12 +54,12 @@
                         <dt class="usr-label">
                             {{ app()->getLocale() === 'id' ? 'Total Pemesanan' : 'Total Bookings' }}
                         </dt>
-                        <dd class="usr-value">{{ $jumlahPemesanan }}</dd>
+                        <dd class="usr-value">{{ $bookingCount }}</dd>
                     </div>
                 </dl>
 
                 <div class="usr-profile-card-action">
-                    <a href="{{ route('ulasan.create') }}" class="usr-profile-review-link">
+                    <a href="{{ route('reviews.create') }}" class="usr-profile-review-link">
                         {{ app()->getLocale() === 'id' ? 'Tulis Ulasan' : 'Write a Review' }}
                     </a>
                 </div>

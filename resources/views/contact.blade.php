@@ -52,18 +52,20 @@
 
                     <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:10px;">{{ __('app.contact_inquiry_desks') }}</p>
 
-                    <a href="mailto:baliscenic1@gmail.com"
+                    @php $officeEmail = 'baliscenic1@gmail.com'; @endphp
+                    <a href="mailto:{{ $officeEmail }}"
                        style="display:flex;align-items:center;gap:10px;margin-bottom:16px;text-decoration:none;">
                         <i class="fa-regular fa-envelope" style="color:var(--color-primary);font-size:14px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
-                        <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">baliscenic1@gmail.com</span>
+                        <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">{{ $officeEmail }}</span>
                     </a>
 
                     <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:10px;">{{ __('app.contact_phone_line') }}</p>
 
-                    <a href="tel:+6288108111791"
+                    @php $officePhone = '+62 881 0811 11791'; @endphp
+                    <a href="tel:{{ preg_replace('/\s+/', '', $officePhone) }}"
                        style="display:flex;align-items:center;gap:10px;margin-bottom:4px;text-decoration:none;">
                         <i class="fa-solid fa-phone" style="color:var(--color-primary);font-size:14px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
-                        <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">+62 881 0811 11791</span>
+                        <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">{{ $officePhone }}</span>
                     </a>
                     <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0 0 0 26px;">{{ __('app.contact_phone_hours') }}</p>
                 </article>

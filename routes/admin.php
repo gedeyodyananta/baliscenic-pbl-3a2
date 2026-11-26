@@ -1,59 +1,51 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\DestinasiController;
-use App\Http\Controllers\Admin\PemesananController as AdminPemesananController;
-use App\Http\Controllers\Admin\UlasanController as AdminUlasanController;
+use App\Http\Controllers\Admin\DestinationTicketController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
-
-    // Login (guest only)
     Route::middleware('guest')->group(function () {
-        Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
+        Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
         Route::post('/login', [AuthController::class, 'login'])->name('login.post');
     });
 
-    // Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/logout',  [AuthController::class, 'logout'])->name('logout.get');
+    Route::get('/logout', [AuthController::class, 'logout'])->name('logout.get');
 
-    // Protected admin routes
     Route::middleware('admin')->group(function () {
-
-        // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Destinasi
-        Route::get('destinasi',                     [DestinasiController::class, 'index'])->name('destinasi.index');
-        Route::get('destinasi/tambah',              [DestinasiController::class, 'create'])->name('destinasi.create');
-        Route::post('destinasi',                    [DestinasiController::class, 'store'])->name('destinasi.store');
-        Route::get('destinasi/{destinasi}/edit',    [DestinasiController::class, 'edit'])->name('destinasi.edit');
-        Route::put('destinasi/{destinasi}',         [DestinasiController::class, 'update'])->name('destinasi.update');
-        Route::delete('destinasi/{destinasi}',      [DestinasiController::class, 'destroy'])->name('destinasi.destroy');
-        Route::post('destinasi/{destinasi}/toggle', [DestinasiController::class, 'toggleAktif'])->name('destinasi.toggle');
+        Route::get('/destinasi', [DestinationTicketController::class, 'index'])->name('destinations.index');
+        Route::get('/destinasi/tambah', [DestinationTicketController::class, 'create'])->name('destinations.create');
+        Route::post('/destinasi', [DestinationTicketController::class, 'store'])->name('destinations.store');
+        Route::get('/destinasi/{destination}/edit', [DestinationTicketController::class, 'edit'])->name('destinations.edit');
+        Route::put('/destinasi/{destination}', [DestinationTicketController::class, 'update'])->name('destinations.update');
+        Route::delete('/destinasi/{destination}', [DestinationTicketController::class, 'destroy'])->name('destinations.destroy');
+        Route::post('/destinasi/{destination}/toggle', [DestinationTicketController::class, 'toggleActive'])->name('destinations.toggle');
 
-        // Pemesanan
-        Route::get('pemesanan/export',                          [AdminPemesananController::class, 'export'])->name('pemesanan.export');
-        Route::get('pemesanan',                                 [AdminPemesananController::class, 'index'])->name('pemesanan.index');
-        Route::get('pemesanan/{pemesanan}',                     [AdminPemesananController::class, 'show'])->name('pemesanan.show');
-        Route::post('pemesanan/{pemesanan}/status',             [AdminPemesananController::class, 'updateStatus'])->name('pemesanan.status');
+        Route::get('/pemesanan/export', [BookingController::class, 'export'])->name('bookings.export');
+        Route::get('/pemesanan', [BookingController::class, 'index'])->name('bookings.index');
+        Route::get('/pemesanan/{booking}', [BookingController::class, 'show'])->name('bookings.show');
+        Route::post('/pemesanan/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
 
-        // Ulasan
-        Route::get('ulasan',                        [AdminUlasanController::class, 'index'])->name('ulasan.index');
-        Route::post('ulasan/{ulasan}/approve',      [AdminUlasanController::class, 'approve'])->name('ulasan.approve');
-        Route::post('ulasan/{ulasan}/reject',       [AdminUlasanController::class, 'reject'])->name('ulasan.reject');
-        Route::delete('ulasan/{ulasan}',            [AdminUlasanController::class, 'destroy'])->name('ulasan.destroy');
+        Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index');
+        Route::post('/ulasan/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
+        Route::post('/ulasan/{review}/reject', [ReviewController::class, 'reject'])->name('reviews.reject');
 
-        // Users
-        Route::get('users',                     [UserController::class, 'index'])->name('users.index');
-        Route::get('users/tambah',              [UserController::class, 'create'])->name('users.create');
-        Route::post('users',                    [UserController::class, 'store'])->name('users.store');
-        Route::get('users/{user}/edit',         [UserController::class, 'edit'])->name('users.edit');
-        Route::put('users/{user}',              [UserController::class, 'update'])->name('users.update');
-        Route::delete('users/{user}',           [UserController::class, 'destroy'])->name('users.destroy');
-        Route::post('users/{user}/toggle',      [UserController::class, 'toggleAktif'])->name('users.toggle');
+        Route::resource('articles', ArticleController::class)->except(['show']);
+
+        Route::get('/users', [UserController::class, 'index'])->name('users.index');
+        Route::get('/users/tambah', [UserController::class, 'create'])->name('users.create');
+        Route::post('/users', [UserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
     });
 });

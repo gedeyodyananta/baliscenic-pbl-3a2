@@ -40,28 +40,28 @@
                     <div class="usr-form-group">
                         <label>{{ app()->getLocale() === 'id' ? 'Foto Profil' : 'Profile Photo' }}</label>
                         <div class="usr-photo-wrap">
-                            @if($user->foto_profil)
-                                <img src="{{ asset('storage/' . $user->foto_profil) }}"
-                                     class="usr-photo-preview" id="photoPreview" alt="{{ $user->nama }}">
+                            @if($user->photo)
+                                <img src="{{ asset('storage/' . $user->photo) }}"
+                                     class="usr-photo-preview" id="photoPreview" alt="{{ $user->name }}">
                             @else
                                 <div class="usr-avatar-placeholder large" id="photoPreview">
-                                    {{ strtoupper(substr($user->nama, 0, 1)) }}
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>
                             @endif
                             <label class="usr-photo-btn">
                                 <i class="fa-solid fa-camera"></i>
                                 {{ app()->getLocale() === 'id' ? 'Ganti Foto' : 'Change Photo' }}
-                                <input type="file" name="foto_profil" accept="image/*" class="sr-only" id="photoInput">
+                                <input type="file" name="photo" accept="image/*" class="sr-only" id="photoInput">
                             </label>
                         </div>
-                        @error('foto_profil')<span class="usr-error">{{ $message }}</span>@enderror
+                        @error('photo')<span class="usr-error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="usr-form-group">
-                        <label for="nama">{{ __('app.register_name') }}</label>
-                        <input type="text" id="nama" name="nama"
-                               value="{{ old('nama', $user->nama) }}" required>
-                        @error('nama')<span class="usr-error">{{ $message }}</span>@enderror
+                        <label for="name">{{ __('app.register_name') }}</label>
+                        <input type="text" id="name" name="name"
+                               value="{{ old('name', $user->name) }}" required>
+                        @error('name')<span class="usr-error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="usr-form-actions">

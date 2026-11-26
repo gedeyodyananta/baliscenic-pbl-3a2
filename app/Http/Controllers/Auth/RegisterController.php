@@ -25,13 +25,13 @@ class RegisterController extends Controller
     public function register(Request $request, CustomerAuthenticationRedirect $redirect)
     {
         $validated = $request->validate([
-            'nama'     => 'required|string|max:100',
+            'name'     => 'required|string|max:100',
             'email'    => 'required|email|max:100|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
         ]);
 
         $user = User::create([
-            'nama'      => $validated['nama'],
+            'name'      => $validated['name'],
             'email'     => $validated['email'],
             'password'  => Hash::make($validated['password']),
             'role'      => 'customer',
@@ -41,6 +41,6 @@ class RegisterController extends Controller
         Auth::login($user);
 
         return $redirect->redirectAfterAuthentication($request, 'profile.index')
-            ->with('success', 'Registrasi berhasil! Selamat datang, ' . $user->nama . '.');
+            ->with('success', 'Registrasi berhasil! Selamat datang, ' . $user->name . '.');
     }
 }

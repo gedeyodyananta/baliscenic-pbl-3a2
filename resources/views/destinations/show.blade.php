@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $destinasi->nama_destinasi . ', Bali Scenic')
-@section('meta_description', Str::limit($destinasi->deskripsi, 160))
-@section('page_intro_title', $destinasi->nama_destinasi)
+@section('title', $destination->name . ', Bali Scenic')
+@section('meta_description', Str::limit($destination->description, 160))
+@section('page_intro_title', $destination->name)
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/destinations.css') }}">
@@ -13,21 +13,21 @@
 {{-- ── Hero foto (img, fetchpriority high, R-40) ── --}}
 <section class="dest-show-hero relative flex min-h-[420px] items-end overflow-hidden md:min-h-[480px]">
     @php
-        $fotoCover = $destinasi->foto->first();
+        $coverPhoto = $destination->photos->first();
         // Generic type-based fallback when a destination has no photos yet.
         // These are generic landscape images, not photos of the named destination,
         // so they must never carry the destination name in the alt text.
-        [$fallbackSrc, $fallbackW, $fallbackH, $fallbackAlt] = match ($destinasi->jenis_wisata_alam) {
+        [$fallbackSrc, $fallbackW, $fallbackH, $fallbackAlt] = match ($destination->category) {
             'Waterfall'    => ['images/twin-waterfalls.webp', 1638, 2048, 'Twin waterfalls in a tropical ravine'],
             'Rice Terrace' => ['images/rice-terraces-landscape.webp', 1365, 2048, 'Rice terraces carved into a hillside'],
             'Mountain'     => ['images/volcanic-landscape.webp', 2048, 1365, 'Volcanic mountain landscape'],
             'Beach'        => ['images/home-hero-coastal-landscape.webp', 2048, 1536, 'Coastal landscape with green cliffs'],
             default        => ['images/home.webp', 1920, 1280, 'Bali nature landscape'],
         };
-        $heroSrc = $fotoCover?->url ?? asset($fallbackSrc);
-        $heroAlt = $fotoCover ? $destinasi->nama_destinasi : $fallbackAlt;
-        $heroW = $fotoCover ? 1600 : $fallbackW;
-        $heroH = $fotoCover ? 900 : $fallbackH;
+        $heroSrc = $coverPhoto?->url ?? asset($fallbackSrc);
+        $heroAlt = $coverPhoto ? $destination->name : $fallbackAlt;
+        $heroW = $coverPhoto ? 1600 : $fallbackW;
+        $heroH = $coverPhoto ? 900 : $fallbackH;
     @endphp
     <img src="{{ $heroSrc }}"
          alt="{{ $heroAlt }}"
@@ -36,15 +36,15 @@
     <div class="absolute inset-0 [background:linear-gradient(to_top,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.25)_58%,transparent_100%)]"></div>
 
     <div class="container-page relative z-[2] w-full pb-10 pt-24">
-        @if($destinasi->jenis_wisata_alam)
+        @if($destination->category)
             <span class="mb-2.5 inline-flex items-center rounded-pill border border-white/20 bg-white/15 px-3 py-1 t-eyebrow text-white backdrop-blur-sm">
-                {{ $destinasi->jenis_wisata_alam }}
+                {{ $destination->category }}
             </span>
         @endif
-        <h1 class="t-headline-lg text-white">{{ $destinasi->nama_destinasi }}</h1>
+        <h1 class="t-headline-lg text-white">{{ $destination->name }}</h1>
         <p class="dest-location mt-2 flex items-center gap-1.5 t-body-md text-white/85">
             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            {{ $destinasi->lokasi ?? 'Bali' }}, Indonesia
+            {{ $destination->location ?? 'Bali' }}, Indonesia
         </p>
     </div>
 </section>
@@ -57,11 +57,11 @@
             {{-- Kiri: detail --}}
             <div class="dest-show-content">
                 {{-- Galeri foto --}}
-                @if($destinasi->foto->count() > 1)
+                @if($destination->photos->count() > 1)
                     <div class="mb-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        @foreach($destinasi->foto->skip(1) as $foto)
+                        @foreach($destination->photos->skip(1) as $photo)
                             <div class="aspect-[4/3] overflow-hidden rounded-icon">
-                                <img src="{{ $foto->url }}" alt="{{ $destinasi->nama_destinasi }}"
+                                <img src="{{ $photo->url }}" alt="{{ $destination->name }}"
                                      width="600" height="450" loading="lazy" decoding="async"
                                      class="h-full w-full object-cover transition duration-500 hover:scale-105">
                             </div>
@@ -70,22 +70,22 @@
                 @endif
 
                 {{-- Tentang destinasi --}}
-                @if($destinasi->deskripsi)
+                @if($destination->description)
                     <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
                         <h2 class="t-headline-sm text-primary">
                             {{ __('app.dest_about') }}
                         </h2>
-                        <p class="mt-3 t-body-md text-charcoal">{{ $destinasi->deskripsi }}</p>
+                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->description }}</p>
                     </div>
                 @endif
 
                 {{-- Informasi lainnya --}}
-                @if($destinasi->informasi_lainnya)
+                @if($destination->additional_information)
                     <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
                         <h2 class="t-headline-sm text-primary">
                             {{ __('app.dest_additional') }}
                         </h2>
-                        <p class="mt-3 t-body-md text-charcoal">{{ $destinasi->informasi_lainnya }}</p>
+                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->additional_information }}</p>
                     </div>
                 @endif
 
@@ -94,30 +94,30 @@
                     <div class="mb-5 flex items-center justify-between">
                         <h2 class="t-headline-sm text-primary">
                             {{ __('app.dest_reviews') }}
-                            @if($jumlahUlasan > 0)
-                                <span class="t-body-sm font-normal text-charcoal-muted">({{ $jumlahUlasan }})</span>
+                            @if($reviewCount > 0)
+                                <span class="t-body-sm font-normal text-charcoal-muted">({{ $reviewCount }})</span>
                             @endif
                         </h2>
-                        @if($jumlahUlasan > 0)
+                        @if($reviewCount > 0)
                             <div class="flex items-center gap-1.5">
-                                <span class="flex gap-0.5" aria-label="{{ $rataRating }} {{ __('app.dest_rating_of') }} 5">
+                                <span class="flex gap-0.5" aria-label="{{ $averageRating }} {{ __('app.dest_rating_of') }} 5">
                                     @for($i = 1; $i <= 5; $i++)
-                                        <i class="fa-solid fa-star text-sm {{ $i <= round($rataRating) ? 'text-gold' : 'text-outline-variant' }}" aria-hidden="true"></i>
+                                        <i class="fa-solid fa-star text-sm {{ $i <= round($averageRating) ? 'text-gold' : 'text-outline-variant' }}" aria-hidden="true"></i>
                                     @endfor
                                 </span>
-                                <strong class="t-label-md text-charcoal">{{ number_format($rataRating, 1) }}</strong>
+                                <strong class="t-label-md text-charcoal">{{ number_format($averageRating, 1) }}</strong>
                             </div>
                         @endif
                     </div>
 
-                    @forelse($ulasan as $u)
+                    @forelse($reviews as $u)
                         <div class="border-b border-outline-variant/60 py-4 last:border-0">
                             <div class="mb-1.5 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary t-label-sm">
-                                        {{ strtoupper(substr($u->pemesanan?->user?->nama ?? __('app.dest_visitor'), 0, 1)) }}
+                                        {{ strtoupper(substr($u->booking?->user?->name ?? __('app.dest_visitor'), 0, 1)) }}
                                     </span>
-                                    <strong class="t-body-sm text-charcoal">{{ $u->pemesanan?->user?->nama ?? __('app.dest_visitor') }}</strong>
+                                    <strong class="t-body-sm text-charcoal">{{ $u->booking?->user?->name ?? __('app.dest_visitor') }}</strong>
                                 </div>
                                 <span class="flex gap-0.5" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
                                     @for($i = 1; $i <= 5; $i++)
@@ -125,8 +125,8 @@
                                     @endfor
                                 </span>
                             </div>
-                            @if($u->komentar)
-                                <p class="t-body-sm text-charcoal-muted">{{ $u->komentar }}</p>
+                            @if($u->comment)
+                                <p class="t-body-sm text-charcoal-muted">{{ $u->comment }}</p>
                             @endif
                             <small class="t-body-sm text-charcoal-muted">{{ $u->created_at->diffForHumans() }}</small>
                         </div>
@@ -141,18 +141,18 @@
                 <div class="rounded-card border border-outline-variant/60 bg-surface-lowest p-7 shadow-ambient">
                     <div class="mb-5 border-b border-outline-variant/60 pb-5 text-center">
                         <span class="mb-1 block t-body-sm text-charcoal-muted">{{ __('app.ticket_price') }}</span>
-                        <span class="font-sans text-[28px] font-extrabold text-primary">{{ $destinasi->harga_format }}</span>
+                        <span class="font-sans text-[28px] font-extrabold text-primary">{{ $destination->formatted_ticket_price }}</span>
                         <span class="t-body-md text-charcoal-muted">{{ __('app.per_person') }}</span>
                     </div>
 
                     @auth
-                        <a href="{{ route('pemesanan.create', ['destinasi_id' => $destinasi->id]) }}"
+                        <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}"
                            class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
                             <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                             {{ __('app.dest_book_btn') }}
                         </a>
                     @else
-                        <a href="{{ route('login', ['booking_destination' => $destinasi->slug]) }}"
+                        <a href="{{ route('login', ['booking_destination' => $destination->slug]) }}"
                            class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
                             <i class="fa-solid fa-user" aria-hidden="true"></i>
                             {{ __('app.dest_login_book') }}
@@ -178,20 +178,20 @@
                 </div>
 
                 {{-- Destinasi terkait --}}
-                @if($destinasiTerkait->count() > 0)
+                @if($relatedDestinations->count() > 0)
                     <div class="mt-5 rounded-card border border-outline-variant/60 bg-surface-lowest p-5">
                         <h3 class="mb-3.5 t-eyebrow text-primary">{{ __('app.dest_related') }}</h3>
-                        @foreach($destinasiTerkait as $terkait)
-                            @php $fotoTerkait = $terkait->foto->first(); @endphp
-                            <a href="{{ route('destinasi.show', $terkait->slug) }}"
+                        @foreach($relatedDestinations as $terkait)
+                            @php $relatedPhoto = $terkait->photos->first(); @endphp
+                            <a href="{{ route('destinations.show', $terkait->slug) }}"
                                class="dest-related-link flex items-center gap-2.5 border-b border-outline-variant/60 py-2 transition last:border-0 hover:bg-surface-low">
-                                <img src="{{ $fotoTerkait ? $fotoTerkait->url : asset('images/home.webp') }}"
-                                     alt="{{ $terkait->nama_destinasi }}" width="96" height="80"
+                                <img src="{{ $relatedPhoto ? $relatedPhoto->url : asset('images/home.webp') }}"
+                                     alt="{{ $terkait->name }}" width="96" height="80"
                                      loading="lazy" decoding="async"
                                      class="h-10 w-12 shrink-0 rounded-md object-cover">
                                 <div>
-                                    <p class="t-body-sm font-semibold text-charcoal">{{ $terkait->nama_destinasi }}</p>
-                                    <p class="dest-related-price t-label-sm text-primary">{{ $terkait->harga_format }}</p>
+                                    <p class="t-body-sm font-semibold text-charcoal">{{ $terkait->name }}</p>
+                                    <p class="dest-related-price t-label-sm text-primary">{{ $terkait->formatted_ticket_price }}</p>
                                 </div>
                             </a>
                         @endforeach

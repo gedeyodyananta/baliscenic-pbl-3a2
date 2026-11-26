@@ -1,42 +1,106 @@
 @extends('layouts.admin')
 @section('title', 'Bookings')
-@section('page_title', 'Booking Management')
+@section('page_title', 'Bookings Management')
+
 @section('top_actions')
-    <a href="{{ route('admin.bookings.export') }}" class="adm-btn adm-btn-outline adm-btn-sm"><i class="fa-solid fa-download"></i> Export CSV</a>
+    <a href="{{ route('admin.bookings.export') }}" class="adm-btn adm-btn-outline adm-btn-sm">
+        <i class="fa-solid fa-download"></i> Export CSV
+    </a>
 @endsection
+
 @section('content')
-<form class="adm-filters" method="GET">
-    <select name="status" class="adm-form-control" style="width:auto;" onchange="this.form.submit()">
-        <option value="">All Status</option>
-        @foreach(['pending','confirmed','cancelled','completed'] as $s)
-            <option value="{{ $s }}" @selected(request('status')===$s)>{{ ucfirst($s) }}</option>
-        @endforeach
-    </select>
-    <select name="payment_status" class="adm-form-control" style="width:auto;" onchange="this.form.submit()">
-        <option value="">All Payments</option>
-        @foreach(['pending','paid','refunded'] as $p)
-            <option value="{{ $p }}" @selected(request('payment_status')===$p)>{{ ucfirst($p) }}</option>
-        @endforeach
-    </select>
-</form>
-<div class="adm-card"><div class="adm-card-body">
-<table class="adm-table">
-<thead><tr><th>Client</th><th>Tour</th><th>Date</th><th>Guests</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead>
-<tbody>
-@forelse($bookings as $b)
-<tr>
-    <td><strong>{{ $b->customer_name }}</strong><br><small>{{ $b->customer_email }}</small></td>
-    <td>{{ $b->tour?->title ?? $b->dayTour?->title ?? 'Custom' }}</td>
-    <td>{{ $b->travel_date?->format('d M Y') ?? 'Flexible' }}</td>
-    <td>{{ $b->guests_count }}</td>
-    <td><span class="adm-badge adm-badge-{{ $b->status }}">{{ ucfirst($b->status) }}</span></td>
-    <td><span class="adm-badge adm-badge-{{ $b->payment_status ?? 'pending' }}">{{ ucfirst($b->payment_status ?? 'pending') }}</span></td>
-    <td><a href="{{ route('admin.bookings.show', $b) }}" class="adm-btn adm-btn-outline adm-btn-sm">View</a></td>
-</tr>
-@empty
-<tr><td colspan="7" class="adm-empty">No bookings found.</td></tr>
-@endforelse
-</tbody></table>
-<div class="adm-pagination">{{ $bookings->links() }}</div>
-</div></div>
+<div class="bk-page-header">
+    <div>
+        <p class="bk-page-desc">Review incoming reservations, Midtrans payment statuses, and visitor ticket passes.</p>
+    </div>
+</div>
+
+<div class="bk-layout">
+    <div class="bk-table-panel">
+        <form method="GET" class="bk-filter-bar" id="bkFilterForm">
+            <div class="bk-search-wrap">
+                <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
+                <input type="text" name="search" class="bk-search-input"
+                       placeholder="Search booking code, visitor name, or email..."
+                       value="{{ request('search') }}">
+            </div>
+
+            <div class="bk-filter-select-wrap">
+                <i class="fa-solid fa-filter" style="color:var(--adm-muted);font-size:12px;"></i>
+                <select name="status" class="bk-filter-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    @foreach($statuses as $s)
+                        <option value="{{ $s }}" @selected(request('status') === $s)>{{ \App\Models\Booking::statusLabel($s) }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <button type="submit" class="bk-filter-btn" title="Search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            @if(request()->hasAny(['search','status']))
+                <a href="{{ route('admin.bookings.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Clear filters">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            @endif
+        </form>
+
+        <div class="bk-table-wrap">
+            <table class="bk-table">
+                <thead>
+                    <tr>
+                        <th>Booking Code</th>
+                        <th>Visitor</th>
+                        <th>Visit Date</th>
+                        <th>Tickets</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($bookings as $booking)
+                    <tr class="bk-row">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span class="bk-dot" style="background:{{ \App\Models\Booking::statusColor($booking->status) }};"></span>
+                                <span class="bk-code">{{ $booking->booking_code }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="bk-visitor-name">{{ $booking->customer_name }}</div>
+                            <div class="bk-visitor-email">{{ $booking->email }}</div>
+                        </td>
+                        <td>{{ $booking->visit_date->format('d M Y') }}</td>
+                        <td>{{ $booking->ticket_quantity }}</td>
+                        <td><strong>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></td>
+                        <td>
+                            <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
+                                background:{{ \App\Models\Booking::statusBg($booking->status) }};
+                                color:{{ \App\Models\Booking::statusColor($booking->status) }};">
+                                {{ \App\Models\Booking::statusLabel($booking->status) }}
+                            </span>
+                        </td>
+                        <td>{{ $booking->created_at->format('d M Y') }}</td>
+                        <td>
+                            <a href="{{ route('admin.bookings.show', $booking->id) }}" class="adm-btn adm-btn-sm adm-btn-outline">Detail</a>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="8" style="text-align:center;padding:40px;color:var(--adm-text-muted);">No bookings found.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($bookings->hasPages())
+            <div style="padding:16px 20px;border-top:1px solid var(--adm-border);">
+                {{ $bookings->links() }}
+            </div>
+        @endif
+    </div>
+</div>
 @endsection

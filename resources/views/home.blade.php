@@ -10,6 +10,15 @@
 <link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
 <link rel="stylesheet" href="{{ asset('css/homepage.css') }}">
 <noscript><style>.hp-reveal { opacity: 1; transform: none; }</style></noscript>
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'WebSite',
+    'name' => 'Bali Scenic',
+    'url' => url('/'),
+    'description' => __('app.hero_subtitle'),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
 @endsection
 
 @section('content')
@@ -27,7 +36,9 @@
 
     <div class="hp-hero-content">
 
-        <h1 class="hp-hero-title">{!! __('app.hero_title') !!}</h1>
+        <h1 class="hp-hero-title">
+            {!! __('app.hero_title') !!}
+        </h1>
         <p class="hp-hero-subtitle">{{ __('app.hero_subtitle') }}</p>
 
     </div>
@@ -44,23 +55,23 @@
                 <span class="hp-eyebrow">{{ __('app.section_destinations') }}</span>
                 <h2 class="hp-section-title">{{ __('app.section_destinations_h') }}</h2>
             </div>
-            <a href="{{ route('destinasi.index') }}" class="hp-view-all">
+            <a href="{{ route('destinations.index') }}" class="hp-view-all">
                 {{ __('app.view_all') }}
             </a>
         </div>
 
         <div class="hp-dest-grid">
-            @forelse($destinasi as $i => $dest)
-            <a href="{{ route('destinasi.show', $dest->slug) }}"
+            @forelse($destinations as $i => $dest)
+            <a href="{{ route('destinations.show', $dest->slug) }}"
                class="hp-dest-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
                 <div class="hp-dest-card-media">
-                    @php $foto = $dest->foto->first(); @endphp
-                    <img src="{{ $foto ? $foto->url : asset('images/home.webp') }}"
-                         alt="{{ $foto ? $dest->nama_destinasi : 'Bali nature landscape' }}" width="600" height="400"
+                    @php $photo = $dest->photos->first(); @endphp
+                    <img src="{{ $photo ? $photo->url : asset('images/home.webp') }}"
+                         alt="{{ $photo ? $dest->name : 'Bali nature landscape' }}" width="600" height="400"
                          loading="lazy" decoding="async">
-                    @if($dest->jenis_wisata_alam)
+                    @if($dest->category)
                         <span class="hp-dest-card-badge">
-                            {{ strtoupper($dest->jenis_wisata_alam) }}
+                            {{ strtoupper($dest->category) }}
                         </span>
                     @endif
                 </div>
@@ -68,16 +79,16 @@
                     <div>
                         <div class="hp-dest-card-loc">
                             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                            {{ $dest->lokasi ?? 'Bali' }}, Indonesia
+                            {{ $dest->location ?? 'Bali' }}, Indonesia
                         </div>
-                        <h3 class="hp-dest-card-name">{{ $dest->nama_destinasi }}</h3>
-                        <p class="hp-dest-card-desc">{{ Str::limit($dest->deskripsi, 90) }}</p>
+                        <h3 class="hp-dest-card-name">{{ $dest->name }}</h3>
+                        <p class="hp-dest-card-desc">{{ Str::limit($dest->description, 90) }}</p>
                     </div>
                     <div class="hp-dest-card-footer">
                         <div>
                             <span class="hp-dest-price-label">{{ __('app.ticket_price') }}</span>
                             <span class="hp-dest-price">
-                                {{ $dest->harga_format }}
+                                {{ $dest->formatted_ticket_price }}
                                 <span class="hp-dest-price-unit">{{ __('app.per_person') }}</span>
                             </span>
                         </div>
@@ -103,14 +114,14 @@
         <div class="hp-story-grid">
 
             @php
-                $storyDest = $destinasi->get(2) ?? $destinasi->first();
-                $fotoStory = $storyDest?->foto->first();
+                $storyDest = $destinations->get(2) ?? $destinations->first();
+                $storyPhoto = $storyDest?->photos->first();
                 // Only label the image with the destination name when a real
                 // destination photo is shown; the fallback is a generic landscape.
-                $hasStoryPhoto = (bool) $fotoStory;
-                $storyImage = $fotoStory?->url ?? asset('images/misty-mountain-landscape.webp');
+                $hasStoryPhoto = (bool) $storyPhoto;
+                $storyImage = $storyPhoto?->url ?? asset('images/misty-mountain-landscape.webp');
                 $storyAlt = $hasStoryPhoto
-                    ? $storyDest->nama_destinasi
+                    ? $storyDest->name
                     : 'Misty mountain landscape in the tropical highlands';
             @endphp
 
@@ -119,8 +130,8 @@
                      width="2048" height="1365" loading="lazy" decoding="async">
                 @if($hasStoryPhoto)
                     <div class="hp-story-caption">
-                        <span class="hp-story-caption-title">{{ $storyDest->nama_destinasi }}</span>
-                        <span class="hp-story-caption-loc">{{ $storyDest->lokasi ?? 'Bali' }}</span>
+                        <span class="hp-story-caption-title">{{ $storyDest->name }}</span>
+                        <span class="hp-story-caption-loc">{{ $storyDest->location ?? 'Bali' }}</span>
                     </div>
                 @endif
             </div>
@@ -167,7 +178,7 @@
 {{-- ═══════════════════════════════════════════════════════
      REVIEWS
 ═══════════════════════════════════════════════════════ --}}
-@if($ulasanTerbaru->count() > 0)
+@if($latestReviews->count() > 0)
 <section class="hp-section hp-reviews">
     <div class="hp-inner">
         <div class="hp-section-header hp-reveal">
@@ -177,17 +188,17 @@
             </div>
         </div>
         <div class="hp-reviews-grid">
-            @foreach($ulasanTerbaru as $i => $ulasan)
+            @foreach($latestReviews as $i => $review)
             <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
-                <div class="hp-review-stars" aria-label="{{ $ulasan->rating }} {{ __('app.dest_rating_of') }} 5">
+                <div class="hp-review-stars" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
                     @for($s = 1; $s <= 5; $s++)
                         <i class="fa-solid fa-star" aria-hidden="true"
-                           style="color:{{ $s <= $ulasan->rating ? '#c59b27' : '#e0e2dc' }};"></i>
+                           style="color:{{ $s <= $review->rating ? '#c59b27' : '#e0e2dc' }};"></i>
                     @endfor
                 </div>
-                <p class="hp-review-text">"{{ Str::limit($ulasan->komentar, 120) }}"</p>
-                <p class="hp-review-author">{{ $ulasan->pemesanan?->user?->nama ?? __('app.dest_visitor') }}</p>
-                <p class="hp-review-dest">{{ $ulasan->destinasi?->nama_destinasi ?? '' }}</p>
+                <p class="hp-review-text">"{{ Str::limit($review->comment, 120) }}"</p>
+                <p class="hp-review-author">{{ $review->booking?->user?->name ?? __('app.dest_visitor') }}</p>
+                <p class="hp-review-dest">{{ $review->destination?->name ?? '' }}</p>
             </div>
             @endforeach
         </div>
