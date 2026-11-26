@@ -5,110 +5,66 @@
 @endsection
 
 @section('content')
-<section class="usr-section">
+<section class="usr-section usr-profile-page">
     <div class="container usr-wrap">
+        @include('user.profile._sidebar', [
+            'active' => 'profile',
+            'unreadCount' => $jumlahBelumDibaca,
+        ])
 
-        {{-- Sidebar --}}
-        <aside class="usr-sidebar">
-            <div class="usr-avatar">
-                @if($user->foto_profil)
-                    <img src="{{ asset('storage/' . $user->foto_profil) }}" alt="{{ $user->nama }}">
-                @else
-                    <div class="usr-avatar-placeholder">
-                        {{ strtoupper(substr($user->nama, 0, 1)) }}
-                    </div>
-                @endif
-            </div>
-            <div class="usr-sidebar-name">{{ $user->nama }}</div>
-            <div class="usr-sidebar-email">{{ $user->email }}</div>
-
-            <nav class="usr-nav">
-                <a href="{{ route('profile.index') }}" class="usr-nav-link usr-nav-active">
-                    <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
-                </a>
-                <a href="{{ route('profile.pemesanan') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
-                </a>
-                <a href="{{ route('notifikasi.index') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
-                    @if($jumlahBelumDibaca > 0)
-                        <span style="background:#ef4444;color:white;border-radius:999px;
-                                     font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
-                            {{ $jumlahBelumDibaca }}
-                        </span>
-                    @endif
-                </a>
-                <a href="{{ route('profile.password') }}" class="usr-nav-link">
-                    <i class="fa-solid fa-lock"></i>
-                    {{ app()->getLocale() === 'id' ? 'Ganti Password' : 'Change Password' }}
-                </a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="usr-nav-link usr-nav-logout">
-                        <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
-                    </button>
-                </form>
-            </nav>
-        </aside>
-
-        {{-- Main --}}
-        <main class="usr-main">
-            @if(session('success'))
-                <div class="usr-alert usr-alert-success">
-                    <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
+        <div class="usr-main">
+            <header class="usr-profile-heading">
+                <div>
+                    <p class="usr-profile-eyebrow">
+                        {{ app()->getLocale() === 'id' ? 'AKUN ANDA' : 'YOUR ACCOUNT' }}
+                    </p>
+                    <h1>{{ __('app.nav_profile') }}</h1>
                 </div>
-            @endif
+                <a href="{{ route('profile.edit') }}" class="usr-profile-edit">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                    <span>{{ __('app.edit') }}</span>
+                </a>
+            </header>
 
-            <div class="usr-card">
+            <section class="usr-card usr-profile-card" aria-labelledby="usr-profile-details-title">
                 <div class="usr-card-head">
-                    <h2>{{ __('app.nav_profile') }}</h2>
-                    <a href="{{ route('profile.edit') }}" class="btn btn-gold btn-sm">
-                        <i class="fa-solid fa-pen"></i> {{ __('app.edit') }}
+                    <h2 id="usr-profile-details-title">
+                        {{ app()->getLocale() === 'id' ? 'Informasi Akun' : 'Account Details' }}
+                    </h2>
+                </div>
+
+                <dl class="usr-profile-grid">
+                    <div class="usr-profile-item">
+                        <dt class="usr-label">
+                            {{ app()->getLocale() === 'id' ? 'Nama Lengkap' : 'Full Name' }}
+                        </dt>
+                        <dd class="usr-value">{{ $user->nama }}</dd>
+                    </div>
+                    <div class="usr-profile-item">
+                        <dt class="usr-label">Email</dt>
+                        <dd class="usr-value">{{ $user->email }}</dd>
+                    </div>
+                    <div class="usr-profile-item">
+                        <dt class="usr-label">
+                            {{ app()->getLocale() === 'id' ? 'Bergabung sejak' : 'Member since' }}
+                        </dt>
+                        <dd class="usr-value">{{ $user->created_at->translatedFormat('M Y') }}</dd>
+                    </div>
+                    <div class="usr-profile-item">
+                        <dt class="usr-label">
+                            {{ app()->getLocale() === 'id' ? 'Total Pemesanan' : 'Total Bookings' }}
+                        </dt>
+                        <dd class="usr-value">{{ $jumlahPemesanan }}</dd>
+                    </div>
+                </dl>
+
+                <div class="usr-profile-card-action">
+                    <a href="{{ route('ulasan.create') }}" class="usr-profile-review-link">
+                        {{ app()->getLocale() === 'id' ? 'Tulis Ulasan' : 'Write a Review' }}
                     </a>
                 </div>
-
-                <div class="usr-profile-grid">
-                    <div class="usr-profile-item">
-                        <span class="usr-label">
-                            {{ app()->getLocale() === 'id' ? 'Nama Lengkap' : 'Full Name' }}
-                        </span>
-                        <span class="usr-value">{{ $user->nama }}</span>
-                    </div>
-                    <div class="usr-profile-item">
-                        <span class="usr-label">Email</span>
-                        <span class="usr-value">{{ $user->email }}</span>
-                    </div>
-                    <div class="usr-profile-item">
-                        <span class="usr-label">
-                            {{ app()->getLocale() === 'id' ? 'Bergabung sejak' : 'Member since' }}
-                        </span>
-                        <span class="usr-value">{{ $user->created_at->translatedFormat('M Y') }}</span>
-                    </div>
-                    <div class="usr-profile-item">
-                        <span class="usr-label">
-                            {{ app()->getLocale() === 'id' ? 'Total Pemesanan' : 'Total Bookings' }}
-                        </span>
-                        <span class="usr-value">{{ $jumlahPemesanan }}</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Quick links --}}
-            <div class="usr-quick-grid">
-                <a href="{{ route('profile.pemesanan') }}" class="usr-quick-card">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>{{ __('app.nav_my_bookings') }}</span>
-                </a>
-                <a href="{{ route('notifikasi.index') }}" class="usr-quick-card">
-                    <i class="fa-solid fa-bell"></i>
-                    <span>{{ __('app.nav_notifications') }}</span>
-                </a>
-                <a href="{{ route('ulasan.create') }}" class="usr-quick-card">
-                    <i class="fa-solid fa-star"></i>
-                    <span>{{ app()->getLocale() === 'id' ? 'Tulis Ulasan' : 'Write Review' }}</span>
-                </a>
-            </div>
-        </main>
+            </section>
+        </div>
 
     </div>
 </section>

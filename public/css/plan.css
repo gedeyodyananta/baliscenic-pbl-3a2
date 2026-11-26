@@ -20,31 +20,13 @@
     inset: 0;
     background-size: cover;
     background-position: center;
-    animation: pl-kenburns 26s ease infinite alternate;
-}
-@keyframes pl-kenburns {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.1); }
+    animation: bali-cinematic-kenburns 28s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
 .pl-hero-overlay {
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg, rgba(10,25,15,0.35) 0%, rgba(10,25,15,0.55) 50%, rgba(10,25,15,0.88) 100%);
     z-index: 1;
-}
-.pl-hero-shine {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    z-index: 3;
-    animation: pl-shimmer 3.5s ease-in-out infinite;
-}
-@keyframes pl-shimmer {
-    0%, 100% { opacity: 0.25; }
-    50% { opacity: 1; }
 }
 .pl-hero-content {
     position: relative;

@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-<section class="usr-section">
+<section class="usr-section usr-profile-password-page">
     <div class="container usr-wrap">
 
         @include('user.profile._sidebar', ['active' => 'password'])

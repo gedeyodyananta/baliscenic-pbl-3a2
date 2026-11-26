@@ -145,6 +145,10 @@
                         <i class="fa-solid fa-chevron-down nav-chevron"></i>
                     </button>
                     <ul class="dropdown-menu nav-user-menu" id="userDropdown">
+                        <li class="nav-user-menu-header">
+                            <span class="nav-user-menu-header-name">{{ auth()->user()->nama }}</span>
+                            <span class="nav-user-menu-header-label">{{ auth()->user()->email }}</span>
+                        </li>
                         <li class="dropdown-item">
                             <a href="{{ route('profile.index') }}">
                                 <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
@@ -192,7 +196,7 @@
 
 {{-- ═══ MAIN ═══ --}}
 <main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;">
-    @if(session('success'))
+    @if(session('success') && !request()->routeIs('contact'))
         <div class="container" style="margin-top:20px;">
             <div class="alert alert-success">
                 <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>

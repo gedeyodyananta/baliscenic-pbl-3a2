@@ -48,7 +48,7 @@
                 </td>
                 <td>{{ $p->tanggal_kunjungan->format('d M Y') }}</td>
                 <td>{{ $p->jumlah_tiket }}</td>
-                <td>Rp {{ number_format($p->total_bayar, 0, ',', '.') }}</td>
+                <td>Rp {{ number_format($p->total_pembayaran, 0, ',', '.') }}</td>
                 <td>
                     <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
                         background:{{ match($p->status) {

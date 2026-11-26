@@ -30,31 +30,6 @@
         <h1 class="hp-hero-title">{!! __('app.hero_title') !!}</h1>
         <p class="hp-hero-subtitle">{{ __('app.hero_subtitle') }}</p>
 
-        <div class="hp-search">
-            <form action="{{ route('destinasi.index') }}" method="GET">
-                <div class="hp-search-inner">
-                    <i class="fa-solid fa-magnifying-glass hp-search-icon" aria-hidden="true"></i>
-                    <label for="hp-search-input" class="sr-only">{{ __('app.hero_search_placeholder') }}</label>
-                    <input type="text" id="hp-search-input" name="search"
-                           placeholder="{{ __('app.hero_search_placeholder') }}">
-                    <button type="submit" class="hp-search-btn">
-                        {{ __('app.hero_search_btn') }}
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <div class="hp-hero-btns">
-            <a href="{{ route('destinasi.index') }}" class="hp-btn-primary">
-                {{ __('app.hero_explore_btn') }}
-            </a>
-            @guest
-            <a href="{{ route('about') }}" class="hp-btn-ghost">
-                {{ __('app.hp_ghost_btn') }}
-            </a>
-            @endguest
-        </div>
-
     </div>
 </section>
 
@@ -220,35 +195,7 @@
 </section>
 @endif
 
-{{-- ═══════════════════════════════════════════════════════
-     FAQ
-═══════════════════════════════════════════════════════ --}}
-<section class="hp-section hp-faq">
-    <div class="hp-faq-inner">
-        <div class="hp-faq-header hp-reveal">
-            <span class="hp-eyebrow">{{ __('app.faq_label') }}</span>
-            <h2 class="hp-section-title">{{ __('app.faq_title') }}</h2>
-            <p>{{ __('app.faq_subtitle') }}</p>
-        </div>
-        <div class="hp-faq-list">
-            @foreach([
-                ['q' => __('app.faq_1_q'), 'a' => __('app.faq_1_a')],
-                ['q' => __('app.faq_2_q'), 'a' => __('app.faq_2_a')],
-                ['q' => __('app.faq_3_q'), 'a' => __('app.faq_3_a')],
-            ] as $i => $faq)
-            <details class="hp-faq-item hp-reveal hp-reveal-d{{ $i + 1 }}" {{ $i === 0 ? 'open' : '' }}>
-                <summary>
-                    <h3>{{ $faq['q'] }}</h3>
-                    <div class="hp-faq-icon" aria-hidden="true">
-                        <i class="fa-solid fa-chevron-down"></i>
-                    </div>
-                </summary>
-                <div class="hp-faq-answer">{{ $faq['a'] }}</div>
-            </details>
-            @endforeach
-        </div>
-    </div>
-</section>
+{{-- FAQ removed — see Information page (/informasi) --}}
 
 @endsection
 

@@ -1,40 +1,68 @@
-<aside class="usr-sidebar">
-    <div class="usr-avatar">
-        @if(auth()->user()->foto_profil)
-            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" alt="{{ auth()->user()->nama }}">
-        @else
-            <div class="usr-avatar-placeholder">
-                {{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}
-            </div>
-        @endif
-    </div>
-    <div class="usr-sidebar-name">{{ auth()->user()->nama }}</div>
-    <div class="usr-sidebar-email">{{ auth()->user()->email }}</div>
+@php
+    $active = $active ?? '';
+    $unreadCount = $unreadCount ?? auth()->user()->notifikasiBelumDibaca()->count();
+@endphp
 
-    <nav class="usr-nav">
-        <a href="{{ route('profile.index') }}" class="usr-nav-link {{ ($active ?? '') === 'profile' ? 'usr-nav-active' : '' }}">
-            <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
+<aside class="usr-sidebar">
+    <div class="usr-sidebar-identity">
+        <div class="usr-avatar">
+            @if(auth()->user()->foto_profil)
+                <img
+                    src="{{ asset('storage/' . auth()->user()->foto_profil) }}"
+                    alt="{{ auth()->user()->nama }}"
+                    width="68"
+                    height="68"
+                >
+            @else
+                <div class="usr-avatar-placeholder">
+                    {{ strtoupper(substr(auth()->user()->nama, 0, 1)) }}
+                </div>
+            @endif
+        </div>
+        <div class="usr-sidebar-user">
+            <div class="usr-sidebar-name">{{ auth()->user()->nama }}</div>
+            <div class="usr-sidebar-email">{{ auth()->user()->email }}</div>
+        </div>
+    </div>
+
+    <nav class="usr-nav" aria-label="{{ app()->getLocale() === 'id' ? 'Navigasi akun' : 'Account navigation' }}">
+        <a href="{{ route('profile.index') }}"
+           class="usr-nav-link {{ $active === 'profile' ? 'usr-nav-active' : '' }}"
+           @if($active === 'profile') aria-current="page" @endif>
+            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <span class="usr-nav-label">{{ __('app.nav_profile') }}</span>
         </a>
-        <a href="{{ route('profile.pemesanan') }}" class="usr-nav-link {{ ($active ?? '') === 'pemesanan' ? 'usr-nav-active' : '' }}">
-            <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
+        <a href="{{ route('profile.pemesanan') }}"
+           class="usr-nav-link {{ $active === 'pemesanan' ? 'usr-nav-active' : '' }}"
+           @if($active === 'pemesanan') aria-current="page" @endif>
+            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+            <span class="usr-nav-label">{{ __('app.nav_my_bookings') }}</span>
         </a>
-        <a href="{{ route('notifikasi.index') }}" class="usr-nav-link {{ ($active ?? '') === 'notifikasi' ? 'usr-nav-active' : '' }}" style="position:relative;">
-            <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
-            @php $unread = auth()->user()->notifikasiBelumDibaca()->count(); @endphp
-            @if($unread > 0)
-                <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);
-                             background:var(--accent);color:white;border-radius:999px;
-                             font-size:10px;font-weight:700;padding:1px 7px;">{{ $unread }}</span>
+        <a href="{{ route('notifikasi.index') }}"
+           class="usr-nav-link {{ $active === 'notifikasi' ? 'usr-nav-active' : '' }}"
+           @if($active === 'notifikasi') aria-current="page" @endif>
+            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            <span class="usr-nav-label">{{ __('app.nav_notifications') }}</span>
+            @if($unreadCount > 0)
+                <span class="usr-nav-badge"
+                      aria-label="{{ $unreadCount }} {{ app()->getLocale() === 'id' ? 'notifikasi belum dibaca' : 'unread notifications' }}">
+                    {{ $unreadCount }}
+                </span>
             @endif
         </a>
-        <a href="{{ route('profile.password') }}" class="usr-nav-link {{ ($active ?? '') === 'password' ? 'usr-nav-active' : '' }}">
-            <i class="fa-solid fa-lock"></i>
-            {{ app()->getLocale() === 'id' ? 'Ganti Password' : 'Change Password' }}
+        <a href="{{ route('profile.password') }}"
+           class="usr-nav-link {{ $active === 'password' ? 'usr-nav-active' : '' }}"
+           @if($active === 'password') aria-current="page" @endif>
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <span class="usr-nav-label">
+                {{ app()->getLocale() === 'id' ? 'Ganti Password' : 'Change Password' }}
+            </span>
         </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="usr-nav-link usr-nav-logout">
-                <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span class="usr-nav-label">{{ __('app.nav_logout') }}</span>
             </button>
         </form>
     </nav>

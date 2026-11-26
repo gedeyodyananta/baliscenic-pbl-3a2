@@ -95,12 +95,75 @@ class PublicSiteTest extends TestCase
             ->assertSessionHas('success');
     }
 
+    public function test_contact_success_message_is_shown_once_above_the_contact_form(): void
+    {
+        $message = 'Pesan Anda telah kami terima. Kami akan menghubungi Anda segera.';
+        $response = $this->withSession(['success' => $message])->get(route('contact'));
+
+        $response->assertOk()
+            ->assertSeeInOrder([
+                __('app.contact_hero_title'),
+                $message,
+                __('app.contact_form_title'),
+            ]);
+        $this->assertSame(1, substr_count($response->getContent(), $message));
+    }
+
+    public function test_layout_success_message_remains_visible_on_other_pages(): void
+    {
+        $message = 'The action completed successfully.';
+        $response = $this->withSession(['success' => $message])->get('/');
+
+        $response->assertOk()
+            ->assertSee($message);
+        $this->assertSame(1, substr_count($response->getContent(), $message));
+    }
+
     public function test_guest_is_redirected_from_customer_pages(): void
     {
         $this->get('/profil')->assertRedirect(route('login'));
         $this->get('/pesan')->assertRedirect(route('login'));
         $this->get('/ulasan/tulis')->assertRedirect(route('login'));
         $this->get('/notifikasi')->assertRedirect(route('login'));
+    }
+
+    public function test_customer_profile_displays_account_data_and_preserves_edit_validation(): void
+    {
+        $this->post('/daftar', [
+            'nama' => 'Profile Owner',
+            'email' => 'profile-owner@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('profile.index'));
+
+        $accountDetailsLabel = app()->getLocale() === 'id' ? 'Informasi Akun' : 'Account Details';
+
+        $profilePage = $this->get(route('profile.index'));
+        $profilePage
+            ->assertOk()
+            ->assertSee('Profile Owner')
+            ->assertSee($accountDetailsLabel)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('href="' . route('profile.edit') . '"', false);
+        $this->assertSame(1, substr_count($profilePage->getContent(), 'Registrasi berhasil!'));
+
+        $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('name="nama"', false)
+            ->assertSee('action="' . route('profile.update') . '"', false);
+
+        $this->from(route('profile.edit'))
+            ->post(route('profile.update'), ['nama' => str_repeat('N', 101)])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasErrors('nama');
+
+        $this->post(route('profile.update'), ['nama' => 'Updated Profile Owner'])
+            ->assertRedirect(route('profile.index'))
+            ->assertSessionHas('success');
+
+        $this->get(route('profile.index'))
+            ->assertOk()
+            ->assertSee('Updated Profile Owner');
     }
 
     public function test_customer_can_register_and_sign_in(): void

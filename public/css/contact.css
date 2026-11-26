@@ -19,11 +19,6 @@
     inset: 0;
     background-size: cover;
     background-position: center;
-    animation: ct-kenburns 24s ease infinite alternate;
-}
-@keyframes ct-kenburns {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.1); }
 }
 .ct-hero-overlay {
     position: absolute;
@@ -31,19 +26,6 @@
     background: linear-gradient(180deg, rgba(10,25,15,0.35) 0%, rgba(10,25,15,0.55) 50%, rgba(10,25,15,0.88) 100%);
     z-index: 1;
 }
-.ct-hero-shine {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    z-index: 3;
-    animation: ct-shimmer 3.5s ease-in-out infinite;
-}
-@keyframes ct-shimmer {
-    0%, 100% { opacity: 0.25; }
-    50% { opacity: 1; }
 }
 .ct-hero-content {
     position: relative;

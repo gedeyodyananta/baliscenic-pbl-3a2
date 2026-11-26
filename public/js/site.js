@@ -6,19 +6,16 @@ document.addEventListener('DOMContentLoaded', function () {
         // Check if user prefers reduced motion
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         
-        // Check if curtain was already shown in this session
-        const curtainShown = sessionStorage.getItem('baliScenicCurtainShown') === 'true';
+        // Keep the first-visit reveal, but do not replay after browser restart.
+        const curtainShown = localStorage.getItem('baliScenicCurtainSeen') === 'true';
         
         // Check if this is a locale switch (language change)
         const urlParams = new URLSearchParams(window.location.search);
         const isLocaleSwitched = urlParams.has('_locale_switched');
         
-        console.log('Curtain check:', { prefersReducedMotion, curtainShown, isLocaleSwitched }); // Debug
-        
         if (prefersReducedMotion || curtainShown || isLocaleSwitched) {
             // Skip animation entirely
             curtain.style.display = 'none';
-            console.log('Curtain skipped'); // Debug
             
             // Clean up URL if it has locale switch parameter
             if (isLocaleSwitched) {
@@ -27,9 +24,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 window.history.replaceState({}, '', cleanUrl);
             }
         } else {
-            // Mark curtain as shown for this session (set before animation)
-            sessionStorage.setItem('baliScenicCurtainShown', 'true');
-            console.log('Curtain will play'); // Debug
+            // Persist only the first successful first-visit reveal.
+            localStorage.setItem('baliScenicCurtainSeen', 'true');
             
             // Wait for page to be ready, then start animation after brief hold
             requestAnimationFrame(function() {
@@ -84,15 +80,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function setUserMenu(open) {
         if (!userBtn || !userDropdown) return;
-        userDropdown.style.opacity    = open ? '1' : '';
-        userDropdown.style.visibility = open ? 'visible' : '';
-        userDropdown.style.transform  = open ? 'translateY(5px)' : '';
+        const dropdownParent = userBtn.closest('.nav-item-dropdown');
+        dropdownParent?.classList.toggle('is-open', open);
         userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
     function closeUserMenu(returnFocus) {
         if (!userBtn || !userDropdown) return;
-        if (userDropdown.style.visibility !== 'visible') return;
+        if (userBtn.getAttribute('aria-expanded') !== 'true') return;
         setUserMenu(false);
         if (returnFocus) userBtn.focus();
     }
@@ -100,7 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (userBtn && userDropdown) {
         userBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            setUserMenu(userDropdown.style.visibility !== 'visible');
+            setUserMenu(userBtn.getAttribute('aria-expanded') !== 'true');
         });
 
         userDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -126,7 +121,6 @@ document.addEventListener('DOMContentLoaded', function () {
         
         // Prevent concurrent switches
         if (isLanguageSwitching || btn.disabled) {
-            console.log('Language switch already in progress');
             return;
         }
         
@@ -141,8 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
             b.style.cursor = 'wait';
         });
 
-        console.log('Switching to locale:', newLocale, 'URL:', url);
-
         fetch(url, {
             method : 'POST',
             headers: {
@@ -153,37 +145,31 @@ document.addEventListener('DOMContentLoaded', function () {
             credentials: 'same-origin',
         })
         .then(function (res) { 
-            console.log('Fetch response status:', res.status, res.ok);
             if (!res.ok) {
                 throw new Error('HTTP ' + res.status);
             }
             return res.json(); 
         })
         .then(function (data) { 
-            console.log('Fetch response data:', data);
-            
             if (data.ok && data.locale === newLocale) {
-                // Session saved successfully, now reload with parameter
-                // Longer delay to ensure session write completes
+                // Cookie is now set on the server response and already in the
+                // browser by the time this callback runs.  The session will be
+                // re-synced from the cookie on the very next request by
+                // SetLocale middleware, so there is no race to worry about.
+                // A minimal delay just lets the browser finish processing the
+                // Set-Cookie header before the reload fires.
                 setTimeout(function() {
                     const currentUrl = new URL(window.location.href);
                     currentUrl.searchParams.set('_locale_switched', '1');
-                    
-                    console.log('Reloading to:', currentUrl.toString());
-                    
-                    // Use location.replace for cleaner history
                     window.location.replace(currentUrl.toString());
-                }, 150); // Increased from 100ms to 150ms for session flush
+                }, 50);
             } else {
-                // Server said not ok, or locale mismatch
-                console.error('Language switch rejected by server:', data);
+                // Server refused — re-enable the buttons so user can retry
                 resetLanguageButtons();
             }
         })
         .catch(function (error) { 
-            console.error('Language switch error:', error);
             resetLanguageButtons();
-            alert(__('app.error_language_switch', 'Failed to switch language. Please try again.'));
         });
     }
     
@@ -216,23 +202,6 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.addEventListener('click', function (e) { 
             e.preventDefault();
             switchLang(this); 
-        });
-    });
-
-    // ── Hover dropdown for other nav items ───────────────────────────────────
-    document.querySelectorAll('.nav-item-dropdown').forEach(function (item) {
-        const dropdown = item.querySelector('.dropdown-menu');
-        if (!dropdown || dropdown.id === 'userDropdown') return;
-
-        item.addEventListener('mouseenter', function () {
-            dropdown.style.opacity    = '1';
-            dropdown.style.visibility = 'visible';
-            dropdown.style.transform  = 'translateY(5px)';
-        });
-        item.addEventListener('mouseleave', function () {
-            dropdown.style.opacity    = '';
-            dropdown.style.visibility = '';
-            dropdown.style.transform  = '';
         });
     });
 

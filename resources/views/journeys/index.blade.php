@@ -12,9 +12,8 @@
 
 {{-- Hero --}}
 <section class="td-hero jn-hero">
-    <div class="jn-hero-bg" style="background-image: url('{{ asset($intro['hero_image'] ?? 'images/homepage/Images for Russia/D Heritage/_MG_5770.jpg') }}');"></div>
+    <div class="jn-hero-bg bali-cinematic-hero" style="background-image: url('{{ asset($intro['hero_image'] ?? 'images/homepage/Images for Russia/D Heritage/_MG_5770.jpg') }}');"></div>
     <div class="td-hero-overlay"></div>
-    <div class="jn-hero-shine"></div>
     <div class="jn-hero-content td-hero-content">
         <p class="td-hero-brand">By Avondora Travels</p>
         <h1 class="td-hero-title">{{ $intro['title'] ?? 'Curated Luxury Journeys' }}</h1>

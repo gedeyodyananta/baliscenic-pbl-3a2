@@ -26,12 +26,6 @@
 {{-- Main content --}}
 <section style="padding:56px 0 80px;background:var(--color-surface);">
     <div class="container-page">
-        @if(session('success'))
-            <div class="alert alert-success" style="margin-bottom:24px;">
-                <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>
-                {{ session('success') }}
-            </div>
-        @endif
         @if($errors->any())
             <div class="alert alert-error" style="margin-bottom:24px;">
                 <ul style="margin:0;padding-left:18px;">
@@ -44,63 +38,60 @@
             {{-- Left column --}}
             <div class="lg:col-span-2" style="display:grid;gap:20px;">
                 <article class="contact-card">
-                    <div class="contact-icon"><i class="fa-solid fa-mountain" aria-hidden="true"></i></div>
                     <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_hq_tag') }}</p>
                     <h2 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.contact_hq_title') }}</h2>
                     <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:14px;">
                         {{ __('app.contact_hq_address') }}
                     </p>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);display:flex;align-items:center;gap:8px;margin:0 0 16px;">
+                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);display:flex;align-items:center;gap:8px;margin:0 0 20px;">
                         <i class="fa-regular fa-clock" aria-hidden="true"></i>
                         {{ __('app.contact_hq_hours') }}
                     </p>
 
-                    <div style="height:1px;background:rgba(48,48,48,0.08);margin:4px 0 18px;"></div>
+                    <div style="height:1px;background:rgba(48,48,48,0.08);margin:0 0 20px;"></div>
 
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-                        <div class="contact-icon" style="margin-bottom:0;"><i class="fa-solid fa-at" aria-hidden="true"></i></div>
-                        <h2 class="t-headline-sm" style="color:var(--color-primary);margin:0;">{{ __('app.contact_channels_title') }}</h2>
-                    </div>
+                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:10px;">{{ __('app.contact_inquiry_desks') }}</p>
 
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_inquiry_desks') }}</p>
-                    <p class="t-body-sm" style="color:var(--color-charcoal);margin-bottom:14px;">
-                        info@baliscenic.com &middot; stewards@baliscenic.com
-                    </p>
+                    <a href="mailto:baliscenic1@gmail.com"
+                       style="display:flex;align-items:center;gap:10px;margin-bottom:16px;text-decoration:none;">
+                        <i class="fa-regular fa-envelope" style="color:var(--color-primary);font-size:14px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
+                        <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">baliscenic1@gmail.com</span>
+                    </a>
 
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_phone_line') }}</p>
-                    <p class="t-body-sm" style="color:var(--color-charcoal);margin-bottom:2px;display:flex;align-items:center;gap:8px;">
-                        <i class="fa-solid fa-phone" aria-hidden="true"></i>
-                        +62 361 8849 2026
-                    </p>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:14px;">{{ __('app.contact_phone_hours') }}</p>
+                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:10px;">{{ __('app.contact_phone_line') }}</p>
 
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_radio_label') }}</p>
-                    <p class="t-body-sm" style="color:var(--color-charcoal);margin:0;display:flex;align-items:center;gap:8px;">
-                        <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i>
-                        {{ __('app.contact_radio_desc') }}
-                    </p>
+                    <a href="tel:+6288108111791"
+                       style="display:flex;align-items:center;gap:10px;margin-bottom:4px;text-decoration:none;">
+                        <i class="fa-solid fa-phone" style="color:var(--color-primary);font-size:14px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
+                        <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">+62 881 0811 11791</span>
+                    </a>
+                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0 0 0 26px;">{{ __('app.contact_phone_hours') }}</p>
                 </article>
 
                 <article class="contact-card" style="background:var(--color-surface-low);">
-                    <div class="contact-icon" style="background:rgba(23,69,47,0.12);"><i class="fa-solid fa-shield-check" aria-hidden="true"></i></div>
                     <h2 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.contact_care_title') }}</h2>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">
+                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:16px;">
                         {{ __('app.contact_care_desc') }}
                     </p>
-                </article>
-
-                <article class="contact-card">
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:12px;">{{ __('app.contact_networks_tag') }}</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                        <a href="#" class="contact-pill"><i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram</a>
-                        <a href="#" class="contact-pill"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Journal</a>
-                        <a href="#" class="contact-pill"><i class="fa-solid fa-comments" aria-hidden="true"></i> Subak Forum</a>
+                    <div style="display:flex;flex-direction:column;gap:8px;">
+                        <a href="mailto:baliscenic1@gmail.com" class="t-body-sm" style="color:var(--color-primary);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:8px;">
+                            <i class="fa-regular fa-envelope" style="width:14px;flex-shrink:0;" aria-hidden="true"></i> baliscenic1@gmail.com
+                        </a>
+                        <a href="tel:+6288108111791" class="t-body-sm" style="color:var(--color-primary);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:8px;">
+                            <i class="fa-solid fa-phone" style="width:14px;flex-shrink:0;" aria-hidden="true"></i> +62 881 0811 11791
+                        </a>
                     </div>
                 </article>
             </div>
 
             {{-- Right column form --}}
             <div class="lg:col-span-3">
+                @if(session('success'))
+                    <div class="alert alert-success" style="margin-bottom:24px;">
+                        <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>
+                        {{ session('success') }}
+                    </div>
+                @endif
                 <article class="contact-card" style="padding:32px;">
                     <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_form_tag') }}</p>
                     <h2 class="t-headline-md" style="color:var(--color-primary);margin-bottom:6px;">{{ __('app.contact_form_title') }}</h2>

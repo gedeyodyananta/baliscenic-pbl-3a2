@@ -172,6 +172,23 @@
     display: none;
 }
 
+@keyframes bali-cinematic-kenburns {
+    0% { transform: scale(1) translate3d(0, 0, 0); }
+    100% { transform: scale(1.06) translate3d(-0.25%, -0.15%, 0); }
+}
+
+.bali-cinematic-hero {
+    animation: bali-cinematic-kenburns 28s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bali-cinematic-hero {
+        animation: none;
+        will-change: auto;
+    }
+}
+
 /* ── Design tokens - single source of truth ── */
 :root {
     /* Brand */
@@ -341,7 +358,7 @@ body.page-home header.header-transparent .logo-text .brand {
     text-shadow: none;
 }
 body.page-home header.header-transparent .logo-text .tagline {
-    color: var(--bs-charcoal-muted);
+    color: var(--bs-primary);
 }
 
 /* Force Sign In button always dark/visible - override luxury.css white-on-transparent */
@@ -430,9 +447,16 @@ body.page-home header.header-transparent .nav-signin-btn i,
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: var(--bs-charcoal-muted);
+    color: var(--bs-primary);
     text-transform: uppercase;
     margin-top: 2px;
+}
+
+/* Keep SCENIC the same color as BALI in every header state */
+header.scrolled .logo-text .tagline,
+header.header-transparent.scrolled .logo-text .tagline,
+body.page-home header.header-transparent .logo-text .tagline {
+    color: var(--bs-primary);
 }
 
 /* Nav links */
@@ -830,11 +854,11 @@ main.main-default { padding-top: 0; }
     box-shadow: 0 1px 4px rgba(0,0,0,0.04);
     display: flex;
     flex-direction: column;
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    transition: box-shadow 280ms cubic-bezier(.2, .65, .3, 1), transform 280ms cubic-bezier(.2, .65, .3, 1);
 }
 .bs-dest-card:hover {
     box-shadow: 0 8px 28px rgba(23,69,47,0.1);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
 }
 
 .bs-dest-card-media {
@@ -1147,7 +1171,7 @@ details.bs-faq-item summary h3:hover { color: var(--bs-primary-dark); }
     justify-content: center;
     color: var(--bs-primary);
     flex-shrink: 0;
-    transition: transform 0.3s ease;
+    transition: transform 250ms cubic-bezier(.2, .65, .3, 1);
 }
 .bs-faq-icon .material-symbols-outlined { font-size: 16px; }
 details.bs-faq-item[open] .bs-faq-icon { transform: rotate(180deg); }
@@ -1319,4 +1343,252 @@ details.bs-faq-item summary:focus-visible {
 .hp-search-inner:focus-within,
 .bs-hero-search form:focus-within {
     box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.55);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   USER PROFILE BUTTON & DROPDOWN — visibility + spec fixes
+   Spec: "rounded-full bg-white border border-[#E8ECE9] px-3
+         py-1.5 flex items-center gap-2 [Avatar NP] Name ▾"
+   These rules load after luxury.css and override it.
+═══════════════════════════════════════════════════════════ */
+
+/* ── Base button: white pill, visible on every header state ── */
+.nav-user-btn {
+    background: #ffffff;
+    border: 1.5px solid #E8ECE9;
+    border-radius: 9999px;
+    padding: 5px 12px 5px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bs-on-surface, #1b1c1c);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+}
+.nav-user-btn:hover {
+    border-color: var(--bs-primary, #17452F);
+    box-shadow: 0 0 0 3px rgba(23, 69, 47, 0.08);
+    background: #ffffff;
+}
+
+/* Avatar image */
+.nav-user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+/* Initials circle */
+.nav-user-initials {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bs-primary, #17452F);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* Name text */
+.nav-user-name {
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--bs-on-surface, #1b1c1c);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Chevron */
+.nav-chevron {
+    font-size: 9px;
+    color: var(--bs-charcoal-muted, #5a625c);
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+/* Chevron rotates when dropdown is JS-open (aria-expanded) */
+.nav-user-btn[aria-expanded="true"] .nav-chevron {
+    transform: rotate(180deg);
+}
+
+/* ── Transparent homepage hero — keep dark pill, same as solid navbar ──
+   At scrollY === 0, header-transparent is set on the homepage. luxury.css
+   turns the user button white here; we override back to the dark pill so
+   it is always readable regardless of scroll position or hero background. ── */
+body.page-home header.header-transparent .nav-user-btn {
+    background: #ffffff;
+    border-color: #E8ECE9;
+    color: var(--bs-on-surface, #1b1c1c);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+body.page-home header.header-transparent .nav-user-btn:hover {
+    border-color: var(--bs-primary, #17452F);
+    box-shadow: 0 0 0 3px rgba(23, 69, 47, 0.08);
+    background: #ffffff;
+}
+body.page-home header.header-transparent .nav-user-name {
+    color: var(--bs-on-surface, #1b1c1c);
+}
+body.page-home header.header-transparent .nav-user-btn .nav-chevron {
+    color: var(--bs-charcoal-muted, #5a625c);
+}
+body.page-home header.header-transparent .nav-user-initials {
+    background: var(--bs-primary, #17452F);
+    border: none;
+    color: #ffffff;
+}
+
+/* ── Scrolled state: solid white header, restore dark pill ── */
+/* When header gets .scrolled, header-transparent overrides no longer
+   apply (luxury.css removes header-transparent via JS). The base
+   .nav-user-btn rules above (white bg, dark text) take over cleanly. */
+header.scrolled .nav-user-btn,
+header.header-transparent.scrolled .nav-user-btn {
+    background: #ffffff;
+    border-color: #E8ECE9;
+    color: var(--bs-on-surface, #1b1c1c);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+header.scrolled .nav-user-name,
+header.header-transparent.scrolled .nav-user-name {
+    color: var(--bs-on-surface, #1b1c1c);
+}
+header.scrolled .nav-chevron,
+header.header-transparent.scrolled .nav-chevron {
+    color: var(--bs-charcoal-muted, #5a625c);
+}
+header.scrolled .nav-user-initials,
+header.header-transparent.scrolled .nav-user-initials {
+    background: var(--bs-primary, #17452F);
+    border: none;
+    color: #ffffff;
+}
+
+/* ── User dropdown menu ── */
+.nav-user-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    min-width: 210px;
+    z-index: 200;
+    /* Visibility is controlled by the open state and keyboard focus. */
+}
+
+.nav-item-dropdown.is-open > .nav-user-menu,
+.nav-item-dropdown:focus-within > .nav-user-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(5px);
+}
+
+/* Dropdown header — user identity block */
+.nav-user-menu-header {
+    display: block;
+    padding: 10px 14px 10px;
+    border-bottom: 1px solid var(--bs-outline, #E3E1DA);
+    margin-bottom: 4px;
+}
+.nav-user-menu-header-name {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--bs-on-surface, #1b1c1c);
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nav-user-menu-header-label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--bs-charcoal-muted, #5a625c);
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+}
+
+/* Dropdown item links */
+.nav-user-menu .dropdown-item a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--bs-charcoal, #303030);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+.nav-user-menu .dropdown-item a:hover {
+    background: var(--bs-surface-container-low, #f6f3f2);
+    color: var(--bs-primary, #17452F);
+}
+.nav-user-menu .dropdown-item a i {
+    width: 15px;
+    text-align: center;
+    color: var(--bs-charcoal-muted, #5a625c);
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: color 0.15s;
+}
+.nav-user-menu .dropdown-item a:hover i {
+    color: var(--bs-primary, #17452F);
+}
+
+/* Logout button */
+.nav-logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: #b91c1c;
+    text-align: left;
+    transition: background 0.15s;
+}
+.nav-logout-btn:hover {
+    background: #fef2f2;
+}
+.nav-logout-btn i {
+    width: 15px;
+    text-align: center;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* Dropdown divider li */
+.nav-user-menu li[aria-hidden="true"] {
+    height: 1px !important;
+    background: var(--bs-outline, #E3E1DA) !important;
+    margin: 4px 8px !important;
+    padding: 0 !important;
+    pointer-events: none;
 }

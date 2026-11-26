@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-<section class="usr-section">
+<section class="usr-section usr-bookings-page">
     <div class="container usr-wrap">
         @include('user.profile._sidebar', ['active' => 'pemesanan'])
 
@@ -24,7 +24,7 @@
                         <i class="fa-solid fa-calendar-xmark"></i>
                         <h3>Belum ada pemesanan</h3>
                         <p>Pemesanan kamu akan muncul di sini setelah kamu memesan tour.</p>
-                        <a href="{{ url('/day-tours') }}" class="btn btn-gold">Jelajahi Tour</a>
+                        <a href="{{ route('destinasi.index') }}" class="btn btn-gold usr-bookings-cta">Jelajahi Destinasi</a>
                     </div>
                 @else
                     <div class="usr-bookings-list">
@@ -50,21 +50,21 @@
                                             {{ \App\Models\Pemesanan::statusLabel($p->status) }}
                                         </span>
                                     </div>
-                                    <p style="margin:0 0 2px;font-size:14px;font-weight:600;">{{ $p->tour?->title ?? $p->dayTour?->title ?? 'Custom' }}</p>
+                                    <p style="margin:0 0 2px;font-size:14px;font-weight:600;">{{ $p->destinasi?->nama_destinasi ?? 'Destinasi' }}</p>
                                     <p style="margin:0;font-size:12px;color:var(--gray-dark);">
-                                        <i class="fa-solid fa-calendar" style="color:var(--accent);margin-right:4px;"></i>{{ $p->tanggal_kunjungan->format('d M Y') }}
+                                        <i class="fa-solid fa-calendar usr-booking-meta-icon"></i>{{ $p->tanggal_kunjungan->format('d M Y') }}
                                         &nbsp;·&nbsp;
-                                        <i class="fa-solid fa-ticket" style="color:var(--accent);margin-right:4px;"></i>{{ $p->jumlah_tiket }} tiket
+                                        <i class="fa-solid fa-ticket usr-booking-meta-icon"></i>{{ $p->jumlah_tiket }} tiket
                                         &nbsp;·&nbsp;
-                                        <strong>Rp {{ number_format($p->total_bayar, 0, ',', '.') }}</strong>
+                                        <strong>Rp {{ number_format($p->total_pembayaran, 0, ',', '.') }}</strong>
                                     </p>
                                 </div>
-                                <a href="{{ route('pemesanan.show', $p->kode_booking) }}" class="btn btn-outline" style="font-size:12px;padding:6px 16px;white-space:nowrap;">Detail</a>
+                                <a href="{{ route('pemesanan.show', $p->kode_booking) }}" class="btn btn-outline usr-bookings-detail" style="font-size:12px;padding:6px 16px;white-space:nowrap;">Detail</a>
                             </div>
 
-                            @if($p->batas_pembayaran && $p->status === 'menunggu_pembayaran')
+                            @if($p->batas_waktu_pembayaran && $p->status === 'menunggu_pembayaran')
                                 <div style="margin-top:10px;padding:8px 12px;background:#fef3cd;border-radius:6px;font-size:12px;color:#92400e;">
-                                    ⏰ Bayar sebelum: {{ $p->batas_pembayaran->format('d M Y H:i') }}
+                                    ⏰ Bayar sebelum: {{ $p->batas_waktu_pembayaran->format('d M Y H:i') }}
                                 </div>
                             @endif
                         </div>

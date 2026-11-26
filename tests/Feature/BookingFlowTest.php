@@ -80,36 +80,6 @@ class BookingFlowTest extends TestCase
             ->assertSee($booking->kode_booking);
     }
 
-    public function test_customer_can_upload_payment_proof(): void
-    {
-        Storage::fake('public');
-
-        $booking = $this->makeBooking();
-
-        $rekening = RekeningPembayaran::create([
-            'jenis' => 'bank',
-            'nama_bank' => 'BCA',
-            'nomor_rekening' => '1234567890',
-            'atas_nama' => 'Bali Scenic',
-            'is_aktif' => true,
-        ]);
-
-        $this->actingAs($this->customer)
-            ->post(route('pemesanan.upload-bukti', $booking->kode_booking), [
-                'rekening_id' => $rekening->id,
-                'bukti_transfer' => UploadedFile::fake()->image('proof.jpg'),
-            ])
-            ->assertRedirect()
-            ->assertSessionHas('success');
-
-        $this->assertDatabaseHas('pembayaran', [
-            'pemesanan_id' => $booking->id,
-            'rekening_id' => $rekening->id,
-            'status_verifikasi' => 'menunggu',
-        ]);
-
-        $this->assertSame(Pemesanan::STATUS_MENUNGGU_VERIFIKASI, $booking->fresh()->status);
-    }
 
     public function test_customer_can_review_a_completed_booking(): void
     {

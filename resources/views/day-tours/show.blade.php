@@ -21,9 +21,8 @@
 
 {{-- Hero --}}
 <section class="dtd-hero">
-    <div class="dtd-hero-bg" style="background-image: url('{{ asset($dayTour->image_path) }}');"></div>
+    <div class="dtd-hero-bg bali-cinematic-hero" style="background-image: url('{{ asset($dayTour->image_path) }}');"></div>
     <div class="dtd-hero-overlay"></div>
-    <div class="dtd-hero-shine"></div>
     <div class="container dtd-hero-content">
         <div class="dtd-hero-breadcrumb">
             <a href="{{ url('/') }}">Home</a><span>/</span>

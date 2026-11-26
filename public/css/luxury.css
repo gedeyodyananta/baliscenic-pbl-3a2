@@ -11,7 +11,7 @@
     --gray-light: #F4F2EE;
     --border-color: #E2DFD8;
     --font-serif: 'Playfair Display', Georgia, serif;
-    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --shadow: 0 4px 20px rgba(18, 60, 36, 0.05);
     --shadow-hover: 0 12px 30px rgba(18, 60, 36, 0.1);
@@ -61,7 +61,7 @@ h1, h2, h3, h4, h5, h6 {
 a {
     color: inherit;
     text-decoration: none;
-    transition: var(--transition);
+    transition: transform 280ms cubic-bezier(.2, .65, .3, 1), box-shadow 280ms cubic-bezier(.2, .65, .3, 1);
 }
 
 img {
@@ -340,7 +340,8 @@ header.scrolled .nav-toggle span {
     z-index: 10;
 }
 
-.nav-item-dropdown:hover .dropdown-menu {
+.nav-item-dropdown.is-open > .dropdown-menu,
+.nav-item-dropdown:focus-within > .dropdown-menu {
     opacity: 1;
     visibility: visible;
     transform: translateY(5px);
@@ -401,14 +402,6 @@ header.scrolled .nav-toggle span {
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
-    }
-    .nav-item-dropdown:hover .dropdown-menu {
-        position: relative;
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        box-shadow: none;
-        background-color: var(--gray-light);
     }
 }
 
@@ -634,7 +627,7 @@ header.scrolled .nav-toggle span {
 }
 
 .tour-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-hover);
 }
 
@@ -809,7 +802,7 @@ header.scrolled .nav-toggle span {
 
 .day-tour-card:hover {
     box-shadow: var(--shadow-hover);
-    transform: translateY(-3px);
+    transform: translateY(-4px);
 }
 
 .day-tour-img-wrapper {
@@ -1467,7 +1460,8 @@ textarea.form-control {
     margin-left: 4px;
     transition: transform 0.25s ease;
 }
-.nav-item-dropdown:hover .nav-chevron,
+.nav-item-dropdown.is-open .nav-chevron,
+.nav-user-btn[aria-expanded="true"] .nav-chevron,
 .mega-parent:hover .nav-chevron {
     transform: rotate(180deg);
 }
@@ -1877,7 +1871,7 @@ header.scrolled {
     transition: var(--transition);
 }
 .journey-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-hover);
 }
 .journey-card-image {
@@ -1986,7 +1980,7 @@ header.scrolled {
     box-shadow: var(--shadow);
     transition: var(--transition);
 }
-.dest-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+.dest-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
 .dest-card-image {
     position: relative;
     height: 200px;
@@ -2057,7 +2051,7 @@ header.scrolled {
     display: flex;
     flex-direction: column;
 }
-.exp-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+.exp-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
 .exp-card-icon {
     padding: 28px;
     display: flex;

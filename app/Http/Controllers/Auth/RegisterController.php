@@ -4,22 +4,25 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\CustomerAuthenticationRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class RegisterController extends Controller
 {
-    public function showForm()
+    public function showForm(Request $request, CustomerAuthenticationRedirect $redirect)
     {
         if (auth()->check()) {
             return redirect()->route('profile.index');
         }
 
+        $redirect->remember($request);
+
         return view('auth.register');
     }
 
-    public function register(Request $request)
+    public function register(Request $request, CustomerAuthenticationRedirect $redirect)
     {
         $validated = $request->validate([
             'nama'     => 'required|string|max:100',
@@ -37,7 +40,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('profile.index')
+        return $redirect->redirectAfterAuthentication($request, 'profile.index')
             ->with('success', 'Registrasi berhasil! Selamat datang, ' . $user->nama . '.');
     }
 }

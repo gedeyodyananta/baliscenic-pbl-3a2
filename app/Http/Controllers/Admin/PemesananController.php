@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use App\Models\Pemesanan;
-use App\Models\Pembayaran;
 use Illuminate\Http\Request;
 
 class PemesananController extends Controller
@@ -35,13 +34,17 @@ class PemesananController extends Controller
 
     public function show(Pemesanan $pemesanan)
     {
-        $pemesanan->load(['user', 'destinasi', 'pembayaran.rekening', 'ulasan.destinasi']);
+        $pemesanan->load(['user', 'destinasi', 'paymentAttempts', 'pembayaran.rekening', 'ulasan.destinasi']);
 
         return view('admin.pemesanan.show', compact('pemesanan'));
     }
 
     public function updateStatus(Request $request, Pemesanan $pemesanan)
     {
+        if ($request->status === Pemesanan::STATUS_DIBAYAR) {
+            return back()->with('error', 'Status dibayar hanya dapat ditetapkan oleh notifikasi Midtrans terverifikasi.');
+        }
+
         $request->validate([
             'status' => 'required|in:' . implode(',', Pemesanan::allStatuses()),
             'alasan' => 'nullable|string|max:1000',
@@ -80,48 +83,6 @@ class PemesananController extends Controller
         return back()->with('success', 'Status pemesanan diperbarui.');
     }
 
-    public function verifikasiBayar(Request $request, Pembayaran $pembayaran)
-    {
-        $request->validate([
-            'aksi'               => 'required|in:valid,tidak_valid',
-            'alasan_tidak_valid' => 'nullable|string|max:500',
-        ]);
-
-        $pemesanan = $pembayaran->pemesanan;
-
-        if ($request->aksi === 'valid') {
-            $pembayaran->update([
-                'status_verifikasi'  => Pembayaran::STATUS_VALID,
-                'tanggal_verifikasi' => now(),
-                'alasan_tidak_valid' => null,
-            ]);
-            $pemesanan->update(['status' => Pemesanan::STATUS_DIBAYAR]);
-
-            Notifikasi::kirim(
-                $pemesanan->user_id,
-                'Pembayaran Terverifikasi',
-                "Pembayaran #{$pemesanan->kode_booking} diverifikasi. Tunjukkan kode booking saat tiba di lokasi.",
-                $pemesanan->id
-            );
-        } else {
-            $pembayaran->update([
-                'status_verifikasi'  => Pembayaran::STATUS_TIDAK_VALID,
-                'tanggal_verifikasi' => now(),
-                'alasan_tidak_valid' => $request->alasan_tidak_valid,
-            ]);
-            $pemesanan->update(['status' => Pemesanan::STATUS_MENUNGGU_PEMBAYARAN]);
-
-            Notifikasi::kirim(
-                $pemesanan->user_id,
-                'Bukti Pembayaran Tidak Valid',
-                "Bukti pembayaran #{$pemesanan->kode_booking} tidak valid. " .
-                ($request->alasan_tidak_valid ?? '') . ' Silakan upload ulang.',
-                $pemesanan->id
-            );
-        }
-
-        return back()->with('success', 'Verifikasi pembayaran disimpan.');
-    }
 
     public function export()
     {

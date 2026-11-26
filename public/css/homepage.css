@@ -46,7 +46,8 @@
    ============================================================ */
 .hp-hero {
     position: relative;
-    min-height: 90vh;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -70,10 +71,10 @@
     inset: 0;
     background: linear-gradient(
         to bottom,
-        rgba(0,46,27,0.28) 0%,
-        rgba(0,46,27,0.52) 40%,
-        rgba(0,46,27,0.82) 80%,
-        rgba(0,46,27,0.92) 100%
+        rgba(0,0,0,0.18) 0%,
+        rgba(0,0,0,0.38) 40%,
+        rgba(0,0,0,0.62) 80%,
+        rgba(0,0,0,0.72) 100%
     );
 }
 
@@ -292,7 +293,7 @@
     box-shadow: var(--shadow-ambient);
     display: flex;
     flex-direction: column;
-    transition: box-shadow 0.35s ease, transform 0.35s ease;
+    transition: box-shadow 280ms cubic-bezier(.2, .65, .3, 1), transform 280ms cubic-bezier(.2, .65, .3, 1);
     text-decoration: none;
     color: inherit;
 }
@@ -610,7 +611,7 @@ details.hp-faq-item summary h3 {
     color: var(--bs-primary);
     flex-shrink: 0;
     font-size: 13px;
-    transition: transform 0.3s ease;
+    transition: transform 250ms cubic-bezier(.2, .65, .3, 1);
 }
 details.hp-faq-item[open] .hp-faq-icon { transform: rotate(180deg); }
 .hp-faq-answer {

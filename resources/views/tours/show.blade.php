@@ -26,7 +26,7 @@
 
 {{-- Hero --}}
 <section class="td-hero">
-    <div class="td-hero-bg" style="background-image: url('{{ asset($tour->image_path) }}');"></div>
+    <div class="td-hero-bg bali-cinematic-hero" style="background-image: url('{{ asset($tour->image_path) }}');"></div>
     <div class="td-hero-overlay"></div>
     <div class="container td-hero-content">
         <p class="td-hero-brand">By Avondora Travels</p>

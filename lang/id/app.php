@@ -211,7 +211,7 @@ return [
     // ── Information / Blog ────────────────────────────────────────────────────
     'info_title'       => 'Informasi Wisata',
     'info_subtitle'    => 'Tips, panduan, dan informasi seputar wisata alam Bali.',
-    'info_read_more'   => 'Baca Selengkapnya →',
+    'info_read_more'   => 'Baca Selengkapnya',
     'info_tip_label'   => 'TIPS & PANDUAN',
 
     // Halaman Information hero
@@ -220,7 +220,7 @@ return [
 
     // Status gate
     'info_gate_status' => 'STATUS SISTEM BOOKING',
-    'info_gate_active' => 'Aktif',
+    'info_gate_active' => 'Tidak Aktif — Tidak Tersedia',
     'info_operating_hours' => 'JAM OPERASIONAL UMUM',
     'info_booking_fee' => 'BIAYA PLATFORM',
     'info_booking_fee_value' => 'Gratis',
@@ -378,6 +378,8 @@ return [
     'booking_status_completed'          => 'Selesai',
     'booking_status_cancelled'          => 'Dibatalkan',
     'booking_status_expired'            => 'Kadaluarsa',
+    'booking_status_waiting_verify'     => 'Menunggu Verifikasi',
+    'booking_status_paid'               => 'Dibayar',
 
     // Buat pemesanan
     'booking_create_title'    => 'Buat Pemesanan',

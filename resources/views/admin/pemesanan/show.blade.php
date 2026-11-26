@@ -23,46 +23,26 @@
             <p><strong>Tour:</strong> {{ $pemesanan->tour?->title ?? $pemesanan->dayTour?->title ?? '-' }}</p>
             <p><strong>Tanggal Kunjungan:</strong> {{ $pemesanan->tanggal_kunjungan->format('d M Y') }}</p>
             <p><strong>Jumlah Tiket:</strong> {{ $pemesanan->jumlah_tiket }}</p>
-            <p><strong>Total Bayar:</strong> <strong style="color:var(--adm-primary);font-size:16px;">Rp {{ number_format($pemesanan->total_bayar, 0, ',', '.') }}</strong></p>
-            <p><strong>Batas Pembayaran:</strong> {{ $pemesanan->batas_pembayaran?->format('d M Y H:i') ?? '-' }}</p>
+            <p><strong>Total Bayar:</strong> <strong style="color:var(--adm-primary);font-size:16px;">Rp {{ number_format($pemesanan->total_pembayaran, 0, ',', '.') }}</strong></p>
+            <p><strong>Batas Pembayaran:</strong> {{ $pemesanan->batas_waktu_pembayaran?->format('d M Y H:i') ?? '-' }}</p>
             @if($pemesanan->alasan)
                 <p><strong>Catatan/Alasan:</strong> {{ $pemesanan->alasan }}</p>
             @endif
         </div>
 
         {{-- Riwayat Pembayaran --}}
-        @if($pemesanan->pembayaran->count())
+        @if($pemesanan->paymentAttempts->count())
         <div class="adm-card" style="padding:24px;">
             <h3 style="margin-top:0;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--adm-primary);">Pembayaran</h3>
-            @foreach($pemesanan->pembayaran as $bayar)
+            @foreach($pemesanan->paymentAttempts as $attempt)
             <div style="padding:14px;border:1px solid var(--adm-border);border-radius:8px;margin-bottom:12px;">
-                <p style="margin:0 0 4px;font-size:13px;"><strong>Rekening:</strong> {{ $bayar->rekening?->display_name ?? '-' }}</p>
-                <p style="margin:0 0 4px;font-size:13px;"><strong>Upload:</strong> {{ $bayar->tanggal_upload?->format('d M Y H:i') ?? '-' }}</p>
-                <p style="margin:0 0 4px;font-size:13px;"><strong>Status:</strong> {{ $bayar->status_verifikasi }}</p>
-                @if($bayar->alasan_tidak_valid)
-                    <p style="margin:0 0 8px;font-size:13px;color:#991b1b;"><strong>Alasan:</strong> {{ $bayar->alasan_tidak_valid }}</p>
-                @endif
-                @if($bayar->bukti_transfer)
-                    <a href="{{ Storage::url($bayar->bukti_transfer) }}" target="_blank" class="adm-btn adm-btn-sm adm-btn-outline" style="margin-bottom:10px;">
-                        <i class="fa-solid fa-eye"></i> Lihat Bukti
-                    </a>
-                @endif
-
-                @if($bayar->status_verifikasi === 'menunggu_valid')
-                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-                    <form method="POST" action="{{ route('admin.pemesanan.verifikasi', $bayar->id_pembayaran) }}">
-                        @csrf
-                        <input type="hidden" name="aksi" value="valid">
-                        <button type="submit" class="adm-btn adm-btn-sm" style="background:#059669;color:white;border:none;">✔ Valid</button>
-                    </form>
-                    <form method="POST" action="{{ route('admin.pemesanan.verifikasi', $bayar->id_pembayaran) }}" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                        @csrf
-                        <input type="hidden" name="aksi" value="tidak_valid">
-                        <input type="text" name="alasan_tidak_valid" placeholder="Alasan tidak valid..." class="adm-form-control" style="font-size:12px;padding:6px 10px;width:200px;">
-                        <button type="submit" class="adm-btn adm-btn-sm" style="background:#dc2626;color:white;border:none;">✖ Tidak Valid</button>
-                    </form>
-                </div>
-                @endif
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Kode Booking:</strong> {{ $pemesanan->kode_booking }}</p>
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Order ID:</strong> {{ $attempt->order_id }}</p>
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Transaction ID:</strong> {{ $attempt->transaction_id ?? '-' }}</p>
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Metode:</strong> {{ $attempt->payment_type ?? '-' }}</p>
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Jumlah:</strong> Rp {{ number_format($attempt->gross_amount, 0, ',', '.') }}</p>
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Status:</strong> {{ $attempt->transaction_status ?? $attempt->status }}</p>
+                <p style="margin:0 0 4px;font-size:13px;"><strong>Pembayaran:</strong> {{ $attempt->settlement_time?->format('d M Y H:i') ?? '-' }}</p>
             </div>
             @endforeach
         </div>
@@ -97,7 +77,7 @@
                 <div class="adm-form-group">
                     <label>Status Baru</label>
                     <select name="status" class="adm-form-control">
-                        @foreach(\App\Models\Pemesanan::allStatuses() as $s)
+                        @foreach(array_filter(\App\Models\Pemesanan::allStatuses(), fn ($s) => $s !== \App\Models\Pemesanan::STATUS_DIBAYAR) as $s)
                             <option value="{{ $s }}" @selected($pemesanan->status === $s)>{{ \App\Models\Pemesanan::statusLabel($s) }}</option>
                         @endforeach
                     </select>

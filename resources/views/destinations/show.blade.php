@@ -152,7 +152,7 @@
                             {{ __('app.dest_book_btn') }}
                         </a>
                     @else
-                        <a href="{{ route('login') }}"
+                        <a href="{{ route('login', ['booking_destination' => $destinasi->slug]) }}"
                            class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
                             <i class="fa-solid fa-user" aria-hidden="true"></i>
                             {{ __('app.dest_login_book') }}

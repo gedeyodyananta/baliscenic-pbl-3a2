@@ -47,6 +47,22 @@ class Pemesanan extends Model
 
     public static function statusLabel(string $status): string
     {
+        // Keys in lang/en/app.php and lang/id/app.php
+        $key = match ($status) {
+            self::STATUS_MENUNGGU_PEMBAYARAN => 'booking_status_waiting_payment',
+            self::STATUS_MENUNGGU_VERIFIKASI => 'booking_status_waiting_verify',
+            self::STATUS_DIBAYAR             => 'booking_status_paid',
+            self::STATUS_SELESAI             => 'booking_status_completed',
+            self::STATUS_KEDALUWARSA         => 'booking_status_expired',
+            self::STATUS_DIBATALKAN          => 'booking_status_cancelled',
+            default                          => null,
+        };
+
+        if ($key && app('translator')->has("app.{$key}")) {
+            return __("app.{$key}");
+        }
+
+        // Fallback Indonesian labels when translation key not found
         return match ($status) {
             self::STATUS_MENUNGGU_PEMBAYARAN => 'Menunggu Pembayaran',
             self::STATUS_MENUNGGU_VERIFIKASI => 'Menunggu Verifikasi',
@@ -126,6 +142,19 @@ class Pemesanan extends Model
     public function pembayaran()
     {
         return $this->hasMany(Pembayaran::class, 'pemesanan_id');
+    }
+
+    public function paymentAttempts()
+    {
+        return $this->hasMany(PaymentAttempt::class, 'pemesanan_id');
+    }
+
+    public function hasVerifiedPayment(): bool
+    {
+        return $this->paymentAttempts()
+            ->where('status', 'paid')
+            ->whereNotNull('transaction_id')
+            ->exists();
     }
 
     public function ulasan()

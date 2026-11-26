@@ -40,9 +40,6 @@
         <a href="{{ route('admin.ulasan.index') }}" class="{{ request()->routeIs('admin.ulasan.*') ? 'active' : '' }}">
             <i class="fa-solid fa-star"></i> Ulasan
         </a>
-        <a href="{{ route('admin.rekening.index') }}" class="{{ request()->routeIs('admin.rekening.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-building-columns"></i> Rekening Bayar
-        </a>
         <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
             <i class="fa-solid fa-inbox"></i> Bookings Lama
         </a>

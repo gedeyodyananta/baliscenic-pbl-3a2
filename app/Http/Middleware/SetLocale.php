@@ -6,50 +6,50 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Cookie;
 
 class SetLocale
 {
+    /** Valid locale values this app supports. */
+    private const VALID = ['id', 'en'];
+
     public function handle(Request $request, Closure $next)
     {
-        // Priority: 1. Session, 2. Cookie, 3. Config default
+        $valid = self::VALID;
+
+        // ── Determine authoritative locale ───────────────────────────────────
+        // Cookie is the user's explicit, long-lived preference.
+        // Session shadows it for the duration of the browser session.
+        // The language-switch endpoint writes both simultaneously.
+        //
+        // Priority:
+        //   1. Cookie  (explicit long-lived preference, 365 days)
+        //   2. Session (may legitimately differ if cookie is absent)
+        //   3. Config  (app default — only used on first-ever visit)
+        //
+        // We intentionally put cookie FIRST so that it always wins over a
+        // stale session value.  After session::invalidate() (logout), the
+        // next request rebuilds the session from the cookie automatically.
+
+        $cookieLocale  = $request->cookie('app_locale');
         $sessionLocale = Session::get('locale');
-        $cookieLocale = $request->cookie('app_locale');
-        $configLocale = config('app.locale');
-        
-        // Debug logging (only in local environment)
-        if (config('app.debug')) {
-            \Log::debug('SetLocale Middleware', [
-                'url' => $request->fullUrl(),
-                'session_locale' => $sessionLocale,
-                'cookie_locale' => $cookieLocale,
-                'config_locale' => $configLocale,
-                'session_id' => Session::getId(),
-            ]);
-        }
-        
-        $locale = $sessionLocale ?? $cookieLocale ?? $configLocale;
+        $configLocale  = config('app.locale', 'id');
 
-        // Only allow valid locales
-        if (! in_array($locale, ['id', 'en'])) {
-            $locale = $configLocale;
-        }
+        // Sanitise — treat any unexpected value as absent
+        if (! in_array($cookieLocale, $valid, true))  { $cookieLocale  = null; }
+        if (! in_array($sessionLocale, $valid, true)) { $sessionLocale = null; }
+        if (! in_array($configLocale, $valid, true))  { $configLocale  = 'id'; }
 
-        // Set application locale
+        $locale = $cookieLocale ?? $sessionLocale ?? $configLocale;
+
+        // ── Apply locale ──────────────────────────────────────────────────────
         App::setLocale($locale);
 
-        // Ensure session is synced (in case cookie was used)
-        if (!Session::has('locale')) {
+        // ── Keep session in sync ──────────────────────────────────────────────
+        // Write whenever the session is missing or disagrees with the cookie.
+        // This covers: first visit, post-logout rebuild, stale session races.
+        if ($sessionLocale !== $locale) {
             Session::put('locale', $locale);
-            Session::save(); // Force save immediately
-        }
-        
-        // Debug logging
-        if (config('app.debug')) {
-            \Log::debug('SetLocale Result', [
-                'final_locale' => $locale,
-                'app_locale' => App::getLocale(),
-            ]);
+            Session::save();
         }
 
         return $next($request);

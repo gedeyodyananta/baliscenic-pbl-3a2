@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Destinasi;
 use App\Models\Pemesanan;
-use App\Models\Pembayaran;
 use App\Models\Ulasan;
 use App\Models\User;
 use Carbon\Carbon;
@@ -17,7 +16,6 @@ class DashboardController extends Controller
         // Statistik ringkasan
         $stats = [
             'total_pemesanan'       => Pemesanan::count(),
-            'menunggu_verifikasi'   => Pemesanan::where('status', Pemesanan::STATUS_MENUNGGU_VERIFIKASI)->count(),
             'total_destinasi'       => Destinasi::count(),
             'ulasan_menunggu'       => Ulasan::where('status_moderasi', Ulasan::STATUS_MENUNGGU)->count(),
             'total_customer'        => User::where('role', 'customer')->count(),
@@ -31,13 +29,6 @@ class DashboardController extends Controller
         $pemesananTerbaru = Pemesanan::with(['user', 'destinasi'])
             ->latest()
             ->limit(6)
-            ->get();
-
-        // Pemesanan menunggu verifikasi
-        $menungguVerifikasi = Pemesanan::with(['user', 'destinasi', 'pembayaran.rekening'])
-            ->where('status', Pemesanan::STATUS_MENUNGGU_VERIFIKASI)
-            ->latest()
-            ->limit(5)
             ->get();
 
         // Grafik pemesanan 6 bulan terakhir
@@ -63,7 +54,6 @@ class DashboardController extends Controller
         return view('admin.dashboard.index', compact(
             'stats',
             'pemesananTerbaru',
-            'menungguVerifikasi',
             'bulanLabels',
             'bulanData',
             'ulasanTerbaru'

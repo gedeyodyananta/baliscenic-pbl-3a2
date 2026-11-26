@@ -34,10 +34,11 @@ class SetPublicCacheHeaders
             return $response;
         }
 
-        // Public HTML — short CDN-friendly cache; revalidate for session flashes
+        // Public HTML — must not be cached publicly; content is locale-specific
+        // and may contain session-dependent data (auth state, flash messages).
         if ($response->headers->get('Content-Type', '') && str_contains($response->headers->get('Content-Type'), 'text/html')) {
-            $response->headers->set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
-            $response->headers->set('Vary', 'Accept-Encoding');
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
+            $response->headers->set('Pragma', 'no-cache');
         }
 
         return $response;

@@ -79,7 +79,7 @@
     background: var(--white);
     color: var(--dark);
     font-family: var(--font-sans);
-    transition: var(--transition);
+    transition: transform 280ms cubic-bezier(.2, .65, .3, 1), box-shadow 280ms cubic-bezier(.2, .65, .3, 1);
 }
 .dt-control:focus {
     border-color: var(--accent);
@@ -182,7 +182,7 @@
     transition: var(--transition);
 }
 .dt-featured-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     box-shadow: 0 24px 64px rgba(18,60,36,0.18);
 }
 .dt-featured-card img {
@@ -280,7 +280,7 @@
     color: inherit;
 }
 .dt-card:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-hover);
     border-color: rgba(197,168,90,0.35);
 }
@@ -516,31 +516,13 @@
     inset: 0;
     background-size: cover;
     background-position: center;
-    animation: dtd-kenburns 22s ease infinite alternate;
-}
-@keyframes dtd-kenburns {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.09); }
+    animation: bali-cinematic-kenburns 28s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
 .dtd-hero-overlay {
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg, rgba(6,13,5,.08) 0%, rgba(6,13,5,.38) 40%, rgba(6,13,5,.90) 80%, rgba(6,13,5,.97) 100%);
     z-index: 1;
-}
-.dtd-hero-shine {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    z-index: 3;
-    animation: dtd-shimmer 3s ease-in-out infinite;
-}
-@keyframes dtd-shimmer {
-    0%, 100% { opacity: .3; }
-    50% { opacity: 1; }
 }
 .dtd-hero-content { position: relative; z-index: 2; color: white; width: 100%; }
 .dtd-hero-breadcrumb {

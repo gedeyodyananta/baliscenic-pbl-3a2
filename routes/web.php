@@ -40,6 +40,9 @@ Route::get('/informasi/{slug}', [InformasiController::class, 'show'])->name('inf
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact');
 Route::post('/kontak', [ContactController::class, 'submit'])->name('contact.submit');
 
+Route::post('/midtrans/notification', [PemesananController::class, 'midtransNotification'])
+    ->name('midtrans.notification');
+
 Route::get('/robots.txt', function () {
     return response(
         "User-agent: *\nDisallow: /admin/\n\nSitemap: " . url('/sitemap.xml') . "\n",
@@ -72,7 +75,8 @@ Route::middleware('auth.user')->group(function () {
     Route::get('/pesan',                            [PemesananController::class, 'create'])->name('pemesanan.create');
     Route::post('/pesan',                           [PemesananController::class, 'store'])->name('pemesanan.store');
     Route::get('/pesan/{kode}',                     [PemesananController::class, 'show'])->name('pemesanan.show');
-    Route::post('/pesan/{kode}/upload-bukti',       [PemesananController::class, 'uploadBukti'])->name('pemesanan.upload-bukti');
+    Route::get('/pesan/{kode}/status',              [PemesananController::class, 'status'])->name('pemesanan.status');
+    Route::post('/pesan/{kode}/payment/token',      [PemesananController::class, 'createPaymentToken'])->name('pemesanan.payment.token');
     Route::post('/pesan/{kode}/batalkan',           [PemesananController::class, 'batalkan'])->name('pemesanan.batalkan');
 
     // Ulasan

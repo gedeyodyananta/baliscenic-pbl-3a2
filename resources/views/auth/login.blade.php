@@ -1,72 +1,146 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
 @section('title', __('app.login_title') . ' — Bali Scenic')
-@section('meta_description', __('app.about_subtitle'))
-
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/auth.css') }}">
-@endsection
+@section('meta_description', 'Sign in to manage your Bali Scenic bookings.')
 
 @section('content')
-<section class="auth-section">
+
+{{-- Full-screen bg wrapper --}}
+<div class="auth-page"
+     style="background-image: url('{{ asset('images/jatiluwih.webp') }}');">
+
+    {{-- Centered card --}}
     <div class="auth-card">
 
-        {{-- Logo --}}
-        <div class="auth-logo">
-            <div class="auth-logo-text">
-                <span class="auth-brand">BALI</span>
-                <span class="auth-tagline">SCENIC</span>
-            </div>
+        {{-- Back link (in-flow on mobile, fixed on desktop via CSS) --}}
+        <a href="{{ route('home') }}" class="auth-back">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            {{ app()->getLocale() === 'id' ? 'Kembali ke Beranda' : 'Back to Home' }}
+        </a>
+
+        {{-- Brand --}}
+        <div class="auth-brand">
+            <span class="auth-brand-name">BALI SCENIC</span>
+            <span class="auth-brand-sub">Natural Sanctuaries</span>
         </div>
 
-        <h1 class="auth-title">{{ __('app.login_title') }}</h1>
-        <p class="auth-subtitle">{{ __('app.login_subtitle') }}</p>
+        <div class="auth-divider"></div>
 
+        {{-- Heading --}}
+        <div class="auth-heading">
+            <h1 class="auth-title">{{ __('app.login_title') }}</h1>
+            <p class="auth-subtitle">{{ __('app.login_subtitle') }}</p>
+        </div>
+
+        {{-- Flash alerts --}}
         @if(session('error'))
-            <div class="auth-alert auth-alert-error">
-                <i class="fa-solid fa-circle-xmark"></i> {{ session('error') }}
+            <div class="auth-alert auth-alert-error" role="alert">
+                <i class="fa-solid fa-circle-xmark" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>
+                <span>{{ session('error') }}</span>
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login.submit') }}" class="auth-form">
+        @if(session('success'))
+            <div class="auth-alert auth-alert-success" role="alert">
+                <i class="fa-solid fa-circle-check" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        {{-- ── Form (all name/action/csrf preserved) ── --}}
+        <form method="POST" action="{{ route('login.submit') }}" class="auth-form" novalidate>
             @csrf
 
+            {{-- Email --}}
             <div class="auth-field">
                 <label for="email">{{ __('app.login_email') }}</label>
                 <div class="auth-input-wrap">
-                    <i class="fa-solid fa-envelope"></i>
-                    <input type="email" id="email" name="email" value="{{ old('email') }}"
-                        placeholder="email@contoh.com" autocomplete="email" required>
+                    <i class="fa-solid fa-envelope auth-input-icon" aria-hidden="true"></i>
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           value="{{ old('email') }}"
+                           placeholder="email@example.com"
+                           autocomplete="email"
+                           required
+                           autofocus>
                 </div>
-                @error('email')<span class="auth-error">{{ $message }}</span>@enderror
+                @error('email')
+                    <span class="auth-error" role="alert">{{ $message }}</span>
+                @enderror
             </div>
 
+            {{-- Password --}}
             <div class="auth-field">
                 <label for="password">{{ __('app.login_password') }}</label>
                 <div class="auth-input-wrap">
-                    <i class="fa-solid fa-lock"></i>
-                    <input type="password" id="password" name="password"
-                        placeholder="••••••••" autocomplete="current-password" required>
+                    <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="••••••••"
+                           autocomplete="current-password"
+                           required>
+                    <button type="button"
+                            class="auth-pw-toggle"
+                            data-target="password"
+                            aria-label="{{ app()->getLocale() === 'id' ? 'Tampilkan/sembunyikan password' : 'Toggle password visibility' }}">
+                        <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                    </button>
                 </div>
-                @error('password')<span class="auth-error">{{ $message }}</span>@enderror
+                @error('password')
+                    <span class="auth-error" role="alert">{{ $message }}</span>
+                @enderror
             </div>
 
+            {{-- Remember me --}}
             <div class="auth-row">
                 <label class="auth-checkbox">
-                    <input type="checkbox" name="remember"> {{ __('app.login_remember') }}
+                    <input type="checkbox"
+                           name="remember"
+                           {{ old('remember') ? 'checked' : '' }}>
+                    {{ __('app.login_remember') }}
                 </label>
             </div>
 
-            <button type="submit" class="btn btn-gold auth-btn">
-                {{ __('app.login_btn') }} <i class="fa-solid fa-arrow-right"></i>
+            {{-- Submit --}}
+            <button type="submit" class="auth-btn">
+                {{ __('app.login_btn') }}
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
         </form>
 
+        {{-- Switch --}}
         <p class="auth-switch">
             {{ __('app.login_no_account') }}
             <a href="{{ route('register') }}">{{ __('app.login_register') }}</a>
         </p>
 
+    </div>{{-- /.auth-card --}}
+
+    {{-- Quote below card --}}
+    <div class="auth-quote">
+        <p>"Bali always holds a story for you. Begin with one mindful step."</p>
     </div>
-</section>
+
+</div>{{-- /.auth-page --}}
+
+<script>
+(function () {
+    document.querySelectorAll('.auth-pw-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.getElementById(this.dataset.target);
+            var icon  = this.querySelector('i');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+    });
+})();
+</script>
 @endsection

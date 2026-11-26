@@ -3,21 +3,25 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\CustomerAuthenticationRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
 
 class LoginController extends Controller
 {
-    public function showForm()
+    public function showForm(Request $request, CustomerAuthenticationRedirect $redirect)
     {
         if (auth()->check()) {
             return redirect()->route('profile.index');
         }
 
+        $redirect->remember($request);
+
         return view('auth.login');
     }
 
-    public function login(Request $request)
+    public function login(Request $request, CustomerAuthenticationRedirect $redirect)
     {
         $credentials = $request->validate([
             'email'    => 'required|email',
@@ -38,7 +42,7 @@ class LoginController extends Controller
                 return redirect()->route('admin.dashboard');
             }
 
-            return redirect()->intended(route('profile.index'));
+            return $redirect->redirectAfterAuthentication($request, 'profile.index');
         }
 
         return back()
@@ -48,10 +52,23 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        // Read locale before the session is destroyed so the cookie can be
+        // refreshed on the redirect response (session::invalidate wipes all
+        // session data including 'locale', but the browser cookie must survive).
+        $locale = $request->cookie('app_locale');
+        if (! in_array($locale, ['id', 'en'], true)) {
+            $locale = Session::get('locale', config('app.locale', 'id'));
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('success', 'Anda telah keluar.');
+        $response = redirect('/')->with('success', 'Anda telah keluar.');
+
+        // Re-issue the locale cookie so the preference survives the new session.
+        $response->cookie('app_locale', $locale, 525600, '/', null, false, false);
+
+        return $response;
     }
 }

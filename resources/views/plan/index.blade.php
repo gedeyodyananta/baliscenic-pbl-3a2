@@ -12,9 +12,8 @@
 
 {{-- Hero --}}
 <section class="pl-hero">
-    <div class="pl-hero-bg" style="background-image: url('{{ asset($intro['hero_image'] ?? 'images/homepage/shutterstock_229015006.jpg') }}');"></div>
+    <div class="pl-hero-bg bali-cinematic-hero" style="background-image: url('{{ asset($intro['hero_image'] ?? 'images/homepage/shutterstock_229015006.jpg') }}');"></div>
     <div class="pl-hero-overlay"></div>
-    <div class="pl-hero-shine"></div>
     <div class="pl-hero-content">
         <span class="pl-hero-label">{{ $intro['label'] ?? 'Tailor-Made Travel' }}</span>
         <h1 class="pl-hero-title">{{ $intro['title'] ?? 'Plan Your Journey' }}</h1>

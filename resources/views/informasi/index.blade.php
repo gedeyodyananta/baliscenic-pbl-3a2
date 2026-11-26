@@ -5,10 +5,6 @@
 @section('meta_description', __('app.info_hero_desc'))
 @section('page_intro_title', __('app.nav_information'))
 
-@section('styles')
-<link rel="stylesheet" href="{{ asset('css/blog.css') }}">
-@endsection
-
 @section('content')
 
 {{-- Hero --}}
@@ -28,8 +24,7 @@
                 <article class="info-status-card">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                         <p class="t-eyebrow" style="color:var(--color-gold-dark);margin:0;">{{ __('app.info_gate_status') }}</p>
-                        <span class="info-status-pill">
-                            <span style="width:8px;height:8px;border-radius:50%;background:var(--color-primary);"></span>
+                        <span class="info-status-pill info-status-pill--inactive">
                             {{ __('app.info_gate_active') }}
                         </span>
                     </div>
@@ -66,37 +61,25 @@
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4" style="margin-top:32px;">
             <article class="info-card">
                 <div class="info-step-number">01</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                    <h3 class="t-headline-sm" style="color:var(--color-primary);margin:0;">{{ __('app.info_step_1_title') }}</h3>
-                    <i class="fa-solid fa-globe" style="color:var(--color-gold-dark);" aria-hidden="true"></i>
-                </div>
+                <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:10px;">{{ __('app.info_step_1_title') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_step_1_desc') }}</p>
             </article>
 
             <article class="info-card">
                 <div class="info-step-number">02</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                    <h3 class="t-headline-sm" style="color:var(--color-primary);margin:0;">{{ __('app.info_step_2_title') }}</h3>
-                    <i class="fa-regular fa-calendar" style="color:var(--color-gold-dark);" aria-hidden="true"></i>
-                </div>
+                <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:10px;">{{ __('app.info_step_2_title') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_step_2_desc') }}</p>
             </article>
 
             <article class="info-card">
                 <div class="info-step-number">03</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                    <h3 class="t-headline-sm" style="color:var(--color-primary);margin:0;">{{ __('app.info_step_3_title') }}</h3>
-                    <i class="fa-regular fa-credit-card" style="color:var(--color-gold-dark);" aria-hidden="true"></i>
-                </div>
+                <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:10px;">{{ __('app.info_step_3_title') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_step_3_desc') }}</p>
             </article>
 
             <article class="info-card">
                 <div class="info-step-number">04</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                    <h3 class="t-headline-sm" style="color:var(--color-primary);margin:0;">{{ __('app.info_step_4_title') }}</h3>
-                    <i class="fa-solid fa-qrcode" style="color:var(--color-gold-dark);" aria-hidden="true"></i>
-                </div>
+                <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:10px;">{{ __('app.info_step_4_title') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_step_4_desc') }}</p>
             </article>
         </div>
@@ -112,27 +95,23 @@
             {{ __('app.info_etiquette_desc') }}
         </p>
 
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <article class="info-card">
-                <div class="info-icon-box"><i class="fa-solid fa-person-hiking" aria-hidden="true"></i></div>
                 <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_etiquette_1_h') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_etiquette_1_p') }}</p>
             </article>
 
             <article class="info-card">
-                <div class="info-icon-box"><i class="fa-solid fa-sun" aria-hidden="true"></i></div>
                 <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_etiquette_2_h') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_etiquette_2_p') }}</p>
             </article>
 
             <article class="info-card">
-                <div class="info-icon-box"><i class="fa-solid fa-recycle" aria-hidden="true"></i></div>
                 <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_etiquette_3_h') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_etiquette_3_p') }}</p>
             </article>
 
             <article class="info-card">
-                <div class="info-icon-box"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
                 <h3 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_etiquette_4_h') }}</h3>
                 <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0;">{{ __('app.info_etiquette_4_p') }}</p>
             </article>
@@ -143,17 +122,19 @@
 {{-- FAQ --}}
 <section style="padding:72px 0;background:var(--color-surface-low);">
     <div class="container-page">
-        <p style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-gold-dark);margin-bottom:12px;">{{ __('app.info_faq_tag') }}</p>
-        <h2 class="t-headline-lg" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_faq_title') }}</h2>
-        <p class="t-body-md" style="color:var(--color-charcoal-muted);margin-bottom:32px;">
-            {{ __('app.info_faq_desc') }}
-        </p>
+        <div style="max-width:720px;margin:0 auto 40px;">
+            <p style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-gold-dark);margin-bottom:12px;">{{ __('app.info_faq_tag') }}</p>
+            <h2 class="t-headline-lg" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_faq_title') }}</h2>
+            <p class="t-body-md" style="color:var(--color-charcoal-muted);margin:0;">
+                {{ __('app.info_faq_desc') }}
+            </p>
+        </div>
 
-        <div style="max-width:900px;margin:0 auto;">
+        <div>
             <details class="info-faq" open>
                 <summary>
                     {{ __('app.info_faq_1_q') }}
-                    <i class="fa-solid fa-chevron-down" style="color:var(--color-gold-dark);font-size:12px;" aria-hidden="true"></i>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </summary>
                 <p>{{ __('app.info_faq_1_a') }}</p>
             </details>
@@ -161,7 +142,7 @@
             <details class="info-faq">
                 <summary>
                     {{ __('app.info_faq_2_q') }}
-                    <i class="fa-solid fa-chevron-down" style="color:var(--color-gold-dark);font-size:12px;" aria-hidden="true"></i>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </summary>
                 <p>{{ __('app.info_faq_2_a') }}</p>
             </details>
@@ -169,7 +150,7 @@
             <details class="info-faq">
                 <summary>
                     {{ __('app.info_faq_3_q') }}
-                    <i class="fa-solid fa-chevron-down" style="color:var(--color-gold-dark);font-size:12px;" aria-hidden="true"></i>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </summary>
                 <p>{{ __('app.info_faq_3_a') }}</p>
             </details>

@@ -14,7 +14,7 @@
 }
 
 .blog-hero h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-serif);
     font-size: clamp(2rem, 4vw, 3rem);
     margin-bottom: 12px;
 }
@@ -57,7 +57,7 @@
 }
 
 .blog-card h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-serif);
     font-size: 1.6rem;
     margin-bottom: 10px;
 }
@@ -109,7 +109,7 @@
 }
 
 .blog-post-hero-content h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-serif);
     font-size: clamp(2rem, 4vw, 3rem);
     max-width: 800px;
 }
@@ -134,7 +134,7 @@
 }
 
 .blog-sidebar h3 {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-serif);
     color: var(--primary);
     margin-bottom: 16px;
 }

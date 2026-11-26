@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DestinasiController;
 use App\Http\Controllers\Admin\PemesananController as AdminPemesananController;
 use App\Http\Controllers\Admin\UlasanController as AdminUlasanController;
-use App\Http\Controllers\Admin\RekeningController;
 use App\Http\Controllers\Admin\UserController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -41,22 +40,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('pemesanan',                                 [AdminPemesananController::class, 'index'])->name('pemesanan.index');
         Route::get('pemesanan/{pemesanan}',                     [AdminPemesananController::class, 'show'])->name('pemesanan.show');
         Route::post('pemesanan/{pemesanan}/status',             [AdminPemesananController::class, 'updateStatus'])->name('pemesanan.status');
-        Route::post('pembayaran/{pembayaran}/verifikasi',       [AdminPemesananController::class, 'verifikasiBayar'])->name('pembayaran.verifikasi');
 
         // Ulasan
         Route::get('ulasan',                        [AdminUlasanController::class, 'index'])->name('ulasan.index');
         Route::post('ulasan/{ulasan}/approve',      [AdminUlasanController::class, 'approve'])->name('ulasan.approve');
         Route::post('ulasan/{ulasan}/reject',       [AdminUlasanController::class, 'reject'])->name('ulasan.reject');
         Route::delete('ulasan/{ulasan}',            [AdminUlasanController::class, 'destroy'])->name('ulasan.destroy');
-
-        // Rekening Pembayaran
-        Route::get('rekening',                          [RekeningController::class, 'index'])->name('rekening.index');
-        Route::get('rekening/tambah',                   [RekeningController::class, 'create'])->name('rekening.create');
-        Route::post('rekening',                         [RekeningController::class, 'store'])->name('rekening.store');
-        Route::get('rekening/{rekening}/edit',          [RekeningController::class, 'edit'])->name('rekening.edit');
-        Route::put('rekening/{rekening}',               [RekeningController::class, 'update'])->name('rekening.update');
-        Route::delete('rekening/{rekening}',            [RekeningController::class, 'destroy'])->name('rekening.destroy');
-        Route::post('rekening/{rekening}/toggle',       [RekeningController::class, 'toggleAktif'])->name('rekening.toggle');
 
         // Users
         Route::get('users',                     [UserController::class, 'index'])->name('users.index');

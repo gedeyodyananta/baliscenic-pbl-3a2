@@ -192,7 +192,7 @@ return [
     // ── Information / Blog ────────────────────────────────────────────────────
     'info_title'       => 'Travel Information',
     'info_subtitle'    => 'Tips, guides, and information about Bali nature tourism.',
-    'info_read_more'   => 'Read More →',
+    'info_read_more'   => 'Read More',
     'info_tip_label'   => 'TIPS & GUIDES',
 
     // Information page hero
@@ -201,7 +201,7 @@ return [
 
     // Gate status
     'info_gate_status' => 'BOOKING SYSTEM STATUS',
-    'info_gate_active' => 'Active',
+    'info_gate_active' => 'Inactive — Currently Unavailable',
     'info_operating_hours' => 'TYPICAL OPERATING HOURS',
     'info_booking_fee' => 'PLATFORM FEE',
     'info_booking_fee_value' => 'Free',
@@ -378,6 +378,8 @@ return [
     'booking_status_completed'          => 'Completed',
     'booking_status_cancelled'          => 'Cancelled',
     'booking_status_expired'            => 'Expired',
+    'booking_status_waiting_verify'     => 'Waiting Verification',
+    'booking_status_paid'               => 'Paid',
 
     // Create booking
     'booking_create_title'    => 'Create Booking',
