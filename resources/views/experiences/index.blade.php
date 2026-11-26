@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Experiences | Avondora Travels — Beyond Ordinary Travel')
+@section('title', 'Experiences | Bali SCENIC — Beyond Ordinary Travel')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -11,7 +11,7 @@
 <section class="exp-hero td-hero" style="background-image: url('{{ asset('images/homepage/Images for Russia/A Wild Life/tiger@yala copy.jpg') }}');">
     <div class="td-hero-overlay"></div>
     <div class="exp-hero-content td-hero-content">
-        <p class="td-hero-brand">By Avondora Travels</p>
+        <p class="td-hero-brand">By Bali SCENIC</p>
         <h1 class="td-hero-title">{{ $intro['title'] ?? 'Experiences Beyond Ordinary Travel' }}</h1>
         <p style="font-size:16px; opacity:0.92; line-height:1.65;">{{ $intro['subtitle'] ?? '' }}</p>
     </div>
@@ -91,7 +91,7 @@
 {{-- Why travel with us --}}
 <section class="container">
     <div class="section-header td-reveal">
-        <span class="section-label">Avondora Standards</span>
+        <span class="section-label">Bali SCENIC Standards</span>
         <h2 class="section-title">Why Travel With Us?</h2>
     </div>
     <div class="exp-why-grid">
@@ -109,7 +109,7 @@
     <div class="tours-cta-overlay"></div>
     <div class="tours-cta-content container">
         <h2>Ready for an Experience of a Lifetime?</h2>
-        <p>Let Avondora Travels craft a fully personalised journey around your passions and travel style.</p>
+        <p>Let Bali SCENIC craft a fully personalised journey around your passions and travel style.</p>
         <div class="tours-cta-btns">
             <a href="{{ url('/plan') }}" class="btn btn-gold">Plan Your Experience <i class="fa-solid fa-calendar-check" style="margin-left:8px;"></i></a>
             <a href="{{ url('/contact') }}" class="btn" style="background:white; color:var(--primary); border:2px solid white; font-weight:700; padding:12px 28px; border-radius:6px;">Contact Us</a>

@@ -67,6 +67,6 @@ class TourController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->back()->with('success', 'Your enquiry has been successfully submitted! Avondora Travels will get in touch with you shortly.');
+        return redirect()->back()->with('success', 'Your enquiry has been successfully submitted! Bali SCENIC will get in touch with you shortly.');
     }
 }

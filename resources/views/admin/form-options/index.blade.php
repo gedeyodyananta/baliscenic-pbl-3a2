@@ -3,7 +3,7 @@
 @section('page_title', 'Form Choices')
 
 @section('top_actions')
-    <form action="{{ route('admin.form-options.reset') }}" method="POST" onsubmit="return confirm('Reset all form choices to default values?');">
+    <form action="{{ route('admin.form-options.reset') }}" method="POST" onsubmit="admConfirmSubmit(event, 'Kembalikan semua pilihan formulir ke nilai bawaan?', 'Reset Pilihan')">
         @csrf
         <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm">
             <i class="fa-solid fa-rotate-left"></i> Reset Defaults

@@ -64,7 +64,7 @@ return [
     'faqs' => [
         [
             'question' => 'Can I customise any of these journeys?',
-            'answer' => 'Absolutely. All six Avondora journeys are starting points — we tailor dates, hotels, activities, and pacing to match your interests and budget.',
+            'answer' => 'Absolutely. All six Bali SCENIC journeys are starting points — we tailor dates, hotels, activities, and pacing to match your interests and budget.',
         ],
         [
             'question' => 'Are flights and visas included?',
@@ -80,7 +80,7 @@ return [
         ],
         [
             'question' => 'How far in advance should I book?',
-            'answer' => 'We recommend booking 2–3 months ahead for peak season (December–March). Last-minute requests are welcome — contact Avondora directly for availability.',
+            'answer' => 'We recommend booking 2–3 months ahead for peak season (December–March). Last-minute requests are welcome — contact Bali SCENIC directly for availability.',
         ],
     ],
 

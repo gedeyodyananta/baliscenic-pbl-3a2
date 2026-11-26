@@ -42,7 +42,7 @@
                                     <form action="{{ route('admin.tours.toggle-status', $tour) }}" method="POST">@csrf
                                         <button class="adm-btn adm-btn-primary adm-btn-sm">{{ ($tour->status ?? 'published') === 'published' ? 'Unpublish' : 'Publish' }}</button>
                                     </form>
-                                    <form action="{{ route('admin.tours.destroy', $tour) }}" method="POST" onsubmit="return confirm('Delete this tour?')">@csrf @method('DELETE')
+                                    <form action="{{ route('admin.tours.destroy', $tour) }}" method="POST" onsubmit="admConfirmSubmit(event, 'Hapus paket perjalanan ini? Data yang dihapus tidak dapat dikembalikan.', 'Hapus Paket')">@csrf @method('DELETE')
                                         <button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button>
                                     </form>
                                 </div>

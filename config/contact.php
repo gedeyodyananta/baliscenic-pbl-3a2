@@ -4,8 +4,8 @@ return [
 
     'intro' => [
         'label' => 'Start Planning Today',
-        'title' => 'Contact Avondora Travels',
-        'subtitle' => 'Speak directly with Avondora Travels to design your tailor-made Sri Lanka or Maldives journey. We reply to every enquiry within 24 hours.',
+        'title' => 'Contact Bali SCENIC',
+        'subtitle' => 'Speak directly with Bali SCENIC to design your tailor-made Sri Lanka or Maldives journey. We reply to every enquiry within 24 hours.',
         'hero_image' => 'images/homepage/colombo city tour/Galleface.jpg',
     ],
 
@@ -13,7 +13,7 @@ return [
         [
             'icon' => 'fa-location-dot',
             'title' => 'Office Address',
-            'lines' => ['Avondora Travels (Pvt) Ltd.', '28/5 Kumara Mawatha, Kanuwana-Kurunduwatta', 'Ja-Ela, Sri Lanka 11350'],
+            'lines' => ['Bali SCENIC (Pvt) Ltd.', '28/5 Kumara Mawatha, Kanuwana-Kurunduwatta', 'Ja-Ela, Sri Lanka 11350'],
             'link' => null,
         ],
         [
@@ -25,8 +25,8 @@ return [
         [
             'icon' => 'fa-envelope',
             'title' => 'Email',
-            'lines' => ['info@avondoratravels.com', 'www.avondora.com'],
-            'link' => 'mailto:info@avondoratravels.com',
+            'lines' => ['info@baliscenic.com', 'www.baliscenic.com'],
+            'link' => 'mailto:info@baliscenic.com',
         ],
         [
             'icon' => 'fa-brands fa-whatsapp',
@@ -37,7 +37,7 @@ return [
     ],
 
     'office' => [
-        'title' => 'Avondora Head Office',
+        'title' => 'Bali SCENIC Head Office',
         'description' => 'Our inbound travel operations are based in Ja-Ela, Sri Lanka. Connect with us by phone, WhatsApp, or email — or request an in-person meeting during your stay.',
         'hours_title' => 'Working Hours',
         'hours' => 'Monday – Saturday: 08:30 AM – 06:00 PM (SL Time)',
@@ -55,14 +55,14 @@ return [
     'trust' => [
         ['icon' => 'fa-clock', 'text' => 'Reply within 24 hours'],
         ['icon' => 'fa-shield-halved', 'text' => 'No booking fee'],
-        ['icon' => 'fa-user-tie', 'text' => 'Speak with Avondora directly'],
+        ['icon' => 'fa-user-tie', 'text' => 'Speak with Bali SCENIC directly'],
         ['icon' => 'fa-sliders', 'text' => '100% tailor-made'],
     ],
 
     'faqs' => [
         [
             'question' => 'How quickly will I receive a response?',
-            'answer' => 'We aim to reply to all enquiries within 24 hours. For urgent or same-day day tour requests, contact Avondora via WhatsApp for faster confirmation.',
+            'answer' => 'We aim to reply to all enquiries within 24 hours. For urgent or same-day day tour requests, contact Bali SCENIC via WhatsApp for faster confirmation.',
         ],
         [
             'question' => 'Can I plan a trip if I\'m already in Sri Lanka?',
@@ -76,8 +76,8 @@ return [
 
     'whatsapp' => [
         'title' => 'Need Quick Assistance?',
-        'text' => 'Connect with Avondora Travels on WhatsApp for instant confirmation, travel tips, or same-day day tour bookings.',
-        'url' => 'https://wa.me/94703197352?text=Hi%20Avondora%20Travels,%20I%27d%20like%20to%20plan%20a%20trip.',
+        'text' => 'Connect with Bali SCENIC on WhatsApp for instant confirmation, travel tips, or same-day day tour bookings.',
+        'url' => 'https://wa.me/94703197352?text=Hi%20Bali SCENIC%20Travels,%20I%27d%20like%20to%20plan%20a%20trip.',
     ],
 
 ];

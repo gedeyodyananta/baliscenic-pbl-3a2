@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Curated Luxury Journeys | Avondora Travels — Sri Lanka & Maldives')
+@section('title', 'Curated Luxury Journeys | Bali SCENIC — Sri Lanka & Maldives')
 
 @section('meta_description', 'Six hand-crafted multi-day luxury journeys across Sri Lanka — heritage, wildlife, highlands, honeymoon escapes and coastal bliss. Private tailor-made tours by Anton Nimesh.')
 
@@ -16,7 +16,7 @@
     <div class="td-hero-overlay"></div>
     <div class="jn-hero-shine"></div>
     <div class="jn-hero-content td-hero-content">
-        <p class="td-hero-brand">By Avondora Travels</p>
+        <p class="td-hero-brand">By Bali SCENIC</p>
         <h1 class="td-hero-title">{{ $intro['title'] ?? 'Curated Luxury Journeys' }}</h1>
         <p style="font-size:16px; opacity:0.92; line-height:1.7; max-width:720px; margin:0 auto;">
             {{ $intro['subtitle'] ?? '' }}
@@ -251,11 +251,11 @@
     @endif
 </section>
 
-{{-- Why Avondora --}}
+{{-- Why Bali SCENIC --}}
 <section class="jn-why-section">
     <div class="container">
         <div class="section-header jn-reveal">
-            <span class="section-label">The Avondora Difference</span>
+            <span class="section-label">The Bali SCENIC Difference</span>
             <h2 class="section-title">Why Travel With Us?</h2>
         </div>
         <div class="jn-why-grid">
@@ -291,10 +291,10 @@
     <div class="jn-cta-overlay"></div>
     <div class="jn-cta-content jn-reveal">
         <h2>Ready to Begin Your Journey?</h2>
-        <p>Contact Avondora Travels today and start planning your bespoke dream holiday across Sri Lanka and the Maldives.</p>
+        <p>Contact Bali SCENIC today and start planning your bespoke dream holiday across Sri Lanka and the Maldives.</p>
         <div class="jn-cta-btns">
             <a href="{{ url('/plan') }}" class="btn btn-gold">Plan Your Holiday <i class="fa-solid fa-calendar-days" style="margin-left:8px;"></i></a>
-            <a href="{{ url('/contact') }}" class="btn" style="background:white;color:var(--primary);border:2px solid white;font-weight:700;padding:12px 28px;border-radius:999px;">Contact Avondora <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i></a>
+            <a href="{{ url('/contact') }}" class="btn" style="background:white;color:var(--primary);border:2px solid white;font-weight:700;padding:12px 28px;border-radius:999px;">Contact Bali SCENIC <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i></a>
         </div>
     </div>
 </section>

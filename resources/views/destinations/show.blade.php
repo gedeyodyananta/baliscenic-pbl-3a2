@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $dest['title'] . ' | Destination Guide — Avondora Travels')
+@section('title', $dest['title'] . ' | Destination Guide — Bali SCENIC')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -148,7 +148,7 @@
             <div class="td-section td-reveal">
                 <div class="td-closing">
                     <p>{{ $dest['tagline'] }}</p>
-                    <span class="td-closing-brand">Operated by Avondora Travels</span>
+                    <span class="td-closing-brand">Operated by Bali SCENIC</span>
                 </div>
             </div>
             @endif
@@ -158,7 +158,7 @@
         <aside class="destd-sidebar">
             <div class="destd-sidebar-box">
                 <h4>Plan Your Visit</h4>
-                <p>Combine {{ $dest['title'] }} with other incredible destinations across Sri Lanka. Every Avondora journey is 100% tailor-made.</p>
+                <p>Combine {{ $dest['title'] }} with other incredible destinations across Sri Lanka. Every Bali SCENIC journey is 100% tailor-made.</p>
                 <a href="{{ url('/plan') }}" class="btn btn-gold" style="width:100%; text-align:center; font-size:13px;">Plan My Journey</a>
                 <a href="{{ url('/contact') }}" class="btn" style="width:100%; text-align:center; font-size:12px; margin-top:10px; background:rgba(255,255,255,0.12); color:white; border:1px solid rgba(255,255,255,0.3);">Contact Us</a>
                 <div class="destd-sidebar-meta">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Contact Us | Avondora Travels — Start Planning Your Trip')
+@section('title', 'Contact Us | Bali SCENIC — Start Planning Your Trip')
 
-@section('meta_description', 'Contact Avondora Travels to plan your tailor-made Sri Lanka or Maldives journey. Phone, WhatsApp, email — reply within 24 hours.')
+@section('meta_description', 'Contact Bali SCENIC to plan your tailor-made Sri Lanka or Maldives journey. Phone, WhatsApp, email — reply within 24 hours.')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -159,7 +159,7 @@
         {{-- Office panel --}}
         <div class="ct-office-panel ct-reveal ct-reveal-d2">
             <div class="ct-office-image">
-                <img src="{{ asset($office['side_image'] ?? 'images/homepage/shutterstock_584014687.jpg') }}" alt="Plan your Sri Lanka journey with Avondora" loading="lazy">
+                <img src="{{ asset($office['side_image'] ?? 'images/homepage/shutterstock_584014687.jpg') }}" alt="Plan your Sri Lanka journey with Bali SCENIC" loading="lazy">
                 <span class="ct-office-image-label">Plan With Confidence</span>
             </div>
             <div class="ct-office-card">

@@ -28,7 +28,7 @@ class ModuleQaTest extends TestCase
 
     public function test_module_home_page_loads_with_branding(): void
     {
-        $this->get('/')->assertOk()->assertSee('Avondora Travels');
+        $this->get('/')->assertOk()->assertSee('Bali SCENIC');
     }
 
     public function test_module_core_static_pages_load(): void
@@ -318,18 +318,18 @@ class ModuleQaTest extends TestCase
     {
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee('Avondora Admin')
+            ->assertSee('Bali SCENIC Admin')
             ->assertSee('noindex', false)
             ->assertDontSee('toggle-password', false);
     }
 
     public function test_module_admin_login_with_valid_credentials(): void
     {
-        $user = User::where('email', 'admin@avondoratravels.com')->first();
+        $user = User::where('email', 'admin@baliscenic.com')->first();
 
         $this->post('/admin/login', [
             'email' => $user->email,
-            'password' => 'Avondora@2026',
+            'password' => config('services.admin_default_password'),
         ])->assertRedirect('/admin/dashboard');
 
         $this->assertAuthenticatedAs($user);
@@ -347,7 +347,7 @@ class ModuleQaTest extends TestCase
 
     public function test_module_admin_core_pages_load(): void
     {
-        $user = User::where('email', 'admin@avondoratravels.com')->first();
+        $user = User::where('email', 'admin@baliscenic.com')->first();
         $this->actingAs($user);
 
         foreach ([

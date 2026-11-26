@@ -19,7 +19,7 @@
     <td><div class="adm-actions">
         <a href="{{ route('admin.day-tours.edit', $dt) }}" class="adm-btn adm-btn-outline adm-btn-sm">Edit</a>
         <form action="{{ route('admin.day-tours.toggle-status', $dt) }}" method="POST">@csrf<button class="adm-btn adm-btn-primary adm-btn-sm">Toggle</button></form>
-        <form action="{{ route('admin.day-tours.destroy', $dt) }}" method="POST" onsubmit="return confirm('Delete?')">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button></form>
+        <form action="{{ route('admin.day-tours.destroy', $dt) }}" method="POST" onsubmit="admConfirmSubmit(event, 'Hapus tur harian ini? Data yang dihapus tidak dapat dikembalikan.', 'Hapus Tur')">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button></form>
     </div></td>
 </tr>
 @endforeach

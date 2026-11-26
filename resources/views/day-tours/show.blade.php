@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $dayTour->title . ' | Book Day Tour — Avondora Travels')
+@section('title', $dayTour->title . ' | Book Day Tour — Bali SCENIC')
 
 @section('meta_description', Str::limit($tagline ?? $dayTour->description, 155))
 

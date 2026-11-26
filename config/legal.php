@@ -4,13 +4,13 @@ return [
 
     'privacy' => [
         'title' => 'Privacy Policy',
-        'meta_description' => 'How Avondora Travels collects, uses, and protects your personal information when you enquire about or book Sri Lanka and Maldives journeys.',
+        'meta_description' => 'How Bali SCENIC collects, uses, and protects your personal information when you enquire about or book Sri Lanka and Maldives journeys.',
         'updated' => 'July 2026',
         'sections' => [
             [
                 'heading' => 'Introduction',
                 'paragraphs' => [
-                    'Avondora Travels (Pvt) Ltd. ("Avondora Travels", "we", "us") respects your privacy. This Privacy Policy explains how we collect, use, store, and protect personal information when you visit our website, submit an enquiry, subscribe to our newsletter, or book a journey with us.',
+                    'Bali SCENIC (Pvt) Ltd. ("Bali SCENIC", "we", "us") respects your privacy. This Privacy Policy explains how we collect, use, store, and protect personal information when you visit our website, submit an enquiry, subscribe to our newsletter, or book a journey with us.',
                     'By using our website or services, you agree to the practices described in this policy.',
                 ],
             ],
@@ -70,7 +70,7 @@ return [
             [
                 'heading' => 'Contact Us',
                 'paragraphs' => [
-                    'For privacy-related questions or requests, please contact Avondora Travels:',
+                    'For privacy-related questions or requests, please contact Bali SCENIC:',
                 ],
             ],
         ],
@@ -78,26 +78,26 @@ return [
 
     'terms' => [
         'title' => 'Terms & Conditions',
-        'meta_description' => 'Terms and conditions for booking tailor-made Sri Lanka and Maldives journeys with Avondora Travels — deposits, cancellations, liability, and traveller responsibilities.',
+        'meta_description' => 'Terms and conditions for booking tailor-made Sri Lanka and Maldives journeys with Bali SCENIC — deposits, cancellations, liability, and traveller responsibilities.',
         'updated' => 'July 2026',
         'sections' => [
             [
                 'heading' => 'Agreement',
                 'paragraphs' => [
-                    'These Terms & Conditions ("Terms") govern your use of the Avondora Travels website and your booking of travel services arranged by Avondora Travels (Pvt) Ltd.',
+                    'These Terms & Conditions ("Terms") govern your use of the Bali SCENIC website and your booking of travel services arranged by Bali SCENIC (Pvt) Ltd.',
                     'By submitting an enquiry, confirming a booking, or making a payment, you agree to these Terms.',
                 ],
             ],
             [
                 'heading' => 'Our Services',
                 'paragraphs' => [
-                    'Avondora Travels is an inbound tour operator specialising in tailor-made private journeys across Sri Lanka and selected Maldives experiences. Itineraries, hotels, and activities are subject to availability and may be adjusted to suit operational or seasonal conditions while maintaining the quality and intent of your journey.',
+                    'Bali SCENIC is an inbound tour operator specialising in tailor-made private journeys across Sri Lanka and selected Maldives experiences. Itineraries, hotels, and activities are subject to availability and may be adjusted to suit operational or seasonal conditions while maintaining the quality and intent of your journey.',
                 ],
             ],
             [
                 'heading' => 'Bookings & Payments',
                 'paragraphs' => [
-                    'A booking is confirmed only after written confirmation from Avondora Travels and receipt of any required deposit or payment as specified in your proposal.',
+                    'A booking is confirmed only after written confirmation from Bali SCENIC and receipt of any required deposit or payment as specified in your proposal.',
                     'Prices are quoted in the currency stated in your proposal and may be subject to change before confirmation due to exchange rates, fuel surcharges, or government taxes not included at the time of quotation.',
                 ],
                 'list' => [
@@ -128,7 +128,7 @@ return [
             [
                 'heading' => 'Limitation of Liability',
                 'paragraphs' => [
-                    'Avondora Travels acts as an agent for hotels, transport providers, and activity operators where applicable. While we carefully select our partners, we are not liable for acts, omissions, or negligence of third parties beyond our reasonable control.',
+                    'Bali SCENIC acts as an agent for hotels, transport providers, and activity operators where applicable. While we carefully select our partners, we are not liable for acts, omissions, or negligence of third parties beyond our reasonable control.',
                     'We are not responsible for delays or changes caused by weather, natural events, civil disruption, or other force majeure circumstances.',
                 ],
             ],
@@ -148,7 +148,7 @@ return [
             [
                 'heading' => 'Contact',
                 'paragraphs' => [
-                    'For questions about these Terms, please contact Avondora Travels via our contact page or the details below.',
+                    'For questions about these Terms, please contact Bali SCENIC via our contact page or the details below.',
                 ],
             ],
         ],

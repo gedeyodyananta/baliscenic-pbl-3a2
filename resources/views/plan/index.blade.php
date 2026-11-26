@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Plan Your Journey | Avondora Travels — Custom Itinerary Planner')
+@section('title', 'Plan Your Journey | Bali SCENIC — Custom Itinerary Planner')
 
-@section('meta_description', 'Build your tailor-made Sri Lanka or Maldives itinerary with Avondora Travels. Tell us your dates, interests, and travel style — we reply within 24 hours.')
+@section('meta_description', 'Build your tailor-made Sri Lanka or Maldives itinerary with Bali SCENIC. Tell us your dates, interests, and travel style — we reply within 24 hours.')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -358,11 +358,11 @@
         <aside class="pl-sidebar pl-reveal">
             @if(!empty($sidebar['image']))
                 <div class="pl-sidebar-image">
-                    <img src="{{ asset($sidebar['image']) }}" alt="Tailor-made travel with Avondora" loading="lazy">
+                    <img src="{{ asset($sidebar['image']) }}" alt="Tailor-made travel with Bali SCENIC" loading="lazy">
                 </div>
             @endif
             <div class="pl-sidebar-card">
-                <h4>{{ $sidebar['title'] ?? 'Why Plan With Avondora?' }}</h4>
+                <h4>{{ $sidebar['title'] ?? 'Why Plan With Bali SCENIC?' }}</h4>
                 @if(!empty($sidebar['quote']))
                     <blockquote class="pl-sidebar-quote">
                         "{{ $sidebar['quote'] }}"

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'About Us | Avondora Travels — Our Story, Founder & Mission')
+@section('title', 'About Us | Bali SCENIC — Our Story, Founder & Mission')
 
-@section('meta_description', 'Learn about Avondora Travels — founded by Anton Nimesh with 16+ years experience. Specialist inbound tour operator for luxury private journeys across Sri Lanka & Maldives.')
+@section('meta_description', 'Learn about Bali SCENIC — founded by Anton Nimesh with 16+ years experience. Specialist inbound tour operator for luxury private journeys across Sri Lanka & Maldives.')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -18,7 +18,7 @@
     <div class="ab-hero-shine"></div>
     <div class="ab-hero-content">
         <span class="ab-hero-label">{{ $intro['label'] ?? 'Inbound Tour Operator' }}</span>
-        <h1 class="ab-hero-title">{{ $intro['title'] ?? 'About Avondora Travels' }}</h1>
+        <h1 class="ab-hero-title">{{ $intro['title'] ?? 'About Bali SCENIC' }}</h1>
         <p class="ab-hero-sub">{{ $intro['subtitle'] ?? '' }}</p>
         @if(!empty($intro['tagline']))
             <p class="ab-hero-tagline">{{ $intro['tagline'] }}</p>
@@ -116,7 +116,7 @@
         </div>
         <div class="ab-founder-wrap">
             <div class="ab-founder-frame ab-reveal-left">
-                <img src="{{ asset($founder['image'] ?? 'images/homepage/Images for Russia/D Heritage/H (49).jpg') }}" alt="{{ $founder['name'] ?? 'Anton Nimesh' }} — Founder, Avondora Travels" loading="lazy">
+                <img src="{{ asset($founder['image'] ?? 'images/homepage/Images for Russia/D Heritage/H (49).jpg') }}" alt="{{ $founder['name'] ?? 'Anton Nimesh' }} — Founder, Bali SCENIC" loading="lazy">
                 <div class="ab-founder-badge">
                     <h3>{{ $founder['name'] ?? 'Anton Nimesh' }}</h3>
                     <span>{{ $founder['role'] ?? 'Founder & Managing Director' }}</span>
@@ -140,7 +140,7 @@
                 </div>
                 <div class="ab-founder-actions">
                     <a href="{{ $founder['whatsapp'] ?? 'https://wa.me/94703197352' }}" class="btn btn-gold" target="_blank" rel="noopener">
-                        <i class="fa-brands fa-whatsapp"></i> Contact Avondora
+                        <i class="fa-brands fa-whatsapp"></i> Contact Bali SCENIC
                     </a>
                     <a href="{{ url($founder['contact_url'] ?? '/contact') }}" class="btn btn-outline">Send an Enquiry</a>
                 </div>
@@ -216,10 +216,10 @@
     </div>
 </section>
 
-{{-- Why Avondora --}}
+{{-- Why Bali SCENIC --}}
 <section class="ab-why-section container" id="why-choose">
     <div class="section-header centered ab-reveal">
-        <span class="section-label">{{ $whyUs['title'] ?? 'Why Avondora Travels' }}</span>
+        <span class="section-label">{{ $whyUs['title'] ?? 'Why Bali SCENIC' }}</span>
         <h2 class="section-title">{{ $whyUs['heading'] ?? 'Choosing Excellence' }}</h2>
         <p class="section-description">{{ $whyUs['subtitle'] ?? '' }}</p>
     </div>

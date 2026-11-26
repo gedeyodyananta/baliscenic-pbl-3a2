@@ -38,7 +38,7 @@ class BlogController extends Controller
 
         Blog::create($data);
 
-        return redirect()->route('admin.blogs.index')->with('success', 'Article created.');
+        return redirect()->route('admin.blogs.index')->with('success', 'Informasi berhasil dipublikasikan atau disimpan sebagai draft.');
     }
 
     public function edit(Blog $blog)
@@ -64,14 +64,14 @@ class BlogController extends Controller
 
         $blog->update($data);
 
-        return redirect()->route('admin.blogs.index')->with('success', 'Article updated.');
+        return redirect()->route('admin.blogs.index')->with('success', 'Informasi berhasil diperbarui.');
     }
 
     public function destroy(Blog $blog)
     {
         $blog->delete();
 
-        return redirect()->route('admin.blogs.index')->with('success', 'Article deleted.');
+        return redirect()->route('admin.blogs.index')->with('success', 'Informasi berhasil dihapus.');
     }
 
     public function toggleStatus(Blog $blog)
@@ -82,7 +82,7 @@ class BlogController extends Controller
         }
         $blog->save();
 
-        return back()->with('success', 'Article status updated.');
+        return back()->with('success', 'Status informasi berhasil diperbarui.');
     }
 
     private function validated(Request $request): array

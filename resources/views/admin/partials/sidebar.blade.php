@@ -16,6 +16,10 @@
         </a>
 
         <div class="adm-nav-section">Konten</div>
+        <a href="{{ route('admin.blogs.index') }}"
+           class="{{ request()->routeIs('admin.blogs.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-newspaper"></i> Informations
+        </a>
         <a href="{{ route('admin.destinations.index') }}"
            class="{{ request()->routeIs('admin.destinations.*') ? 'active' : '' }}">
             <i class="fa-solid fa-location-dot"></i> Destinations

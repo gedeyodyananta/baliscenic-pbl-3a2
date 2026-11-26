@@ -1,7 +1,7 @@
 @extends('layouts.app')
-@section('title', 'Day Tours | Book Online — Avondora Travels Sri Lanka')
+@section('title', 'Day Tours | Book Online — Bali SCENIC Sri Lanka')
 
-@section('meta_description', 'Book private day tours online while in Sri Lanka. Sigiriya, Kandy, Yala safari, Ella, Galle, whale watching and more — curated by Avondora Travels.')
+@section('meta_description', 'Book private day tours online while in Sri Lanka. Sigiriya, Kandy, Yala safari, Ella, Galle, whale watching and more — curated by Bali SCENIC.')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -14,7 +14,7 @@
 <section class="td-hero dt-hero" style="background-image: url('{{ asset($intro['hero_image'] ?? 'images/homepage/galle/sea sunset (3).jpeg') }}');">
     <div class="td-hero-overlay"></div>
     <div class="dt-hero-content td-hero-content">
-        <p class="td-hero-brand">By Avondora Travels</p>
+        <p class="td-hero-brand">By Bali SCENIC</p>
         <h1 class="td-hero-title">{{ $intro['title'] ?? 'Explore Sri Lanka One Day at a Time' }}</h1>
         <p style="font-size:16px; opacity:0.92; line-height:1.65; max-width:640px; margin:0 auto;">
             {{ $intro['subtitle'] ?? '' }}
@@ -183,7 +183,7 @@
     <div class="container">
         <div class="section-header td-reveal">
             <span class="section-label">Your Peace of Mind</span>
-            <h2 class="section-title">Why Book with Avondora?</h2>
+            <h2 class="section-title">Why Book with Bali SCENIC?</h2>
         </div>
         <div class="dt-why-grid">
             @foreach($whyBook as $item)
@@ -220,7 +220,7 @@
         <h2>Ready for Your Next Adventure?</h2>
         <p>Book your perfect day tour today and explore Sri Lanka with local experts — ideal for hotel-only visitors.</p>
         <a href="{{ url('/contact') }}" class="btn btn-gold">
-            Contact Avondora <i class="fa-solid fa-phone" style="margin-left:8px;"></i>
+            Contact Bali SCENIC <i class="fa-solid fa-phone" style="margin-left:8px;"></i>
         </a>
     </div>
 </section>

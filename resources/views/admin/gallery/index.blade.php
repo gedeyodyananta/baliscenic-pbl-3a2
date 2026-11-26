@@ -84,7 +84,7 @@
                             <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-edit="{{ $img->id }}">
                                 <i class="fa-solid fa-pen"></i> Edit
                             </button>
-                            <form action="{{ route('admin.gallery.destroy', $img) }}" method="POST" class="adm-gallery-delete-form" onsubmit="return confirm('Delete this image permanently?')">
+                            <form action="{{ route('admin.gallery.destroy', $img) }}" method="POST" class="adm-gallery-delete-form" onsubmit="admConfirmSubmit(event, 'Hapus gambar ini secara permanen?', 'Hapus Gambar')">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">
                                     <i class="fa-solid fa-trash"></i>

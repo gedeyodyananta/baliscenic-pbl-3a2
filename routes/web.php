@@ -44,7 +44,9 @@ Route::get('/destinations/{slug}', [DestinationsController::class, 'show']);
 Route::get('/experiences', [ExperiencesController::class, 'index']);
 Route::get('/experiences/{slug}', [ExperiencesController::class, 'show']);
 
-// Blog
+// Informations / travel news
+Route::get('/informations', [BlogController::class, 'index'])->name('informations.index');
+Route::get('/informations/{slug}', [BlogController::class, 'show'])->name('informations.show');
 Route::get('/blog', [BlogController::class, 'index']);
 Route::get('/blog/{slug}', [BlogController::class, 'show']);
 

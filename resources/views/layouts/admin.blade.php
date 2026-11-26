@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#123C24">
-    <title>@yield('title', 'Admin') | Avondora Travels</title>
+    <title>@yield('title', 'Admin') | Bali SCENIC</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -40,6 +40,17 @@
     </div>
 </div>
 @stack('scripts')
+<div class="adm-confirm-overlay" id="admConfirmModal" role="dialog" aria-modal="true" aria-labelledby="admConfirmTitle">
+    <div class="adm-confirm-modal">
+        <div class="adm-confirm-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+        <h3 id="admConfirmTitle">Konfirmasi tindakan</h3>
+        <p id="admConfirmMessage">Apakah Anda yakin ingin melanjutkan?</p>
+        <div class="adm-confirm-actions">
+            <button type="button" class="adm-btn adm-btn-outline" id="admConfirmCancel">Batal</button>
+            <button type="button" class="adm-btn adm-btn-danger" id="admConfirmContinue">Lanjutkan</button>
+        </div>
+    </div>
+</div>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.querySelector('.adm-sidebar');
@@ -56,6 +67,45 @@ document.addEventListener('DOMContentLoaded', function () {
 
     toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
     backdrop?.addEventListener('click', () => setOpen(false));
+
+    const confirmModal = document.getElementById('admConfirmModal');
+    const confirmMessage = document.getElementById('admConfirmMessage');
+    const confirmCancel = document.getElementById('admConfirmCancel');
+    const confirmContinue = document.getElementById('admConfirmContinue');
+    let confirmForm = null;
+
+    window.admConfirmSubmit = function (event, message, continueLabel = 'Lanjutkan') {
+        event.preventDefault();
+        confirmForm = event.currentTarget.form || event.currentTarget;
+        confirmMessage.textContent = message;
+        confirmContinue.textContent = continueLabel;
+        confirmModal.classList.add('is-open');
+        confirmContinue.focus();
+    };
+
+    confirmCancel?.addEventListener('click', () => {
+        confirmModal.classList.remove('is-open');
+        confirmForm = null;
+    });
+    confirmContinue?.addEventListener('click', () => {
+        if (!confirmForm) return;
+        const form = confirmForm;
+        confirmModal.classList.remove('is-open');
+        confirmForm = null;
+        form.submit();
+    });
+    confirmModal?.addEventListener('click', (event) => {
+        if (event.target === confirmModal) {
+            confirmModal.classList.remove('is-open');
+            confirmForm = null;
+        }
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            confirmModal?.classList.remove('is-open');
+            confirmForm = null;
+        }
+    });
 });
 </script>
 @yield('scripts')

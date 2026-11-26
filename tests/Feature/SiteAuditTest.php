@@ -188,7 +188,7 @@ class SiteAuditTest extends TestCase
 
     public function test_admin_pages_load_when_authenticated(): void
     {
-        $user = User::where('email', 'admin@avondoratravels.com')->first();
+        $user = User::where('email', 'admin@baliscenic.com')->first();
         $this->actingAs($user);
 
         foreach (['/admin/dashboard', '/admin/tours', '/admin/pages', '/admin/settings', '/admin/gallery', '/admin/form-options'] as $path) {

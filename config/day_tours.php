@@ -4,7 +4,7 @@ return [
 
     'intro' => [
         'title' => 'Explore Sri Lanka One Day at a Time',
-        'subtitle' => 'Perfect private day excursions for travellers already in Sri Lanka. Book online, travel with confidence, and discover the island with Avondora\'s expert driver guides.',
+        'subtitle' => 'Perfect private day excursions for travellers already in Sri Lanka. Book online, travel with confidence, and discover the island with Bali SCENIC\'s expert driver guides.',
         'hero_image' => 'images/homepage/galle/sea sunset (3).jpeg',
     ],
 
@@ -22,7 +22,7 @@ return [
     'faqs' => [
         [
             'question' => 'Can I book today or tomorrow?',
-            'answer' => 'Yes. For same-day or next-day departures, submit your booking online and contact Avondora via WhatsApp for instant confirmation.',
+            'answer' => 'Yes. For same-day or next-day departures, submit your booking online and contact Bali SCENIC via WhatsApp for instant confirmation.',
         ],
         [
             'question' => 'Is hotel pickup included?',
@@ -30,7 +30,7 @@ return [
         ],
         [
             'question' => 'Are these tours private or shared?',
-            'answer' => 'All Avondora day tours are 100% private. Your group enjoys an exclusive vehicle and driver guide.',
+            'answer' => 'All Bali SCENIC day tours are 100% private. Your group enjoys an exclusive vehicle and driver guide.',
         ],
         [
             'question' => 'What payment methods do you accept?',
@@ -58,7 +58,7 @@ return [
         ],
         'reviews' => [
             ['author' => 'Johnathan K.', 'flag' => '🇦🇺 Australia', 'text' => 'Our day tour was exceptionally well managed. The driver guide was punctual, spoke fluent English, and gave us fantastic insights. An absolutely unforgettable experience!'],
-            ['author' => 'Clara M.', 'flag' => '🇩🇪 Germany', 'text' => 'Perfect for travellers already in Colombo. Direct booking was simple and the private car was super comfortable. Highly recommend Avondora!'],
+            ['author' => 'Clara M.', 'flag' => '🇩🇪 Germany', 'text' => 'Perfect for travellers already in Colombo. Direct booking was simple and the private car was super comfortable. Highly recommend Bali SCENIC!'],
             ['author' => 'Priya S.', 'flag' => '🇮🇳 India', 'text' => 'Exceeded every expectation. The guide was incredibly knowledgeable and the scenery was breathtaking. Will definitely book again on our next Sri Lanka trip!'],
         ],
     ],

@@ -12,7 +12,7 @@ return [
             'images/homepage/Images for Russia/D Heritage/_MG_5770.jpg',
         ],
         'video' => 'images/homepage/sigiriya/191283-889685028_medium.mp4',
-        'tagline' => 'Step back in time and experience the soul of Sri Lanka with Avondora Travels, where ancient kingdoms, sacred temples, and living traditions come together in one unforgettable cultural journey.',
+        'tagline' => 'Step back in time and experience the soul of Sri Lanka with Bali SCENIC, where ancient kingdoms, sacred temples, and living traditions come together in one unforgettable cultural journey.',
         'hotels' => [
             ['name' => 'Colombo City Heritage Stay', 'type' => 'Boutique City Hotel', 'img' => 'images/homepage/colombo city tour/Old Parliament Building - Colombo, SriLanka.jpg'],
             ['name' => 'Cultural Triangle Lodge', 'type' => 'Heritage Eco Resort', 'img' => 'images/homepage/sigiriya/Sigiriya Sri Lanka , The Ancient Rock Fortress.jpg'],
@@ -20,7 +20,7 @@ return [
         ],
         'faqs' => [
             ['q' => 'Is this tour suitable for first-time visitors to Sri Lanka?', 'a' => 'Yes. Echoes of Ceylon is designed as a comprehensive cultural introduction covering Colombo, the Cultural Triangle, and Kandy — ideal for travellers seeking depth and authenticity.'],
-            ['q' => 'Can I customise the itinerary or add extra nights?', 'a' => 'Absolutely. Every Avondora journey is tailor-made. We can extend stays, adjust pacing, or add beach extensions on request.'],
+            ['q' => 'Can I customise the itinerary or add extra nights?', 'a' => 'Absolutely. Every Bali SCENIC journey is tailor-made. We can extend stays, adjust pacing, or add beach extensions on request.'],
             ['q' => 'What is the fitness level required for Sigiriya?', 'a' => 'Sigiriya involves a moderate climb with steps. We recommend comfortable footwear and can arrange alternative experiences for guests who prefer not to climb.'],
         ],
     ],
@@ -35,7 +35,7 @@ return [
             'images/homepage/ella/Ella, Sri Lanka.jpg',
         ],
         'video' => 'images/homepage/ella/mixkit-stunning-sunset-seen-from-the-sea-4119-full-hd.mp4',
-        'tagline' => 'Experience the soothing rhythm of cascading waters and misty mountains with Avondora Travels, where Sri Lanka\'s highlands reveal their most magical and refreshing side.',
+        'tagline' => 'Experience the soothing rhythm of cascading waters and misty mountains with Bali SCENIC, where Sri Lanka\'s highlands reveal their most magical and refreshing side.',
         'hotels' => [
             ['name' => 'Kandy Lakeside Retreat', 'type' => 'Hill Gateway Hotel', 'img' => 'images/homepage/kandy/Kandy.jpg'],
             ['name' => 'Nuwara Eliya Tea Estate Lodge', 'type' => 'Colonial Mountain Stay', 'img' => 'images/homepage/nuwaraeliya/shutterstock_426154384- tea estate hill.jpg'],
@@ -58,7 +58,7 @@ return [
             'images/homepage/sigiriya/sigiriya_sunset_luxury.jpg',
         ],
         'video' => 'images/homepage/sigiriya/191283-889685028_medium.mp4',
-        'tagline' => 'A journey crafted for love, adventure, and luxury — Wild Romance in Ceylon by Avondora Travels delivers the perfect balance of wildlife excitement and intimate honeymoon experiences in Sri Lanka.',
+        'tagline' => 'A journey crafted for love, adventure, and luxury — Wild Romance in Ceylon by Bali SCENIC delivers the perfect balance of wildlife excitement and intimate honeymoon experiences in Sri Lanka.',
         'hotels' => [
             ['name' => 'Negombo Beach Resort', 'type' => 'Luxury Coastal', 'img' => 'images/homepage/sea sunset (2).jpeg'],
             ['name' => 'Wilpattu Safari Lodge', 'type' => 'Eco Luxury Camp', 'img' => 'images/homepage/Images for Russia/A Wild Life/tiger@yala copy.jpg'],
@@ -81,7 +81,7 @@ return [
             'images/homepage/Images for Russia/A Wild Life/Whale-04.jpg',
         ],
         'video' => 'images/homepage/sigiriya/191283-889685028_medium.mp4',
-        'tagline' => 'Experience Sri Lanka\'s wild heart with Avondora Travels, where nature, wildlife, and adventure come together in one unforgettable island expedition.',
+        'tagline' => 'Experience Sri Lanka\'s wild heart with Bali SCENIC, where nature, wildlife, and adventure come together in one unforgettable island expedition.',
         'hotels' => [
             ['name' => 'Negombo Lagoon Lodge', 'type' => 'Coastal Nature Base', 'img' => 'images/homepage/bentota river safari/Traveling with camera.jpg'],
             ['name' => 'Wilpattu Jungle Camp', 'type' => 'Safari Eco Lodge', 'img' => 'images/homepage/yala/shutterstock_30691945.jpg'],
@@ -104,7 +104,7 @@ return [
             'images/homepage/kandy/Temple of the tooth Kandy Sri Lanka.jpg',
         ],
         'video' => null,
-        'tagline' => 'Let the whispers of paradise guide your romantic journey through Sri Lanka — from ancient kingdoms and misty tea country to golden southern shores, crafted with intimacy and elegance by Avondora Travels.',
+        'tagline' => 'Let the whispers of paradise guide your romantic journey through Sri Lanka — from ancient kingdoms and misty tea country to golden southern shores, crafted with intimacy and elegance by Bali SCENIC.',
         'hotels' => [
             ['name' => 'Negombo Coastal Hideaway', 'type' => 'Beach Boutique', 'img' => 'images/homepage/sea sunset (1).jpeg'],
             ['name' => 'Hatton Tea Estate Bungalow', 'type' => 'Hill Country Luxury', 'img' => 'images/homepage/Hill Country - Rolling Tea Estates 04.jpg'],
@@ -127,7 +127,7 @@ return [
             'images/homepage/Hill Country - Rolling Tea Estates 04.jpg',
         ],
         'video' => 'images/homepage/sigiriya/191283-889685028_medium.mp4',
-        'tagline' => 'A memorable seven-night exploration showcasing the very best of Sri Lanka — ancient heritage, emerald tea estates, wildlife-rich jungles, and colonial coastal charm with Avondora Travels.',
+        'tagline' => 'A memorable seven-night exploration showcasing the very best of Sri Lanka — ancient heritage, emerald tea estates, wildlife-rich jungles, and colonial coastal charm with Bali SCENIC.',
         'hotels' => [
             ['name' => 'Colombo City Hotel', 'type' => 'Urban Comfort', 'img' => 'images/homepage/colombo city tour/Gangaramaya Temple.jpg'],
             ['name' => 'Cultural Triangle Resort', 'type' => 'Heritage Stay', 'img' => 'images/homepage/sigiriya/shutterstock_404549587.jpg'],
@@ -174,11 +174,11 @@ return [
             'images/homepage/ella/Ella, Sri Lanka.jpg',
         ],
         'video' => null,
-        'tagline' => 'Discover Sri Lanka with Avondora Travels — where every journey is crafted with care, expertise, and authentic local insight.',
+        'tagline' => 'Discover Sri Lanka with Bali SCENIC — where every journey is crafted with care, expertise, and authentic local insight.',
         'hotels' => [],
         'faqs' => [
             ['q' => 'Can children join this tour?', 'a' => 'Yes, children are welcome. We customise pace, hotels, and activities to suit families.'],
-            ['q' => 'Can I customise the itinerary?', 'a' => 'Every journey from Avondora Travels is 100% tailor-made to your preferences.'],
+            ['q' => 'Can I customise the itinerary?', 'a' => 'Every journey from Bali SCENIC is 100% tailor-made to your preferences.'],
             ['q' => 'What is included in the vehicle service?', 'a' => 'A private air-conditioned vehicle with a certified English-speaking chauffeur-guide for all transport and excursions.'],
         ],
     ],

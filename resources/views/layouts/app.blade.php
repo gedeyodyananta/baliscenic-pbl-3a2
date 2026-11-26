@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @php
-        $pageTitle = trim($__env->yieldContent('title')) ?: ($siteSettings['seo_title'] ?? 'Avondora Travels');
-        $pageDescription = trim($__env->yieldContent('meta_description')) ?: ($siteSettings['seo_description'] ?? 'Discover Sri Lanka with Avondora Travels.');
+        $pageTitle = trim($__env->yieldContent('title')) ?: ($siteSettings['seo_title'] ?? 'Bali SCENIC');
+        $pageDescription = trim($__env->yieldContent('meta_description')) ?: ($siteSettings['seo_description'] ?? 'Discover Sri Lanka with Bali SCENIC.');
         $ogImageRaw = trim($__env->yieldContent('og_image')) ?: 'images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg';
         $ogImage = \App\Support\Media::absoluteUrl($ogImageRaw);
         $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
@@ -14,13 +14,13 @@
     <meta name="description" content="{{ $pageDescription }}">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#123C24">
-    <meta name="author" content="{{ $siteSettings['company_name'] ?? 'Avondora Travels' }}">
+    <meta name="author" content="{{ $siteSettings['company_name'] ?? 'Bali SCENIC' }}">
     <link rel="canonical" href="{{ $canonical }}">
     <title>{{ $pageTitle }}</title>
 
     {{-- Open Graph --}}
     <meta property="og:type" content="{{ $ogType }}">
-    <meta property="og:site_name" content="{{ $siteSettings['company_name'] ?? 'Avondora Travels' }}">
+    <meta property="og:site_name" content="{{ $siteSettings['company_name'] ?? 'Bali SCENIC' }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
     <meta property="og:url" content="{{ $canonical }}">
@@ -82,7 +82,7 @@
 
             <!-- Logo -->
             <a href="{{ url('/') }}" class="logo-container">
-                <img src="{{ asset('images/logo.png') }}" alt="Avondora Travels Logo" class="logo-img" width="52" height="52" decoding="async" fetchpriority="high">
+                <img src="{{ asset('images/logo.png') }}" alt="Bali SCENIC Logo" class="logo-img" width="52" height="52" decoding="async" fetchpriority="high">
                 <div class="logo-text">
                     <span class="brand">Bali</span>
                     <span class="tagline">Scenic</span>
@@ -122,7 +122,7 @@
 
                 <!-- Informations -->
                 <li>
-                    <a href="{{ url('/blog') }}" class="nav-link {{ str_starts_with($currentUri, 'blog') ? 'nav-active' : '' }}">Informations</a>
+                    <a href="{{ route('informations.index') }}" class="nav-link {{ str_starts_with($currentUri, 'informations') ? 'nav-active' : '' }}">Informations</a>
                 </li>
 
                 <!-- Contact -->
@@ -260,7 +260,7 @@
                         <li><a href="{{ url('/') }}">Home</a></li>
                         <li><a href="{{ url('/destinations') }}">Destinations</a></li>
                         <li><a href="{{ url('/about') }}">About</a></li>
-                        <li><a href="{{ url('/blog') }}">Informations</a></li>
+                        <li><a href="{{ route('informations.index') }}">Informations</a></li>
                         <li><a href="{{ url('/contact') }}">Contact</a></li>
                         <li><a href="{{ url('/privacy-policy') }}">Privacy Policy</a></li>
                         <li><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></li>

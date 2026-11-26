@@ -115,7 +115,7 @@ class DeploymentReadinessTest extends TestCase
 
     public function test_admin_gallery_and_form_options_accessible(): void
     {
-        $user = User::where('email', 'admin@avondoratravels.com')->first();
+        $user = User::where('email', 'admin@baliscenic.com')->first();
         $this->actingAs($user);
 
         $this->get('/admin/gallery')->assertStatus(200);

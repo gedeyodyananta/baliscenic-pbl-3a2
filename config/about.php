@@ -21,8 +21,8 @@ return [
         'title' => 'Our Story',
         'heading' => 'Founded with Vision, Built on Local Expertise',
         'paragraphs' => [
-            'Avondora Travels was founded by Anton Nimesh, a tourism professional with over 16 years of experience in the travel and hospitality industry.',
-            'With a strong background in inbound operations, hotel partnerships, and international travel services, Anton created Avondora Travels with a vision to deliver high-quality, personalised travel experiences across Sri Lanka.',
+            'Bali SCENIC was founded by Anton Nimesh, a tourism professional with over 16 years of experience in the travel and hospitality industry.',
+            'With a strong background in inbound operations, hotel partnerships, and international travel services, Anton created Bali SCENIC with a vision to deliver high-quality, personalised travel experiences across Sri Lanka.',
             'Every journey we design reflects deep local knowledge, strong industry connections, and a commitment to excellence.',
         ],
         'quote' => 'Sri Lanka is not just a destination — it is a journey of discovery filled with vibrant culture, breathtaking landscapes, warm hospitality, and unforgettable moments.',
@@ -95,10 +95,10 @@ return [
         'role' => 'Founder & Managing Director',
         'experience' => '16+ Years in Travel & Hospitality',
         'image' => 'images/homepage/Images for Russia/D Heritage/H (49).jpg',
-        'quote' => 'Travel is not just a business for me — it is my calling. Sri Lanka has so much to offer, and I built Avondora to share that with the world, one journey at a time.',
+        'quote' => 'Travel is not just a business for me — it is my calling. Sri Lanka has so much to offer, and I built Bali SCENIC to share that with the world, one journey at a time.',
         'bio' => [
             'Anton began his career in the travel industry in 2008, building expertise in inbound operations, hotel partnerships, and international travel services across Sri Lanka.',
-            'In founding Avondora Travels, he united a trusted network of local guides, boutique hotels, and industry partners — all dedicated to delivering high-quality, personalised travel experiences with global standards of care.',
+            'In founding Bali SCENIC, he united a trusted network of local guides, boutique hotels, and industry partners — all dedicated to delivering high-quality, personalised travel experiences with global standards of care.',
         ],
         'credentials' => [
             'Licensed Tour Operator',
@@ -147,9 +147,9 @@ return [
     ],
 
     'why_us' => [
-        'title' => 'Why Avondora Travels',
+        'title' => 'Why Bali SCENIC',
         'heading' => 'Choosing Excellence in Travel Design',
-        'subtitle' => 'Choosing Avondora Travels means choosing excellence in travel design.',
+        'subtitle' => 'Choosing Bali SCENIC means choosing excellence in travel design.',
         'items' => [
             ['icon' => 'fa-award', 'title' => '16+ Years of Industry Experience', 'desc' => 'Over a decade of proven expertise in inbound tourism and hospitality.', 'image' => 'images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg'],
             ['icon' => 'fa-handshake', 'title' => 'Strong Local Supplier Network', 'desc' => 'Trusted guides, hotels, and transport partners across Sri Lanka.', 'image' => 'images/homepage/ella/Ravana Ella Waterfall.jpg'],

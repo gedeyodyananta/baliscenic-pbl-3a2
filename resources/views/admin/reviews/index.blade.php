@@ -1,18 +1,14 @@
 @extends('layouts.admin')
 @section('title', 'Review Moderation — Bali SCENIC')
-@section('page_title', '')
-@section('top_actions'){{-- empty --}}@endsection
+@section('page_title', 'Review Moderation')
+@section('top_actions')
+    <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-primary adm-btn-sm">
+        <i class="fa-solid fa-star"></i> Kelola Reviews
+    </a>
+@endsection
 
 @section('styles')
 <style>
-/* ── Reset default topbar/padding ── */
-.adm-topbar { display:none !important; }
-.adm-content { padding:0 !important; background:#f0f2ee !important; }
-.adm-main { background:#f0f2ee !important; }
-body.adm-body { background:#f0f2ee; }
-
-/* ── Custom Topbar ── */
-.rv-topbar {
   height:64px; background:#fff; border-bottom:1.5px solid #e8ede6;
   display:flex; align-items:center; padding:0 28px; gap:16px;
   position:sticky; top:0; z-index:100;
@@ -76,7 +72,7 @@ body.adm-body { background:#f0f2ee; }
 }
 .rv-header-left {}
 .rv-title-row { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
-.rv-page-title { font-size:30px; font-weight:800; color:#123C24; font-family:Georgia,serif; margin:0; }
+.rv-page-title { font-size:30px; font-weight:800; color:#123C24; font-family:var(--adm-font-serif); margin:0; }
 .rv-pending-badge {
   background:#dcfce7; color:#15803d; border-radius:20px;
   padding:4px 12px; font-size:12px; font-weight:700;
@@ -150,7 +146,7 @@ body.adm-body { background:#f0f2ee; }
 .rv-dest-name { font-size:13px; font-weight:600; color:#15803d; }
 .rv-dest-loc { font-size:11px; color:#9aab96; margin-top:2px; }
 
-.rv-booking-ref { font-size:12px; font-weight:600; color:#15803d; font-family:monospace; }
+.rv-booking-ref { font-size:12px; font-weight:600; color:#15803d; font-family:var(--adm-font-mono); }
 
 .rv-stars { color:#f59e0b; font-size:13px; letter-spacing:1px; }
 .rv-rating-val { font-size:11px; color:#6b7c72; margin-left:4px; }
@@ -289,6 +285,59 @@ body.adm-body { background:#f0f2ee; }
 
 /* ── Hidden forms ── */
 .rv-form-hidden { display:none; }
+
+/* ── Delete confirmation modal ── */
+.rv-confirm-overlay {
+  position:fixed; inset:0; z-index:9998;
+  background:rgba(15,45,28,.55);
+  display:none; align-items:center; justify-content:center;
+  padding:20px;
+}
+.rv-confirm-overlay.is-open { display:flex; }
+.rv-confirm-modal {
+  width:min(420px,100%);
+  background:#fff; border-radius:14px;
+  border:1px solid #e2e8df;
+  box-shadow:0 20px 60px rgba(15,45,28,.24);
+  overflow:hidden;
+  font-family:var(--adm-font-sans);
+}
+.rv-confirm-head {
+  padding:20px 22px 12px;
+  display:flex; align-items:flex-start; gap:12px;
+}
+.rv-confirm-icon {
+  width:38px; height:38px; border-radius:50%;
+  background:#fee2e2; color:#dc2626;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.rv-confirm-head h3 {
+  margin:1px 0 4px;
+  font-family:var(--adm-font-serif);
+  color:#123C24;
+  font-size:20px;
+}
+.rv-confirm-head p {
+  margin:0; color:#6b7c72; font-size:13px; line-height:1.5;
+}
+.rv-confirm-actions {
+  display:flex; justify-content:flex-end; gap:10px;
+  padding:14px 22px 20px;
+  border-top:1px solid #edf1eb;
+}
+.rv-confirm-actions button {
+  border-radius:8px; padding:9px 16px;
+  font-size:13px; font-weight:700; cursor:pointer;
+  font-family:var(--adm-font-sans);
+}
+.rv-confirm-cancel {
+  background:#fff; color:#374151; border:1.5px solid #dbe3d7;
+}
+.rv-confirm-delete {
+  background:#dc2626; color:#fff; border:1.5px solid #dc2626;
+}
+.rv-confirm-delete:hover { background:#b91c1c; }
 </style>
 @endsection
 
@@ -304,29 +353,25 @@ body.adm-body { background:#f0f2ee; }
 {{-- Hidden approve/reject forms --}}
 <form id="rvApproveForm" class="rv-form-hidden" method="POST">
   @csrf
-  @method('PATCH')
 </form>
 <form id="rvRejectForm" class="rv-form-hidden" method="POST">
   @csrf
   @method('DELETE')
 </form>
 
-{{-- Custom Topbar --}}
-<div class="rv-topbar">
-  <div class="rv-topbar-search">
-    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" placeholder="Search reviewer, comment, or sanctuary..." id="rvTopSearch">
-  </div>
-  <div class="rv-topbar-center">
-    <div class="rv-live-sync">
-      <div class="rv-live-dot"></div>
-      Live Sync: Connected
+<div class="rv-confirm-overlay" id="rvDeleteModal" role="dialog" aria-modal="true" aria-labelledby="rvDeleteTitle">
+  <div class="rv-confirm-modal">
+    <div class="rv-confirm-head">
+      <div class="rv-confirm-icon"><i class="fa-solid fa-trash"></i></div>
+      <div>
+        <h3 id="rvDeleteTitle">Hapus ulasan?</h3>
+        <p>Ulasan yang dihapus tidak dapat dikembalikan.</p>
+      </div>
     </div>
-    <a href="/" target="_blank" class="rv-view-public">View Public Website ↗</a>
-  </div>
-  <div class="rv-topbar-right">
-    <div class="rv-bell">🔔</div>
-    <div class="rv-avatar" title="{{auth()->user()->name}}">{{strtoupper(substr(auth()->user()->name, 0, 1))}}</div>
+    <div class="rv-confirm-actions">
+      <button type="button" class="rv-confirm-cancel" onclick="rvCloseDeleteModal()">Batal</button>
+      <button type="button" class="rv-confirm-delete" onclick="rvConfirmDelete()">Hapus Ulasan</button>
+    </div>
   </div>
 </div>
 
@@ -657,11 +702,31 @@ function rvSubmitApprove() {
 function rvSubmitReject() {
   const url = document.getElementById('rvBtnReject').dataset.deleteUrl;
   if (!url) return;
-  if (!confirm('Delete this review? This cannot be undone.')) return;
+  const modal = document.getElementById('rvDeleteModal');
+  modal.dataset.deleteUrl = url;
+  modal.classList.add('is-open');
+}
+
+function rvCloseDeleteModal() {
+  document.getElementById('rvDeleteModal').classList.remove('is-open');
+}
+
+function rvConfirmDelete() {
+  const modal = document.getElementById('rvDeleteModal');
+  const url = modal.dataset.deleteUrl;
+  if (!url) return;
   const form = document.getElementById('rvRejectForm');
   form.action = url;
   form.submit();
 }
+
+document.getElementById('rvDeleteModal').addEventListener('click', function (event) {
+  if (event.target === this) rvCloseDeleteModal();
+});
+
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape') rvCloseDeleteModal();
+});
 
 // ── Tab switching
 function rvSwitchTab(tab, el) {
@@ -674,8 +739,7 @@ function rvSwitchTab(tab, el) {
 // ── Filter rows
 function rvApplyFilters() {
   const search  = (document.getElementById('rvSearch').value || '').toLowerCase();
-  const topSearch = (document.getElementById('rvTopSearch').value || '').toLowerCase();
-  const q = search || topSearch;
+  const q = search;
   const destF   = (document.getElementById('rvDestFilter').value || '').toLowerCase();
   const starF   = document.getElementById('rvStarFilter').value;
 
@@ -698,9 +762,6 @@ function rvApplyFilters() {
     tr.style.display = (tabMatch && qMatch && destMatch && starMatch) ? '' : 'none';
   });
 }
-
-// Wire top search bar to filter too
-document.getElementById('rvTopSearch').addEventListener('input', rvApplyFilters);
 
 // ── On page load: show pending tab
 rvApplyFilters();

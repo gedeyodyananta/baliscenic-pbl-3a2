@@ -182,24 +182,8 @@
             {{-- No proof yet --}}
             <div class="pv-no-proof">
                 <i class="fa-regular fa-file-image" style="font-size:36px;color:var(--adm-border);display:block;margin-bottom:10px;"></i>
-                <div style="font-size:13px;color:var(--adm-muted);margin-bottom:16px;">Belum ada bukti pembayaran diupload.</div>
-                <form action="{{ route('admin.payment-verification.upload', $selected) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <label for="pvProofFile" class="pay-upload-btn" style="margin:0 auto 10px;">
-                        <i class="fa-solid fa-upload"></i> Upload Bukti Pembayaran
-                        <span style="font-size:10px;opacity:.7;">(PNG/JPG/PDF, Maks 4MB)</span>
-                    </label>
-                    <input type="file" id="pvProofFile" name="payment_proof"
-                           accept="image/png,image/jpeg,application/pdf"
-                           style="display:none;" required>
-                    <div style="display:flex;gap:8px;margin-top:8px;">
-                        <input type="text" name="payment_bank" class="adm-form-control" placeholder="Nama Bank" style="flex:1;">
-                        <input type="text" name="payment_ref"  class="adm-form-control" placeholder="No. Referensi" style="flex:1;">
-                    </div>
-                    <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm" style="margin-top:10px;width:100%;">
-                        <i class="fa-solid fa-upload"></i> Simpan Bukti
-                    </button>
-                </form>
+                <strong style="display:block;margin-bottom:6px;">Menunggu bukti dari pelanggan</strong>
+                <div style="font-size:13px;color:var(--adm-muted);">Admin hanya memeriksa bukti setelah pelanggan mengunggahnya. Belum ada bukti yang dapat diverifikasi.</div>
             </div>
         @endif
     </div>
@@ -273,7 +257,7 @@
             <form action="{{ route('admin.payment-verification.decline', $selected) }}" method="POST" style="flex:1;">
                 @csrf
                 <button type="submit" class="pv-btn-decline"
-                    onclick="return confirm('Decline this payment? The booking will be marked as declined.')">
+                    onclick="admConfirmSubmit(event, 'Tolak pembayaran ini? Booking akan ditandai sebagai ditolak.', 'Tolak Pembayaran')">
                     <i class="fa-solid fa-xmark"></i> Decline / Reject
                 </button>
             </form>

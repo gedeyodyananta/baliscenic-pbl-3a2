@@ -7,7 +7,7 @@
 {{-- ── Header ─────────────────────────────────────────────────────────── --}}
 <div class="dash-header-section">
     <p class="dash-eyebrow">Ringkasan Eksekutif &amp; Metrik Operasional</p>
-    <p class="dash-subtitle">Visibilitas konservasi, throughput pengunjung, dan prioritas tindakan di destinasi Bali.</p>
+    <p class="dash-subtitle">Pantau booking, pembayaran, ulasan, dan prioritas operasional dalam satu tampilan.</p>
     <div class="dash-filter-row">
         <span class="dash-filter-badge">
             <i class="fa-regular fa-calendar"></i>
@@ -118,9 +118,9 @@
         <div class="dash-metric-value" style="color:#ea580c;">{{ $actionTotal }}</div>
         <div class="dash-metric-sub">Item perlu perhatian</div>
         <ul class="dash-metric-backlog-list">
-            <li>🟡 {{ $actionBacklog['confirm'] ?? 0 }} konfirmasi tertunda</li>
-            <li>🟠 {{ $actionBacklog['verify'] ?? 0 }} pembayaran perlu diverifikasi</li>
-            <li>⭐ {{ $actionBacklog['moderate'] ?? 0 }} ulasan menunggu moderasi</li>
+            <li><span class="dash-backlog-dot dash-backlog-dot--yellow"></span>{{ $actionBacklog['confirm'] ?? 0 }} konfirmasi tertunda</li>
+            <li><span class="dash-backlog-dot dash-backlog-dot--orange"></span>{{ $actionBacklog['verify'] ?? 0 }} pembayaran perlu diverifikasi</li>
+            <li><span class="dash-backlog-dot dash-backlog-dot--gold"></span>{{ $actionBacklog['moderate'] ?? 0 }} ulasan menunggu moderasi</li>
         </ul>
     </div>
 </div>
@@ -289,22 +289,41 @@
                     label: 'Pendapatan (Rp)',
                     data: @json($destRevenue),
                     backgroundColor: 'rgba(18,60,36,0.72)',
-                    borderRadius: 4
+                    borderRadius: 6,
+                    borderSkipped: false
                 }]
             },
             options: {
                 indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#123C24',
+                        titleFont: { family: 'Inter', weight: '600' },
+                        bodyFont: { family: 'Inter' },
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
                 scales: {
                     x: {
                         beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: '#edf1ea' },
                         ticks: {
+                            color: '#7a887f',
+                            font: { family: 'Inter', size: 11 },
                             callback: function(v) {
                                 return 'Rp ' + (v / 1000000).toFixed(0) + 'jt';
                             }
                         }
+                    },
+                    y: {
+                        border: { display: false },
+                        grid: { display: false },
+                        ticks: { color: '#7a887f', font: { family: 'Inter', size: 11 } }
                     }
                 }
             }
@@ -327,7 +346,9 @@
                         backgroundColor: 'rgba(18,60,36,0.1)',
                         fill: true,
                         tension: 0.3,
-                        pointRadius: 4
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#123C24'
                     },
                     {
                         label: 'Pemesanan',
@@ -336,20 +357,45 @@
                         borderColor: '#C5A85A',
                         backgroundColor: 'transparent',
                         tension: 0.3,
-                        pointRadius: 4
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#C5A85A'
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'top' } },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            color: '#68766d',
+                            font: { family: 'Inter', size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#123C24',
+                        titleFont: { family: 'Inter', weight: '600' },
+                        bodyFont: { family: 'Inter' },
+                        padding: 12,
+                        cornerRadius: 8
+                    }
+                },
                 scales: {
                     yRev: {
                         type: 'linear',
                         position: 'left',
                         beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: '#edf1ea' },
                         ticks: {
+                            color: '#7a887f',
+                            font: { family: 'Inter', size: 11 },
                             callback: function(v) {
                                 return 'Rp ' + (v / 1000000).toFixed(0) + 'jt';
                             }
@@ -359,7 +405,9 @@
                         type: 'linear',
                         position: 'right',
                         beginAtZero: true,
-                        grid: { drawOnChartArea: false }
+                        border: { display: false },
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: '#7a887f', font: { family: 'Inter', size: 11 } }
                     }
                 }
             }

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Destinations | Avondora Travels — Sri Lanka & Maldives')
+@section('title', 'Destinations | Bali SCENIC — Sri Lanka & Maldives')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -11,7 +11,7 @@
 <section class="dest-hero td-hero" style="background-image: url('{{ asset('images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg') }}');">
     <div class="td-hero-overlay dest-hero-overlay"></div>
     <div class="dest-hero-content td-hero-content">
-        <p class="dest-hero-brand">By Avondora Travels</p>
+        <p class="dest-hero-brand">By Bali SCENIC</p>
         <h1 class="td-hero-title">Discover Our Destinations</h1>
         <p style="font-size:16px; opacity:0.92; line-height:1.65;">From ancient kingdoms and misty tea highlands to leopard safaris, colonial forts, and Maldives island escapes — explore the Indian Ocean's most captivating destinations.</p>
     </div>
@@ -130,7 +130,7 @@
     <div class="tours-cta-overlay"></div>
     <div class="tours-cta-content container">
         <h2>Ready to Explore Our Destinations?</h2>
-        <p>Let Avondora Travels craft a fully customised private itinerary across Sri Lanka and the Maldives.</p>
+        <p>Let Bali SCENIC craft a fully customised private itinerary across Sri Lanka and the Maldives.</p>
         <div class="tours-cta-btns">
             <a href="{{ url('/plan') }}" class="btn btn-gold">Plan Your Journey <i class="fa-solid fa-calendar-check" style="margin-left:8px;"></i></a>
             <a href="{{ url('/contact') }}" class="btn" style="background:white; color:var(--primary); border:2px solid white; font-weight:700; padding:12px 28px; border-radius:6px;">Contact Us</a>

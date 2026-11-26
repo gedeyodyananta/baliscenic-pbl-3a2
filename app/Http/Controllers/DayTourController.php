@@ -171,6 +171,6 @@ class DayTourController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->back()->with('success', 'Your day tour booking has been placed successfully! Avondora Travels will contact you via email or phone to confirm the schedule.');
+        return redirect()->back()->with('success', 'Your day tour booking has been placed successfully! Bali SCENIC will contact you via email or phone to confirm the schedule.');
     }
 }

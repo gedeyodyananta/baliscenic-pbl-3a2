@@ -6,6 +6,8 @@ use App\Models\Tour;
 use App\Models\DayTour;
 use App\Models\Booking;
 use App\Models\User;
+use App\Models\Blog;
+use App\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -23,7 +25,7 @@ class BookingTest extends TestCase
     {
         $response = $this->get('/');
         $response->assertStatus(200);
-        $response->assertSee('Avondora Travels');
+        $response->assertSee('Bali SCENIC');
     }
 
     public function test_multi_day_tour_page_loads_successfully()
@@ -87,16 +89,17 @@ class BookingTest extends TestCase
     {
         $response = $this->get('/admin/login');
         $response->assertStatus(200);
-        $response->assertSee('Avondora Admin');
+        $response->assertSee('Admin Sign In');
+        $response->assertSee('Bali SCENIC');
     }
 
     public function test_admin_can_login_with_credentials()
     {
-        $user = User::where('email', 'admin@avondoratravels.com')->first();
+        $user = User::where('email', 'admin@baliscenic.com')->first();
 
         $response = $this->post('/admin/login', [
             'email' => $user->email,
-            'password' => 'Avondora@2026',
+            'password' => config('services.admin_default_password'),
         ]);
 
         $response->assertRedirect('/admin/dashboard');
@@ -107,5 +110,53 @@ class BookingTest extends TestCase
     {
         $response = $this->get('/admin/dashboard');
         $response->assertRedirect('/admin/login');
+    }
+
+    public function test_public_informations_page_and_admin_crud()
+    {
+        $this->get('/informations')->assertOk()->assertSee('Berita & Informasi Wisata');
+
+        $admin = User::where('email', 'admin@baliscenic.com')->first();
+
+        $this->actingAs($admin)
+            ->post(route('admin.blogs.store'), [
+                'title' => 'Informasi Wisata QA',
+                'excerpt' => 'Ringkasan informasi wisata untuk pengujian.',
+                'content' => 'Isi lengkap informasi wisata.',
+                'category' => 'Tips Wisata',
+                'status' => 'published',
+            ])
+            ->assertRedirect(route('admin.blogs.index'));
+
+        $this->assertDatabaseHas('blogs', [
+            'title' => 'Informasi Wisata QA',
+            'status' => 'published',
+        ]);
+
+        $blog = Blog::where('title', 'Informasi Wisata QA')->first();
+        $this->get('/informations/' . $blog->slug)
+            ->assertOk()
+            ->assertSee('Informasi Wisata QA');
+    }
+
+    public function test_admin_can_approve_review_with_post()
+    {
+        $admin = User::where('email', 'admin@baliscenic.com')->first();
+        $review = Review::create([
+            'customer_name' => 'Review QA',
+            'customer_country' => 'Indonesia',
+            'rating' => 5,
+            'content' => 'Ulasan untuk pengujian approval admin.',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.reviews.approve', $review))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('reviews', [
+            'id' => $review->id,
+            'status' => 'approved',
+        ]);
     }
 }

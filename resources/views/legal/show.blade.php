@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($page['title'] ?? 'Legal') . ' | Avondora Travels')
+@section('title', ($page['title'] ?? 'Legal') . ' | Bali SCENIC')
 @section('meta_description', $page['meta_description'] ?? '')
 
 @section('styles')
@@ -53,10 +53,10 @@
 
             @if($slug === 'privacy' || $slug === 'terms')
             <div class="lg-contact-box">
-                <h3>Contact Avondora Travels</h3>
+                <h3>Contact Bali SCENIC</h3>
                 <p>
-                    <strong>{{ $siteSettings['company_name'] ?? 'Avondora Travels' }}</strong><br>
-                    Email: <a href="mailto:{{ $siteSettings['contact_email'] ?? 'info@avondoratravels.com' }}">{{ $siteSettings['contact_email'] ?? 'info@avondoratravels.com' }}</a><br>
+                    <strong>{{ $siteSettings['company_name'] ?? 'Bali SCENIC' }}</strong><br>
+                    Email: <a href="mailto:{{ $siteSettings['contact_email'] ?? 'info@baliscenic.com' }}">{{ $siteSettings['contact_email'] ?? 'info@baliscenic.com' }}</a><br>
                     Phone: <a href="tel:{{ preg_replace('/\s+/', '', $siteSettings['contact_phone'] ?? '') }}">{{ $siteSettings['contact_phone'] ?? '' }}</a><br>
                     {{ $siteSettings['contact_address'] ?? '28/5 Kumara Mawatha, Kanuwana-Kurunduwatta, Ja-Ela, Sri Lanka 11350' }}
                 </p>

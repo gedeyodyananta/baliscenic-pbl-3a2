@@ -697,7 +697,7 @@ return [
             'image' => 'images/homepage/maldives/overwater-villas-sunset.png',
             'video' => null,
             'excerpt' => 'Seamlessly extend your Sri Lanka journey with overwater villas and private island luxury.',
-            'about' => 'Combine your Sri Lankan adventure with the ultimate Indian Ocean finale. Avondora Travels arranges seamless Maldives extensions — from honeymoon water villas to private island resorts — creating a two-nation journey of culture and pure tropical indulgence.',
+            'about' => 'Combine your Sri Lankan adventure with the ultimate Indian Ocean finale. Bali SCENIC arranges seamless Maldives extensions — from honeymoon water villas to private island resorts — creating a two-nation journey of culture and pure tropical indulgence.',
             'attractions' => ['Overwater villa stays', 'Private island resorts', 'Snorkelling & diving reefs', 'Sunset dolphin cruises', 'Spa & wellness retreats', 'Seaplane transfers & fine dining'],
             'gallery' => [
                 'images/homepage/maldives/overwater-villas-sunset.png',
@@ -716,7 +716,7 @@ return [
                 'hours' => 'Resort activities available throughout the day',
                 'weather' => 'Tropical 28–32°C; calm seas in peak season.',
             ],
-            'tagline' => 'From ancient kingdoms to overwater villas — let Avondora craft your Sri Lanka & Maldives dream journey.',
+            'tagline' => 'From ancient kingdoms to overwater villas — let Bali SCENIC craft your Sri Lanka & Maldives dream journey.',
             'tour_keywords' => [],
             'day_tour_slugs' => [],
             'is_maldives' => true,

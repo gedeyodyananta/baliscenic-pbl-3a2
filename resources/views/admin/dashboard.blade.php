@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Dashboard | Avondora Travels')
+@section('title', 'Admin Dashboard | Bali SCENIC')
 
 @section('content')
     <section class="section-padding container">

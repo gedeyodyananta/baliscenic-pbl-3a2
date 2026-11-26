@@ -42,7 +42,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('payment-verification', [PaymentVerificationController::class, 'index'])->name('payment-verification.index');
         Route::post('payment-verification/{booking}/approve', [PaymentVerificationController::class, 'approve'])->name('payment-verification.approve');
         Route::post('payment-verification/{booking}/decline', [PaymentVerificationController::class, 'decline'])->name('payment-verification.decline');
-        Route::post('payment-verification/{booking}/upload', [PaymentVerificationController::class, 'uploadProof'])->name('payment-verification.upload');
 
         Route::resource('inquiries', InquiryController::class)->only(['index', 'show']);
         Route::post('inquiries/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');

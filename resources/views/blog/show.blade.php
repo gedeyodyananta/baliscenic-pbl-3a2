@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $post->title . ' | Avondora Travels Journal')
+@section('title', $post->title . ' | Bali SCENIC Informations')
 @section('meta_description', $post->excerpt ?? \Illuminate\Support\Str::limit(strip_tags($post->content ?? ''), 160))
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/blog.css') }}">
@@ -30,7 +30,7 @@
             <h3>Recent Articles</h3>
             <ul>
                 @foreach($recent as $item)
-                    <li><a href="{{ url('/blog/' . $item->slug) }}">{{ $item->title }}</a></li>
+                    <li><a href="{{ route('informations.show', $item->slug) }}">{{ $item->title }}</a></li>
                 @endforeach
             </ul>
         </aside>

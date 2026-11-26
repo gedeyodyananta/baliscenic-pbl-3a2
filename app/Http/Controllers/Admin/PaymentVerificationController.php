@@ -70,34 +70,6 @@ class PaymentVerificationController extends Controller
             ->with('error', "Booking #{$this->code($booking)} declined.");
     }
 
-    /**
-     * Upload payment proof (called from customer-facing flow or admin override).
-     */
-    public function uploadProof(Request $request, Booking $booking)
-    {
-        $request->validate([
-            'payment_proof' => 'required|image|mimes:png,jpg,jpeg,pdf|max:4096',
-            'payment_bank'  => 'nullable|string|max:60',
-            'payment_ref'   => 'nullable|string|max:100',
-        ]);
-
-        // Delete old proof if exists
-        if ($booking->payment_proof_path && Storage::disk('public')->exists($booking->payment_proof_path)) {
-            Storage::disk('public')->delete($booking->payment_proof_path);
-        }
-
-        $path = $request->file('payment_proof')->store('payment-proofs', 'public');
-
-        $booking->payment_proof_path        = $path;
-        $booking->payment_proof_uploaded_at = now();
-        $booking->payment_status            = 'verifying';
-        if ($request->filled('payment_bank')) $booking->payment_bank = $request->payment_bank;
-        if ($request->filled('payment_ref'))  $booking->payment_ref  = $request->payment_ref;
-        $booking->save();
-
-        return back()->with('success', 'Payment proof uploaded. Awaiting verification.');
-    }
-
     private function code(Booking $booking): string
     {
         return 'BS-' . $booking->created_at->format('Y') . '-' . str_pad($booking->id, 4, '0', STR_PAD_LEFT);

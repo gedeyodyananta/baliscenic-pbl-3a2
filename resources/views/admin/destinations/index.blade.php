@@ -1,67 +1,14 @@
 @extends('layouts.admin')
 @section('title', 'Manage Destinations')
-@section('page_title', '')
-@section('top_actions'){{-- empty --}}@endsection
+@section('page_title', 'Destinations')
+@section('top_actions')
+    <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-primary adm-btn-sm">
+        <i class="fa-solid fa-location-dot"></i> Kelola Destinations
+    </a>
+@endsection
 
 @section('styles')
 <style>
-/* Hide default topbar and reset padding */
-.adm-topbar { display:none !important; }
-.adm-content { padding:0 !important; background:#f0f2ee !important; }
-.adm-main { background:#f0f2ee !important; }
-body.adm-body { background:#f0f2ee; }
-
-/* ── Custom Topbar ── */
-.d2-topbar {
-  height:64px; background:#fff; border-bottom:1.5px solid #e8ede6;
-  display:flex; align-items:center; padding:0 28px; gap:16px;
-  position:sticky; top:0; z-index:100;
-}
-.d2-topbar-search {
-  flex:1; max-width:360px; display:flex; align-items:center; gap:10px;
-  background:#f8faf7; border:1.5px solid #e0e7dc; border-radius:10px;
-  padding:8px 14px;
-}
-.d2-topbar-search input {
-  border:none; background:transparent; outline:none; font-size:13px;
-  color:#2d3a30; width:100%;
-}
-.d2-topbar-search input::placeholder { color:#9aab96; }
-.d2-topbar-center {
-  flex:1; display:flex; align-items:center; justify-content:center; gap:20px;
-}
-.d2-live-sync {
-  display:flex; align-items:center; gap:7px; font-size:12px;
-  color:#15803d; font-weight:600;
-}
-.d2-live-dot {
-  width:8px; height:8px; border-radius:50%; background:#22c55e;
-  box-shadow:0 0 0 2px #dcfce7; animation:d2pulse 2s infinite;
-}
-@keyframes d2pulse {
-  0%,100% { box-shadow:0 0 0 2px #dcfce7; }
-  50% { box-shadow:0 0 0 5px #bbf7d0; }
-}
-.d2-view-public {
-  font-size:12px; color:#123C24; font-weight:600;
-  text-decoration:none; padding:5px 12px; border-radius:7px;
-  border:1.5px solid #d1fae5; background:#f0fdf4;
-}
-.d2-view-public:hover { background:#123C24; color:#fff; }
-.d2-topbar-right {
-  display:flex; align-items:center; gap:12px;
-}
-.d2-bell {
-  width:36px; height:36px; border-radius:9px; border:1.5px solid #e0e7dc;
-  background:#f8faf7; display:flex; align-items:center; justify-content:center;
-  cursor:pointer; color:#6b7c72; font-size:16px;
-}
-.d2-avatar {
-  width:36px; height:36px; border-radius:50%; background:#123C24;
-  display:flex; align-items:center; justify-content:center;
-  color:#fff; font-size:14px; font-weight:700; cursor:pointer;
-}
-
 /* ── Page wrapper ── */
 .d2-page { padding:28px 32px; background:#f0f2ee; min-height:calc(100vh - 57px); }
 
@@ -76,7 +23,7 @@ body.adm-body { background:#f0f2ee; }
 }
 .d2-page-title {
   font-size:30px; font-weight:800; color:#123C24;
-  font-family:'Georgia',serif; margin:0 0 24px;
+  font-family:var(--adm-font-serif); margin:0 0 24px;
 }
 
 /* ── Toolbar ── */
@@ -103,6 +50,15 @@ body.adm-body { background:#f0f2ee; }
 .d2-status-select {
   padding:7px 14px; border-radius:9px; border:1.5px solid #e0e7dc;
   background:#fff; font-size:12px; color:#374151; cursor:pointer; outline:none;
+}
+.d2-search-input {
+  min-width:220px; max-width:280px; padding:8px 12px;
+  border-radius:9px; border:1.5px solid #e0e7dc;
+  background:#fff; font-size:12px; color:#374151; outline:none;
+}
+.d2-search-input:focus {
+  border-color:var(--adm-accent);
+  box-shadow:0 0 0 3px rgba(197,168,90,.12);
 }
 
 .d2-add-btn {
@@ -374,25 +330,6 @@ body.adm-body { background:#f0f2ee; }
 </div>
 @endif
 
-{{-- Custom Topbar --}}
-<div class="d2-topbar">
-  <div class="d2-topbar-search">
-    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="text" placeholder="Search booking reference, visitor name, or sanctuary..." id="d2SearchTop">
-  </div>
-  <div class="d2-topbar-center">
-    <div class="d2-live-sync">
-      <div class="d2-live-dot"></div>
-      Live Sync: Connected
-    </div>
-    <a href="/" target="_blank" class="d2-view-public">View Public Website ↗</a>
-  </div>
-  <div class="d2-topbar-right">
-    <div class="d2-bell">🔔</div>
-    <div class="d2-avatar" title="{{auth()->user()->name}}">{{strtoupper(substr(auth()->user()->name,0,1))}}</div>
-  </div>
-</div>
-
 {{-- Page --}}
 <div class="d2-page">
   {{-- Header --}}
@@ -423,9 +360,10 @@ body.adm-body { background:#f0f2ee; }
 
   {{-- Toolbar --}}
   <div class="d2-toolbar">
-    <button class="d2-icon-btn" onclick="document.getElementById('d2SearchTop').focus()" title="Search">
+    <button class="d2-icon-btn" onclick="document.getElementById('d2Search').focus()" title="Search">
       <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
     </button>
+    <input type="search" id="d2Search" class="d2-search-input" placeholder="Cari destination...">
     <div class="d2-tabs" id="d2Tabs">
       <button class="d2-tab d2-tab--active" onclick="d2FilterType('all',this)">All Types</button>
       <button class="d2-tab" onclick="d2FilterType('waterfall',this)">Waterfalls</button>
@@ -774,7 +712,7 @@ function d2FilterType(type, btn) {
 
 function d2ApplyFilters() {
   const status = document.getElementById('d2StatusFilter').value;
-  const search = (document.getElementById('d2SearchTop').value || '').toLowerCase();
+  const search = (document.getElementById('d2Search').value || '').toLowerCase();
   document.querySelectorAll('#d2Tbody tr[data-id]').forEach(row => {
     const nt   = (row.dataset.nt || '').toLowerCase();
     const st   = (row.dataset.status || '').toLowerCase();
@@ -841,7 +779,7 @@ function d2Fmt(path) {
 }
 
 // Wire up search
-document.getElementById('d2SearchTop').addEventListener('input', d2ApplyFilters);
+document.getElementById('d2Search').addEventListener('input', d2ApplyFilters);
 
 // Auto-dismiss toast after 4s
 const t = document.getElementById('d2Toast');

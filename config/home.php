@@ -3,7 +3,7 @@
 return [
 
     'seo' => [
-        'title' => 'Avondora Travels | Discover Sri Lanka the Way It\'s Meant to Be Experienced',
+        'title' => 'Bali SCENIC | Discover Sri Lanka the Way It\'s Meant to Be Experienced',
         'meta_description' => 'Luxury private tours in Sri Lanka & Maldives. Crafted by Anton Nimesh with 16+ years experience. Cultural heritage, wildlife safaris, honeymoon packages & day tours.',
     ],
 
@@ -12,7 +12,7 @@ return [
         'title_line1' => 'Disana Ada Hiddem Gem',
         'title_line2' => 'the Way It\'s Meant to Be',
         'title_gold' => 'Experienced',
-        'subtitle' => 'Welcome to Avondora Travels — a trusted inbound tour operator dedicated to showcasing the very best of Sri Lanka through authentic, immersive, and personalised travel experiences.',
+        'subtitle' => 'Welcome to Bali SCENIC — a trusted inbound tour operator dedicated to showcasing the very best of Sri Lanka through authentic, immersive, and personalised travel experiences.',
         'video' => 'images/homepage/hero-nature.mp4',
     ],
 
@@ -26,9 +26,9 @@ return [
     'about' => [
         'label' => 'Welcome',
         'title' => 'Discover Sri Lanka the Way<br>It\'s Meant to Be Experienced',
-        'lead' => 'Welcome to Avondora Travels — a trusted inbound tour operator dedicated to showcasing the very best of Sri Lanka through authentic, immersive, and personalised travel experiences.',
-        'text' => 'Sri Lanka is not just a destination — it is a journey of discovery filled with vibrant culture, breathtaking landscapes, warm hospitality, and unforgettable moments. At Avondora Travels, we create meaningful experiences that go far beyond sightseeing.',
-        'story' => 'Our Story: Founded by Anton Nimesh, a tourism professional with over 16 years of experience, Avondora Travels reflects deep local knowledge, strong industry connections, and a commitment to excellence in every journey we design.',
+        'lead' => 'Welcome to Bali SCENIC — a trusted inbound tour operator dedicated to showcasing the very best of Sri Lanka through authentic, immersive, and personalised travel experiences.',
+        'text' => 'Sri Lanka is not just a destination — it is a journey of discovery filled with vibrant culture, breathtaking landscapes, warm hospitality, and unforgettable moments. At Bali SCENIC, we create meaningful experiences that go far beyond sightseeing.',
+        'story' => 'Our Story: Founded by Anton Nimesh, a tourism professional with over 16 years of experience, Bali SCENIC reflects deep local knowledge, strong industry connections, and a commitment to excellence in every journey we design.',
         'image_main' => 'images/homepage/sigiriya/shutterstock_404549587.jpg',
         'image_accent' => 'images/homepage/nuwaraeliya/shutterstock_426154384- tea estate hill.jpg',
         'badge_num' => '16+',
@@ -71,7 +71,7 @@ return [
     ],
 
     'why' => [
-        'label' => 'Why Avondora Travels',
+        'label' => 'Why Bali SCENIC',
         'title' => 'Choosing Excellence in Travel Design',
         'subtitle' => 'We don\'t just organise tours — we create journeys that last a lifetime.',
         'items' => [
@@ -132,11 +132,11 @@ return [
         'title' => 'What Our Guests Say',
         'background' => 'images/homepage/shutterstock_597005744.jpg',
         'items' => [
-            ['name' => 'Sarah & James Mitchell', 'country' => '🇬🇧 United Kingdom', 'rating' => '5', 'text' => 'Anton and his team made our honeymoon in Sri Lanka absolutely magical. Every detail was perfect — the hotels, the guides, the sunrise at Sigiriya. We\'ve already recommended Avondora to all our friends!'],
-            ['name' => 'Heinrich Müller', 'country' => '🇩🇪 Germany', 'rating' => '5', 'text' => 'Exceptional service from start to finish. The private safari in Yala was the highlight of our trip — we saw three leopards! The Avondora team truly goes above and beyond.'],
+            ['name' => 'Sarah & James Mitchell', 'country' => '🇬🇧 United Kingdom', 'rating' => '5', 'text' => 'Anton and his team made our honeymoon in Sri Lanka absolutely magical. Every detail was perfect — the hotels, the guides, the sunrise at Sigiriya. We\'ve already recommended Bali SCENIC to all our friends!'],
+            ['name' => 'Heinrich Müller', 'country' => '🇩🇪 Germany', 'rating' => '5', 'text' => 'Exceptional service from start to finish. The private safari in Yala was the highlight of our trip — we saw three leopards! The Bali SCENIC team truly goes above and beyond.'],
             ['name' => 'Priya & Anil Sharma', 'country' => '🇮🇳 India', 'rating' => '5', 'text' => 'We chose the Wild Romance package and it exceeded all expectations. The tea estate stay and Ella hike were breathtaking. Anton\'s personal attention made us feel truly special.'],
-            ['name' => 'Marie-Claire Dubois', 'country' => '🇫🇷 France', 'rating' => '5', 'text' => 'I have travelled extensively and Avondora stands out as one of the best tour operators I have ever experienced. Seamless, professional, and genuinely warm.'],
-            ['name' => 'Robert & Lisa Chen', 'country' => '🇺🇸 United States', 'rating' => '5', 'text' => 'The Cascades of Ceylon tour was phenomenal. Waterfalls, tea estates, and the most stunning train ride through the highlands. Avondora made it unforgettable.'],
+            ['name' => 'Marie-Claire Dubois', 'country' => '🇫🇷 France', 'rating' => '5', 'text' => 'I have travelled extensively and Bali SCENIC stands out as one of the best tour operators I have ever experienced. Seamless, professional, and genuinely warm.'],
+            ['name' => 'Robert & Lisa Chen', 'country' => '🇺🇸 United States', 'rating' => '5', 'text' => 'The Cascades of Ceylon tour was phenomenal. Waterfalls, tea estates, and the most stunning train ride through the highlands. Bali SCENIC made it unforgettable.'],
         ],
     ],
 

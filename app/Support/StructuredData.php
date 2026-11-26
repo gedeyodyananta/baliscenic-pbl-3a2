@@ -6,8 +6,8 @@ class StructuredData
 {
     public static function organization(): array
     {
-        $name = Site::get('company_name', 'Avondora Travels (Pvt) Ltd.');
-        $email = Site::get('contact_email', 'info@avondoratravels.com');
+        $name = Site::get('company_name', 'Bali SCENIC (Pvt) Ltd.');
+        $email = Site::get('contact_email', 'info@baliscenic.com');
         $phone = Site::get('contact_phone', '+94 70 319 7352');
 
         return [
@@ -46,7 +46,7 @@ class StructuredData
             '@type' => 'WebSite',
             '@id' => url('/') . '#website',
             'url' => url('/'),
-            'name' => Site::get('company_name', 'Avondora Travels'),
+            'name' => Site::get('company_name', 'Bali SCENIC'),
             'publisher' => ['@id' => url('/') . '#organization'],
             'inLanguage' => 'en-LK',
         ];

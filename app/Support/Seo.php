@@ -6,11 +6,11 @@ class Seo
 {
     public static function pageMeta(): array
     {
-        $title = Site::get('seo_title', 'Avondora Travels | Sri Lanka & Maldives Tours');
-        $description = Site::get('seo_description', 'Discover Sri Lanka with Avondora Travels.');
+        $title = Site::get('seo_title', 'Bali SCENIC | Sri Lanka & Maldives Tours');
+        $description = Site::get('seo_description', 'Discover Sri Lanka with Bali SCENIC.');
         $image = asset('images/homepage/sigiriya/Aerial View of Sigiriya (Lions Rock) in Sri Lanka.jpg');
         $url = url()->current();
-        $siteName = Site::get('company_name', 'Avondora Travels');
+        $siteName = Site::get('company_name', 'Bali SCENIC');
 
         return [
             'title' => $title,
@@ -40,7 +40,7 @@ class Seo
             'image' => $image,
             'image_alt' => $title,
             'locale' => 'en_LK',
-            'site_name' => Site::get('company_name', 'Avondora Travels'),
+            'site_name' => Site::get('company_name', 'Bali SCENIC'),
             'twitter_card' => 'summary_large_image',
         ];
     }

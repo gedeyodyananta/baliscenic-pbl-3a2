@@ -88,7 +88,7 @@
     ])
 @endcomponent
 
-@component('admin.pages.partials.section', ['title' => 'Why Avondora Section', 'open' => false])
+@component('admin.pages.partials.section', ['title' => 'Why Bali SCENIC Section', 'open' => false])
     <div class="adm-form-grid">
         <div class="adm-form-group"><label>Label</label><input name="why_label" class="adm-form-control" value="{{ old('why_label', $c['why']['label'] ?? '') }}"></div>
         <div class="adm-form-group"><label>Title</label><input name="why_title" class="adm-form-control" value="{{ old('why_title', $c['why']['title'] ?? '') }}"></div>

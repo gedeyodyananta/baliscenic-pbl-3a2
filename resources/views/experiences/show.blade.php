@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $exp['title'] . ' Experience | Avondora Travels')
+@section('title', $exp['title'] . ' Experience | Bali SCENIC')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -114,7 +114,7 @@
             <div class="td-section td-reveal">
                 <div class="td-closing">
                     <p>{{ $exp['tagline'] }}</p>
-                    <span class="td-closing-brand">Crafted by Avondora Travels</span>
+                    <span class="td-closing-brand">Crafted by Bali SCENIC</span>
                 </div>
             </div>
             @endif

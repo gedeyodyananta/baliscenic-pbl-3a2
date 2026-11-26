@@ -2,6 +2,8 @@
 
 return [
 
+    'admin_default_password' => env('ADMIN_DEFAULT_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Tour;
 use App\Models\TourDay;
 use App\Models\DayTour;
+use App\Models\Blog;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -50,7 +51,7 @@ class DatabaseSeeder extends Seeder
                     [
                         'day_number' => 1,
                         'title' => 'Arrival | Airport to Colombo',
-                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Avondora Travels. Transfer to Colombo, Sri Lanka’s capital city. Enjoy an evening city orientation or relax after your journey.',
+                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Bali SCENIC. Transfer to Colombo, Sri Lanka’s capital city. Enjoy an evening city orientation or relax after your journey.',
                         'overnight_location' => 'Colombo',
                         'travel_time' => 'Approx. 1 hour'
                     ],
@@ -141,7 +142,7 @@ class DatabaseSeeder extends Seeder
                     [
                         'day_number' => 1,
                         'title' => 'Arrival | Airport to Kandy',
-                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Avondora Travels. Transfer to Kandy, the gateway to Sri Lanka’s central highlands. Enjoy a relaxed evening by the lake.',
+                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Bali SCENIC. Transfer to Kandy, the gateway to Sri Lanka’s central highlands. Enjoy a relaxed evening by the lake.',
                         'overnight_location' => 'Kandy',
                         'travel_time' => 'Approx. 3 hours'
                     ],
@@ -239,7 +240,7 @@ class DatabaseSeeder extends Seeder
                     [
                         'day_number' => 1,
                         'title' => 'Arrival in Sri Lanka | Airport to Negombo',
-                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Avondora Travels. Transfer to a luxury coastal hotel in Negombo. Enjoy a relaxing evening by the ocean.',
+                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Bali SCENIC. Transfer to a luxury coastal hotel in Negombo. Enjoy a relaxing evening by the ocean.',
                         'overnight_location' => 'Negombo (Luxury Beach Resort)',
                         'travel_time' => 'Approx. 20 mins'
                     ],
@@ -328,7 +329,7 @@ class DatabaseSeeder extends Seeder
                 'subtitle' => 'Sri Lanka Wildlife & Nature Safari Tour',
                 'duration_days' => 10,
                 'duration_nights' => 9,
-                'overview' => 'Sri Lanka is one of Asia’s most rewarding wildlife destinations, offering an extraordinary variety of national parks, rainforests, bird habitats, and coastal ecosystems within a compact island. From elephants roaming free in national parks to elusive leopards in the jungle and vibrant birdlife in wetlands, this journey is designed for nature lovers and wildlife enthusiasts. Wild Trails of Ceylon by Avondora Travels is a carefully curated 10-day safari-style itinerary that blends national parks, nature walks, eco-lodges, and scenic landscapes for an immersive wildlife experience.',
+                'overview' => 'Sri Lanka is one of Asia’s most rewarding wildlife destinations, offering an extraordinary variety of national parks, rainforests, bird habitats, and coastal ecosystems within a compact island. From elephants roaming free in national parks to elusive leopards in the jungle and vibrant birdlife in wetlands, this journey is designed for nature lovers and wildlife enthusiasts. Wild Trails of Ceylon by Bali SCENIC is a carefully curated 10-day safari-style itinerary that blends national parks, nature walks, eco-lodges, and scenic landscapes for an immersive wildlife experience.',
                 'highlights' => [
                     'Wilpattu National Park safari (leopards & sloth bears)',
                     'Minneriya elephant gathering experience',
@@ -356,7 +357,7 @@ class DatabaseSeeder extends Seeder
                     [
                         'day_number' => 1,
                         'title' => 'Arrival | Airport to Negombo',
-                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Avondora Travels. Transfer to Negombo, a coastal town known for its lagoons and birdlife. Relax after your journey.',
+                        'description' => 'Arrive at Bandaranaike International Airport and meet your representative from Bali SCENIC. Transfer to Negombo, a coastal town known for its lagoons and birdlife. Relax after your journey.',
                         'overnight_location' => 'Negombo',
                         'travel_time' => 'Approx. 20 mins'
                     ],
@@ -460,7 +461,7 @@ class DatabaseSeeder extends Seeder
                     [
                         'day_number' => 1,
                         'title' => 'Arrival in Sri Lanka | Airport to Negombo',
-                        'description' => 'Arrive at Bandaranaike International Airport where you will be warmly greeted by your representative from Avondora Travels. Transfer to the coastal town of Negombo. Spend the rest of the day at leisure, relaxing after your journey.',
+                        'description' => 'Arrive at Bandaranaike International Airport where you will be warmly greeted by your representative from Bali SCENIC. Transfer to the coastal town of Negombo. Spend the rest of the day at leisure, relaxing after your journey.',
                         'overnight_location' => 'Negombo',
                         'travel_time' => 'Approx. 20 mins'
                     ],
@@ -796,6 +797,44 @@ class DatabaseSeeder extends Seeder
         foreach ($dayToursData as $dayTourInfo) {
             DayTour::create($dayTourInfo);
         }
+
+        // Default travel information/articles for the public Informations page
+        $informationPosts = [
+            [
+                'slug' => 'panduan-liburan-ke-bali',
+                'title' => 'Panduan Liburan ke Bali untuk Wisatawan Pertama Kali',
+                'excerpt' => 'Temukan waktu terbaik berkunjung, destinasi wajib, dan tips perjalanan agar liburan Bali lebih nyaman.',
+                'content' => "Bali menawarkan pantai, budaya, alam pegunungan, dan kuliner khas yang dapat disesuaikan dengan setiap jenis perjalanan.\n\nRencanakan perjalanan berdasarkan wilayah, waktu tempuh, dan aktivitas utama. Kunjungi pantai selatan untuk matahari terbenam, Ubud untuk budaya dan alam, serta kawasan utara untuk suasana yang lebih tenang.",
+                'category' => 'Panduan Perjalanan',
+            ],
+            [
+                'slug' => 'tips-wisata-destinasi-alam',
+                'title' => 'Tips Aman Menjelajahi Destinasi Alam Bali',
+                'excerpt' => 'Persiapkan cuaca, perlengkapan, dan waktu kunjung sebelum menjelajah destinasi alam.',
+                'content' => "Gunakan sepatu yang nyaman, bawalah air minum, dan ikuti arahan pemandu atau petugas setempat.\n\nPeriksa perkiraan cuaca, hindari kunjungan saat cuaca ekstrem, dan jangan meninggalkan sampah di kawasan konservasi.",
+                'category' => 'Tips Wisata',
+            ],
+            [
+                'slug' => 'event-festival-bali',
+                'title' => 'Event dan Festival Bali yang Perlu Dicatat',
+                'excerpt' => 'Rangkaian tradisi, seni, budaya, dan festival musim liburan yang dapat melengkapi perjalanan Anda.',
+                'content' => "Bali memiliki beragam perayaan budaya dan festival seni sepanjang tahun.\n\nJadwal dapat berubah sesuai kalender setempat. Pastikan akomodasi dan transportasi dipesan lebih awal apabila perjalanan bertepatan dengan masa perayaan.",
+                'category' => 'Event & Festival',
+            ],
+        ];
+
+        foreach ($informationPosts as $post) {
+            Blog::updateOrCreate(
+                ['slug' => $post['slug']],
+                $post + [
+                    'status' => 'published',
+                    'published_at' => now(),
+                    'cover_image' => null,
+                    'user_id' => null,
+                ]
+            );
+        }
+
         // Seed admin user & default settings
         $this->call(AdminUserSeeder::class);
         $this->call(DestinationSeeder::class);

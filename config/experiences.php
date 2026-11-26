@@ -11,7 +11,7 @@ return [
         ['icon' => 'fa-gem', 'title' => 'Luxury Accommodations', 'text' => 'Handpicked boutique stays, colonial tea bungalows, and premium coastal resorts across the island.'],
         ['icon' => 'fa-paw', 'title' => 'Exceptional Wildlife', 'text' => 'Private safaris, expert naturalists, and access to Sri Lanka\'s finest national parks and marine encounters.'],
         ['icon' => 'fa-landmark', 'title' => 'Ancient Culture', 'text' => 'UNESCO heritage sites, sacred temples, and living traditions guided by knowledgeable local experts.'],
-        ['icon' => 'fa-sliders', 'title' => 'Fully Tailor-Made', 'text' => 'Every experience is personalised by Anton Nimesh and the Avondora team — your pace, your preferences.'],
+        ['icon' => 'fa-sliders', 'title' => 'Fully Tailor-Made', 'text' => 'Every experience is personalised by Anton Nimesh and the Bali SCENIC team — your pace, your preferences.'],
     ],
 
     'categories' => [
@@ -33,7 +33,7 @@ return [
             'icon' => 'fa-paw',
             'image' => 'images/homepage/yala/shutterstock_1522275089 - Leopard.jpg',
             'excerpt' => 'Track leopards in Yala, witness elephant gatherings, and sail with blue whales — Asia\'s most rewarding wildlife destination.',
-            'overview' => 'Sri Lanka is one of the world\'s great compact wildlife destinations. Within a single journey you can track leopards in Yala, watch hundreds of elephants at Minneriya, explore Wilpattu\'s untouched wilderness, and encounter blue whales and dolphins off the southern coast. Avondora crafts private safari experiences with expert naturalist guides, luxury eco-lodges, and seamless logistics.',
+            'overview' => 'Sri Lanka is one of the world\'s great compact wildlife destinations. Within a single journey you can track leopards in Yala, watch hundreds of elephants at Minneriya, explore Wilpattu\'s untouched wilderness, and encounter blue whales and dolphins off the southern coast. Bali SCENIC crafts private safari experiences with expert naturalist guides, luxury eco-lodges, and seamless logistics.',
             'highlights' => [
                 'Private 4x4 leopard safaris in Yala National Park',
                 'Elephant gatherings at Minneriya & Udawalawe',
@@ -67,7 +67,7 @@ return [
             'icon' => 'fa-landmark',
             'image' => 'images/homepage/sigiriya/Sigiriya Frescoes 02.jpg',
             'excerpt' => 'UNESCO World Heritage sites, sacred Buddhist temples, and 2,500 years of civilization.',
-            'overview' => 'Sri Lanka is a living museum of ancient kingdoms, sacred rituals, and architectural marvels. From the rock fortress of Sigiriya to the sacred Temple of the Tooth in Kandy, the ruins of Polonnaruwa, and the colonial charm of Galle Fort — Avondora delivers deeply immersive cultural experiences led by expert guides who bring history to life.',
+            'overview' => 'Sri Lanka is a living museum of ancient kingdoms, sacred rituals, and architectural marvels. From the rock fortress of Sigiriya to the sacred Temple of the Tooth in Kandy, the ruins of Polonnaruwa, and the colonial charm of Galle Fort — Bali SCENIC delivers deeply immersive cultural experiences led by expert guides who bring history to life.',
             'highlights' => [
                 'Sigiriya Rock Fortress — UNESCO World Heritage climb',
                 'Temple of the Sacred Tooth Relic in Kandy',
@@ -101,7 +101,7 @@ return [
             'icon' => 'fa-gem',
             'image' => 'images/homepage/luxury/jungle-glamping-villa.png',
             'excerpt' => 'Boutique resorts, private chauffeurs, fine dining, and bespoke VIP service throughout.',
-            'overview' => 'Avondora Travels defines luxury as seamless, personalised, and authentically Sri Lankan. Stay in handpicked five-star properties and designer boutique hotels, travel in premium private vehicles with English-speaking chauffeur-guides, and enjoy exclusive access to fine dining, spa retreats, and private cultural experiences crafted exclusively for you.',
+            'overview' => 'Bali SCENIC defines luxury as seamless, personalised, and authentically Sri Lankan. Stay in handpicked five-star properties and designer boutique hotels, travel in premium private vehicles with English-speaking chauffeur-guides, and enjoy exclusive access to fine dining, spa retreats, and private cultural experiences crafted exclusively for you.',
             'highlights' => [
                 'Handpicked 5-star & boutique luxury properties',
                 'Private chauffeur-driven premium vehicles',
@@ -135,7 +135,7 @@ return [
             'icon' => 'fa-mountain-sun',
             'image' => 'images/homepage/adventure/ella-train-adventure.png',
             'excerpt' => 'Horton Plains treks, white-water rafting, Ella hikes, and Knuckles mountain exploration.',
-            'overview' => 'For travellers who crave active exploration, Sri Lanka delivers extraordinary adventure within a compact island. Hike to World\'s End at Horton Plains, raft the Kelani River at Kitulgala, conquer Little Adam\'s Peak in Ella, trek the Knuckles Range, and surf the east coast — all with expert guides and safety-first logistics from Avondora.',
+            'overview' => 'For travellers who crave active exploration, Sri Lanka delivers extraordinary adventure within a compact island. Hike to World\'s End at Horton Plains, raft the Kelani River at Kitulgala, conquer Little Adam\'s Peak in Ella, trek the Knuckles Range, and surf the east coast — all with expert guides and safety-first logistics from Bali SCENIC.',
             'highlights' => [
                 'Horton Plains & World\'s End cliff trek',
                 'White-water rafting on the Kelani River, Kitulgala',
@@ -203,7 +203,7 @@ return [
             'icon' => 'fa-spa',
             'image' => 'images/homepage/wellness/mountain-meditation-retreat.png',
             'excerpt' => 'Ancient Ayurvedic healing, luxury spa retreats, and restorative nature escapes.',
-            'overview' => 'Sri Lanka has practiced Ayurveda for over 3,000 years. Avondora connects you with authentic wellness retreats — from traditional Ayurvedic hospitals and yoga ashrams to five-star spa resorts at Tangalle, Bentota, and the hill country. Rejuvenate body and mind amid tropical gardens, ocean breezes, and mountain tranquility.',
+            'overview' => 'Sri Lanka has practiced Ayurveda for over 3,000 years. Bali SCENIC connects you with authentic wellness retreats — from traditional Ayurvedic hospitals and yoga ashrams to five-star spa resorts at Tangalle, Bentota, and the hill country. Rejuvenate body and mind amid tropical gardens, ocean breezes, and mountain tranquility.',
             'highlights' => [
                 'Authentic Ayurvedic consultations & treatments',
                 'Luxury spa sessions at premium resorts',
@@ -237,7 +237,7 @@ return [
             'icon' => 'fa-heart',
             'image' => 'images/homepage/honeymoon/beach-coconut-romance.png',
             'excerpt' => 'Private safaris by day, luxury comfort by night — the ultimate romantic island escape.',
-            'overview' => 'Sri Lanka is one of the world\'s most unique honeymoon destinations — combining thrilling wildlife safaris, misty tea country train rides, ancient cultural wonders, and pristine beaches in a single romantic journey. Avondora crafts intimate itineraries with private dining, boutique stays, spa treatments, and every detail designed for two.',
+            'overview' => 'Sri Lanka is one of the world\'s most unique honeymoon destinations — combining thrilling wildlife safaris, misty tea country train rides, ancient cultural wonders, and pristine beaches in a single romantic journey. Bali SCENIC crafts intimate itineraries with private dining, boutique stays, spa treatments, and every detail designed for two.',
             'highlights' => [
                 'Private leopard & elephant safari experiences',
                 'Scenic hill-country train through tea estates',
@@ -259,7 +259,7 @@ return [
                 'images/homepage/galle/sea sunset (3).jpeg',
                 'images/homepage/yala/shutterstock_1522275089 - Leopard.jpg',
             ],
-            'tagline' => 'Love, adventure, and luxury woven into one journey — your Sri Lankan honeymoon begins with Avondora.',
+            'tagline' => 'Love, adventure, and luxury woven into one journey — your Sri Lankan honeymoon begins with Bali SCENIC.',
             'tour_keywords' => ['wild-romance', 'whispers', 'honeymoon'],
             'tour_categories' => ['Honeymoon', 'Luxury'],
             'day_tour_slugs' => [],
@@ -271,7 +271,7 @@ return [
             'icon' => 'fa-umbrella-beach',
             'image' => 'images/homepage/galle/shutterstock_1007543743 - Beach stilt fishing.jpg',
             'excerpt' => 'Stilt fishermen, whale watching, river safaris, and luxury coastal resorts.',
-            'overview' => 'Sri Lanka\'s coastline stretches over 1,300 kilometres of golden sand, turquoise water, and timeless coastal culture. From the stilt fishermen of the south to whale watching in Mirissa, river safaris in Bentota, and secluded bays at Tangalle — Avondora curates beach experiences that blend relaxation, adventure, and authentic coastal life.',
+            'overview' => 'Sri Lanka\'s coastline stretches over 1,300 kilometres of golden sand, turquoise water, and timeless coastal culture. From the stilt fishermen of the south to whale watching in Mirissa, river safaris in Bentota, and secluded bays at Tangalle — Bali SCENIC curates beach experiences that blend relaxation, adventure, and authentic coastal life.',
             'highlights' => [
                 'Stilt fishing & southern coast cultural scenes',
                 'Blue whale watching from Mirissa',

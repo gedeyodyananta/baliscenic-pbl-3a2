@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Sign In | Avondora Travels')
-@section('meta_description', 'Sign in to your Avondora Travels account to manage bookings, wishlist, and reviews.')
+@section('title', 'Sign In | Bali SCENIC')
+@section('meta_description', 'Sign in to your Bali SCENIC account to manage bookings, wishlist, and reviews.')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
@@ -13,7 +13,7 @@
 
         {{-- Logo --}}
         <div class="auth-logo">
-            <img src="{{ asset('images/logo.png') }}" alt="Avondora Travels" width="52" height="52">
+            <img src="{{ asset('images/logo.png') }}" alt="Bali SCENIC" width="52" height="52">
             <div class="auth-logo-text">
                 <span class="auth-brand">Bali</span>
                 <span class="auth-tagline">Scenic</span>

@@ -87,7 +87,7 @@ class ContactController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->route('contact')->with('success', 'Thank you! Your enquiry has been received. Avondora Travels will reply within 24 hours.');
+        return redirect()->route('contact')->with('success', 'Thank you! Your enquiry has been received. Bali SCENIC will reply within 24 hours.');
     }
 
     private function channels(array $defaults): array

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $tour->title . ' | Curated Luxury Journey — Avondora Travels')
+@section('title', $tour->title . ' | Curated Luxury Journey — Bali SCENIC')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/tours.css') }}">
@@ -29,7 +29,7 @@
     <div class="td-hero-bg" style="background-image: url('{{ asset($tour->image_path) }}');"></div>
     <div class="td-hero-overlay"></div>
     <div class="container td-hero-content">
-        <p class="td-hero-brand">By Avondora Travels</p>
+        <p class="td-hero-brand">By Bali SCENIC</p>
         <span class="td-hero-lbl">{{ $tour->category }} · {{ $tour->travel_style }}</span>
         <h1 class="td-hero-title">{{ $tour->title }}</h1>
         @if($tour->subtitle)
@@ -66,7 +66,7 @@
                         <div class="td-overview-item"><span>Category</span><span>{{ $tour->category }}</span></div>
                         <div class="td-overview-item"><span>Travel Style</span><span>{{ $tour->travel_style }}</span></div>
                         <div class="td-overview-item"><span>Starting Price</span><span>${{ number_format($tour->price) }} / person</span></div>
-                        <div class="td-overview-item"><span>Operated By</span><span>Avondora Travels</span></div>
+                        <div class="td-overview-item"><span>Operated By</span><span>Bali SCENIC</span></div>
                     </div>
                 </div>
             </div>
@@ -231,7 +231,7 @@
             <div class="td-section td-reveal">
                 <div class="td-closing">
                     <p>{{ $media['tagline'] }}</p>
-                    <span class="td-closing-brand">Operated by Avondora Travels</span>
+                    <span class="td-closing-brand">Operated by Bali SCENIC</span>
                 </div>
             </div>
             @endif

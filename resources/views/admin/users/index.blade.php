@@ -18,7 +18,7 @@
     <td><div class="adm-actions">
         <a href="{{ route('admin.users.edit', $u) }}" class="adm-btn adm-btn-outline adm-btn-sm">Edit</a>
         @if($u->id !== auth()->id())
-        <form action="{{ route('admin.users.destroy', $u) }}" method="POST" onsubmit="return confirm('Delete user?')">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button></form>
+        <form action="{{ route('admin.users.destroy', $u) }}" method="POST" onsubmit="admConfirmSubmit(event, 'Hapus akun admin ini? Tindakan ini tidak dapat dibatalkan.', 'Hapus Akun')">@csrf @method('DELETE')<button class="adm-btn adm-btn-danger adm-btn-sm">Delete</button></form>
         @endif
     </div></td>
 </tr>

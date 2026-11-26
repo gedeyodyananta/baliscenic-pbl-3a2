@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Change Password | Avondora Travels')
+@section('title', 'Change Password | Bali SCENIC')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/user.css') }}">
 @endsection

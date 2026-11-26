@@ -1,4 +1,4 @@
-# Avondora Travels — Admin Panel Guide
+# Bali SCENIC — Admin Panel Guide
 
 > **Internal use only.** Do not share this file or login details publicly.
 
@@ -19,10 +19,10 @@ The admin panel is **not linked** from the public website. You must type or book
 
 | Field | Value |
 |-------|-------|
-| **Email** | `admin@avondoratravels.com` |
-| **Password** | `Avondora@2026` |
+| **Email** | `admin@baliscenic.com` |
+| **Password** | Set locally via `ADMIN_DEFAULT_PASSWORD` in `.env` |
 
-> Change this password immediately after first login on a live server.
+Use a unique, strong password. Never commit the `.env` file or share its contents.
 
 ---
 
@@ -73,7 +73,7 @@ The admin panel is **not linked** from the public website. You must type or book
 Or via command line (local):
 ```bash
 php artisan tinker
->>> $u = \App\Models\User::where('email', 'admin@avondoratravels.com')->first();
+>>> $u = \App\Models\User::where('email', 'admin@baliscenic.com')->first();
 >>> $u->password = 'YourNewStrongPassword';
 >>> $u->save();
 ```
@@ -86,6 +86,7 @@ Run the seeder to restore the default admin account:
 ```bash
 php artisan db:seed --class=AdminUserSeeder
 ```
+The seeder uses the password configured in `ADMIN_DEFAULT_PASSWORD`.
 
 ---
 
@@ -110,4 +111,4 @@ php artisan db:seed --class=AdminUserSeeder
 
 ---
 
-*Avondora Travels Admin — operated by Anton Nimesh & team*
+*Bali SCENIC Admin — operated by Anton Nimesh & team*

@@ -5,7 +5,7 @@
 @section('content')
 <div class="adm-grid-2">
     <div class="adm-card" style="padding:24px;">
-        <h3 style="margin-top:0;color:var(--adm-primary);font-family:'Playfair Display',serif;">Client Information</h3>
+        <h3 style="margin-top:0;color:var(--adm-primary);font-family:var(--adm-font-serif);">Client Information</h3>
         <p><strong>Name:</strong> {{ $booking->customer_name }}</p>
         <p><strong>Email:</strong> <a href="mailto:{{ $booking->customer_email }}">{{ $booking->customer_email }}</a></p>
         <p><strong>Phone:</strong> {{ $booking->customer_phone }}</p>
@@ -20,7 +20,7 @@
     </div>
 
     <div class="adm-card" style="padding:24px;">
-        <h3 style="margin-top:0;color:var(--adm-primary);font-family:'Playfair Display',serif;">Manage Booking</h3>
+        <h3 style="margin-top:0;color:var(--adm-primary);font-family:var(--adm-font-serif);">Manage Booking</h3>
         <form action="{{ route('admin.bookings.status', $booking) }}" method="POST">
             @csrf
             <div class="adm-form-group">
@@ -46,7 +46,7 @@
             <button type="submit" class="adm-btn adm-btn-primary">Update Booking</button>
         </form>
         @if($booking->customer_email)
-            <a href="mailto:{{ $booking->customer_email }}?subject=Avondora Travels Booking #{{ $booking->id }}" class="adm-btn adm-btn-gold adm-btn-sm" style="margin-top:12px;">
+            <a href="mailto:{{ $booking->customer_email }}?subject=Bali SCENIC Booking #{{ $booking->id }}" class="adm-btn adm-btn-gold adm-btn-sm" style="margin-top:12px;">
                 <i class="fa-solid fa-reply"></i> Email Client
             </a>
         @endif
