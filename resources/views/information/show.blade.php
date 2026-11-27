@@ -38,9 +38,14 @@
             @endif
 
             {{-- Category eyebrow --}}
-            <span class="t-eyebrow" style="color:var(--color-gold-dark);display:block;margin-bottom:10px;">
-                {{ $article->localizedCategory() }}
-            </span>
+            <div class="information-article-labels" style="margin-bottom:10px;">
+                @if($article->is_important)
+                    <span class="information-priority-badge">{{ __('app.info_important_badge') }}</span>
+                @endif
+                <span class="t-eyebrow" style="color:var(--color-gold-dark);">
+                    {{ $article->localizedCategory() }}
+                </span>
+            </div>
 
             {{-- Title --}}
             <h1 style="font-family:var(--font-serif);font-size:clamp(22px,4vw,34px);font-weight:700;
@@ -51,7 +56,7 @@
             {{-- Date --}}
             <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:32px;">
                 <i class="fa-regular fa-calendar" style="margin-right:5px;"></i>
-                {{ $article->published_at->format('d F Y') }}
+                {{ $article->published_at->locale(app()->getLocale())->translatedFormat('d F Y') }}
             </p>
 
             <hr style="border:none;border-top:1px solid rgba(48,48,48,0.1);margin-bottom:32px;">

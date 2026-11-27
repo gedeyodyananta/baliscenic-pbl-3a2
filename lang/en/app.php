@@ -194,6 +194,16 @@ return [
     'info_subtitle'    => 'Tips, guides, and information about Bali nature tourism.',
     'info_read_more'   => 'Read More',
     'info_tip_label'   => 'TIPS & GUIDES',
+    'info_page_heading' => 'News and Visitor Information',
+    'info_page_intro' => 'News from Bali Scenic and visitor guides to help travelers plan their trip.',
+    'info_important_tag' => 'PLEASE NOTE',
+    'info_important_title' => 'Important Information',
+    'info_articles_tag' => 'NEWS AND GUIDES',
+    'info_articles_title' => 'Articles for Travelers',
+    'info_important_badge' => 'Important',
+    'info_empty_title' => 'No information has been published yet',
+    'info_empty_description' => 'News and visitor guides will appear here once they are published.',
+    'info_empty_action' => 'View destinations',
 
     // Information page hero
     'info_hero_title' => 'Visitor Information & Guidelines',

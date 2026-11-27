@@ -143,7 +143,7 @@ img {
     transform: translateY(-2px);
 }
 
-header {
+#siteHeader {
     position: fixed;
     top: 0;
     left: 0;
@@ -156,35 +156,35 @@ header {
 }
 
 /* Transparent header on homepage hero */
-header.header-transparent {
+#siteHeader.header-transparent {
     background-color: rgba(10, 28, 22, 0.22);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: none;
 }
-body.page-home header.header-transparent .nav-link {
+body.page-home #siteHeader.header-transparent .nav-link {
     color: rgba(255, 255, 255, 0.94);
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
 }
-body.page-home header.header-transparent .nav-link:hover,
-body.page-home header.header-transparent .nav-link.nav-active {
+body.page-home #siteHeader.header-transparent .nav-link:hover,
+body.page-home #siteHeader.header-transparent .nav-link.nav-active {
     color: var(--accent);
 }
-body.page-home header.header-transparent .logo-text .brand {
+body.page-home #siteHeader.header-transparent .logo-text .brand {
     color: white;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
-body.page-home header.header-transparent .logo-text .tagline {
+body.page-home #siteHeader.header-transparent .logo-text .tagline {
     color: rgba(255, 255, 255, 0.78);
 }
-body.page-home header.header-transparent .logo-text .subtitle {
+body.page-home #siteHeader.header-transparent .logo-text .subtitle {
     color: rgba(212, 175, 55, 0.95);
 }
-body.page-home header.header-transparent .logo-img {
+body.page-home #siteHeader.header-transparent .logo-img {
     filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.35));
 }
-body.page-home header.header-transparent .nav-toggle span {
+body.page-home #siteHeader.header-transparent .nav-toggle span {
     background: white;
 }
 
@@ -192,28 +192,28 @@ body.page-home header.header-transparent .nav-toggle span {
 main.main-home { padding-top: 0 !important; }
 main.main-default { padding-top: 84px; }
 
-header.header-transparent.scrolled,
-header.scrolled {
+#siteHeader.header-transparent.scrolled,
+#siteHeader.scrolled {
     background-color: rgba(255, 255, 255, 0.98) !important;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid rgba(18, 60, 36, 0.1);
     box-shadow: 0 4px 28px rgba(18, 60, 36, 0.1);
 }
-header.header-transparent.scrolled .nav-link,
-header.scrolled .nav-link {
+#siteHeader.header-transparent.scrolled .nav-link,
+#siteHeader.scrolled .nav-link {
     color: var(--primary);
 }
-header.header-transparent.scrolled .logo-text .brand,
-header.scrolled .logo-text .brand {
+#siteHeader.header-transparent.scrolled .logo-text .brand,
+#siteHeader.scrolled .logo-text .brand {
     color: var(--dark);
 }
-header.header-transparent.scrolled .logo-text .tagline,
-header.scrolled .logo-text .tagline {
+#siteHeader.header-transparent.scrolled .logo-text .tagline,
+#siteHeader.scrolled .logo-text .tagline {
     color: var(--secondary);
 }
-header.header-transparent.scrolled .nav-toggle span,
-header.scrolled .nav-toggle span {
+#siteHeader.header-transparent.scrolled .nav-toggle span,
+#siteHeader.scrolled .nav-toggle span {
     background: var(--primary);
 }
 
@@ -1484,7 +1484,7 @@ textarea.form-control {
     transform: translateY(-1px);
     box-shadow: 0 6px 22px rgba(212, 175, 55, 0.35);
 }
-body.page-home header.header-transparent .btn-nav-cta {
+body.page-home #siteHeader.header-transparent .btn-nav-cta {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
@@ -1511,22 +1511,22 @@ body.page-home header.header-transparent .btn-nav-cta {
 }
 
 /* Transparent header (homepage hero) — make it white */
-body.page-home header.header-transparent .nav-signin-btn {
+body.page-home #siteHeader.header-transparent .nav-signin-btn {
     color: white;
     border-color: rgba(255, 255, 255, 0.6);
     background: transparent;
 }
-body.page-home header.header-transparent .nav-signin-btn:hover {
+body.page-home #siteHeader.header-transparent .nav-signin-btn:hover {
     background: rgba(255, 255, 255, 0.12);
     border-color: white;
 }
-body.page-home header.header-transparent .nav-signin-btn i {
+body.page-home #siteHeader.header-transparent .nav-signin-btn i {
     color: white;
 }
 
 /* Scrolled state — back to dark */
-body.page-home header.header-transparent.scrolled .nav-signin-btn,
-header.scrolled .nav-signin-btn {
+body.page-home #siteHeader.header-transparent.scrolled .nav-signin-btn,
+#siteHeader.scrolled .nav-signin-btn {
     color: var(--dark);
     border-color: var(--border-color);
     background: transparent;
@@ -1599,20 +1599,20 @@ header.scrolled .nav-signin-btn {
 .nav-logout-btn:hover { background: #fef2f2; }
 
 /* Transparent header — user button white */
-body.page-home header.header-transparent .nav-user-btn {
+body.page-home #siteHeader.header-transparent .nav-user-btn {
     color: white;
     border-color: rgba(255, 255, 255, 0.6);
 }
-body.page-home header.header-transparent .nav-user-btn:hover {
+body.page-home #siteHeader.header-transparent .nav-user-btn:hover {
     background: rgba(255, 255, 255, 0.12);
     border-color: white;
 }
-body.page-home header.header-transparent .nav-user-initials {
+body.page-home #siteHeader.header-transparent .nav-user-initials {
     background: rgba(255, 255, 255, 0.25);
     border: 1.5px solid rgba(255,255,255,0.5);
 }
-body.page-home header.header-transparent .nav-user-name { color: white; }
-body.page-home header.header-transparent .nav-user-btn .nav-chevron { color: white; }
+body.page-home #siteHeader.header-transparent .nav-user-name { color: white; }
+body.page-home #siteHeader.header-transparent .nav-user-btn .nav-chevron { color: white; }
 
 /* Dropdown divider */
 .dropdown-divider {
@@ -1624,7 +1624,7 @@ body.page-home header.header-transparent .nav-user-btn .nav-chevron { color: whi
 }
 
 /* Header scrolled state */
-header.scrolled {
+#siteHeader.scrolled {
     box-shadow: 0 4px 24px rgba(18,60,36,0.12);
 }
 

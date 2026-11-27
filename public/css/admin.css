@@ -19,6 +19,9 @@
 }
 
 * { box-sizing: border-box; }
+.adm-body label[for],
+.adm-body input[type="checkbox"],
+.adm-body input[type="radio"] { cursor: pointer; }
 body.adm-body {
     margin: 0;
     font-family: var(--adm-font-sans);

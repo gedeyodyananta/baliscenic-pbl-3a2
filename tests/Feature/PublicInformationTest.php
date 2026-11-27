@@ -23,6 +23,51 @@ class PublicInformationTest extends TestCase
         $this->get('/information')->assertOk();
     }
 
+    public function test_important_articles_appear_before_regular_articles(): void
+    {
+        Article::query()->delete();
+
+        Article::create([
+            'slug' => 'important-site-update',
+            'title_en' => 'Important site update',
+            'title_id' => 'Informasi penting situs',
+            'content_en' => '<p>Update</p>',
+            'content_id' => '<p>Pembaruan</p>',
+            'status' => Article::STATUS_PUBLISHED,
+            'is_important' => true,
+            'published_at' => now()->subDay(),
+        ]);
+        Article::create([
+            'slug' => 'visitor-guide',
+            'title_en' => 'Visitor guide',
+            'title_id' => 'Panduan wisatawan',
+            'content_en' => '<p>Guide</p>',
+            'content_id' => '<p>Panduan</p>',
+            'status' => Article::STATUS_PUBLISHED,
+            'published_at' => now()->subDays(2),
+        ]);
+
+        $response = $this->get('/information')->assertOk();
+        $response->assertSeeInOrder([
+            'Important Information',
+            'Important site update',
+            'Articles for Travelers',
+            'Visitor guide',
+        ]);
+        $response->assertDontSee('How Bali Scenic Works');
+        $this->assertSame(1, substr_count($response->getContent(), 'Important site update'));
+    }
+
+    public function test_empty_information_page_offers_a_real_destination_link(): void
+    {
+        Article::query()->delete();
+
+        $this->get('/information')
+            ->assertOk()
+            ->assertSee('No information has been published yet')
+            ->assertSee(route('destinations.index'), false);
+    }
+
     public function test_published_article_detail_returns_200(): void
     {
         $article = Article::published()->first();

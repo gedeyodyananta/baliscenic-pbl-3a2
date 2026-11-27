@@ -96,6 +96,14 @@
             </div>
 
             <div class="adm-form-group">
+                <label for="is_important" style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" id="is_important" name="is_important" value="1"
+                           @checked((bool) old('is_important', $article->is_important))>
+                    <span>Show under important visitor information</span>
+                </label>
+            </div>
+
+            <div class="adm-form-group">
                 <label for="cover_image">Cover Image (JPG, PNG, WEBP, max 4MB)</label>
                 <input type="file" id="cover_image" name="cover_image" class="adm-form-control" accept="image/jpeg,image/png,image/webp">
                 @if($article->cover_image)

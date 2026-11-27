@@ -49,6 +49,7 @@
                 <tr>
                     <th>Title (EN / ID)</th>
                     <th>Category</th>
+                    <th>Priority</th>
                     <th>Status</th>
                     <th>Published At</th>
                     <th>Author</th>
@@ -63,6 +64,15 @@
                         <div class="bk-visitor-email">{{ $article->slug }}</div>
                     </td>
                     <td>{{ $article->category_en ?: $article->category_id ?: '-' }}</td>
+                    <td>
+                        @if($article->is_important)
+                            <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:#fece57;color:#251a00;">
+                                Important
+                            </span>
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td>
                         <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
                             background:{{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? '#d1fae5' : '#fef3cd' }};
@@ -83,7 +93,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--adm-text-muted);">No articles yet.</td></tr>
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--adm-text-muted);">No articles yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

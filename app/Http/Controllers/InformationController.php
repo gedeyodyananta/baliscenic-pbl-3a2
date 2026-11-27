@@ -8,9 +8,16 @@ class InformationController extends Controller
 {
     public function index()
     {
-        $articles = Article::published()->latest('published_at')->paginate(12);
+        $importantArticles = Article::published()
+            ->where('is_important', true)
+            ->latest('published_at')
+            ->get();
+        $articles = Article::published()
+            ->where('is_important', false)
+            ->latest('published_at')
+            ->paginate(12);
 
-        return view('information.index', compact('articles'));
+        return view('information.index', compact('importantArticles', 'articles'));
     }
 
     public function show(string $slug)

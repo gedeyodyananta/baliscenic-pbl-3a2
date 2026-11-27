@@ -104,11 +104,13 @@ class AdminArticleTest extends TestCase
                 'content_en' => '<p>English body</p>',
                 'content_id' => '<p>Konten Indonesia</p>',
                 'status' => Article::STATUS_PUBLISHED,
+                'is_important' => '1',
                 'cover_image' => $cover,
             ])
             ->assertRedirect(route('admin.articles.index'));
 
         $article = Article::where('slug', 'bali-waterfalls')->firstOrFail();
+        $this->assertTrue($article->is_important);
         $this->assertNotNull($article->cover_image);
         Storage::disk('public')->assertExists($article->cover_image);
         $originalPath = $article->cover_image;
@@ -124,6 +126,7 @@ class AdminArticleTest extends TestCase
             ->assertRedirect(route('admin.articles.index'));
 
         $this->assertSame($originalPath, $article->fresh()->cover_image);
+        $this->assertFalse($article->fresh()->is_important);
 
         $this->actingAs($this->admin)
             ->delete('/admin/articles/'.$article->id)

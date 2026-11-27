@@ -213,6 +213,16 @@ return [
     'info_subtitle'    => 'Tips, panduan, dan informasi seputar wisata alam Bali.',
     'info_read_more'   => 'Baca Selengkapnya',
     'info_tip_label'   => 'TIPS & PANDUAN',
+    'info_page_heading' => 'Berita dan Informasi Wisata',
+    'info_page_intro' => 'Kabar dari Bali Scenic dan panduan kunjungan untuk membantu wisatawan merencanakan perjalanan.',
+    'info_important_tag' => 'UNTUK DIPERHATIKAN',
+    'info_important_title' => 'Informasi Penting',
+    'info_articles_tag' => 'BERITA DAN PANDUAN',
+    'info_articles_title' => 'Artikel untuk Wisatawan',
+    'info_important_badge' => 'Informasi Penting',
+    'info_empty_title' => 'Belum ada informasi yang diterbitkan',
+    'info_empty_description' => 'Berita dan panduan wisata akan tampil di sini setelah diterbitkan.',
+    'info_empty_action' => 'Lihat destinasi',
 
     // Halaman Information hero
     'info_hero_title' => 'Informasi & Panduan Pengunjung',

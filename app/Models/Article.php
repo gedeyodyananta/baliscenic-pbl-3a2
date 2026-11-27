@@ -25,11 +25,13 @@ class Article extends Model
         'category_id',
         'cover_image',
         'status',
+        'is_important',
         'published_at',
         'user_id',
     ];
 
     protected $casts = [
+        'is_important' => 'boolean',
         'published_at' => 'datetime',
     ];
 

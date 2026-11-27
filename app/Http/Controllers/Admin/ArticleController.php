@@ -51,6 +51,7 @@ class ArticleController extends Controller
     {
         $data = $this->validated($request);
 
+        $data['is_important'] = $request->boolean('is_important');
         $data['slug'] = $this->uniqueSlug($data['slug'] ?? $data['title_en'] ?? $data['title_id'] ?? 'article');
         $data['title_en'] = $data['title_en'] ?? '';
         $data['title_id'] = $data['title_id'] ?? '';
@@ -80,6 +81,7 @@ class ArticleController extends Controller
     {
         $data = $this->validated($request, $article->id);
 
+        $data['is_important'] = $request->boolean('is_important');
         $data['slug'] = $this->uniqueSlug(
             $data['slug'] ?? $data['title_en'] ?? $data['title_id'] ?? $article->slug,
             $article->id
@@ -137,6 +139,7 @@ class ArticleController extends Controller
             'content_id' => [$isPublished ? 'required' : 'nullable', 'string'],
             'category_en' => ['nullable', 'string', 'max:60'],
             'category_id' => ['nullable', 'string', 'max:60'],
+            'is_important' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in([Article::STATUS_DRAFT, Article::STATUS_PUBLISHED])],
             'published_at' => ['nullable', 'date'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
