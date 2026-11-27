@@ -23,20 +23,20 @@ class ModuleQaTest extends TestCase
 
     public function test_module_core_static_pages_load(): void
     {
-        foreach (['/', '/destinasi', '/tentang', '/information', '/kontak'] as $path) {
+        foreach (['/', '/destinations', '/about', '/information', '/contact'] as $path) {
             $this->get($path)->assertStatus(200);
         }
     }
 
     public function test_module_destinations_index_loads(): void
     {
-        $this->get('/destinasi')->assertStatus(200);
+        $this->get('/destinations')->assertStatus(200);
     }
 
     public function test_module_all_destination_detail_pages_load(): void
     {
         foreach (Destination::where('is_active', true)->get() as $destination) {
-            $this->get('/destinasi/' . $destination->slug)->assertStatus(200);
+            $this->get('/destinations/' . $destination->slug)->assertStatus(200);
         }
     }
 
@@ -72,7 +72,7 @@ class ModuleQaTest extends TestCase
 
     public function test_module_seo_meta_tags_on_public_pages(): void
     {
-        foreach (['/', '/destinasi', '/tentang', '/information', '/kontak'] as $path) {
+        foreach (['/', '/destinations', '/about', '/information', '/contact'] as $path) {
             $response = $this->get($path);
             $response->assertStatus(200);
             $response->assertSee('meta name="description"', false);

@@ -66,6 +66,7 @@
                     <th>Bookings</th>
                     <th>Reviews</th>
                     <th>Status</th>
+                    <th>Availability</th>
                     <th>Order</th>
                     <th>Actions</th>
                 </tr>
@@ -102,6 +103,11 @@
                                     {{ $item->is_active ? 'Active' : 'Inactive' }}
                                 </button>
                             </form>
+                        </td>
+                        <td>
+                            <span class="d2-status {{ $item->isAvailable() ? 'd2-status-active' : 'd2-status-draft' }}">
+                                {{ $item->isAvailable() ? __('app.availability_available') : __('app.availability_temporarily_closed') }}
+                            </span>
                         </td>
                         <td>{{ $item->sort_order }}</td>
                         <td>

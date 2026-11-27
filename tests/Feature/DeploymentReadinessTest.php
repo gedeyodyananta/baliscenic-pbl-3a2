@@ -22,7 +22,7 @@ class DeploymentReadinessTest extends TestCase
         $this->assertNotEmpty($destinations);
 
         foreach ($destinations as $destination) {
-            $this->get('/destinasi/' . $destination->slug)->assertStatus(200);
+            $this->get('/destinations/' . $destination->slug)->assertStatus(200);
         }
     }
 

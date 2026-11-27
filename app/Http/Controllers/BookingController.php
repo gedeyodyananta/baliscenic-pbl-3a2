@@ -22,7 +22,12 @@ class BookingController extends Controller
             ? Destination::active()->findOrFail($request->destination_id)
             : null;
 
-        $destinations = Destination::active()->orderBy('name')->get();
+        if ($destination && $destination->isTemporarilyClosed()) {
+            return redirect()->route('destinations.show', $destination->slug)
+                ->with('error', __('app.dest_closed_booking_error'));
+        }
+
+        $destinations = Destination::active()->available()->orderBy('name')->get();
 
         return view('bookings.create', compact('destination', 'destinations'));
     }
@@ -39,7 +44,12 @@ class BookingController extends Controller
             'ticket_quantity'      => 'required|integer|min:1',
         ]);
 
-        $destination  = Destination::findOrFail($validated['destination_id']);
+        $destination  = Destination::active()->findOrFail($validated['destination_id']);
+        if ($destination->isTemporarilyClosed()) {
+            return back()
+                ->withInput()
+                ->withErrors(['destination_id' => __('app.dest_closed_booking_error')]);
+        }
         $totalAmount = $destination->ticket_price * $validated['ticket_quantity'];
         $paymentDeadline = now()->addHours(24);
 
@@ -60,13 +70,16 @@ class BookingController extends Controller
 
         UserNotification::send(
             auth()->id(),
-            'Pemesanan Berhasil Dibuat',
-            "Pemesanan #{$booking->booking_code} berhasil. Silakan bayar sebelum {$paymentDeadline->format('d M Y H:i')}.",
+            __('app.booking_created_notif_title'),
+            __('app.booking_created_notif_body', [
+                'code' => $booking->booking_code,
+                'deadline' => $paymentDeadline->format('d M Y H:i'),
+            ]),
             $booking->id
         );
 
         return redirect()->route('bookings.show', $booking->booking_code)
-            ->with('success', "Pemesanan berhasil! Kode booking: {$booking->booking_code}");
+            ->with('success', __('app.booking_created_success', ['code' => $booking->booking_code]));
     }
 
     public function show(string $code)

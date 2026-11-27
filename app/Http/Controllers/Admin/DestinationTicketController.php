@@ -109,12 +109,16 @@ class DestinationTicketController extends Controller
     {
         return $request->validate([
             'name' => 'required|string|max:150',
+            'name_en' => 'nullable|string|max:150',
             'description' => 'nullable|string',
+            'description_en' => 'nullable|string',
             'location' => 'nullable|string|max:255',
             'category' => 'nullable|string|max:50',
             'additional_information' => 'nullable|string',
+            'additional_information_en' => 'nullable|string',
             'ticket_price' => 'required|numeric|min:0',
             'is_active' => 'nullable|boolean',
+            'availability_status' => 'nullable|in:available,temporarily_closed',
             'sort_order' => 'nullable|integer|min:0',
             'new_photos' => 'nullable|array',
             'new_photos.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',

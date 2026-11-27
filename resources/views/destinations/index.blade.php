@@ -59,7 +59,7 @@
                     <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category], fn ($value) => $value !== null && $value !== '')) }}"
                        class="chip @if(request('category') === $category) chip-active @endif"
                        @if(request('category') === $category) aria-current="true" @endif>
-                        {{ $category }}
+                        {{ \App\Models\Destination::translateCategory($category) }}
                     </a>
                 @endforeach
             </div>
@@ -114,17 +114,24 @@
 
                     <a href="{{ route('destinations.show', $dest->slug) }}"
                        class="dest-listing-card"
-                       aria-label="{{ __('app.dest_view_details', ['name' => $dest->name]) }}">
+                       aria-label="{{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}">
                         <div class="dest-listing-media">
                             <img src="{{ $photo ? $photo->url : asset('images/home.webp') }}"
-                                 alt="{{ $photo ? $dest->name : 'Bali nature landscape' }}"
+                                 alt="{{ $photo ? $dest->localizedName() : 'Bali nature landscape' }}"
                                  width="600" height="375"
                                  loading="lazy" decoding="async">
 
                             @if($dest->category)
                                 <span class="dest-listing-badge">
                                     <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
-                                    {{ $dest->category }}
+                                    {{ $dest->localizedCategory() }}
+                                </span>
+                            @endif
+
+                            @if($dest->isTemporarilyClosed())
+                                <span class="dest-listing-badge" style="top:auto;bottom:12px;background:rgba(180,83,9,0.92);color:#fff;">
+                                    <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
+                                    {{ __('app.availability_temporarily_closed') }}
                                 </span>
                             @endif
                         </div>
@@ -135,7 +142,7 @@
                                 <span>{{ $dest->location ?? 'Bali' }}, Bali</span>
                             </p>
 
-                            <h3 class="dest-listing-title">{{ $dest->name }}</h3>
+                            <h3 class="dest-listing-title">{{ $dest->localizedName() }}</h3>
 
                             <div class="dest-listing-footer">
                                 <div class="dest-listing-price">

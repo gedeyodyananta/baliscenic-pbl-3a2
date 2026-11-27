@@ -205,4 +205,43 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Unified header language dropdown
+    const langDropdown = document.getElementById('langDropdown');
+    const langDropdownBtn = document.getElementById('langDropdownBtn');
+    const langDropdownMenu = document.getElementById('langDropdownMenu');
+
+    if (langDropdown && langDropdownBtn && langDropdownMenu) {
+        const closeLangDropdown = function () {
+            langDropdownMenu.classList.remove('is-open');
+            langDropdownBtn.setAttribute('aria-expanded', 'false');
+        };
+
+        langDropdownBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = langDropdownMenu.classList.toggle('is-open');
+            langDropdownBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        langDropdownMenu.querySelectorAll('.nav-lang-option').forEach(function (opt) {
+            opt.addEventListener('click', function (e) {
+                e.preventDefault();
+                closeLangDropdown();
+                switchLang(this);
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!langDropdown.contains(e.target)) {
+                closeLangDropdown();
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeLangDropdown();
+            }
+        });
+    }
+
 });

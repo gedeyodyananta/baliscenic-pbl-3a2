@@ -41,6 +41,6 @@ class RegisterController extends Controller
         Auth::login($user);
 
         return $redirect->redirectAfterAuthentication($request, 'profile.index')
-            ->with('success', 'Registrasi berhasil! Selamat datang, ' . $user->name . '.');
+            ->with('success', __('app.auth_register_success', ['name' => $user->name]));
     }
 }

@@ -14,37 +14,13 @@
 {{-- Hero --}}
 <section style="padding:48px 0 32px;">
     <div class="container-page">
-        <div class="grid grid-cols-1 gap-8 lg:grid-cols-5" style="align-items:start;">
-            <div class="lg:col-span-3">
-                <h1 class="t-display-hero" style="color:var(--color-primary);margin:0 0 16px;font-size:clamp(36px,5vw,52px);line-height:1.1;">
-                    {{ __('app.info_hero_title') }}
-                </h1>
-                <p class="t-body-lg" style="color:var(--color-charcoal-muted);max-width:720px;margin:0;">
-                    {{ __('app.info_hero_desc') }}
-                </p>
-            </div>
-
-            <div class="lg:col-span-2" style="display:grid;gap:16px;">
-                <article class="info-status-card">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                        <p class="t-eyebrow" style="color:var(--color-gold-dark);margin:0;">{{ __('app.info_gate_status') }}</p>
-                        <span class="info-status-pill info-status-pill--inactive">
-                            {{ __('app.info_gate_active') }}
-                        </span>
-                    </div>
-                </article>
-
-                <article class="info-status-card" style="display:grid;gap:12px;">
-                    <div style="background:var(--color-surface-low);border-radius:12px;padding:16px;">
-                        <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.info_operating_hours') }}</p>
-                        <p style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:0;">08:00 – 17:00 WITA</p>
-                    </div>
-                    <div style="background:var(--color-surface-low);border-radius:12px;padding:16px;">
-                        <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.info_booking_fee') }}</p>
-                        <p style="font-family:var(--font-serif);font-size:20px;font-weight:700;color:var(--color-primary);margin:0;">{{ __('app.info_booking_fee_value') }}</p>
-                    </div>
-                </article>
-            </div>
+        <div>
+            <h1 class="t-display-hero" style="color:var(--color-primary);margin:0 0 16px;font-size:clamp(36px,5vw,52px);line-height:1.1;">
+                {{ __('app.info_hero_title') }}
+            </h1>
+            <p class="t-body-lg" style="color:var(--color-charcoal-muted);max-width:720px;margin:0;">
+                {{ __('app.info_hero_desc') }}
+            </p>
         </div>
     </div>
 </section>
@@ -126,7 +102,7 @@
 {{-- FAQ --}}
 <section style="padding:72px 0;background:var(--color-surface-low);">
     <div class="container-page">
-        <div style="max-width:720px;margin:0 auto 40px;">
+        <div style="max-width:720px;margin:0 0 40px;">
             <p style="font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--color-gold-dark);margin-bottom:12px;">{{ __('app.info_faq_tag') }}</p>
             <h2 class="t-headline-lg" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.info_faq_title') }}</h2>
             <p class="t-body-md" style="color:var(--color-charcoal-muted);margin:0;">

@@ -208,20 +208,20 @@ return [
 
     // Workflow
     'info_workflow_tag'   => 'HOW IT WORKS',
-    'info_workflow_title' => 'Your Journey with Bali Scenic',
-    'info_workflow_desc'  => 'From browsing to entry, we\'ve streamlined every step.',
+    'info_workflow_title' => 'How Bali Scenic Works',
+    'info_workflow_desc'  => 'Discover destinations, book your visit, and receive your e-ticket in a few simple steps.',
 
-    'info_step_1_title' => 'Browse Destinations',
-    'info_step_1_desc'  => 'Explore our curated list of natural sanctuaries with photos, descriptions, and visitor reviews.',
+    'info_step_1_title' => 'Explore Destinations',
+    'info_step_1_desc'  => 'Discover Bali\'s natural attractions and choose a destination that interests you.',
 
-    'info_step_2_title' => 'Reserve Your Slot',
-    'info_step_2_desc'  => 'Choose your date and number of visitors. Daily capacity limits ensure a peaceful experience.',
+    'info_step_2_title' => 'Make a Booking',
+    'info_step_2_desc'  => 'Select your destination, visit date, ticket quantity, and provide the required booking details.',
 
-    'info_step_3_title' => 'Complete Payment',
-    'info_step_3_desc'  => 'Pay securely via bank transfer or QRIS. Upload proof and wait for admin verification.',
+    'info_step_3_title' => 'Complete Your Payment',
+    'info_step_3_desc'  => 'Pay securely through the available payment methods provided by Midtrans.',
 
-    'info_step_4_title' => 'Visit & Enjoy',
-    'info_step_4_desc'  => 'Show your e-ticket QR code at the entrance. Local stewards will guide your experience.',
+    'info_step_4_title' => 'Get Your E-Ticket',
+    'info_step_4_desc'  => 'Once your payment is successfully confirmed, access your e-ticket through your booking details.',
 
     // Etiquette
     'info_etiquette_tag'   => 'VISITOR ETIQUETTE',
@@ -283,7 +283,9 @@ return [
     'contact_radio_desc'     => 'Tune in to our weekly nature updates on Radio Kintamani 101.5 FM',
 
     // Care & support
-    'contact_care_title' => 'Guest Care & Safety',
+    'contact_care_title' => 'Customer Service',
+    'contact_cs_eyebrow' => 'SUPPORT',
+    'contact_email_label' => 'EMAIL',
     'contact_care_desc'  => 'For urgent matters during your visit (safety concerns, medical assistance, or trail emergencies), contact our field stewards directly at stewards@baliscenic.com or call +62 361 8849 2026.',
 
     // Social networks
@@ -402,5 +404,39 @@ return [
     'delete'           => 'Delete',
     'edit'             => 'Edit',
     'search'           => 'Search',
+    'availability_available'          => 'Available',
+    'availability_temporarily_closed' => 'Temporarily Closed',
+    'dest_temporarily_closed_desc'    => 'This destination is temporarily closed for new bookings. Please check back later.',
+    'dest_closed_booking_error'       => 'This destination is temporarily closed and cannot be booked right now.',
+    'midtrans_payment_disclosure'     => 'Your payment is securely processed through Midtrans, our payment gateway provider.',
+    'footer_pledge_title'             => 'SUSTAINABLE TRAVEL PLEDGE',
+    'footer_pledge_desc'              => 'We tread lightly, preserve biodiversity, and empower local Balinese banjars with every expedition.',
+    'footer_explore_title'            => 'EXPLORE & MANAGE',
+    'footer_journal_title'            => 'SANCTUARY JOURNAL',
+    'footer_journal_desc'             => 'Receive quiet dispatches, seasonal trail availability, and ecological conservation updates.',
+    'footer_email_placeholder'        => 'Your email address',
+    'footer_subscribe'                => 'Subscribe',
+    'footer_privacy'                  => 'Privacy Policy',
+    'footer_terms'                    => 'Terms of Travel',
+    'footer_carbon'                   => 'Carbon Offsetting',
+    'category_gunung'                 => 'Mountain',
+    'category_mountain'               => 'Mountain',
+    'category_pantai'                 => 'Beach',
+    'category_beach'                  => 'Beach',
+    'category_air_terjun'             => 'Waterfall',
+    'category_waterfall'              => 'Waterfall',
+    'category_sawah_terasering'       => 'Rice Terrace',
+    'category_rice_terrace'           => 'Rice Terrace',
+    'category_hutan'                  => 'Forest',
+    'category_forest'                 => 'Forest',
+    'category_danau'                  => 'Lake',
+    'category_lake'                   => 'Lake',
+    'booking_created_notif_title'     => 'Booking Created Successfully',
+    'booking_created_notif_body'      => 'Booking #:code was created successfully. Please complete your payment before :deadline.',
+    'booking_created_success'         => 'Booking successful! Booking code: :code',
+    'auth_account_disabled'           => 'Your account has been deactivated.',
+    'auth_invalid_credentials'        => 'Incorrect email or password.',
+    'auth_logged_out'                 => 'You have been signed out.',
+    'auth_register_success'           => 'Registration successful! Welcome, :name.',
 
 ];

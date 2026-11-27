@@ -35,7 +35,7 @@ class LoginController extends Controller
 
             if (! $user->is_active) {
                 Auth::logout();
-                return back()->with('error', 'Akun Anda dinonaktifkan.');
+                return back()->with('error', __('app.auth_account_disabled'));
             }
 
             if ($user->isAdmin()) {
@@ -47,7 +47,7 @@ class LoginController extends Controller
 
         return back()
             ->withInput($request->only('email', 'remember'))
-            ->with('error', 'Email atau password salah.');
+            ->with('error', __('app.auth_invalid_credentials'));
     }
 
     public function logout(Request $request)
@@ -64,7 +64,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $response = redirect('/')->with('success', 'Anda telah keluar.');
+        $response = redirect('/')->with('success', __('app.auth_logged_out'));
 
         // Re-issue the locale cookie so the preference survives the new session.
         $response->cookie('app_locale', $locale, 525600, '/', null, false, false);

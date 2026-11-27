@@ -73,7 +73,7 @@
         <div>
             <p class="bk-show-meta" style="margin-bottom:4px;">{{ __('app.booking_title') }}</p>
             <h1 class="bk-show-code">{{ $booking->booking_code }}</h1>
-            <p class="bk-show-meta">{{ __('app.booking_created') }}: {{ $booking->created_at->format('d M Y, H:i') }} WITA</p>
+            <p class="bk-show-meta">{{ __('app.booking_created') }}: {{ $booking->created_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA</p>
         </div>
         <span class="bk-status-pill"
               style="background:{{ Booking::statusBg($booking->status) }};
@@ -109,12 +109,12 @@
                 @php $ticketPhoto = $booking->destination?->photos->first(); @endphp
                 @if($ticketPhoto)
                     <img src="{{ $ticketPhoto->url }}"
-                         alt="{{ $booking->destination->name }}"
+                         alt="{{ $booking->destination->localizedName() }}"
                          class="bk-eticket-thumb">
                 @endif
                 <div>
                     <p class="bk-eticket-dest-name">
-                        {{ $booking->destination?->name ?? '—' }}
+                        {{ $booking->destination?->localizedName() ?? '—' }}
                     </p>
                     <p class="bk-eticket-dest-loc">
                         <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
@@ -196,11 +196,11 @@
                     @php $destinationPhoto = $booking->destination->photos->first(); @endphp
                     @if($destinationPhoto)
                         <img src="{{ $destinationPhoto->url }}"
-                             alt="{{ $booking->destination->name }}"
+                             alt="{{ $booking->destination->localizedName() }}"
                              class="bk-dest-preview-img">
                     @endif
                     <div>
-                        <p class="bk-dest-preview-name">{{ $booking->destination->name }}</p>
+                        <p class="bk-dest-preview-name">{{ $booking->destination->localizedName() }}</p>
                         <p class="bk-dest-preview-loc">
                             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                             {{ $booking->destination->location ?? 'Bali' }}, Indonesia
@@ -254,7 +254,7 @@
                 <i class="fa-regular fa-clock" aria-hidden="true"></i>
                 <div>
                     <strong>{{ __('app.booking_payment_deadline') }}:</strong>
-                    {{ $booking->payment_deadline->format('d M Y, H:i') }} WITA
+                    {{ $booking->payment_deadline->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
                 </div>
             </div>
             @endif
@@ -273,6 +273,10 @@
                     {{ app()->getLocale() === 'id' ? 'Bayar Sekarang' : 'Pay Now' }}
                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </button>
+                <p style="margin:12px 0 0;font-size:12.5px;line-height:1.5;color:#6c757d;display:flex;align-items:center;gap:6px;">
+                    <i class="fa-solid fa-shield-halved" style="color:var(--color-primary, #17452f);" aria-hidden="true"></i>
+                    <span>{{ __('app.midtrans_payment_disclosure') }}</span>
+                </p>
             </div>
             @endif
 
@@ -286,7 +290,7 @@
                         <p class="bk-payment-method">{{ $attempt->payment_type ?? 'Midtrans Snap' }}</p>
                         <p class="bk-payment-date">
                             {{ app()->getLocale() === 'id' ? 'Dibuat' : 'Created' }}:
-                            {{ $attempt->created_at->format('d M Y, H:i') }}
+                            {{ $attempt->created_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
                         </p>
                         @if($attempt->transaction_id)
                             <p class="bk-payment-reason">Transaction: {{ $attempt->transaction_id }}</p>
@@ -431,7 +435,7 @@ document.getElementById('payWithMidtrans')?.addEventListener('click', async func
             throw new Error(data.message || 'Payment could not be started.');
         }
         window.snap.pay(data.snap_token, {
-            language: 'id',
+            language: @json(app()->getLocale() === 'id' ? 'id' : 'en'),
             onSuccess: function () { window.location.href = bookingUrl; },
             onPending: function () { window.location.href = bookingUrl; },
             onError: function () { window.location.reload(); },

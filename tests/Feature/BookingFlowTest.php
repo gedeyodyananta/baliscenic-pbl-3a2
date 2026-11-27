@@ -40,9 +40,15 @@ class BookingFlowTest extends TestCase
     {
         $this->actingAs($this->customer);
 
-        foreach (['/profil', '/profil/edit', '/profil/pemesanan', '/profil/ganti-password', '/notifikasi'] as $path) {
+        foreach (['/profile', '/profile/edit', '/profile/bookings', '/profile/change-password', '/notifications'] as $path) {
             $this->get($path)->assertOk("Failed to load {$path}");
         }
+
+        $this->get('/profil')->assertRedirect('/profile')->assertStatus(301);
+        $this->get('/profil/edit')->assertRedirect('/profile/edit')->assertStatus(301);
+        $this->get('/profil/pemesanan')->assertRedirect('/profile/bookings')->assertStatus(301);
+        $this->get('/profil/ganti-password')->assertRedirect('/profile/change-password')->assertStatus(301);
+        $this->get('/notifikasi')->assertRedirect('/notifications')->assertStatus(301);
     }
 
     public function test_booking_form_loads_with_destination(): void
@@ -116,6 +122,32 @@ class BookingFlowTest extends TestCase
             ->assertRedirect(route('profile.bookings'));
 
         $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+    }
+
+    public function test_temporarily_closed_destination_is_visible_but_rejects_bookings(): void
+    {
+        $this->destination->update([
+            'availability_status' => Destination::AVAILABILITY_TEMPORARILY_CLOSED,
+        ]);
+
+        $this->get('/destinations/' . $this->destination->slug)
+            ->assertOk()
+            ->assertSee(__('app.availability_temporarily_closed'));
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.create', ['destination_id' => $this->destination->id]))
+            ->assertRedirect(route('destinations.show', $this->destination->slug));
+
+        $this->actingAs($this->customer)
+            ->post(route('bookings.store'), [
+                'destination_id' => $this->destination->id,
+                'customer_name' => $this->customer->name,
+                'phone' => '081234567890',
+                'email' => $this->customer->email,
+                'visit_date' => now()->addDays(2)->toDateString(),
+                'ticket_quantity' => 1,
+            ])
+            ->assertSessionHasErrors('destination_id');
     }
 
     private function makeBooking(): Booking

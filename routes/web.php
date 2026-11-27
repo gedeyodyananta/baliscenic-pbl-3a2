@@ -16,21 +16,41 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__ . '/admin.php';
 
+$redirect301 = function (string $target) {
+    return function (\Illuminate\Http\Request $request) use ($target) {
+        $qs = $request->getQueryString();
+        return redirect($target . ($qs ? '?' . $qs : ''), 301);
+    };
+};
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/beranda', $redirect301('/'));
 Route::post('/bahasa/{locale}', [LangController::class, 'switch'])
     ->where('locale', 'id|en')
     ->name('lang.switch');
 
-Route::get('/destinasi', [DestinationsController::class, 'index'])->name('destinations.index');
-Route::get('/destinasi/{slug}', [DestinationsController::class, 'show'])->name('destinations.show');
+Route::get('/destinations', [DestinationsController::class, 'index'])->name('destinations.index');
+Route::get('/destinations/{slug}', [DestinationsController::class, 'show'])->name('destinations.show');
+Route::get('/destinasi', $redirect301('/destinations'));
+Route::get('/destinasi/{slug}', function (\Illuminate\Http\Request $request, string $slug) {
+    $qs = $request->getQueryString();
+    return redirect('/destinations/' . $slug . ($qs ? '?' . $qs : ''), 301);
+});
 
-Route::get('/tentang', [AboutController::class, 'index'])->name('about');
+Route::get('/about', [AboutController::class, 'index'])->name('about');
+Route::get('/tentang', $redirect301('/about'));
+
 Route::get('/information', [InformationController::class, 'index'])->name('information.index');
 Route::get('/information/{slug}', [InformationController::class, 'show'])->name('information.show');
-Route::get('/informasi', fn() => redirect('/information', 301))->name('informasi.index');
-Route::get('/informasi/{slug}', fn($slug) => redirect('/information/' . $slug, 301))->name('informasi.show');
-Route::get('/kontak', [ContactController::class, 'index'])->name('contact');
-Route::post('/kontak', [ContactController::class, 'submit'])->name('contact.submit');
+Route::get('/informasi', $redirect301('/information'))->name('informasi.index');
+Route::get('/informasi/{slug}', function (\Illuminate\Http\Request $request, string $slug) {
+    $qs = $request->getQueryString();
+    return redirect('/information/' . $slug . ($qs ? '?' . $qs : ''), 301);
+})->name('informasi.show');
+
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+Route::get('/kontak', $redirect301('/contact'));
 
 Route::post('/midtrans/notification', [BookingController::class, 'midtransNotification'])
     ->name('midtrans.notification');
@@ -38,15 +58,15 @@ Route::post('/midtrans/notification', [BookingController::class, 'midtransNotifi
 Route::get('/sitemap.xml', function () {
     $urls = collect([
         url('/'),
-        url('/destinasi'),
-        url('/tentang'),
+        url('/destinations'),
+        url('/about'),
         url('/information'),
-        url('/kontak'),
+        url('/contact'),
     ]);
 
     $destinations = \App\Models\Destination::where('is_active', true)->pluck('slug');
     foreach ($destinations as $slug) {
-        $urls->push(url('/destinasi/' . $slug));
+        $urls->push(url('/destinations/' . $slug));
     }
 
     $articles = \App\Models\Article::published()->pluck('slug');
@@ -84,13 +104,18 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::middleware('auth.user')->group(function () {
-    Route::get('/profil', [ProfileController::class, 'index'])->name('profile.index');
-    Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::post('/profil/edit', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/profil/pemesanan', [ProfileController::class, 'bookings'])->name('profile.bookings');
-    Route::get('/profil/ganti-password', [ProfileController::class, 'changePasswordForm'])->name('profile.password');
-    Route::post('/profil/ganti-password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
+Route::middleware('auth.user')->group(function () use ($redirect301) {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/edit', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profile/bookings', [ProfileController::class, 'bookings'])->name('profile.bookings');
+    Route::get('/profile/change-password', [ProfileController::class, 'changePasswordForm'])->name('profile.password');
+    Route::post('/profile/change-password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
+
+    Route::get('/profil', $redirect301('/profile'));
+    Route::get('/profil/edit', $redirect301('/profile/edit'));
+    Route::get('/profil/pemesanan', $redirect301('/profile/bookings'));
+    Route::get('/profil/ganti-password', $redirect301('/profile/change-password'));
 
     Route::get('/pesan', [BookingController::class, 'create'])->name('bookings.create');
     Route::post('/pesan', [BookingController::class, 'store'])->name('bookings.store');
@@ -102,6 +127,7 @@ Route::middleware('auth.user')->group(function () {
     Route::get('/ulasan/tulis', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
 
-    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::get('/notifikasi/jumlah', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+    Route::get('/notifikasi', $redirect301('/notifications'));
 });

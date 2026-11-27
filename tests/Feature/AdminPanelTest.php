@@ -101,6 +101,41 @@ class AdminPanelTest extends TestCase
             ->assertDontSee('Latest Inquiries');
     }
 
+    public function test_admin_can_manage_destination_availability_and_rejects_invalid_values(): void
+    {
+        $this->actingAs($this->admin)
+            ->post('/admin/destinasi', [
+                'name' => 'Availability Test Beach',
+                'ticket_price' => 50000,
+                'is_active' => 1,
+                'availability_status' => Destination::AVAILABILITY_AVAILABLE,
+            ])
+            ->assertRedirect('/admin/destinasi');
+
+        $destination = Destination::where('name', 'Availability Test Beach')->firstOrFail();
+        $this->assertSame(Destination::AVAILABILITY_AVAILABLE, $destination->availability_status);
+
+        $this->actingAs($this->admin)
+            ->put('/admin/destinasi/' . $destination->id, [
+                'name' => 'Availability Test Beach',
+                'ticket_price' => 50000,
+                'is_active' => 1,
+                'availability_status' => Destination::AVAILABILITY_TEMPORARILY_CLOSED,
+            ])
+            ->assertRedirect('/admin/destinasi');
+
+        $this->assertSame(Destination::AVAILABILITY_TEMPORARILY_CLOSED, $destination->fresh()->availability_status);
+
+        $this->actingAs($this->admin)
+            ->put('/admin/destinasi/' . $destination->id, [
+                'name' => 'Availability Test Beach',
+                'ticket_price' => 50000,
+                'is_active' => 1,
+                'availability_status' => 'sold_out',
+            ])
+            ->assertSessionHasErrors('availability_status');
+    }
+
     public function test_admin_can_create_destination(): void
     {
         $this->actingAs($this->admin)

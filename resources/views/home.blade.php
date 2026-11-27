@@ -67,11 +67,11 @@
                 <div class="hp-dest-card-media">
                     @php $photo = $dest->photos->first(); @endphp
                     <img src="{{ $photo ? $photo->url : asset('images/home.webp') }}"
-                         alt="{{ $photo ? $dest->name : 'Bali nature landscape' }}" width="600" height="400"
+                         alt="{{ $photo ? $dest->localizedName() : 'Bali nature landscape' }}" width="600" height="400"
                          loading="lazy" decoding="async">
                     @if($dest->category)
                         <span class="hp-dest-card-badge">
-                            {{ strtoupper($dest->category) }}
+                            {{ strtoupper($dest->localizedCategory()) }}
                         </span>
                     @endif
                 </div>
@@ -81,8 +81,8 @@
                             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                             {{ $dest->location ?? 'Bali' }}, Indonesia
                         </div>
-                        <h3 class="hp-dest-card-name">{{ $dest->name }}</h3>
-                        <p class="hp-dest-card-desc">{{ Str::limit($dest->description, 90) }}</p>
+                        <h3 class="hp-dest-card-name">{{ $dest->localizedName() }}</h3>
+                        <p class="hp-dest-card-desc">{{ Str::limit(($dest->localizedDescription() ?? ''), 90) }}</p>
                     </div>
                     <div class="hp-dest-card-footer">
                         <div>
@@ -121,7 +121,7 @@
                 $hasStoryPhoto = (bool) $storyPhoto;
                 $storyImage = $storyPhoto?->url ?? asset('images/misty-mountain-landscape.webp');
                 $storyAlt = $hasStoryPhoto
-                    ? $storyDest->name
+                    ? $storyDest->localizedName()
                     : 'Misty mountain landscape in the tropical highlands';
             @endphp
 
@@ -130,7 +130,7 @@
                      width="2048" height="1365" loading="lazy" decoding="async">
                 @if($hasStoryPhoto)
                     <div class="hp-story-caption">
-                        <span class="hp-story-caption-title">{{ $storyDest->name }}</span>
+                        <span class="hp-story-caption-title">{{ $storyDest->localizedName() }}</span>
                         <span class="hp-story-caption-loc">{{ $storyDest->location ?? 'Bali' }}</span>
                     </div>
                 @endif
@@ -198,7 +198,7 @@
                 </div>
                 <p class="hp-review-text">"{{ Str::limit($review->comment, 120) }}"</p>
                 <p class="hp-review-author">{{ $review->booking?->user?->name ?? __('app.dest_visitor') }}</p>
-                <p class="hp-review-dest">{{ $review->destination?->name ?? '' }}</p>
+                <p class="hp-review-dest">{{ $review->destination?->localizedName() ?? '' }}</p>
             </div>
             @endforeach
         </div>

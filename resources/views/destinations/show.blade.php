@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $destination->name . ', Bali Scenic')
-@section('meta_description', Str::limit($destination->description, 160))
-@section('page_intro_title', $destination->name)
+@section('title', $destination->localizedName() . ', Bali Scenic')
+@section('meta_description', Str::limit(($destination->localizedDescription() ?? ''), 160))
+@section('page_intro_title', $destination->localizedName())
 
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/destinations.css') }}">
@@ -11,21 +11,23 @@
 @section('content')
 
 {{-- ── Hero foto (img, fetchpriority high, R-40) ── --}}
-<section class="dest-show-hero relative flex min-h-[420px] items-end overflow-hidden md:min-h-[480px]">
+<section class="dest-show-hero relative flex min-h-[460px] items-end overflow-hidden md:min-h-[540px]">
     @php
         $coverPhoto = $destination->photos->first();
         // Generic type-based fallback when a destination has no photos yet.
         // These are generic landscape images, not photos of the named destination,
         // so they must never carry the destination name in the alt text.
         [$fallbackSrc, $fallbackW, $fallbackH, $fallbackAlt] = match ($destination->category) {
-            'Waterfall'    => ['images/twin-waterfalls.webp', 1638, 2048, 'Twin waterfalls in a tropical ravine'],
-            'Rice Terrace' => ['images/rice-terraces-landscape.webp', 1365, 2048, 'Rice terraces carved into a hillside'],
-            'Mountain'     => ['images/volcanic-landscape.webp', 2048, 1365, 'Volcanic mountain landscape'],
-            'Beach'        => ['images/home-hero-coastal-landscape.webp', 2048, 1536, 'Coastal landscape with green cliffs'],
-            default        => ['images/home.webp', 1920, 1280, 'Bali nature landscape'],
+            'Air Terjun'       => ['images/twin-waterfalls.webp', 1638, 2048, 'Twin waterfalls in a tropical ravine'],
+            'Sawah Terasering' => ['images/rice-terraces-landscape.webp', 1365, 2048, 'Rice terraces carved into a hillside'],
+            'Gunung'           => ['images/volcanic-landscape.webp', 2048, 1365, 'Volcanic mountain landscape'],
+            'Pantai'           => ['images/home-hero-coastal-landscape.webp', 2048, 1536, 'Coastal landscape with green cliffs'],
+            'Hutan'            => ['images/forest-waterfall.webp', 1600, 1200, 'Lush tropical forest landscape'],
+            'Danau'            => ['images/misty-mountain-landscape.webp', 1600, 1200, 'Misty highland lake landscape'],
+            default            => ['images/home.webp', 1920, 1280, 'Bali nature landscape'],
         };
         $heroSrc = $coverPhoto?->url ?? asset($fallbackSrc);
-        $heroAlt = $coverPhoto ? $destination->name : $fallbackAlt;
+        $heroAlt = $coverPhoto ? $destination->localizedName() : $fallbackAlt;
         $heroW = $coverPhoto ? 1600 : $fallbackW;
         $heroH = $coverPhoto ? 900 : $fallbackH;
     @endphp
@@ -38,14 +40,19 @@
     <div class="container-page relative z-[2] w-full pb-10 pt-24">
         @if($destination->category)
             <span class="mb-2.5 inline-flex items-center rounded-pill border border-white/20 bg-white/15 px-3 py-1 t-eyebrow text-white backdrop-blur-sm">
-                {{ $destination->category }}
+                {{ $destination->localizedCategory() }}
             </span>
         @endif
-        <h1 class="t-headline-lg text-white">{{ $destination->name }}</h1>
+        <h1 class="t-headline-lg text-white">{{ $destination->localizedName() }}</h1>
         <p class="dest-location mt-2 flex items-center gap-1.5 t-body-md text-white/85">
             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
             {{ $destination->location ?? 'Bali' }}, Indonesia
         </p>
+        @if($destination->localizedDescription())
+            <p class="mt-3 max-w-2xl t-body-md text-white/85">
+                {{ Str::limit($destination->localizedDescription(), 160) }}
+            </p>
+        @endif
     </div>
 </section>
 
@@ -58,11 +65,11 @@
             <div class="dest-show-content">
                 {{-- Galeri foto --}}
                 @if($destination->photos->count() > 1)
-                    <div class="mb-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        @foreach($destination->photos->skip(1) as $photo)
-                            <div class="aspect-[4/3] overflow-hidden rounded-icon">
-                                <img src="{{ $photo->url }}" alt="{{ $destination->name }}"
-                                     width="600" height="450" loading="lazy" decoding="async"
+                    <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        @foreach($destination->photos->skip(1) as $idx => $photo)
+                            <div class="{{ $idx === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/3]' }} overflow-hidden rounded-card">
+                                <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}"
+                                     width="{{ $idx === 0 ? 960 : 600 }}" height="{{ $idx === 0 ? 600 : 450 }}" loading="lazy" decoding="async"
                                      class="h-full w-full object-cover transition duration-500 hover:scale-105">
                             </div>
                         @endforeach
@@ -70,22 +77,22 @@
                 @endif
 
                 {{-- Tentang destinasi --}}
-                @if($destination->description)
+                @if($destination->localizedDescription())
                     <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
                         <h2 class="t-headline-sm text-primary">
                             {{ __('app.dest_about') }}
                         </h2>
-                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->description }}</p>
+                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->localizedDescription() }}</p>
                     </div>
                 @endif
 
                 {{-- Informasi lainnya --}}
-                @if($destination->additional_information)
+                @if($destination->localizedAdditionalInformation())
                     <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
                         <h2 class="t-headline-sm text-primary">
                             {{ __('app.dest_additional') }}
                         </h2>
-                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->additional_information }}</p>
+                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->localizedAdditionalInformation() }}</p>
                     </div>
                 @endif
 
@@ -145,25 +152,37 @@
                         <span class="t-body-md text-charcoal-muted">{{ __('app.per_person') }}</span>
                     </div>
 
-                    @auth
-                        <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}"
-                           class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
-                            <i class="fa-solid fa-ticket" aria-hidden="true"></i>
-                            {{ __('app.dest_book_btn') }}
-                        </a>
+                    @if($destination->isTemporarilyClosed())
+                        <div class="mb-3 rounded-card border border-amber-200 bg-amber-50 p-4 text-center">
+                            <span class="inline-flex items-center gap-1.5 rounded-pill bg-amber-100 px-3 py-1 t-label-sm font-semibold text-amber-800">
+                                <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
+                                {{ __('app.availability_temporarily_closed') }}
+                            </span>
+                            <p class="mt-2.5 t-body-sm text-amber-900">
+                                {{ __('app.dest_temporarily_closed_desc') }}
+                            </p>
+                        </div>
                     @else
-                        <a href="{{ route('login', ['booking_destination' => $destination->slug]) }}"
-                           class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
-                            <i class="fa-solid fa-user" aria-hidden="true"></i>
-                            {{ __('app.dest_login_book') }}
-                        </a>
-                        <p class="mt-3 text-center t-body-sm text-charcoal-muted">
-                            {{ __('app.dest_no_account') }}
-                            <a href="{{ route('register') }}" class="dest-register-link font-semibold text-primary hover:text-primary-dark">
-                                {{ __('app.dest_register') }}
+                        @auth
+                            <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}"
+                               class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
+                                <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+                                {{ __('app.dest_book_btn') }}
                             </a>
-                        </p>
-                    @endauth
+                        @else
+                            <a href="{{ route('login', ['booking_destination' => $destination->slug]) }}"
+                               class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
+                                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                {{ __('app.dest_login_book') }}
+                            </a>
+                            <p class="mt-3 text-center t-body-sm text-charcoal-muted">
+                                {{ __('app.dest_no_account') }}
+                                <a href="{{ route('register') }}" class="dest-register-link font-semibold text-primary hover:text-primary-dark">
+                                    {{ __('app.dest_register') }}
+                                </a>
+                            </p>
+                        @endauth
+                    @endif
 
                     <div class="mt-4 space-y-1.5 border-t border-outline-variant/60 pt-4 t-body-sm text-charcoal-muted">
                         <div class="flex items-center gap-1.5">
@@ -186,11 +205,11 @@
                             <a href="{{ route('destinations.show', $terkait->slug) }}"
                                class="dest-related-link flex items-center gap-2.5 border-b border-outline-variant/60 py-2 transition last:border-0 hover:bg-surface-low">
                                 <img src="{{ $relatedPhoto ? $relatedPhoto->url : asset('images/home.webp') }}"
-                                     alt="{{ $terkait->name }}" width="96" height="80"
+                                     alt="{{ $terkait->localizedName() }}" width="96" height="80"
                                      loading="lazy" decoding="async"
                                      class="h-10 w-12 shrink-0 rounded-md object-cover">
                                 <div>
-                                    <p class="t-body-sm font-semibold text-charcoal">{{ $terkait->name }}</p>
+                                    <p class="t-body-sm font-semibold text-charcoal">{{ $terkait->localizedName() }}</p>
                                     <p class="dest-related-price t-label-sm text-primary">{{ $terkait->formatted_ticket_price }}</p>
                                 </div>
                             </a>

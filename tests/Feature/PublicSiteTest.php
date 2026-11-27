@@ -36,7 +36,7 @@ class PublicSiteTest extends TestCase
 
     public function test_public_pages_load(): void
     {
-        foreach (['/', '/destinasi', '/tentang', '/information', '/kontak', '/login', '/daftar'] as $path) {
+        foreach (['/', '/destinations', '/about', '/information', '/contact', '/login', '/daftar'] as $path) {
             $this->get($path)->assertOk("Failed to load {$path}");
         }
     }
@@ -45,14 +45,14 @@ class PublicSiteTest extends TestCase
     {
         $destination = Destination::active()->firstOrFail();
 
-        $this->get('/destinasi/'.$destination->slug)
+        $this->get('/destinations/'.$destination->slug)
             ->assertOk()
             ->assertSee($destination->name);
     }
 
     public function test_unknown_destination_returns_404(): void
     {
-        $this->get('/destinasi/not-a-real-place')->assertNotFound();
+        $this->get('/destinations/not-a-real-place')->assertNotFound();
     }
 
     public function test_sitemap_lists_public_pages(): void
@@ -121,10 +121,10 @@ class PublicSiteTest extends TestCase
 
     public function test_guest_is_redirected_from_customer_pages(): void
     {
-        $this->get('/profil')->assertRedirect(route('login'));
+        $this->get('/profile')->assertRedirect(route('login'));
         $this->get('/pesan')->assertRedirect(route('login'));
         $this->get('/ulasan/tulis')->assertRedirect(route('login'));
-        $this->get('/notifikasi')->assertRedirect(route('login'));
+        $this->get('/notifications')->assertRedirect(route('login'));
     }
 
     public function test_customer_profile_displays_account_data_and_preserves_edit_validation(): void
@@ -145,7 +145,7 @@ class PublicSiteTest extends TestCase
             ->assertSee($accountDetailsLabel)
             ->assertSee('aria-current="page"', false)
             ->assertSee('href="' . route('profile.edit') . '"', false);
-        $this->assertSame(1, substr_count($profilePage->getContent(), 'Registrasi berhasil!'));
+        $this->assertSame(1, substr_count($profilePage->getContent(), 'Registration successful!'));
 
         $this->get(route('profile.edit'))
             ->assertOk()
@@ -197,35 +197,35 @@ class PublicSiteTest extends TestCase
             'Kelingking Beach' => 'pantai-kelingking',
         ];
 
-        $index = $this->get('/destinasi')->assertOk();
+        $index = $this->get('/destinations')->assertOk();
 
         foreach ($retired as $name => $slug) {
             $index->assertDontSee($name);
-            $this->get('/destinasi/'.$slug)->assertNotFound();
+            $this->get('/destinations/'.$slug)->assertNotFound();
             $this->assertDatabaseHas('destinations', ['slug' => $slug, 'is_active' => false]);
         }
     }
 
     public function test_destination_search_and_type_filter(): void
     {
-        $this->get('/destinasi?search=Sekumpul')
+        $this->get('/destinations?search=Sekumpul')
             ->assertOk()
             ->assertSee('Air Terjun Sekumpul')
             ->assertDontSee('Gunung Batur');
 
-        $this->get('/destinasi?category=Gunung')
+        $this->get('/destinations?category=Gunung')
             ->assertOk()
             ->assertSee('Gunung Batur')
             ->assertDontSee('Sawah Terasering Jatiluwih');
 
-        $this->get('/destinasi?search=not-a-real-destination')
+        $this->get('/destinations?search=not-a-real-destination')
             ->assertOk()
             ->assertSee(__('app.dest_not_found'));
     }
 
     public function test_public_pages_do_not_leak_legacy_branding_or_em_dashes(): void
     {
-        foreach (['/', '/destinasi', '/tentang', '/information', '/kontak', '/login', '/daftar'] as $path) {
+        foreach (['/', '/destinations', '/about', '/information', '/contact', '/login', '/daftar'] as $path) {
             $response = $this->get($path)->assertOk();
 
             $response->assertDontSee('Avondora');

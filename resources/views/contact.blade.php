@@ -38,51 +38,33 @@
             {{-- Left column --}}
             <div class="lg:col-span-2" style="display:grid;gap:20px;">
                 <article class="contact-card">
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_hq_tag') }}</p>
-                    <h2 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.contact_hq_title') }}</h2>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:14px;">
-                        {{ __('app.contact_hq_address') }}
-                    </p>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);display:flex;align-items:center;gap:8px;margin:0 0 20px;">
-                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                        {{ __('app.contact_hq_hours') }}
+                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:6px;">{{ __('app.contact_cs_eyebrow') }}</p>
+                    <h2 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.contact_care_title') }}</h2>
+                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:20px;">
+                        {{ __('app.contact_care_desc') }}
                     </p>
 
                     <div style="height:1px;background:rgba(48,48,48,0.08);margin:0 0 20px;"></div>
 
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:10px;">{{ __('app.contact_inquiry_desks') }}</p>
+                    @php
+                        $officeEmail = 'baliscenic1@gmail.com';
+                        $officePhone = '+62 881 0811 11791';
+                        $waDigits = preg_replace('/\D+/', '', $officePhone);
+                    @endphp
 
-                    @php $officeEmail = 'baliscenic1@gmail.com'; @endphp
+                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:8px;">{{ __('app.contact_email_label') }}</p>
                     <a href="mailto:{{ $officeEmail }}"
-                       style="display:flex;align-items:center;gap:10px;margin-bottom:16px;text-decoration:none;">
+                       style="display:flex;align-items:center;gap:10px;margin-bottom:18px;text-decoration:none;">
                         <i class="fa-regular fa-envelope" style="color:var(--color-primary);font-size:14px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
                         <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">{{ $officeEmail }}</span>
                     </a>
 
-                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:10px;">{{ __('app.contact_phone_line') }}</p>
-
-                    @php $officePhone = '+62 881 0811 11791'; @endphp
-                    <a href="tel:{{ preg_replace('/\s+/', '', $officePhone) }}"
-                       style="display:flex;align-items:center;gap:10px;margin-bottom:4px;text-decoration:none;">
-                        <i class="fa-solid fa-phone" style="color:var(--color-primary);font-size:14px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
+                    <p class="t-eyebrow" style="color:var(--color-gold-dark);margin-bottom:8px;">WhatsApp</p>
+                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer"
+                       style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+                        <i class="fa-brands fa-whatsapp" style="color:var(--color-primary);font-size:15px;width:16px;flex-shrink:0;" aria-hidden="true"></i>
                         <span class="t-body-sm" style="color:var(--color-primary);font-weight:600;">{{ $officePhone }}</span>
                     </a>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin:0 0 0 26px;">{{ __('app.contact_phone_hours') }}</p>
-                </article>
-
-                <article class="contact-card" style="background:var(--color-surface-low);">
-                    <h2 class="t-headline-sm" style="color:var(--color-primary);margin-bottom:8px;">{{ __('app.contact_care_title') }}</h2>
-                    <p class="t-body-sm" style="color:var(--color-charcoal-muted);margin-bottom:16px;">
-                        {{ __('app.contact_care_desc') }}
-                    </p>
-                    <div style="display:flex;flex-direction:column;gap:8px;">
-                        <a href="mailto:baliscenic1@gmail.com" class="t-body-sm" style="color:var(--color-primary);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:8px;">
-                            <i class="fa-regular fa-envelope" style="width:14px;flex-shrink:0;" aria-hidden="true"></i> baliscenic1@gmail.com
-                        </a>
-                        <a href="tel:+6288108111791" class="t-body-sm" style="color:var(--color-primary);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:8px;">
-                            <i class="fa-solid fa-phone" style="width:14px;flex-shrink:0;" aria-hidden="true"></i> +62 881 0811 11791
-                        </a>
-                    </div>
                 </article>
             </div>
 

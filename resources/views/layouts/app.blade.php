@@ -74,25 +74,25 @@
             </li>
             <li>
                 <a href="{{ route('destinations.index') }}"
-                   class="nav-link {{ str_starts_with($uri, 'destination') ? 'nav-active' : '' }}">
+                   class="nav-link {{ request()->routeIs('destinations.*') || str_starts_with($uri, 'destinations') || str_starts_with($uri, 'destinasi') ? 'nav-active' : '' }}">
                    {{ __('app.nav_destinations') }}
                 </a>
             </li>
             <li>
                 <a href="{{ route('about') }}"
-                   class="nav-link {{ $uri === 'tentang' ? 'nav-active' : '' }}">
+                   class="nav-link {{ request()->routeIs('about') || $uri === 'about' || $uri === 'tentang' ? 'nav-active' : '' }}">
                    {{ __('app.nav_about') }}
                 </a>
             </li>
             <li>
                 <a href="{{ route('information.index') }}"
-                   class="nav-link {{ str_starts_with($uri, 'information') ? 'nav-active' : '' }}">
+                   class="nav-link {{ request()->routeIs('information.*') || str_starts_with($uri, 'information') ? 'nav-active' : '' }}">
                    {{ __('app.nav_information') }}
                 </a>
             </li>
             <li>
                 <a href="{{ route('contact') }}"
-                   class="nav-link {{ $uri === 'kontak' ? 'nav-active' : '' }}">
+                   class="nav-link {{ request()->routeIs('contact') || $uri === 'contact' || $uri === 'kontak' ? 'nav-active' : '' }}">
                    {{ __('app.nav_contact') }}
                 </a>
             </li>
@@ -109,86 +109,108 @@
             </li>
         </ul>
 
-        {{-- Auth + Language toggle --}}
-        <div class="nav-signin-wrap" style="display:flex;align-items:center;gap:8px;">
-
-            {{-- Tombol ganti bahasa --}}
-            @php $targetLocale = app()->getLocale() === 'id' ? 'en' : 'id'; @endphp
-            <button type="button"
-                    id="langSwitchBtn"
-                    data-locale="{{ $targetLocale }}"
-                    data-url="{{ route('lang.switch', $targetLocale) }}"
-                    title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Switch to Indonesian' }}"
-                    aria-label="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Switch to Indonesian' }}"
-                    class="nav-lang-btn">
-                @if(app()->getLocale() === 'id')
-                    <span>EN</span>
-                @else
-                    <span>ID</span>
-                @endif
-            </button>
-
-            @auth
-                @if(auth()->user()->isCustomer())
-                <div class="nav-item-dropdown" style="position:relative;">
-                    <button type="button" class="nav-user-btn" id="userMenuBtn"
-                            aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
-                        @if(auth()->user()->photo)
-                            <img src="{{ asset('storage/' . auth()->user()->photo) }}"
-                                 class="nav-user-avatar" alt="{{ auth()->user()->name }}">
-                        @else
-                            <span class="nav-user-initials">
-                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                            </span>
-                        @endif
-                        <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
-                        <i class="fa-solid fa-chevron-down nav-chevron"></i>
+        {{-- Auth + Language toggle (unified header control) --}}
+        <div class="nav-signin-wrap">
+            <div class="nav-utility-group">
+                @php $currentLocale = app()->getLocale(); @endphp
+                <div class="nav-lang-dropdown" id="langDropdown">
+                    <button type="button"
+                            id="langDropdownBtn"
+                            class="nav-lang-trigger"
+                            aria-haspopup="true"
+                            aria-expanded="false"
+                            aria-controls="langDropdownMenu"
+                            aria-label="Select language">
+                        <span>{{ strtoupper($currentLocale) }}</span>
+                        <i class="fa-solid fa-chevron-down nav-lang-chevron" aria-hidden="true"></i>
                     </button>
-                    <ul class="dropdown-menu nav-user-menu" id="userDropdown">
-                        <li class="nav-user-menu-header">
-                            <span class="nav-user-menu-header-name">{{ auth()->user()->name }}</span>
-                            <span class="nav-user-menu-header-label">{{ auth()->user()->email }}</span>
+                    <ul class="nav-lang-menu" id="langDropdownMenu" role="menu">
+                        <li role="none">
+                            <button type="button"
+                                    role="menuitem"
+                                    class="nav-lang-option {{ $currentLocale === 'en' ? 'is-active' : '' }}"
+                                    data-locale="en"
+                                    data-url="{{ route('lang.switch', 'en') }}">
+                                <span aria-hidden="true">🇬🇧</span>
+                                <span>English</span>
+                            </button>
                         </li>
-                        <li class="dropdown-item">
-                            <a href="{{ route('profile.index') }}">
-                                <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
-                            </a>
-                        </li>
-                        <li class="dropdown-item">
-                            <a href="{{ route('profile.bookings') }}">
-                                <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
-                            </a>
-                        </li>
-                        <li class="dropdown-item">
-                            <a href="{{ route('notifications.index') }}">
-                                <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
-                                @php $unread = auth()->user()->unreadUserNotifications()->count(); @endphp
-                                @if($unread > 0)
-                                    <span style="background:#ef4444;color:white;border-radius:999px;
-                                                 font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
-                                        {{ $unread }}
-                                    </span>
-                                @endif
-                            </a>
-                        </li>
-                        <li aria-hidden="true" style="height:1px;background:var(--bs-outline);margin:4px 6px;"></li>
-                        <li class="dropdown-item">
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="nav-logout-btn">
-                                    <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
-                                </button>
-                            </form>
+                        <li role="none">
+                            <button type="button"
+                                    role="menuitem"
+                                    class="nav-lang-option {{ $currentLocale === 'id' ? 'is-active' : '' }}"
+                                    data-locale="id"
+                                    data-url="{{ route('lang.switch', 'id') }}">
+                                <span aria-hidden="true">🇮🇩</span>
+                                <span>Indonesia</span>
+                            </button>
                         </li>
                     </ul>
                 </div>
-                @endif
-            @else
-                <a href="{{ route('login') }}" class="nav-signin-btn">
-                    <i class="fa-solid fa-user" style="font-size:12px;"></i>
-                    {{ __('app.nav_signin') }}
-                </a>
-            @endauth
+
+                <span class="nav-utility-divider" aria-hidden="true"></span>
+
+                @auth
+                    @if(auth()->user()->isCustomer())
+                    <div class="nav-item-dropdown" style="position:relative;">
+                        <button type="button" class="nav-user-btn" id="userMenuBtn"
+                                aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
+                            @if(auth()->user()->photo)
+                                <img src="{{ asset('storage/' . auth()->user()->photo) }}"
+                                     class="nav-user-avatar" alt="{{ auth()->user()->name }}">
+                            @else
+                                <span class="nav-user-initials">
+                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                </span>
+                            @endif
+                            <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
+                            <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                        </button>
+                        <ul class="dropdown-menu nav-user-menu" id="userDropdown">
+                            <li class="nav-user-menu-header">
+                                <span class="nav-user-menu-header-name">{{ auth()->user()->name }}</span>
+                                <span class="nav-user-menu-header-label">{{ auth()->user()->email }}</span>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('profile.index') }}">
+                                    <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
+                                </a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('profile.bookings') }}">
+                                    <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
+                                </a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('notifications.index') }}">
+                                    <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
+                                    @php $unread = auth()->user()->unreadUserNotifications()->count(); @endphp
+                                    @if($unread > 0)
+                                        <span style="background:#ef4444;color:white;border-radius:999px;
+                                                     font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
+                                            {{ $unread }}
+                                        </span>
+                                    @endif
+                                </a>
+                            </li>
+                            <li aria-hidden="true" style="height:1px;background:var(--bs-outline);margin:4px 6px;"></li>
+                            <li class="dropdown-item">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="nav-logout-btn">
+                                        <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="nav-utility-signin">
+                        {{ __('app.nav_signin') }}
+                    </a>
+                @endauth
+            </div>
         </div>
 
     </div>
@@ -224,45 +246,38 @@
                 <h3>BALI SCENIC</h3>
                 <p>{{ __('app.footer_tagline') }}</p>
                 <div class="bs-footer-pledge">
-                    <h4>SUSTAINABLE TRAVEL PLEDGE</h4>
-                    <p>We tread lightly, preserve biodiversity, and empower local Balinese banjars with every expedition.</p>
+                    <h4>{{ __('app.footer_pledge_title') }}</h4>
+                    <p>{{ __('app.footer_pledge_desc') }}</p>
                 </div>
             </div>
 
             <div class="bs-footer-nav">
-                <h4>EXPLORE &amp; MANAGE</h4>
+                <h4>{{ __('app.footer_explore_title') }}</h4>
                 <ul>
-                    <li><a href="{{ route('home') }}">Home</a></li>
-                    <li><a href="{{ route('destinations.index') }}">Destinations</a></li>
-                    <li><a href="{{ route('about') }}">About Us</a></li>
-                    <li><a href="{{ route('information.index') }}">Information</a></li>
-                    <li><a href="{{ route('profile.bookings') }}">My Bookings</a></li>
-                    <li><a href="{{ route('contact') }}">Contact</a></li>
+                    <li><a href="{{ route('home') }}">{{ __('app.nav_home') }}</a></li>
+                    <li><a href="{{ route('destinations.index') }}">{{ __('app.nav_destinations') }}</a></li>
+                    <li><a href="{{ route('about') }}">{{ __('app.nav_about') }}</a></li>
+                    <li><a href="{{ route('information.index') }}">{{ __('app.nav_information') }}</a></li>
+                    <li><a href="{{ route('profile.bookings') }}">{{ __('app.nav_my_bookings') }}</a></li>
+                    <li><a href="{{ route('contact') }}">{{ __('app.nav_contact') }}</a></li>
                 </ul>
             </div>
 
             <div class="bs-footer-newsletter">
-                <h4>SANCTUARY JOURNAL</h4>
-                <p>Receive quiet dispatches, seasonal trail availability, and ecological conservation updates.</p>
-                <form class="bs-newsletter-form" action="#" method="get" onsubmit="return false;">
-                    <input type="email" placeholder="Your email address" aria-label="Your email address">
-                    <button type="submit">Subscribe</button>
-                </form>
+                <h4>{{ __('app.contact_care_title') }}</h4>
+                <p>{{ __('app.footer_contact_text') }}</p>
+                <a href="{{ route('contact') }}" class="btn btn-outline-primary" style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:8px 16px;font-size:12px;">
+                    {{ __('app.footer_send_msg') }}
+                </a>
                 <div class="bs-footer-socials">
-                    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" aria-label="Journal"><i class="fa-solid fa-book-open"></i></a>
-                    <a href="#" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+                    <a href="{{ route('information.index') }}" aria-label="{{ __('app.nav_information') }}"><i class="fa-solid fa-book-open"></i></a>
+                    <a href="mailto:baliscenic1@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
                 </div>
             </div>
         </div>
 
         <div class="bs-footer-bottom">
-            <p>&copy; {{ date('Y') }} BALI SCENIC. All rights reserved.</p>
-            <div class="bs-footer-bottom-links">
-                <a href="#">Privacy Policy</a>
-                <a href="#">Terms of Travel</a>
-                <a href="#">Carbon Offsetting</a>
-            </div>
+            <p>&copy; {{ date('Y') }} BALI SCENIC. {{ __('app.footer_rights') }}</p>
         </div>
     </div>
 </footer>

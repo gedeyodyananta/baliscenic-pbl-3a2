@@ -27,7 +27,7 @@ class PublicPagesRegressionTest extends TestCase
 
     public function test_about_page_renders_with_translation_content(): void
     {
-        $response = $this->get('/tentang');
+        $response = $this->get('/about');
 
         $response->assertOk();
         $response->assertSee(__('app.about_hero_title'));
@@ -35,7 +35,7 @@ class PublicPagesRegressionTest extends TestCase
 
     public function test_contact_page_renders_with_translation_content(): void
     {
-        $response = $this->get('/kontak');
+        $response = $this->get('/contact');
 
         $response->assertOk();
         $response->assertSee('baliscenic1@gmail.com');
@@ -44,7 +44,7 @@ class PublicPagesRegressionTest extends TestCase
 
     public function test_destinations_page_renders_with_translation_content(): void
     {
-        $response = $this->get('/destinasi');
+        $response = $this->get('/destinations');
 
         $response->assertOk();
         $response->assertSee(__('app.dest_hero_title'));
@@ -76,8 +76,8 @@ class PublicPagesRegressionTest extends TestCase
     public function test_all_public_pages_load_without_cms(): void
     {
         $this->get('/')->assertOk();
-        $this->get('/tentang')->assertOk();
-        $this->get('/kontak')->assertOk();
-        $this->get('/destinasi')->assertOk();
+        $this->get('/about')->assertOk();
+        $this->get('/contact')->assertOk();
+        $this->get('/destinations')->assertOk();
     }
 }

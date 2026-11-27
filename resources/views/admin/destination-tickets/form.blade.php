@@ -123,9 +123,16 @@
         <div class="adm-card-body padded">
             <div class="adm-form-grid">
                 <div class="adm-form-group">
-                    <label for="name">Name *</label>
+                    <label for="name">Name (Indonesian) *</label>
                     <input id="name" name="name" class="adm-form-control" required maxlength="150"
                            value="{{ old('name', $destination->name) }}">
+                </div>
+
+                <div class="adm-form-group">
+                    <label for="name_en">Name (English)</label>
+                    <input id="name_en" name="name_en" class="adm-form-control" maxlength="150"
+                           value="{{ old('name_en', $destination->name_en) }}"
+                           placeholder="Optional English name">
                 </div>
 
                 <div class="adm-form-group">
@@ -154,6 +161,15 @@
                            value="{{ old('sort_order', $destination->sort_order ?? 0) }}">
                 </div>
 
+                <div class="adm-form-group">
+                    <label for="availability_status">Availability *</label>
+                    <select id="availability_status" name="availability_status" class="adm-form-control" required>
+                        @php $currentAvailability = old('availability_status', $destination->availability_status ?? 'available'); @endphp
+                        <option value="available" @selected($currentAvailability === 'available')>Available</option>
+                        <option value="temporarily_closed" @selected($currentAvailability === 'temporarily_closed')>Temporarily Closed</option>
+                    </select>
+                </div>
+
                 <div class="adm-form-group" style="display:flex;align-items:flex-end;padding-bottom:6px;">
                     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
                         <input type="hidden" name="is_active" value="0">
@@ -164,13 +180,23 @@
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="description">Description</label>
+                    <label for="description">Description (Indonesian)</label>
                     <textarea id="description" name="description" class="adm-form-control" rows="5">{{ old('description', $destination->description) }}</textarea>
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="additional_information">Additional Information</label>
+                    <label for="description_en">Description (English)</label>
+                    <textarea id="description_en" name="description_en" class="adm-form-control" rows="5" placeholder="Manual English translation">{{ old('description_en', $destination->description_en) }}</textarea>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="additional_information">Additional Information (Indonesian)</label>
                     <textarea id="additional_information" name="additional_information" class="adm-form-control" rows="4">{{ old('additional_information', $destination->additional_information) }}</textarea>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="additional_information_en">Additional Information (English)</label>
+                    <textarea id="additional_information_en" name="additional_information_en" class="adm-form-control" rows="4" placeholder="Manual English translation">{{ old('additional_information_en', $destination->additional_information_en) }}</textarea>
                 </div>
 
                 <div class="adm-form-group full">

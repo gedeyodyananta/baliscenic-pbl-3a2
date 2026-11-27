@@ -28,9 +28,9 @@ class SiteAuditTest extends TestCase
     {
         $response = $this->get('/sitemap.xml');
         $response->assertStatus(200);
-        $response->assertSee('/destinasi', false);
-        $response->assertSee('/tentang', false);
-        $response->assertSee('/kontak', false);
+        $response->assertSee('/destinations', false);
+        $response->assertSee('/about', false);
+        $response->assertSee('/contact', false);
     }
 
     #[DataProvider('publicPagesProvider')]
@@ -75,10 +75,10 @@ class SiteAuditTest extends TestCase
     {
         return [
             ['/'],
-            ['/destinasi'],
-            ['/tentang'],
+            ['/destinations'],
+            ['/about'],
             ['/information'],
-            ['/kontak'],
+            ['/contact'],
         ];
     }
 
@@ -135,7 +135,7 @@ class SiteAuditTest extends TestCase
 
     public function test_no_broken_internal_routes_for_core_pages(): void
     {
-        $paths = ['/', '/destinasi', '/tentang', '/information', '/kontak'];
+        $paths = ['/', '/destinations', '/about', '/information', '/contact'];
 
         foreach ($paths as $path) {
             $this->get($path)->assertStatus(200);
@@ -143,7 +143,7 @@ class SiteAuditTest extends TestCase
 
         $destination = Destination::where('is_active', true)->first();
         if ($destination) {
-            $this->get('/destinasi/' . $destination->slug)->assertStatus(200);
+            $this->get('/destinations/' . $destination->slug)->assertStatus(200);
         }
     }
 }

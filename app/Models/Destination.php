@@ -7,15 +7,22 @@ use Illuminate\Support\Str;
 
 class Destination extends Model
 {
+    public const AVAILABILITY_AVAILABLE = 'available';
+    public const AVAILABILITY_TEMPORARILY_CLOSED = 'temporarily_closed';
+
     protected $fillable = [
         'name',
+        'name_en',
         'description',
+        'description_en',
         'location',
         'category',
         'additional_information',
+        'additional_information_en',
         'ticket_price',
         'slug',
         'is_active',
+        'availability_status',
         'sort_order',
     ];
 
@@ -50,6 +57,65 @@ class Destination extends Model
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeAvailable($query)
+    {
+        return $query->where('availability_status', self::AVAILABILITY_AVAILABLE);
+    }
+
+    public function isAvailable(): bool
+    {
+        return ($this->availability_status ?? self::AVAILABILITY_AVAILABLE) === self::AVAILABILITY_AVAILABLE;
+    }
+
+    public function isTemporarilyClosed(): bool
+    {
+        return $this->availability_status === self::AVAILABILITY_TEMPORARILY_CLOSED;
+    }
+
+    public function localizedName(): string
+    {
+        if (app()->getLocale() === 'en' && !empty($this->name_en)) {
+            return $this->name_en;
+        }
+
+        return $this->name;
+    }
+
+    public function localizedDescription(): ?string
+    {
+        if (app()->getLocale() === 'en') {
+            return !empty($this->description_en) ? $this->description_en : null;
+        }
+
+        return $this->description;
+    }
+
+    public function localizedAdditionalInformation(): ?string
+    {
+        if (app()->getLocale() === 'en') {
+            return !empty($this->additional_information_en) ? $this->additional_information_en : null;
+        }
+
+        return $this->additional_information;
+    }
+
+    public function localizedCategory(): ?string
+    {
+        return static::translateCategory($this->category);
+    }
+
+    public static function translateCategory(?string $category): ?string
+    {
+        if (empty($category)) {
+            return $category;
+        }
+
+        $key = 'app.category_' . Str::slug($category, '_');
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $category;
     }
 
     public function photos()

@@ -68,11 +68,11 @@
                         <div class="bk-dest-preview">
                             @php $photo = $destination->photos->first(); @endphp
                             @if($photo)
-                                <img src="{{ $photo->url }}" alt="{{ $destination->name }}"
+                                <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}"
                                      class="bk-dest-preview-img">
                             @endif
                             <div>
-                                <p class="bk-dest-preview-name">{{ $destination->name }}</p>
+                                <p class="bk-dest-preview-name">{{ $destination->localizedName() }}</p>
                                 <p class="bk-dest-preview-loc">
                                     <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
                                     {{ $destination->location ?? 'Bali' }}, Indonesia
@@ -98,9 +98,9 @@
                                 @foreach($destinations as $d)
                                     <option value="{{ $d->id }}"
                                             data-price="{{ $d->ticket_price }}"
-                                            data-name="{{ $d->name }}"
+                                            data-name="{{ $d->localizedName() }}"
                                             {{ old('destination_id') == $d->id ? 'selected' : '' }}>
-                                        {{ $d->name }} — {{ $d->formatted_ticket_price }}
+                                        {{ $d->localizedName() }} — {{ $d->formatted_ticket_price }}
                                     </option>
                                 @endforeach
                             </select>
@@ -230,11 +230,11 @@
                         @if($destination)
                             @php $photo = $destination->photos->first(); @endphp
                             @if($photo)
-                                <img src="{{ $photo->url }}" alt="{{ $destination->name }}"
+                                <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}"
                                      class="bk-summary-thumb">
                             @endif
                             <div>
-                                <p class="bk-summary-dest-name">{{ $destination->name }}</p>
+                                <p class="bk-summary-dest-name">{{ $destination->localizedName() }}</p>
                                 <p class="bk-summary-dest-date" id="summaryDate">
                                     {{ app()->getLocale() === 'id' ? 'Belum dipilih' : 'Date not selected' }}
                                 </p>
