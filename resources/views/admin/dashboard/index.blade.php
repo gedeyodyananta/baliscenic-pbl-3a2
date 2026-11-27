@@ -9,15 +9,19 @@
     <p class="dash-eyebrow">Executive Summary &amp; Operational Metrics</p>
     <p class="dash-subtitle">Monitor bookings, destination tickets, customer reviews, and revenue in one view.</p>
     <div class="dash-filter-row">
-        <span class="dash-filter-badge">
-            <i class="fa-regular fa-calendar"></i>
-            {{ now()->format('F Y') }}
-        </span>
+        <form method="GET" action="{{ route('admin.dashboard') }}" class="dash-month-form">
+            <div class="dash-month-filter">
+                <button id="dashboardMonthPicker" class="dash-month-picker-trigger" type="button" aria-label="Open month picker">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                </button>
+                <input id="dashboardMonth" class="dash-month-input" type="month" name="month" value="{{ $selectedMonth }}" aria-label="Month" required>
+            </div>
+        </form>
         <span class="dash-filter-badge">All Destinations</span>
         <span class="dash-filter-badge">All Statuses</span>
-        <button type="button" class="dash-btn-export" disabled>
-            <i class="fa-solid fa-download"></i> Export Summary
-        </button>
+        <a href="{{ route('admin.dashboard.export', ['month' => $selectedMonth]) }}" class="dash-btn-export">
+            <i class="fa-solid fa-download" aria-hidden="true"></i> Export Summary
+        </a>
     </div>
 </div>
 
@@ -25,7 +29,7 @@
 <div class="dash-pills-row">
     <span class="dash-pill dash-pill--blue">
         <span class="dash-dot-blue"></span>
-        Total Bookings
+        Bookings in Selected Month
         <span class="dash-pill-count">{{ $stats['total_bookings'] }}</span>
     </span>
     <span class="dash-pill dash-pill--green">
@@ -50,12 +54,12 @@
     {{-- Card 1: Total Bookings --}}
     <div class="dash-metric">
         <i class="fa-solid fa-ticket dash-metric-icon"></i>
-        <div class="dash-metric-label">Total Bookings</div>
+        <div class="dash-metric-label">Bookings in Selected Month</div>
         <div class="dash-metric-value">{{ number_format($stats['total_bookings']) }}</div>
-        <div class="dash-metric-sub">{{ $stats['total_destinations'] }} active destinations</div>
+        <div class="dash-metric-sub">Created in {{ $selectedMonthLabel }}</div>
     </div>
 
-    {{-- Card 2: Total Revenue --}}
+    {{-- Card 2: Gross Revenue --}}
     @php
         $revenueChange = $revenuePrevMonth > 0
             ? round((($revenueThisMonth - $revenuePrevMonth) / $revenuePrevMonth) * 100, 1)
@@ -63,7 +67,7 @@
     @endphp
     <div class="dash-metric">
         <i class="fa-solid fa-coins dash-metric-icon"></i>
-        <div class="dash-metric-label">Total Revenue</div>
+        <div class="dash-metric-label">Gross Ticket Revenue</div>
         <div class="dash-metric-value" style="font-size:20px;">
             Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
         </div>
@@ -81,7 +85,18 @@
         @endif
     </div>
 
-    {{-- Card 3: Action Backlog --}}
+    <div class="dash-metric">
+        <i class="fa-solid fa-wallet dash-metric-icon"></i>
+        <div class="dash-metric-label">Admin Earnings (10%)</div>
+        <div class="dash-metric-value" style="font-size:20px;">
+            Rp {{ number_format($stats['admin_earnings'], 0, ',', '.') }}
+        </div>
+        <div class="dash-metric-sub">
+            10% per paid ticket · {{ number_format($stats['paid_ticket_count']) }} tickets
+        </div>
+    </div>
+
+    {{-- Action backlog --}}
     <div class="dash-metric">
         <i class="fa-solid fa-triangle-exclamation dash-metric-icon" style="color:#ea580c;"></i>
         <div class="dash-metric-label">Pending Reviews</div>
@@ -98,7 +113,7 @@
 <div class="dash-charts-row">
     {{-- Left: Destination Revenue --}}
     <div class="dash-chart-card">
-        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Revenue by Destination</p>
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Revenue &amp; Admin Earnings by Destination</p>
         <div class="dash-chart-wrap">
             <canvas id="destinationChart"></canvas>
         </div>
@@ -106,7 +121,7 @@
 
     {{-- Right: Weekly Revenue & Volume Trend --}}
     <div class="dash-chart-card">
-        <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Booking Velocity &amp; Revenue</p>
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Weekly Bookings &amp; Revenue</p>
         <div class="dash-chart-wrap">
             <canvas id="velocityChart"></canvas>
         </div>
@@ -119,7 +134,7 @@
     {{-- Recent Bookings --}}
     <div class="dash-section-card">
         <div class="dash-section-head">
-            <h3><i class="fa-solid fa-calendar-check" style="color:var(--adm-accent);margin-right:6px;"></i>Recent Bookings
+            <h3><i class="fa-solid fa-calendar-check" style="color:var(--adm-accent);margin-right:6px;"></i>Bookings in Selected Month
                 <span style="margin-left:8px;background:#e0f2fe;color:#0369a1;border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;">
                     {{ $recentBookings->count() }}
                 </span>
@@ -213,6 +228,25 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    var monthFilter = document.getElementById('dashboardMonth');
+    if (monthFilter) {
+        monthFilter.addEventListener('change', function () {
+            monthFilter.form.submit();
+        });
+
+        var monthPickerTrigger = document.getElementById('dashboardMonthPicker');
+        if (monthPickerTrigger) {
+            monthPickerTrigger.addEventListener('click', function () {
+                if (typeof monthFilter.showPicker === 'function') {
+                    monthFilter.showPicker();
+                } else {
+                    monthFilter.focus();
+                    monthFilter.click();
+                }
+            });
+        }
+    }
+
     var destCtx = document.getElementById('destinationChart');
     if (destCtx) {
         new Chart(destCtx, {
@@ -238,7 +272,19 @@ document.addEventListener('DOMContentLoaded', function () {
                         titleFont: { family: 'Inter', weight: '600' },
                         bodyFont: { family: 'Inter' },
                         padding: 12,
-                        cornerRadius: 8
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(context) {
+                                var formatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+                                var revenue = context.parsed.x || 0;
+                                var adminEarnings = @json($destAdminEarnings)[context.dataIndex] || 0;
+
+                                return [
+                                    'Gross revenue: Rp ' + formatter.format(revenue),
+                                    'Admin earnings (10%): Rp ' + formatter.format(adminEarnings)
+                                ];
+                            }
+                        }
                     }
                 },
                 scales: {

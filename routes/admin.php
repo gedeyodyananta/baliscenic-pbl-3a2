@@ -19,6 +19,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout.get');
 
     Route::middleware('admin')->group(function () {
+        Route::get('/dashboard/export', [DashboardController::class, 'exportSummary'])->name('dashboard.export');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/destinasi', [DestinationTicketController::class, 'index'])->name('destinations.index');
