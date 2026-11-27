@@ -55,7 +55,7 @@ class PublicInformationTest extends TestCase
             'Visitor guide',
         ]);
         $response->assertDontSee('How Bali Scenic Works');
-        $this->assertSame(1, substr_count($response->getContent(), 'Important site update'));
+        $this->assertSame(1, substr_count($response->getContent(), '<h3 class="information-article-title">Important site update</h3>'));
     }
 
     public function test_empty_information_page_offers_a_real_destination_link(): void
