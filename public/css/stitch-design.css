@@ -364,6 +364,9 @@ body.page-home #siteHeader.header-transparent .logo-text .brand {
 body.page-home #siteHeader.header-transparent .logo-text .tagline {
     color: var(--bs-secondary);
 }
+body.page-home #siteHeader.header-transparent .nav-toggle span {
+    background: var(--bs-primary);
+}
 
 /* Force Sign In button always dark/visible - override luxury.css white-on-transparent */
 body.page-home header.header-transparent .nav-signin-btn,
