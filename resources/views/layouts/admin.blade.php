@@ -13,15 +13,15 @@
     @yield('styles')
 </head>
 <body class="adm-body">
-<div class="adm-sidebar-backdrop" id="admSidebarBackdrop"></div>
+<div class="adm-sidebar-backdrop" id="admSidebarBackdrop" aria-hidden="true"></div>
 <div class="adm-shell">
     @include('admin.partials.sidebar')
 
     <div class="adm-main">
         <header class="adm-topbar">
             <div style="display:flex;align-items:center;gap:12px;">
-                <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Open admin menu" aria-expanded="false">
-                    <i class="fa-solid fa-bars"></i>
+                <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Open admin menu" aria-expanded="false" aria-controls="adm-sidebar">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
                 </button>
                 <h2>@yield('page_title', 'Dashboard')</h2>
             </div>
@@ -40,7 +40,7 @@
     </div>
 </div>
 @stack('scripts')
-<div class="adm-confirm-overlay" id="admConfirmModal" role="dialog" aria-modal="true" aria-labelledby="admConfirmTitle">
+<dialog class="adm-confirm-overlay" id="admConfirmModal" aria-labelledby="admConfirmTitle" aria-describedby="admConfirmMessage">
     <div class="adm-confirm-modal">
         <div class="adm-confirm-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
         <h3 id="admConfirmTitle">Confirm action</h3>
@@ -50,22 +50,47 @@
             <button type="button" class="adm-btn adm-btn-danger" id="admConfirmContinue">Continue</button>
         </div>
     </div>
-</div>
+</dialog>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.querySelector('.adm-sidebar');
     const backdrop = document.getElementById('admSidebarBackdrop');
     const toggle = document.getElementById('admMobileToggle');
+    const mobileNav = window.matchMedia('(max-width: 992px)');
+    let setSidebarOpen = null;
     if (sidebar && toggle) {
-        function setOpen(open) {
-            sidebar.classList.toggle('open', open);
-            backdrop?.classList.toggle('show', open);
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            toggle.setAttribute('aria-label', open ? 'Close admin menu' : 'Open admin menu');
+        sidebar.id = 'adm-sidebar';
+
+        function setOpen(open, restoreFocus = true) {
+            const shouldOpen = mobileNav.matches && open;
+            sidebar.classList.toggle('open', shouldOpen);
+            sidebar.inert = mobileNav.matches && !shouldOpen;
+            if (mobileNav.matches) {
+                sidebar.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+            } else {
+                sidebar.removeAttribute('aria-hidden');
+            }
+            backdrop?.classList.toggle('show', shouldOpen);
+            toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            toggle.setAttribute('aria-label', shouldOpen ? 'Close admin menu' : 'Open admin menu');
+
+            if (shouldOpen) {
+                sidebar.querySelector('a[href], button:not([disabled])')?.focus();
+            } else if (restoreFocus) {
+                toggle.focus();
+            }
         }
 
+        setSidebarOpen = setOpen;
+        setOpen(false, false);
         toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
         backdrop?.addEventListener('click', () => setOpen(false));
+        mobileNav.addEventListener('change', () => {
+            if (mobileNav.matches && sidebar.contains(document.activeElement)) {
+                toggle.focus();
+            }
+            setOpen(false, false);
+        });
     }
 
     const confirmModal = document.getElementById('admConfirmModal');
@@ -79,31 +104,42 @@ document.addEventListener('DOMContentLoaded', function () {
         confirmForm = event.currentTarget.form || event.currentTarget;
         confirmMessage.textContent = message;
         confirmContinue.textContent = continueLabel;
-        confirmModal.classList.add('is-open');
+        if (!confirmModal.open) confirmModal.showModal();
         confirmContinue.focus();
     };
 
     confirmCancel?.addEventListener('click', () => {
-        confirmModal.classList.remove('is-open');
+        confirmModal.close();
         confirmForm = null;
     });
     confirmContinue?.addEventListener('click', () => {
         if (!confirmForm) return;
         const form = confirmForm;
-        confirmModal.classList.remove('is-open');
+        confirmModal.close();
         confirmForm = null;
         form.submit();
     });
     confirmModal?.addEventListener('click', (event) => {
         if (event.target === confirmModal) {
-            confirmModal.classList.remove('is-open');
+            confirmModal.close();
             confirmForm = null;
         }
     });
+    confirmModal?.addEventListener('cancel', () => {
+        confirmForm = null;
+    });
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            confirmModal?.classList.remove('is-open');
+        if (event.key !== 'Escape') return;
+
+        if (confirmModal?.open) {
+            event.preventDefault();
+            confirmModal.close();
             confirmForm = null;
+            return;
+        }
+
+        if (mobileNav.matches && sidebar?.classList.contains('open')) {
+            setSidebarOpen?.(false);
         }
     });
 });

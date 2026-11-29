@@ -61,6 +61,11 @@ class UserController extends Controller
     {
         $data = $this->validated($request, creating: false, user: $user);
 
+        if ($user->id === auth()->id()
+            && ($data['role'] !== User::ROLE_ADMIN || $data['is_active'] === false)) {
+            return back()->with('error', 'Tidak bisa mengubah role atau menonaktifkan akun sendiri.');
+        }
+
         $update = [
             'name'      => $data['name'],
             'username'  => $data['username'] ?? null,
@@ -104,7 +109,7 @@ class UserController extends Controller
     {
         $rules = [
             'name'     => 'required|string|max:100',
-            'role'     => 'required|in:customer,admin',
+            'role'     => ['required', Rule::in(User::ROLES)],
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user?->id)],
             'email'    => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id)],
             'is_active'=> 'nullable|boolean',

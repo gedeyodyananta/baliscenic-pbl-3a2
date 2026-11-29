@@ -89,6 +89,15 @@ class AdminArticleTest extends TestCase
             ])
             ->assertRedirect('/admin/articles/create')
             ->assertSessionHasErrors(['title_id', 'content_id']);
+
+        $this->get('/admin/articles/create')
+            ->assertOk()
+            ->assertSee('id="title_id-error"', false)
+            ->assertSee('aria-describedby="title_id-error"', false)
+            ->assertSee('id="content_id-error"', false)
+            ->assertSee('document.querySelector(\'[aria-invalid="true"]\')?.focus()', false)
+            ->assertSee('Please fix the form errors below.')
+            ->assertSee('id="admConfirmModal"', false);
     }
 
     public function test_admin_can_create_update_cover_and_delete_article(): void

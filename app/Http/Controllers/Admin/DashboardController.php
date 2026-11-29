@@ -8,16 +8,23 @@ use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
-    private const ADMIN_COMMISSION_RATE = 0.10;
+    private const WEBSITE_COMMISSION_RATE = 0.10;
 
     public function index(Request $request)
     {
         $monthStart = $this->resolveMonth($request);
-        $analytics = $this->monthlyAnalytics($monthStart);
+        $filters = $this->resolveFilters($request);
+        $analytics = $this->monthlyAnalytics(
+            $monthStart,
+            $filters['destinationId'],
+            $filters['status']
+        );
 
         $latestReviews = Review::with(['booking.user', 'destination'])
             ->where('status', Review::STATUS_PENDING)
@@ -29,13 +36,22 @@ class DashboardController extends Controller
             'latestReviews' => $latestReviews,
             'selectedMonth' => $monthStart->format('Y-m'),
             'selectedMonthLabel' => $monthStart->format('F Y'),
+            'destinations' => Destination::orderBy('name')->get(['id', 'name']),
+            'statuses' => Booking::allStatuses(),
+            'selectedDestinationId' => $filters['destinationId'],
+            'selectedStatus' => $filters['status'],
         ]);
     }
 
     public function exportSummary(Request $request)
     {
         $monthStart = $this->resolveMonth($request);
-        $analytics = $this->monthlyAnalytics($monthStart);
+        $filters = $this->resolveFilters($request);
+        $analytics = $this->monthlyAnalytics(
+            $monthStart,
+            $filters['destinationId'],
+            $filters['status']
+        );
         $monthLabel = $monthStart->format('F Y');
 
         return response()->streamDownload(function () use ($analytics, $monthLabel): void {
@@ -50,9 +66,9 @@ class DashboardController extends Controller
             $summaryRows = [
                 ['Bookings', $analytics['stats']['total_bookings'], ''],
                 ['Revenue', '', $analytics['stats']['total_revenue']],
-                ['Admin earnings (10%)', '', $analytics['stats']['admin_earnings']],
+                ['Website net income (10%)', '', $analytics['stats']['website_net_income']],
                 ['Previous month revenue', '', $analytics['revenuePrevMonth']],
-                ['Destinations', $analytics['stats']['total_destinations'], ''],
+                ['Active destinations', $analytics['stats']['active_destinations'], ''],
                 ['Pending reviews', $analytics['stats']['pending_reviews'], ''],
                 ['Customers', $analytics['stats']['total_customers'], ''],
             ];
@@ -106,25 +122,66 @@ class DashboardController extends Controller
         return $monthStart;
     }
 
-    private function monthlyAnalytics(CarbonImmutable $monthStart): array
+    private function resolveFilters(Request $request): array
     {
+        $validated = $request->validate([
+            'destination_id' => [
+                'nullable',
+                'integer',
+                Rule::exists((new Destination)->getTable(), 'id'),
+            ],
+            'status' => ['nullable', 'string', Rule::in(Booking::allStatuses())],
+        ]);
+
+        return [
+            'destinationId' => isset($validated['destination_id'])
+                ? (int) $validated['destination_id']
+                : null,
+            'status' => $validated['status'] ?? null,
+        ];
+    }
+
+    private function monthlyAnalytics(
+        CarbonImmutable $monthStart,
+        ?int $destinationId = null,
+        ?string $status = null
+    ): array {
         $monthEnd = $monthStart->endOfMonth();
         $paidStatuses = [Booking::STATUS_PAID, Booking::STATUS_COMPLETED];
-        $monthBookingsQuery = Booking::whereBetween('created_at', [$monthStart, $monthEnd]);
+        $bookingQueryForPeriod = function (
+            CarbonImmutable $start,
+            CarbonImmutable $end
+        ) use ($destinationId, $status): Builder {
+            $query = Booking::whereBetween('created_at', [$start, $end]);
+
+            if ($destinationId !== null) {
+                $query->where('destination_id', $destinationId);
+            }
+            if ($status !== null) {
+                $query->where('status', $status);
+            }
+
+            return $query;
+        };
+
+        $monthBookingsQuery = $bookingQueryForPeriod($monthStart, $monthEnd);
         $paidBookingsQuery = (clone $monthBookingsQuery)->whereIn('status', $paidStatuses);
         $monthlyBookingCount = (clone $monthBookingsQuery)->count();
         $revenueThisMonth = (float) (clone $paidBookingsQuery)->sum('total_amount');
-        $adminEarningsThisMonth = $revenueThisMonth * self::ADMIN_COMMISSION_RATE;
+        $websiteNetIncomeThisMonth = $revenueThisMonth * self::WEBSITE_COMMISSION_RATE;
         $paidTicketCount = (int) (clone $paidBookingsQuery)->sum('ticket_quantity');
 
         $previousMonthStart = $monthStart->subMonthNoOverflow();
-        $revenuePrevMonth = (float) Booking::whereIn('status', $paidStatuses)
-            ->whereBetween('created_at', [$previousMonthStart, $previousMonthStart->endOfMonth()])
+        $revenuePrevMonth = (float) $bookingQueryForPeriod(
+            $previousMonthStart,
+            $previousMonthStart->endOfMonth()
+        )
+            ->whereIn('status', $paidStatuses)
             ->sum('total_amount');
 
-        $destRevenueRows = Booking::with('destination')
+        $destRevenueRows = $bookingQueryForPeriod($monthStart, $monthEnd)
+            ->with('destination')
             ->whereIn('status', $paidStatuses)
-            ->whereBetween('created_at', [$monthStart, $monthEnd])
             ->get()
             ->groupBy(fn ($booking) => $booking->destination?->name ?? 'Other')
             ->map(fn ($group) => (float) $group->sum('total_amount'))
@@ -147,15 +204,18 @@ class DashboardController extends Controller
             }
 
             $weeklyLabels[] = $weekStart->format('d M') . ' - ' . $weekEnd->format('d M');
-            $weekQuery = Booking::whereIn('status', $paidStatuses)
-                ->whereBetween('created_at', [$weekStart, $weekEnd]);
+            $weekBookingQuery = $bookingQueryForPeriod($weekStart, $weekEnd);
+            $weekRevenueQuery = (clone $weekBookingQuery)->whereIn('status', $paidStatuses);
+            $weekVolumeQuery = $status === null
+                ? (clone $weekBookingQuery)->whereIn('status', $paidStatuses)
+                : clone $weekBookingQuery;
 
-            $weeklyRevenue[] = (float) (clone $weekQuery)->sum('total_amount');
-            $weeklyVolume[] = (clone $weekQuery)->count();
+            $weeklyRevenue[] = (float) $weekRevenueQuery->sum('total_amount');
+            $weeklyVolume[] = $weekVolumeQuery->count();
         }
 
-        $recentBookings = Booking::with(['user', 'destination'])
-            ->whereBetween('created_at', [$monthStart, $monthEnd])
+        $recentBookings = $bookingQueryForPeriod($monthStart, $monthEnd)
+            ->with(['user', 'destination'])
             ->latest()
             ->limit(6)
             ->get();
@@ -163,19 +223,19 @@ class DashboardController extends Controller
         return [
             'stats' => [
                 'total_bookings' => $monthlyBookingCount,
-                'total_destinations' => Destination::count(),
+                'active_destinations' => Destination::where('is_active', true)->count(),
                 'pending_reviews' => Review::where('status', Review::STATUS_PENDING)->count(),
-                'total_customers' => User::where('role', 'customer')->count(),
+                'total_customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
                 'total_revenue' => $revenueThisMonth,
-                'admin_earnings' => $adminEarningsThisMonth,
+                'website_net_income' => $websiteNetIncomeThisMonth,
                 'paid_ticket_count' => $paidTicketCount,
             ],
             'revenueThisMonth' => $revenueThisMonth,
             'revenuePrevMonth' => $revenuePrevMonth,
             'destLabels' => $destRevenueRows->keys()->values()->all(),
             'destRevenue' => $destRevenue,
-            'destAdminEarnings' => array_map(
-                fn ($revenue) => $revenue * self::ADMIN_COMMISSION_RATE,
+            'destWebsiteNetIncome' => array_map(
+                fn ($revenue) => $revenue * self::WEBSITE_COMMISSION_RATE,
                 $destRevenue
             ),
             'weeklyLabels' => $weeklyLabels,

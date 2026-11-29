@@ -3,7 +3,7 @@
 @section('page_title', 'Bookings Management')
 
 @section('top_actions')
-    <a href="{{ route('admin.bookings.export') }}" class="adm-btn adm-btn-outline adm-btn-sm">
+    <a href="{{ route('admin.bookings.export', request()->only(['search', 'status'])) }}" class="adm-btn adm-btn-outline adm-btn-sm">
         <i class="fa-solid fa-download"></i> Export CSV
     </a>
 @endsection
@@ -81,6 +81,9 @@
                                 color:{{ \App\Models\Booking::statusColor($booking->status) }};">
                                 {{ \App\Models\Booking::statusLabel($booking->status) }}
                             </span>
+                            @if($booking->status === \App\Models\Booking::STATUS_CANCELLED && $booking->refund_issued)
+                                <div style="font-size:11px;font-weight:600;color:#065f46;margin-top:4px;">Refunded</div>
+                            @endif
                         </td>
                         <td>{{ $booking->created_at->format('d M Y') }}</td>
                         <td>

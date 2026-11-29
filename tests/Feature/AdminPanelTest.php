@@ -154,6 +154,15 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('destinations', ['name' => 'Test Hidden Beach']);
     }
 
+    public function test_destination_empty_state_spans_all_table_columns(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.destinations.index', ['search' => 'no-matching-destination']))
+            ->assertOk()
+            ->assertSee('colspan="10"', false)
+            ->assertSee('No destinations found.');
+    }
+
     public function test_payment_account_routes_are_retired(): void
     {
         $this->actingAs($this->admin)
@@ -188,6 +197,60 @@ class AdminPanelTest extends TestCase
         $this->assertDatabaseHas('users', ['username' => 'second-admin', 'role' => 'admin']);
     }
 
+    public function test_user_form_only_offers_supported_roles_and_keeps_customer_role(): void
+    {
+        $customer = User::create([
+            'name' => 'Existing Customer',
+            'email' => 'existing-customer@example.com',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.create'))
+            ->assertOk()
+            ->assertSee('value="customer" selected', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.users.edit', $customer))
+            ->assertOk()
+            ->assertSee('value="customer" selected', false)
+            ->assertDontSee('value="editor"', false)
+            ->assertDontSee('value="super_admin"', false);
+
+        $this->put(route('admin.users.update', $customer), [
+            'name' => $customer->name,
+            'email' => $customer->email,
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => 1,
+        ])->assertRedirect(route('admin.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $customer->id,
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+    }
+
+    public function test_admin_cannot_change_own_role_or_deactivate_self(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.users.update', $this->admin), [
+                'name' => $this->admin->name,
+                'email' => $this->admin->email,
+                'role' => User::ROLE_CUSTOMER,
+                'is_active' => 0,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Tidak bisa mengubah role atau menonaktifkan akun sendiri.');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->admin->id,
+            'role' => User::ROLE_ADMIN,
+            'is_active' => true,
+        ]);
+    }
+
     public function test_admin_can_update_booking_status(): void
     {
         $customer = User::create([
@@ -214,13 +277,131 @@ class AdminPanelTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->get('/admin/pemesanan/'.$booking->id)->assertOk();
+            ->get('/admin/pemesanan/'.$booking->id)
+            ->assertOk()
+            ->assertSee('payment is verified')
+            ->assertDontSee('value="completed"', false);
 
         $this->post('/admin/pemesanan/'.$booking->id.'/status', [
             'status' => Booking::STATUS_COMPLETED,
-        ])->assertRedirect();
+        ])->assertRedirect()
+            ->assertSessionHas('error', 'Pemesanan hanya dapat diselesaikan setelah pembayaran terverifikasi.');
+
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+
+        $booking->update(['status' => Booking::STATUS_PAID]);
+        $this->post('/admin/pemesanan/'.$booking->id.'/status', [
+            'status' => Booking::STATUS_COMPLETED,
+        ])->assertRedirect()
+            ->assertSessionHas('success');
 
         $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
+    }
+
+    public function test_booking_export_applies_list_search_and_status_filters(): void
+    {
+        $customer = User::create([
+            'name' => 'Export Customer',
+            'email' => 'export-customer@example.com',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
+        ]);
+        $destination = Destination::firstOrFail();
+        $createBooking = function (string $name, string $status) use ($customer, $destination): Booking {
+            return Booking::create([
+                'booking_code' => Booking::generateCode(),
+                'user_id' => $customer->id,
+                'destination_id' => $destination->id,
+                'customer_name' => $name,
+                'phone' => '081234567890',
+                'email' => $customer->email,
+                'visit_date' => now()->addDay()->toDateString(),
+                'ticket_quantity' => 1,
+                'total_amount' => $destination->ticket_price,
+                'status' => $status,
+            ]);
+        };
+
+        $matchingCancelled = $createBooking('Matching Visitor', Booking::STATUS_CANCELLED);
+        $matchingPaid = $createBooking('Matching Visitor', Booking::STATUS_PAID);
+        $otherCancelled = $createBooking('Other Visitor', Booking::STATUS_CANCELLED);
+        $filters = [
+            'search' => 'Matching',
+            'status' => Booking::STATUS_CANCELLED,
+        ];
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.bookings.index', $filters))
+            ->assertOk()
+            ->assertSee(e(route('admin.bookings.export', $filters)), false);
+
+        $response = $this->get(route('admin.bookings.export', $filters))
+            ->assertOk()
+            ->assertDownload('bookings-' . now()->format('Y-m-d') . '.csv');
+        $content = ltrim($response->streamedContent(), "\xEF\xBB\xBF");
+
+        $this->assertStringContainsString($matchingCancelled->booking_code, $content);
+        $this->assertStringNotContainsString($matchingPaid->booking_code, $content);
+        $this->assertStringNotContainsString($otherCancelled->booking_code, $content);
+    }
+
+    public function test_admin_can_record_manual_refund_when_cancelling_paid_booking(): void
+    {
+        $customer = User::create([
+            'name' => 'Refund Customer',
+            'email' => 'refund-customer@example.com',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
+        ]);
+        $destination = Destination::firstOrFail();
+        $booking = Booking::create([
+            'booking_code' => Booking::generateCode(),
+            'user_id' => $customer->id,
+            'destination_id' => $destination->id,
+            'customer_name' => $customer->name,
+            'phone' => '081234567890',
+            'email' => $customer->email,
+            'visit_date' => now()->addDays(3)->toDateString(),
+            'ticket_quantity' => 2,
+            'total_amount' => $destination->ticket_price * 2,
+            'status' => Booking::STATUS_PAID,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Refund issued manually via Midtrans')
+            ->assertDontSee('value="awaiting_payment"', false);
+
+        $this->post(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_AWAITING_PAYMENT,
+        ])->assertRedirect()
+            ->assertSessionHas('error', 'Transisi status pemesanan tidak valid.');
+
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+
+        $this->post(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+            'reason' => 'Cuaca ekstrem',
+            'refund_issued' => 1,
+        ])->assertRedirect()
+            ->assertSessionHas('success');
+
+        $booking->refresh();
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->status);
+        $this->assertTrue($booking->refund_issued);
+        $this->assertNotNull($booking->refunded_at);
+
+        $this->get(route('admin.bookings.index'))
+            ->assertOk()
+            ->assertSee('Refunded');
+
+        $this->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Refund Status:')
+            ->assertSee('Issued');
     }
 
     public function test_admin_can_approve_review(): void

@@ -5,28 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\UserNotification;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Booking::with(['user', 'destination'])->latest();
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->input('status'));
-        }
-        if ($request->filled('search')) {
-            $search = $request->string('search')->toString();
-            $query->where(function ($query) use ($search): void {
-                $query->where('booking_code', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
-            });
-        }
-
-        $bookings = $query->paginate(20)->withQueryString();
+        $bookings = $this->filteredBookings($request)
+            ->with(['user', 'destination'])
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.bookings.index', [
             'bookings' => $bookings,
@@ -43,7 +33,7 @@ class BookingController extends Controller
 
     public function updateStatus(Request $request, Booking $booking)
     {
-        if ($request->input('status') === Booking::STATUS_PAID) {
+        if ($request->input('status') === Booking::STATUS_PAID && $booking->status !== Booking::STATUS_PAID) {
             return back()->with('error', 'Status dibayar hanya dapat ditetapkan oleh notifikasi Midtrans terverifikasi.');
         }
 
@@ -53,19 +43,35 @@ class BookingController extends Controller
             'refund_issued' => 'nullable|boolean',
         ]);
 
-        $booking->status = $validated['status'];
-        if (!empty($validated['reason'])) {
-            $booking->reason = $validated['reason'];
+        if ($validated['status'] === Booking::STATUS_COMPLETED
+            && in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED], true) === false) {
+            return back()->with('error', 'Pemesanan hanya dapat diselesaikan setelah pembayaran terverifikasi.');
         }
-        if ($booking->status === Booking::STATUS_CANCELLED && $request->boolean('refund_issued')) {
+
+        if (in_array($validated['status'], $booking->allowedAdminStatuses(), true) === false) {
+            return back()->with('error', 'Transisi status pemesanan tidak valid.');
+        }
+
+        $wasRefundEligible = $booking->isRefundEligible();
+
+        $booking->status = $validated['status'];
+        if ($request->exists('reason')) {
+            $booking->reason = $validated['reason'] ?: null;
+        }
+        if ($booking->status === Booking::STATUS_CANCELLED
+            && $wasRefundEligible
+            && $request->boolean('refund_issued')) {
+            if (!$booking->refund_issued) {
+                $booking->refunded_at = now();
+            }
             $booking->refund_issued = true;
-            $booking->refunded_at = now();
         }
         $booking->save();
 
+        $cancelDetails = trim(($booking->reason ?? '') . ($booking->refund_issued ? ' Dana refund telah diterbitkan.' : ''));
         $messages = [
             Booking::STATUS_COMPLETED => "Pemesanan #{$booking->booking_code} selesai. Terima kasih!",
-            Booking::STATUS_CANCELLED => "Pemesanan #{$booking->booking_code} dibatalkan. " . ($booking->reason ?? ''),
+            Booking::STATUS_CANCELLED => trim("Pemesanan #{$booking->booking_code} dibatalkan. {$cancelDetails}"),
             Booking::STATUS_EXPIRED => "Pemesanan #{$booking->booking_code} kedaluwarsa.",
         ];
 
@@ -81,17 +87,20 @@ class BookingController extends Controller
         return back()->with('success', 'Status pemesanan diperbarui.');
     }
 
-    public function export()
+    public function export(Request $request)
     {
         $filename = 'bookings-' . now()->format('Y-m-d') . '.csv';
+        $bookings = $this->filteredBookings($request)
+            ->with('destination')
+            ->orderBy('id');
 
-        return response()->streamDownload(function (): void {
+        return response()->streamDownload(function () use ($bookings): void {
             $handle = fopen('php://output', 'w');
             fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($handle, ['Code', 'Name', 'Email', 'Phone', 'Destination', 'Visit Date', 'Tickets', 'Total', 'Status', 'Created']);
 
-            Booking::with('destination')->orderBy('id')->chunk(100, function ($bookings) use ($handle): void {
-                foreach ($bookings as $booking) {
+            $bookings->chunk(100, function ($chunk) use ($handle): void {
+                foreach ($chunk as $booking) {
                     fputcsv($handle, [
                         $booking->booking_code,
                         $booking->customer_name,
@@ -109,5 +118,25 @@ class BookingController extends Controller
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function filteredBookings(Request $request): Builder
+    {
+        $query = Booking::query();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        if ($request->filled('search')) {
+            $search = $request->string('search')->toString();
+            $query->where(function ($query) use ($search): void {
+                $query->where('booking_code', 'like', "%{$search}%")
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        return $query;
     }
 }

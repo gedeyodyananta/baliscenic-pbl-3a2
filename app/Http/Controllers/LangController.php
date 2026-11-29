@@ -22,9 +22,8 @@ class LangController extends Controller
             return redirect()->back();
         }
 
-        // Store in session (primary) with explicit save
+        // Store in session; StartSession persists it at the end of the request
         Session::put('locale', $locale);
-        Session::save(); // Force immediate write to storage
         
         // Debug logging
         if (config('app.debug')) {

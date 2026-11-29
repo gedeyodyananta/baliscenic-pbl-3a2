@@ -38,6 +38,9 @@
                 <p><strong>Ticket Quantity:</strong> {{ $booking->ticket_quantity }}</p>
                 <p><strong>Total Amount:</strong> <strong style="color:var(--adm-primary);font-size:16px;">Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></p>
                 <p><strong>Payment Deadline:</strong> {{ $booking->payment_deadline?->format('d M Y H:i') ?? '-' }}</p>
+                @if($booking->refund_issued)
+                    <p><strong>Refund Status:</strong> <span style="color:#065f46;font-weight:600;">Issued</span>@if($booking->refunded_at) ({{ $booking->refunded_at->format('d M Y H:i') }})@endif</p>
+                @endif
                 @if($booking->reason)
                     <p style="margin-bottom:0;"><strong>Reason / Notes:</strong> {{ $booking->reason }}</p>
                 @endif
@@ -89,23 +92,68 @@
             <div style="margin-bottom:16px;padding:12px;background:var(--adm-bg);border-radius:8px;text-align:center;">
                 <small style="color:var(--adm-text-muted);display:block;margin-bottom:4px;">Current Status</small>
                 <strong style="font-size:14px;">{{ \App\Models\Booking::statusLabel($booking->status) }}</strong>
+                @if($booking->refund_issued)
+                    <small style="display:block;margin-top:4px;color:#065f46;font-weight:600;">
+                        Refund issued{{ $booking->refunded_at ? ' (' . $booking->refunded_at->format('d M Y H:i') . ')' : '' }}
+                    </small>
+                @endif
             </div>
             <form method="POST" action="{{ route('admin.bookings.status', $booking->id) }}">
                 @csrf
                 <div class="adm-form-group">
                     <label for="booking-status">New Status</label>
+                    @php
+                        $statusOptions = $booking->allowedAdminStatuses();
+                        $selectedStatus = old('status', $booking->status);
+                        $canRecordRefund = $booking->isRefundEligible();
+                    @endphp
                     <select id="booking-status" name="status" class="adm-form-control">
-                        @foreach(array_filter(\App\Models\Booking::allStatuses(), fn ($s) => $s !== \App\Models\Booking::STATUS_PAID) as $s)
-                            <option value="{{ $s }}" @selected($booking->status === $s)>{{ \App\Models\Booking::statusLabel($s) }}</option>
+                        @foreach($statusOptions as $s)
+                            <option value="{{ $s }}" @selected($selectedStatus === $s)>{{ \App\Models\Booking::statusLabel($s) }}</option>
                         @endforeach
                     </select>
+                    <small class="adm-field-help">A booking can be marked completed only after payment is verified.</small>
                 </div>
+                @if($canRecordRefund)
+                <div id="booking-refund-group" class="adm-form-group" @if($selectedStatus !== \App\Models\Booking::STATUS_CANCELLED) hidden @endif>
+                    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500;">
+                        @if($booking->refund_issued)
+                            <input type="hidden" name="refund_issued" value="1">
+                            <input type="checkbox" checked disabled style="margin-top:3px;">
+                        @else
+                            <input type="checkbox" id="booking-refund-issued" name="refund_issued" value="1" @checked(old('refund_issued')) style="margin-top:3px;">
+                        @endif
+                        <span>Refund issued manually via Midtrans</span>
+                    </label>
+                    <small class="adm-field-help">
+                        @if($booking->refund_issued)
+                            Refund recorded{{ $booking->refunded_at ? ' on ' . $booking->refunded_at->format('d M Y H:i') : '' }}.
+                        @else
+                            Check this only after issuing the refund in Midtrans Dashboard.
+                        @endif
+                    </small>
+                </div>
+                @endif
                 <div class="adm-form-group">
                     <label for="booking-reason">Reason / Notes (optional)</label>
-                    <textarea id="booking-reason" name="reason" class="adm-form-control" rows="3">{{ $booking->reason }}</textarea>
+                    <textarea id="booking-reason" name="reason" class="adm-form-control" rows="3">{{ old('reason', $booking->reason) }}</textarea>
                 </div>
                 <button type="submit" class="adm-btn adm-btn-primary" style="width:100%;">Update Booking</button>
             </form>
+            @if($canRecordRefund)
+            <script>
+                (function () {
+                    const statusSelect = document.getElementById('booking-status');
+                    const refundGroup = document.getElementById('booking-refund-group');
+                    if (!statusSelect || !refundGroup) return;
+                    const syncRefundVisibility = function () {
+                        refundGroup.hidden = statusSelect.value !== '{{ \App\Models\Booking::STATUS_CANCELLED }}';
+                    };
+                    statusSelect.addEventListener('change', syncRefundVisibility);
+                    syncRefundVisibility();
+                })();
+            </script>
+            @endif
 
             @if($booking->email)
                 <a href="mailto:{{ $booking->email }}?subject=Bali Scenic Booking {{ $booking->booking_code }}"

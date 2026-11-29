@@ -121,6 +121,45 @@ class Booking extends Model
         return $this->status === self::STATUS_AWAITING_PAYMENT;
     }
 
+    /**
+     * Allowed target statuses for admin updates based on current booking state.
+     *
+     * @return list<string>
+     */
+    public function allowedAdminStatuses(): array
+    {
+        return match ($this->status) {
+            self::STATUS_PAID => [
+                self::STATUS_PAID,
+                self::STATUS_COMPLETED,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_COMPLETED => [
+                self::STATUS_COMPLETED,
+                self::STATUS_CANCELLED,
+            ],
+            self::STATUS_CANCELLED => [
+                self::STATUS_CANCELLED,
+            ],
+            default => [
+                self::STATUS_AWAITING_PAYMENT,
+                self::STATUS_AWAITING_VERIFICATION,
+                self::STATUS_EXPIRED,
+                self::STATUS_CANCELLED,
+            ],
+        };
+    }
+
+    /**
+     * Whether this booking had a verified/paid payment or already recorded a refund.
+     */
+    public function isRefundEligible(): bool
+    {
+        return in_array($this->status, [self::STATUS_PAID, self::STATUS_COMPLETED], true)
+            || $this->hasVerifiedPayment()
+            || (bool) $this->refund_issued;
+    }
+
     public static function generateCode(): string
     {
         do {

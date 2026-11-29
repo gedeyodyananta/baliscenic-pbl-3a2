@@ -46,10 +46,11 @@ class SetLocale
 
         // ── Keep session in sync ──────────────────────────────────────────────
         // Write whenever the session is missing or disagrees with the cookie.
-        // This covers: first visit, post-logout rebuild, stale session races.
+        // StartSession persists the updated session at the end of the request;
+        // calling Session::save() early here can collide with remember-me
+        // session migration in DatabaseSessionHandler and drop the new session.
         if ($sessionLocale !== $locale) {
             Session::put('locale', $locale);
-            Session::save();
         }
 
         return $next($request);

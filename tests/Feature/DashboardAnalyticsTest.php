@@ -88,6 +88,18 @@ class DashboardAnalyticsTest extends TestCase
         $response->assertSee('Paid &amp; completed bookings', false);
     }
 
+    public function test_dashboard_counts_only_active_destinations(): void
+    {
+        $this->makeDestination('Active Destination');
+        $this->makeDestination('Inactive Destination')->update(['is_active' => false]);
+
+        $response = $this->actingAs($this->adminUser())
+            ->get(route('admin.dashboard'))
+            ->assertOk();
+
+        $this->assertSame(1, $response->viewData('stats')['active_destinations']);
+    }
+
     public function test_destination_revenue_filters_paid_completed_ranks_top_five_and_excludes_pending_cancelled(): void
     {
         $d1 = $this->makeDestination('Dest Alpha');
@@ -126,15 +138,15 @@ class DashboardAnalyticsTest extends TestCase
             300000.0,
             200000.0,
         ]);
-        $response->assertViewHas('destAdminEarnings', [
+        $response->assertViewHas('destWebsiteNetIncome', [
             60000.0,
             50000.0,
             40000.0,
             30000.0,
             20000.0,
         ]);
-        $response->assertSee('Revenue &amp; Admin Earnings by Destination', false)
-            ->assertSee('Admin earnings (10%)', false);
+        $response->assertSee('Gross Ticket Revenue by Destination', false)
+            ->assertSee('Website net income (10%)', false);
     }
 
     public function test_monthly_velocity_and_month_over_month_revenue_delta(): void
@@ -157,7 +169,7 @@ class DashboardAnalyticsTest extends TestCase
             ->assertSee('aria-label="Open month picker"', false)
             ->assertSee('aria-label="Month"', false)
             ->assertSee('value="' . $monthStart->format('Y-m') . '"', false)
-            ->assertSee(route('admin.dashboard.export', ['month' => $monthStart->format('Y-m')]), false);
+            ->assertSee('formaction="' . e(route('admin.dashboard.export')) . '"', false);
 
         $weeklyRevenue = $response->viewData('weeklyRevenue');
         $weeklyVolume = $response->viewData('weeklyVolume');
@@ -174,9 +186,10 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(1, $weeklyVolume[1]);
         $this->assertSame(3, $response->viewData('stats')['total_bookings']);
         $this->assertSame(3, $response->viewData('stats')['paid_ticket_count']);
-        $this->assertSame(50000.0, $response->viewData('stats')['admin_earnings']);
+        $this->assertSame(50000.0, $response->viewData('stats')['website_net_income']);
         $this->assertSame(['Nusa Penida'], $response->viewData('destLabels'));
-        $response->assertSee('Admin Earnings (10%)')
+        $response->assertSee('Website Net Income (10%)')
+            ->assertSee('for website costs')
             ->assertSee('Rp 50.000');
 
         $this->assertSame(250000.0, $response->viewData('revenuePrevMonth'));
@@ -212,8 +225,9 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(['Month', 'Section', 'Item', 'Bookings', 'Revenue (IDR)'], $rows[0]);
         $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Bookings', '1', ''], $rows);
         $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Revenue', '', '123456'], $rows);
+        $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Active destinations', '2', ''], $rows);
         $this->assertContains(
-            [$monthStart->format('F Y'), 'Summary', 'Admin earnings (10%)', '', '12345.6'],
+            [$monthStart->format('F Y'), 'Summary', 'Website net income (10%)', '', '12345.6'],
             $rows
         );
         $this->assertContains(
@@ -221,6 +235,101 @@ class DashboardAnalyticsTest extends TestCase
             $rows
         );
         $this->assertStringNotContainsString('Previous Month Destination', $content);
+    }
+
+    public function test_dashboard_filters_booking_analytics_and_export(): void
+    {
+        $monthStart = now()->startOfMonth();
+        $month = $monthStart->format('Y-m');
+        $selectedDestination = $this->makeDestination('Selected Destination');
+        $otherDestination = $this->makeDestination('Other Destination');
+
+        $this->makeBooking(
+            $selectedDestination,
+            Booking::STATUS_PAID,
+            300000,
+            $monthStart->copy()->addDays(2),
+            2
+        );
+        $this->makeBooking(
+            $selectedDestination,
+            Booking::STATUS_AWAITING_PAYMENT,
+            900000,
+            $monthStart->copy()->addDays(3)
+        );
+        $this->makeBooking(
+            $otherDestination,
+            Booking::STATUS_PAID,
+            500000,
+            $monthStart->copy()->addDays(4)
+        );
+        $this->makeBooking(
+            $selectedDestination,
+            Booking::STATUS_PAID,
+            100000,
+            $monthStart->copy()->subMonthNoOverflow()->addDays(2)
+        );
+        $this->makeBooking(
+            $otherDestination,
+            Booking::STATUS_PAID,
+            400000,
+            $monthStart->copy()->subMonthNoOverflow()->addDays(2)
+        );
+
+        $filters = [
+            'month' => $month,
+            'destination_id' => $selectedDestination->id,
+            'status' => Booking::STATUS_PAID,
+        ];
+
+        $response = $this->actingAs($this->adminUser())
+            ->get(route('admin.dashboard', $filters))
+            ->assertOk()
+            ->assertSee('name="destination_id"', false)
+            ->assertSee('name="status"', false)
+            ->assertSee('value="' . $selectedDestination->id . '" selected', false)
+            ->assertSee('value="' . Booking::STATUS_PAID . '" selected', false)
+            ->assertSee('formaction="' . e(route('admin.dashboard.export')) . '"', false);
+
+        $stats = $response->viewData('stats');
+        $this->assertSame(1, $stats['total_bookings']);
+        $this->assertSame(300000.0, $stats['total_revenue']);
+        $this->assertSame(30000.0, $stats['website_net_income']);
+        $this->assertSame(2, $stats['paid_ticket_count']);
+        $this->assertSame(100000.0, $response->viewData('revenuePrevMonth'));
+        $this->assertSame(['Selected Destination'], $response->viewData('destLabels'));
+        $this->assertCount(1, $response->viewData('recentBookings'));
+
+        $pendingResponse = $this->get(route('admin.dashboard', [
+            'month' => $month,
+            'destination_id' => $selectedDestination->id,
+            'status' => Booking::STATUS_AWAITING_PAYMENT,
+        ]))->assertOk();
+
+        $this->assertSame(1, $pendingResponse->viewData('stats')['total_bookings']);
+        $this->assertSame(1, array_sum($pendingResponse->viewData('weeklyVolume')));
+        $this->assertSame(0.0, array_sum($pendingResponse->viewData('weeklyRevenue')));
+
+        $export = $this->get(route('admin.dashboard.export', $filters))
+            ->assertOk()
+            ->assertDownload("dashboard-summary-{$month}.csv");
+        $content = ltrim($export->streamedContent(), "\xEF\xBB\xBF");
+
+        $this->assertStringContainsString('Selected Destination', $content);
+        $this->assertStringNotContainsString('Other Destination', $content);
+        $this->assertStringNotContainsString('900000', $content);
+    }
+
+    public function test_dashboard_rejects_invalid_destination_and_status_filters(): void
+    {
+        $this->actingAs($this->adminUser())
+            ->get(route('admin.dashboard', ['destination_id' => 999]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('destination_id');
+
+        $this->get(route('admin.dashboard', ['status' => 'unknown']))
+            ->assertRedirect()
+            ->assertSessionHasErrors('status');
     }
 
     public function test_dashboard_rejects_invalid_month_filter(): void

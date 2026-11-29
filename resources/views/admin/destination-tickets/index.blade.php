@@ -134,7 +134,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" style="text-align:center;padding:40px;color:var(--adm-text-muted);">
+                        <td colspan="10" style="text-align:center;padding:40px;color:var(--adm-text-muted);">
                             No destinations found.
                         </td>
                     </tr>

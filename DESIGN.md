@@ -477,6 +477,8 @@ Responsive design is a composition change, not just a smaller desktop layout:
 - The homepage features exactly three destinations under the established preference.
 - The public Information routes are `/information` and `/information/{slug}`; existing legacy redirects may remain.
 - An e-ticket is accessible only after verified successful payment. Payment status is not trusted from the frontend alone.
+- The website's 10% commission on paid ticket revenue is net income earmarked for website operating costs.
+- An admin may mark a booking completed only after its payment is verified.
 - Preserve current booking, payment, Midtrans, webhook, admin, and bilingual architectures during design-only implementation.
 
 These rules come from the owner-provided Bali Scenic project context and must remain independent of visual inspiration.

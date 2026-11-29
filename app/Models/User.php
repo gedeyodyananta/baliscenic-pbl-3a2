@@ -10,6 +10,10 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    public const ROLE_CUSTOMER = 'customer';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLES = [self::ROLE_CUSTOMER, self::ROLE_ADMIN];
+
     // id standar Laravel (tidak perlu override $primaryKey)
 
     protected $fillable = [
@@ -32,8 +36,8 @@ class User extends Authenticatable
         ];
     }
 
-    public function isAdmin(): bool   { return $this->role === 'admin'; }
-    public function isCustomer(): bool { return $this->role === 'customer'; }
+    public function isAdmin(): bool   { return $this->role === self::ROLE_ADMIN; }
+    public function isCustomer(): bool { return $this->role === self::ROLE_CUSTOMER; }
 
     public function bookings()
     {

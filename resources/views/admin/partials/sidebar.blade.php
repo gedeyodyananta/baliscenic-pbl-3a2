@@ -1,10 +1,10 @@
-<aside class="adm-sidebar">
+<aside class="adm-sidebar" id="adm-sidebar">
     <div class="adm-brand">
         <h1>Bali Scenic</h1>
         <span>Admin Panel</span>
     </div>
 
-    <nav class="adm-nav">
+    <nav class="adm-nav" aria-label="Admin navigation">
         <div class="adm-nav-section">Overview</div>
         <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
             <i class="fa-solid fa-house"></i> Dashboard

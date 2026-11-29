@@ -9,38 +9,49 @@
     <p class="dash-eyebrow">Executive Summary &amp; Operational Metrics</p>
     <p class="dash-subtitle">Monitor bookings, destination tickets, customer reviews, and revenue in one view.</p>
     <div class="dash-filter-row">
-        <form method="GET" action="{{ route('admin.dashboard') }}" class="dash-month-form">
+        <form id="dashboardFilters" method="GET" action="{{ route('admin.dashboard') }}" class="dash-filter-form">
             <div class="dash-month-filter">
                 <button id="dashboardMonthPicker" class="dash-month-picker-trigger" type="button" aria-label="Open month picker">
                     <i class="fa-regular fa-calendar" aria-hidden="true"></i>
                 </button>
                 <input id="dashboardMonth" class="dash-month-input" type="month" name="month" value="{{ $selectedMonth }}" aria-label="Month" required>
             </div>
+            <label class="dash-filter-control" for="dashboardDestination">
+                <span class="dash-filter-label">Destination</span>
+                <select id="dashboardDestination" class="dash-filter-select" name="destination_id">
+                    <option value="">All Destinations</option>
+                    @foreach($destinations as $destination)
+                        <option value="{{ $destination->id }}" @selected($selectedDestinationId === $destination->id)>
+                            {{ $destination->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+            <label class="dash-filter-control" for="dashboardStatus">
+                <span class="dash-filter-label">Status</span>
+                <select id="dashboardStatus" class="dash-filter-select" name="status">
+                    <option value="">All Statuses</option>
+                    @foreach($statuses as $status)
+                        <option value="{{ $status }}" @selected($selectedStatus === $status)>
+                            {{ \App\Models\Booking::statusLabel($status) }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+            <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm dash-filter-apply">Apply filters</button>
+            <button type="submit" formaction="{{ route('admin.dashboard.export') }}" class="dash-btn-export">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Export Summary
+            </button>
         </form>
-        <span class="dash-filter-badge">All Destinations</span>
-        <span class="dash-filter-badge">All Statuses</span>
-        <a href="{{ route('admin.dashboard.export', ['month' => $selectedMonth]) }}" class="dash-btn-export">
-            <i class="fa-solid fa-download" aria-hidden="true"></i> Export Summary
-        </a>
     </div>
 </div>
 
 {{-- ── Status Pills ────────────────────────────────────────────────────── --}}
 <div class="dash-pills-row">
-    <span class="dash-pill dash-pill--blue">
-        <span class="dash-dot-blue"></span>
-        Bookings in Selected Month
-        <span class="dash-pill-count">{{ $stats['total_bookings'] }}</span>
-    </span>
     <span class="dash-pill dash-pill--green">
         <span class="dash-dot-green"></span>
         Active Destinations
-        <span class="dash-pill-count">{{ $stats['total_destinations'] }}</span>
-    </span>
-    <span class="dash-pill dash-pill--yellow">
-        <span class="dash-dot-yellow"></span>
-        Pending Reviews
-        <span class="dash-pill-count">{{ $stats['pending_reviews'] }}</span>
+        <span class="dash-pill-count">{{ $stats['active_destinations'] }}</span>
     </span>
     <span class="dash-pill dash-pill--blue">
         <span class="dash-dot-blue"></span>
@@ -87,12 +98,12 @@
 
     <div class="dash-metric">
         <i class="fa-solid fa-wallet dash-metric-icon"></i>
-        <div class="dash-metric-label">Admin Earnings (10%)</div>
+        <div class="dash-metric-label">Website Net Income (10%)</div>
         <div class="dash-metric-value" style="font-size:20px;">
-            Rp {{ number_format($stats['admin_earnings'], 0, ',', '.') }}
+            Rp {{ number_format($stats['website_net_income'], 0, ',', '.') }}
         </div>
         <div class="dash-metric-sub">
-            10% per paid ticket · {{ number_format($stats['paid_ticket_count']) }} tickets
+            10% of paid ticket revenue for website costs · {{ number_format($stats['paid_ticket_count']) }} tickets
         </div>
     </div>
 
@@ -101,11 +112,7 @@
         <i class="fa-solid fa-triangle-exclamation dash-metric-icon" style="color:#ea580c;"></i>
         <div class="dash-metric-label">Pending Reviews</div>
         <div class="dash-metric-value" style="color:#ea580c;">{{ $stats['pending_reviews'] }}</div>
-        <div class="dash-metric-sub">Items awaiting attention</div>
-        <ul class="dash-metric-backlog-list">
-            <li><span class="dash-backlog-dot dash-backlog-dot--gold"></span>{{ $stats['pending_reviews'] }} reviews awaiting moderation</li>
-            <li><span class="dash-backlog-dot dash-backlog-dot--yellow"></span>{{ $stats['total_customers'] }} registered customers</li>
-        </ul>
+        <div class="dash-metric-sub">Reviews awaiting moderation</div>
     </div>
 </div>
 
@@ -113,7 +120,7 @@
 <div class="dash-charts-row">
     {{-- Left: Destination Revenue --}}
     <div class="dash-chart-card">
-        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Revenue &amp; Admin Earnings by Destination</p>
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Gross Ticket Revenue by Destination</p>
         <div class="dash-chart-wrap">
             <canvas id="destinationChart"></canvas>
         </div>
@@ -230,10 +237,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     var monthFilter = document.getElementById('dashboardMonth');
     if (monthFilter) {
-        monthFilter.addEventListener('change', function () {
-            monthFilter.form.submit();
-        });
-
         var monthPickerTrigger = document.getElementById('dashboardMonthPicker');
         if (monthPickerTrigger) {
             monthPickerTrigger.addEventListener('click', function () {
@@ -277,11 +280,11 @@ document.addEventListener('DOMContentLoaded', function () {
                             label: function(context) {
                                 var formatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
                                 var revenue = context.parsed.x || 0;
-                                var adminEarnings = @json($destAdminEarnings)[context.dataIndex] || 0;
+                                var websiteNetIncome = @json($destWebsiteNetIncome)[context.dataIndex] || 0;
 
                                 return [
                                     'Gross revenue: Rp ' + formatter.format(revenue),
-                                    'Admin earnings (10%): Rp ' + formatter.format(adminEarnings)
+                                    'Website net income (10%): Rp ' + formatter.format(websiteNetIncome)
                                 ];
                             }
                         }
