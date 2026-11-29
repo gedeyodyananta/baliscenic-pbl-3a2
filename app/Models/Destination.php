@@ -23,6 +23,7 @@ class Destination extends Model
         'slug',
         'is_active',
         'availability_status',
+        'cover_image',
         'sort_order',
     ];
 

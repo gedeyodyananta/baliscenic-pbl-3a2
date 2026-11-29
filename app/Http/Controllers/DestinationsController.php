@@ -32,7 +32,17 @@ class DestinationsController extends Controller
             ->sort()
             ->values();
 
-        return view('destinations.index', compact('destinations', 'categories'));
+        $localDestinationImages = [
+            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
+            'gunung-batur' => asset('images/destinations/batur.webp'),
+            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
+            'danau-beratan-bedugul' => asset('images/destinations/pura.webp')
+                            . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
+            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
+            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
+        ];
+
+        return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages'));
     }
 
     public function show(string $slug)
@@ -49,6 +59,10 @@ class DestinationsController extends Controller
 
         $averageRating = $reviews->avg('rating') ?? 0;
         $reviewCount = $reviews->count();
+
+        $localDestinationImage = $destination->slug === 'danau-beratan-bedugul'
+            ? asset('images/destinations/bedugul-danau-beratan.webp')
+            : null;
 
         $relatedDestinations = Destination::active()
             ->where('slug', '!=', $slug)
@@ -70,7 +84,8 @@ class DestinationsController extends Controller
             'reviews',
             'averageRating',
             'reviewCount',
-            'relatedDestinations'
+            'relatedDestinations',
+            'localDestinationImage'
         ));
     }
 }

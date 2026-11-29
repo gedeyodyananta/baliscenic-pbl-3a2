@@ -7,7 +7,7 @@
 
 {{-- Full-screen bg wrapper --}}
 <div class="auth-page"
-     style="background-image: url('{{ asset('images/jatiluwih.webp') }}');">
+     style="background-image: url('{{ asset('images/destinations/jatiluwih.webp') }}');">
 
     {{-- Centered card --}}
     <div class="auth-card">

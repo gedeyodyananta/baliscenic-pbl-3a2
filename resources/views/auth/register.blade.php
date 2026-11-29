@@ -7,7 +7,7 @@
 
 {{-- Full-screen bg wrapper --}}
 <div class="auth-page"
-     style="background-image: url('{{ asset('images/rice-terraces-landscape.webp') }}');">
+     style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
 
     {{-- Centered card --}}
     <div class="auth-card">

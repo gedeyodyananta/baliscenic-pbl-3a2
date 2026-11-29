@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('app.booking_title') . ' ' . $booking->booking_code . ' — Bali Scenic')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/user.css') }}">
+<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
 @endsection
 
 @section('content')

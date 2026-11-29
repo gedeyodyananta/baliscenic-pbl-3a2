@@ -327,64 +327,102 @@ body {
 }
 
 /* =====================================================
-   HEADER - Light Sticky Navbar
+   HEADER - fixed over full-bleed hero pages
    ===================================================== */
 #app-header,
 header#siteHeader {
-    position: sticky !important;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     z-index: 1000;
-    background-color: rgba(251, 249, 248, 0.92) !important;
+    background-color: rgba(251, 249, 248, 0.98);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--bs-outline) !important;
-    box-shadow: none !important;
-    transition: background 0.3s ease, border-color 0.3s ease;
+    border-bottom: 1px solid var(--bs-outline);
+    box-shadow: none;
+    transition: background-color 320ms ease, border-color 320ms ease,
+                box-shadow 320ms ease, backdrop-filter 320ms ease;
 }
 
-/* Remove old transparent home header behaviour */
 #siteHeader.header-transparent {
-    background-color: rgba(251, 249, 248, 0.92) !important;
-    border-bottom: 1px solid var(--bs-outline) !important;
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: rgba(255, 255, 255, 0.28);
+    box-shadow: none;
 }
-body.page-home #siteHeader.header-transparent .nav-link {
-    color: var(--bs-primary);
-    text-shadow: none;
+body.page-home #siteHeader.header-transparent .nav-link,
+body.page-destinations #siteHeader.header-transparent .nav-link {
+    color: #ffffff;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
 }
 body.page-home #siteHeader.header-transparent .nav-link:hover,
-body.page-home #siteHeader.header-transparent .nav-link.nav-active {
-    color: var(--bs-primary);
+body.page-home #siteHeader.header-transparent .nav-link.nav-active,
+body.page-destinations #siteHeader.header-transparent .nav-link:hover,
+body.page-destinations #siteHeader.header-transparent .nav-link.nav-active {
+    color: #ffffff !important;
 }
-body.page-home #siteHeader.header-transparent .logo-text .brand {
+body.page-home #siteHeader.header-transparent .nav-link::after,
+body.page-destinations #siteHeader.header-transparent .nav-link::after {
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+body.page-home #siteHeader.header-transparent .logo-text .brand,
+body.page-destinations #siteHeader.header-transparent .logo-text .brand {
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+body.page-home #siteHeader.header-transparent .logo-text .tagline,
+body.page-destinations #siteHeader.header-transparent .logo-text .tagline {
+    color: rgba(255, 255, 255, 0.92);
+}
+body.page-home #siteHeader.header-transparent .nav-toggle span,
+body.page-destinations #siteHeader.header-transparent .nav-toggle span {
+    background: #ffffff;
+}
+body.page-home #siteHeader.header-transparent .nav-utility-group,
+body.page-destinations #siteHeader.header-transparent .nav-utility-group {
+    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.08);
+}
+body.page-home #siteHeader.header-transparent .nav-lang-trigger,
+body.page-destinations #siteHeader.header-transparent .nav-lang-trigger {
+    color: #ffffff;
+}
+body.page-home #siteHeader.header-transparent .nav-lang-trigger:hover,
+body.page-destinations #siteHeader.header-transparent .nav-lang-trigger:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+body.page-home #siteHeader.header-transparent .nav-utility-divider,
+body.page-destinations #siteHeader.header-transparent .nav-utility-divider {
+    background: rgba(255, 255, 255, 0.45);
+}
+body.page-home #siteHeader.header-transparent .nav-signin-btn,
+body.page-destinations #siteHeader.header-transparent .nav-signin-btn {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.58);
+    background: rgba(255, 255, 255, 0.08);
+}
+body.page-home #siteHeader.header-transparent .nav-signin-btn:hover,
+body.page-destinations #siteHeader.header-transparent .nav-signin-btn:hover {
+    color: #ffffff;
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+}
+body.page-home #siteHeader.header-transparent .nav-signin-btn i,
+body.page-destinations #siteHeader.header-transparent .nav-signin-btn i {
+    color: #ffffff;
+}
+
+#siteHeader.header-transparent .nav-menu.active {
+    background: rgba(251, 249, 248, 0.98);
+}
+#siteHeader.header-transparent .nav-menu.active .nav-link {
     color: var(--bs-primary);
     text-shadow: none;
 }
-body.page-home #siteHeader.header-transparent .logo-text .tagline {
-    color: var(--bs-secondary);
-}
-body.page-home #siteHeader.header-transparent .nav-toggle span {
-    background: var(--bs-primary);
-}
-
-/* Force Sign In button always dark/visible - override luxury.css white-on-transparent */
-body.page-home header.header-transparent .nav-signin-btn,
-body.page-home header.header-transparent.scrolled .nav-signin-btn,
-header.scrolled .nav-signin-btn,
-.nav-signin-wrap .nav-signin-btn {
-    color: var(--bs-primary) !important;
-    border-color: rgba(23, 69, 47, 0.4) !important;
-    background: transparent !important;
-}
-body.page-home header.header-transparent .nav-signin-btn i,
-.nav-signin-wrap .nav-signin-btn i {
-    color: var(--bs-primary) !important;
-}
-.nav-signin-wrap .nav-signin-btn:hover {
+#siteHeader.header-transparent .nav-menu.active .nav-link::after {
     background: var(--bs-primary) !important;
-    color: white !important;
-    border-color: var(--bs-primary) !important;
 }
 
 .navbar {
@@ -459,10 +497,9 @@ body.page-home header.header-transparent .nav-signin-btn i,
     margin-top: 2px;
 }
 
-/* Keep SCENIC the same color as BALI in every header state */
+/* Keep the wordmark consistent with the current header surface. */
 header.scrolled .logo-text .tagline,
-header.header-transparent.scrolled .logo-text .tagline,
-body.page-home header.header-transparent .logo-text .tagline {
+header.header-transparent.scrolled .logo-text .tagline {
     color: var(--bs-primary);
 }
 
@@ -539,39 +576,193 @@ body.page-home header.header-transparent .logo-text .tagline {
     cursor: wait;
 }
 
-/* Mobile lang item - hidden on desktop, shown inside mobile menu */
-.nav-mobile-lang {
+/* Mobile controls are moved into this slot by the existing nav script. */
+.nav-mobile-controls {
     display: none;
 }
 
 @media (max-width: 992px) {
-    /* Sembunyikan tombol lang dari nav-signin-wrap di mobile */
-    .nav-signin-wrap #langSwitchBtn {
-        display: none;
+    .navbar .nav-menu {
+        top: 100%;
+        left: 0;
+        width: 100%;
+        max-height: calc(100dvh - 64px);
+        overflow-y: auto;
+        padding: 16px 24px 24px;
+        gap: 4px;
+        background: var(--bs-surface-ivory);
+        box-shadow: 0 16px 32px rgba(16, 37, 27, 0.16);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: opacity 220ms ease, transform 220ms ease, visibility 220ms;
     }
 
-    /* Tampilkan item lang di dalam mobile menu */
-    .nav-mobile-lang {
+    .navbar .nav-menu.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .navbar .nav-menu > li:not(.nav-mobile-controls) {
+        width: 100%;
+        border-bottom: 1px solid var(--bs-outline);
+    }
+
+    .navbar .nav-menu .nav-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        width: 100%;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    body.page-home #siteHeader.header-transparent .nav-menu.active .nav-link,
+    body.page-destinations #siteHeader.header-transparent .nav-menu.active .nav-link {
+        color: var(--bs-primary) !important;
+        text-shadow: none;
+    }
+
+    .nav-toggle {
+        display: inline-flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+    }
+
+    .nav-toggle:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .navbar .nav-menu .nav-mobile-controls {
         display: flex;
         justify-content: center;
-        padding-top: 8px;
+        width: 100%;
+        padding-top: 18px;
         border-top: 1px solid var(--bs-outline);
-        margin-top: 8px;
+        margin-top: 4px;
+    }
+
+    .nav-mobile-controls .nav-signin-wrap {
+        display: flex;
+        justify-content: center;
         width: 100%;
     }
 
-    .nav-lang-btn--mobile {
-        height: 36px;
-        padding: 0 24px;
-        font-size: 12px;
-        border-color: rgba(23, 69, 47, 0.3);
-        color: var(--bs-charcoal-muted);
-        width: auto;
+    #siteHeader .nav-mobile-controls .nav-utility-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        width: min(100%, 320px);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
     }
-    .nav-lang-btn--mobile:hover {
-        border-color: var(--bs-primary);
+
+    .nav-mobile-controls .nav-lang-dropdown {
+        width: 100%;
+    }
+
+    #siteHeader .nav-mobile-controls .nav-lang-trigger {
+        display: none;
+    }
+
+    .nav-mobile-controls .nav-lang-menu {
+        position: static;
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .nav-mobile-controls .nav-lang-menu li {
+        flex: 1;
+    }
+
+    .nav-mobile-controls .nav-lang-option {
+        justify-content: center;
+        min-height: 44px;
+        width: 100%;
+        border: 1px solid var(--bs-outline-strong);
+        border-radius: 6px;
         color: var(--bs-primary);
-        background: rgba(23, 69, 47, 0.05);
+        font-size: 0;
+        letter-spacing: 0.08em;
+    }
+
+    .nav-mobile-controls .nav-lang-option::after {
+        font-size: 12px;
+    }
+
+    .nav-mobile-controls .nav-lang-option[data-locale="en"]::after {
+        content: 'EN';
+    }
+
+    .nav-mobile-controls .nav-lang-option[data-locale="id"]::after {
+        content: 'ID';
+    }
+
+    .nav-mobile-controls .nav-lang-option.is-active {
+        background: var(--bs-primary);
+        border-color: var(--bs-primary);
+        color: #ffffff;
+    }
+
+    .nav-mobile-controls .nav-utility-divider {
+        display: none;
+    }
+
+    .nav-mobile-controls .nav-utility-signin {
+        justify-content: center;
+        min-height: 44px;
+        width: 100%;
+        border-radius: 6px;
+        background: var(--bs-primary);
+        color: #ffffff;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .nav-mobile-controls .nav-utility-signin:hover {
+        background: var(--bs-primary-container);
+        color: #ffffff;
+    }
+
+    .nav-mobile-controls .nav-user-menu {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        transform: none;
+    }
+
+    .nav-mobile-controls .nav-user-btn {
+        justify-content: center;
+        min-height: 44px;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar .nav-menu {
+        transition: none;
+        transform: none;
     }
 }
 
@@ -1431,27 +1622,28 @@ details.bs-faq-item summary:focus-visible {
     transform: rotate(180deg);
 }
 
-/* ── Transparent homepage hero — keep dark pill, same as solid navbar ──
-   At scrollY === 0, header-transparent is set on the homepage. luxury.css
-   turns the user button white here; we override back to the dark pill so
-   it is always readable regardless of scroll position or hero background. ── */
-body.page-home header.header-transparent .nav-user-btn {
-    background: #ffffff;
-    border-color: #E8ECE9;
-    color: var(--bs-on-surface, #1b1c1c);
+/* Keep the account control legible without creating a white block over the hero. */
+body.page-home header.header-transparent .nav-user-btn,
+body.page-destinations header.header-transparent .nav-user-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.58);
+    color: #ffffff;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
-body.page-home header.header-transparent .nav-user-btn:hover {
-    border-color: var(--bs-primary, #17452F);
-    box-shadow: 0 0 0 3px rgba(23, 69, 47, 0.08);
-    background: #ffffff;
+body.page-home header.header-transparent .nav-user-btn:hover,
+body.page-destinations header.header-transparent .nav-user-btn:hover {
+    border-color: #ffffff;
+    box-shadow: none;
+    background: rgba(255, 255, 255, 0.16);
 }
-body.page-home header.header-transparent .nav-user-name {
-    color: var(--bs-on-surface, #1b1c1c);
+body.page-home header.header-transparent .nav-user-name,
+body.page-destinations header.header-transparent .nav-user-name {
+    color: #ffffff;
 }
-body.page-home header.header-transparent .nav-user-btn .nav-chevron {
-    color: var(--bs-charcoal-muted, #5a625c);
+body.page-home header.header-transparent .nav-user-btn .nav-chevron,
+body.page-destinations header.header-transparent .nav-user-btn .nav-chevron {
+    color: #ffffff;
 }
 body.page-home header.header-transparent .nav-user-initials {
     background: var(--bs-primary, #17452F);

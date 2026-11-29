@@ -112,11 +112,13 @@ class SiteAuditTest extends TestCase
         $response->assertSessionHas('success');
     }
 
-    public function test_home_has_skip_link_and_aria_nav_toggle(): void
+    public function test_home_has_skip_link_and_accessible_dot_navigation_trigger(): void
     {
         $response = $this->get('/');
         $response->assertSee('skip-link', false);
-        $response->assertSee('aria-label="Toggle menu"', false);
+        $response->assertSee('class="home-navigation-trigger"', false);
+        $response->assertSee('aria-label="Open navigation menu"', false);
+        $response->assertSee('aria-controls="homeNavigationPanel"', false);
     }
 
     public function test_admin_login_has_viewport_and_form(): void

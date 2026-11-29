@@ -9,6 +9,7 @@ return [
     'nav_information'  => 'Information',
     'nav_contact'      => 'Contact',
     'nav_signin'       => 'Sign In',
+
     'nav_profile'      => 'Profile',
     'nav_my_bookings'  => 'My Bookings',
     'nav_notifications'=> 'Notifications',
@@ -32,6 +33,17 @@ return [
     'hero_explore_btn' => 'EXPLORE DESTINATIONS',
     'hero_register_btn'=> 'REGISTER FREE',
     'hp_ghost_btn'     => 'How It Works',
+    'hp_scroll_to_discover' => 'Scroll to discover',
+    'hp_hero_kicker' => 'Bali, Indonesia',
+    'hp_country' => 'Indonesia',
+    'hp_location_fallback' => 'Bali',
+    'hp_fallback_destination_alt' => 'Bali nature landscape',
+    'hp_fallback_story_alt' => 'Misty mountain landscape in the tropical highlands',
+    'hp_scroll_aria' => 'Scroll to featured destinations',
+    'hp_hero_alt' => 'Bali coastline framed by green cliffs and open sea',
+    'nav_open_menu' => 'Open navigation menu',
+    'nav_close_menu' => 'Close navigation menu',
+    'nav_menu_label' => 'Bali Scenic navigation',
 
     'section_destinations'   => 'FEATURED DESTINATIONS',
     'section_destinations_h' => 'Places Worth Visiting',
@@ -66,6 +78,11 @@ return [
     'dest_related'     => 'Other Destinations',
     
     // Destination detail page
+    'dest_gallery_label'    => 'Photographic story',
+    'dest_gallery_controls' => 'Gallery controls',
+    'dest_gallery_previous' => 'Previous photograph',
+    'dest_gallery_next'     => 'Next photograph',
+    'dest_gallery_of'       => 'of',
     'dest_about'       => 'About This Destination',
     'dest_additional'  => 'Additional Information',
     'dest_rating_of'   => 'of',
@@ -77,26 +94,29 @@ return [
     'dest_pay_verified'=> 'Admin verified',
 
     // Destinations page hero
-    'dest_hero_title'    => 'Discover Bali\'s Natural Sanctuaries',
-    'dest_hero_subtitle' => 'Explore waterfalls, rice terraces, volcanic peaks, and hidden forests managed by local communities.',
+    'dest_hero_title'    => 'Bali, beyond the familiar',
+    'dest_hero_subtitle' => 'Browse Bali destinations, compare their locations and ticket prices, and choose where to visit.',
     'dest_filter_label'  => 'Filter by destination type',
     'dest_starting_from' => 'From',
     'dest_view_details'  => 'View details for :name',
+    'dest_result_count'  => '{1} :count destination|[2,*] :count destinations',
+    'dest_pagination_label' => 'Page navigation',
 
     // Destinations section
     'dest_section_eyebrow' => 'ALL DESTINATIONS',
-    'dest_section_title'   => 'Curated Natural Experiences',
-    'dest_section_desc'    => 'Each destination is carefully selected and managed by local stewards to ensure sustainable tourism and authentic experiences.',
+    'dest_section_title'   => 'Find a place to go in Bali',
+    'dest_section_desc'    => 'Compare each destination’s location, category, ticket price, and current availability before opening its details.',
 
     // Story section from home
     'hp_story_eyebrow' => 'DISCOVER BALI',
-    'hp_story_title'   => 'Preserving Paradise, One Journey at a Time',
-    'hp_story_body'    => 'Every ticket you book directly supports local communities who protect these sacred landscapes. We partner with village cooperatives to ensure sustainable tourism that respects Bali\'s ecological balance and cultural heritage.',
-    'hp_story_feat_1_title' => 'Community-Led Conservation',
-    'hp_story_feat_1_desc'  => 'Revenue funds trail maintenance and habitat protection',
-    'hp_story_feat_2_title' => 'Zero Plastic Commitment',
-    'hp_story_feat_2_desc'  => 'All destinations follow strict waste management protocols',
-    'hp_story_cta'          => 'Learn Our Story',
+    'hp_story_title'   => 'Find a place, plan a visit',
+
+    'hp_story_body'    => 'Bali Scenic brings Bali\'s natural destinations and ticket booking into one place. Compare destination details, choose where to go, and book your visit online.',
+    'hp_story_feat_1_title' => 'Destination details',
+    'hp_story_feat_1_desc'  => 'Read about each place before you visit.',
+    'hp_story_feat_2_title' => 'Online ticket booking',
+    'hp_story_feat_2_desc'  => 'Book entrance tickets through Bali Scenic.',
+    'hp_story_cta'          => 'About Bali Scenic',
 
     // ── About ─────────────────────────────────────────────────────────────────
     'about_title'      => 'About Bali Scenic',
@@ -119,9 +139,32 @@ return [
     'about_cta_p'      => 'Find your dream destination and book your ticket now.',
     'about_cta_btn'    => 'Explore Destinations',
 
-    // About page hero
-    'about_hero_title' => 'Guardians of Bali\'s Natural Heritage',
-    'about_hero_desc'  => 'We connect travelers with Bali\'s pristine natural sanctuaries while preserving their ecological integrity and empowering local communities.',
+    // About page
+    'about_hero_title' => 'A closer way to discover Bali',
+    'about_page_description' => 'Bali Scenic brings the island’s natural destinations and online ticket booking together in one place.',
+    'about_hero_eyebrow' => 'Bali, through a different lens',
+    'about_hero_image_alt' => 'Mount Batur rising above the Bali landscape',
+    'about_hero_caption' => 'Mount Batur · Kintamani, Bali',
+    'about_hero_action' => 'Explore destinations',
+
+    'about_intro_eyebrow' => 'The idea',
+    'about_intro_title' => 'The island is more than one kind of scenery.',
+    'about_intro_lead' => 'Bali Scenic is a place to discover natural destinations across Bali and plan a visit at your own pace.',
+    'about_intro_body' => 'Explore destination details, compare ticket prices and availability, then book online. The experience is available in English and Indonesian.',
+    'about_jatiluwih_alt' => 'Rice terraces at Jatiluwih in Bali',
+    'about_jatiluwih_caption' => 'Jatiluwih · Tabanan, Bali',
+    'about_perspective_eyebrow' => 'Our Perspective',
+    'about_perspective_title' => 'A landscape is an invitation to look closer.',
+    'about_perspective_lead' => 'The view draws you in. The details help you imagine the visit.',
+    'about_perspective_body' => 'Bali Scenic brings destination descriptions, locations, ticket prices, and availability into view, with online booking alongside. Explore at your own pace, and let the places lead the way.',
+    'about_places_eyebrow' => 'Take the scenic route',
+    'about_places_title' => 'There’s always more of Bali to see.',
+    'about_places_copy' => 'From the highlands to the coast, browse destinations across the island and find the details you need to plan a visit.',
+    'about_places_action' => 'See all destinations',
+    'about_sekumpul_alt' => 'Waterfall flowing through a green landscape at Sekumpul',
+    'about_sekumpul_caption' => 'Sekumpul · Buleleng, Bali',
+    'about_bedugul_alt' => 'Danau Beratan in Bedugul, Bali',
+    'about_bedugul_caption' => 'Danau Beratan · Tabanan, Bali',
 
     // About stats
     'about_stat_1_label' => 'Community-managed destinations',
@@ -193,6 +236,9 @@ return [
     'info_title'       => 'Travel Information',
     'info_subtitle'    => 'Tips, guides, and information about Bali nature tourism.',
     'info_read_more'   => 'Read More',
+    'info_read_story'  => 'Read the Story',
+    'info_read_time'   => ':minutes min read',
+    'info_journal_folio' => 'Bali Scenic · Field Journal',
     'info_tip_label'   => 'TIPS & GUIDES',
     'info_page_heading' => 'News and Visitor Information',
     'info_page_intro' => 'News from Bali Scenic and visitor guides to help travelers plan their trip.',
@@ -448,5 +494,23 @@ return [
     'auth_invalid_credentials'        => 'Incorrect email or password.',
     'auth_logged_out'                 => 'You have been signed out.',
     'auth_register_success'           => 'Registration successful! Welcome, :name.',
+   'hp_nature_eyebrow' => 'Find your kind of Bali',
+   'hp_nature_title' => 'Discover Bali by Nature',
+
+   'hp_steps_eyebrow' => 'From first look to visit day',
+   'hp_journey_title' => 'The Journey Made Simple',
+   'hp_journey_discover' => 'Discover',
+   'hp_journey_discover_copy' => 'Browse Bali’s natural destinations and their stories.',
+   'hp_journey_choose' => 'Choose',
+   'hp_journey_choose_copy' => 'Compare destination details, locations, and ticket prices.',
+   'hp_journey_book' => 'Book',
+   'hp_journey_book_copy' => 'Choose your visit details and follow the booking steps.',
+   'hp_journey_experience' => 'Experience',
+   'hp_journey_experience_copy' => 'Access your e-ticket after your payment is confirmed.',
+   'hp_closing_eyebrow' => 'Find your place in Bali',
+   'hp_closing_title' => 'Find the place that stays with you.',
+   'hp_closing_action' => 'See Bali destinations',
+   'hp_more_eyebrow' => 'More places to find',
+   'hp_more_title' => 'Discover More of Bali',
 
 ];

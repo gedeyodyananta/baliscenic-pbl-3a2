@@ -1,5 +1,191 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ── Floating dot navigation ────────────────────────────────────────────────
+    const homeNavTrigger = document.getElementById('homeNavigationTrigger');
+    const homeNavPanel = document.getElementById('homeNavigationPanel');
+    const homeNavBackdrop = document.getElementById('homeNavigationBackdrop');
+
+    if (homeNavTrigger && homeNavPanel) {
+        const menuLinks = Array.from(homeNavPanel.querySelectorAll('a, button:not(:disabled)'));
+        let isOpen = false;
+
+        function setHomeNavOpen(open, restoreFocus) {
+            isOpen = open;
+            homeNavTrigger.setAttribute('aria-expanded', String(open));
+            homeNavTrigger.setAttribute('aria-label', open ? homeNavTrigger.dataset.closeLabel : homeNavTrigger.dataset.openLabel);
+            homeNavPanel.setAttribute('aria-hidden', String(!open));
+            homeNavPanel.inert = !open;
+            document.body.classList.toggle('home-navigation-open', open);
+
+            if (open) {
+                requestAnimationFrame(function() {
+                    menuLinks[0]?.focus();
+                });
+            } else if (restoreFocus) {
+                homeNavTrigger.focus();
+            }
+        }
+
+        homeNavTrigger.addEventListener('click', function() {
+            setHomeNavOpen(!isOpen, false);
+        });
+
+        homeNavBackdrop?.addEventListener('click', function() {
+            setHomeNavOpen(false, false);
+        });
+
+        document.addEventListener('click', function(event) {
+            if (isOpen && !homeNavPanel.contains(event.target) && !homeNavTrigger.contains(event.target)) {
+                setHomeNavOpen(false, false);
+            }
+        });
+
+        homeNavPanel.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                setHomeNavOpen(false, false);
+            });
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (!isOpen) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                setHomeNavOpen(false, true);
+                return;
+            }
+
+            if (event.key === 'Tab' && menuLinks.length) {
+                const first = menuLinks[0];
+                const last = menuLinks[menuLinks.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        const siteHeader = document.getElementById('siteHeader');
+        const homeHero = document.querySelector('body.page-home .hp-hero');
+
+        function positionHomepageNavigation() {
+            if (!homeHero) return;
+            const heroLeft = homeHero.getBoundingClientRect().left;
+            const safeLeft = Math.max(24, heroLeft + 24);
+            const left = Math.min(safeLeft, Math.max(24, window.innerWidth - 72));
+            homeNavTrigger.parentElement.style.setProperty('--home-navigation-left', `${left}px`);
+        }
+
+        positionHomepageNavigation();
+        window.addEventListener('resize', positionHomepageNavigation);
+
+        const toneCanvas = document.createElement('canvas');
+        toneCanvas.width = 1;
+        toneCanvas.height = 1;
+        const toneContext = toneCanvas.getContext('2d', { willReadFrequently: true });
+
+        function luminanceFromColor(color) {
+            const values = color.match(/[\d.]+/g);
+            if (!values || values.length < 3 || (values.length > 3 && Number(values[3]) < 0.15)) return null;
+            const channels = values.slice(0, 3).map(Number).map(function (value) {
+                const channel = value / 255;
+                return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+            });
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        }
+
+        function imageLuminanceAt(image, x, y) {
+            if (!toneContext || !image.complete || !image.naturalWidth || !image.naturalHeight) return null;
+
+            const bounds = image.getBoundingClientRect();
+            const style = window.getComputedStyle(image);
+            let sourceX = ((x - bounds.left) / bounds.width) * image.naturalWidth;
+            let sourceY = ((y - bounds.top) / bounds.height) * image.naturalHeight;
+
+            if (style.objectFit === 'cover') {
+                const scale = Math.max(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+                const renderedWidth = image.naturalWidth * scale;
+                const renderedHeight = image.naturalHeight * scale;
+                const position = style.objectPosition.split(' ');
+                const positionFraction = function (value) {
+                    if (value === 'right' || value === 'bottom') return 1;
+                    if (value === 'center') return 0.5;
+                    const parsed = Number.parseFloat(value);
+                    return Number.isFinite(parsed) ? parsed / 100 : 0.5;
+                };
+                const offsetX = (bounds.width - renderedWidth) * positionFraction(position[0] || '50%');
+                const offsetY = (bounds.height - renderedHeight) * positionFraction(position[1] || '50%');
+                sourceX = (x - bounds.left - offsetX) / scale;
+                sourceY = (y - bounds.top - offsetY) / scale;
+            }
+
+            if (sourceX < 0 || sourceY < 0 || sourceX >= image.naturalWidth || sourceY >= image.naturalHeight) return null;
+
+            try {
+                toneContext.clearRect(0, 0, 1, 1);
+                toneContext.drawImage(image, sourceX, sourceY, 1, 1, 0, 0, 1, 1);
+                const [red, green, blue] = toneContext.getImageData(0, 0, 1, 1).data;
+                return luminanceFromColor(`rgb(${red}, ${green}, ${blue})`);
+            } catch {
+                return null;
+            }
+        }
+
+        let toneFrame = 0;
+        function updateNavigationTone() {
+            if (toneFrame) return;
+            toneFrame = window.requestAnimationFrame(function () {
+                toneFrame = 0;
+                const bounds = homeNavTrigger.getBoundingClientRect();
+                const x = Math.round(bounds.left + bounds.width / 2);
+                const y = Math.round(bounds.top + bounds.height / 2);
+                let tone = homeNavTrigger.dataset.tone || 'forest';
+                let imageTone = null;
+                let surfaceTone = null;
+                let destinationHeroScrimAtTrigger = false;
+
+                for (const element of document.elementsFromPoint(x, y)) {
+                    if (element.closest('.home-navigation, #siteHeader, #pageIntroCurtain')) continue;
+                    let node = element;
+                    while (node && node !== document.body) {
+                        if (
+                            document.body.matches('.page-destinations, .page-destination-detail')
+                            && node.matches('.dest-explore-hero__scrim, .dest-detail-hero__scrim')
+                        ) {
+                            destinationHeroScrimAtTrigger = true;
+                        }
+
+                        if (node instanceof HTMLImageElement) {
+                            const imageLuminance = imageLuminanceAt(node, x, y);
+                            if (imageLuminance !== null) imageTone = imageLuminance > 0.3 ? 'forest' : 'ivory';
+                        }
+
+                        const style = window.getComputedStyle(node);
+                        if (style.backgroundImage !== 'none') imageTone = imageTone || 'ivory';
+                        const brightness = luminanceFromColor(style.backgroundColor);
+                        if (brightness !== null && surfaceTone === null) {
+                            surfaceTone = brightness > 0.3 ? 'forest' : 'ivory';
+                        }
+                        node = node.parentElement;
+                    }
+                }
+
+                // The raw photo pixel can be bright even when its rendered hero scrim is dark.
+                tone = destinationHeroScrimAtTrigger ? 'ivory' : imageTone || surfaceTone || tone;
+
+                homeNavTrigger.dataset.tone = tone;
+                if (siteHeader && window.scrollY < 2) siteHeader.dataset.tone = tone;
+            });
+        }
+
+        window.addEventListener('scroll', updateNavigationTone, { passive: true });
+        window.addEventListener('resize', updateNavigationTone);
+        updateNavigationTone();
+    }
+
     // ── Cinematic page intro curtain reveal ──────────────────────────────────
     const curtain = document.getElementById('pageIntroCurtain');
     if (curtain) {
@@ -41,38 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // ── Mobile nav toggle ─────────────────────────────────────────────────────
-    const navToggle = document.getElementById('navToggle');
-    const navMenu   = document.getElementById('navMenu');
-
-    function setNav(open) {
-        if (!navToggle || !navMenu) return;
-        navMenu.classList.toggle('active', open);
-        navToggle.classList.toggle('open', open);
-        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-
-    if (navToggle && navMenu) {
-        navToggle.addEventListener('click', function () {
-            setNav(!navMenu.classList.contains('active'));
-        });
-
-        navMenu.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', function () { setNav(false); });
-        });
-    }
-
-    // ── Sticky header + scroll effect ────────────────────────────────────────
-    const header = document.getElementById('siteHeader');
-    if (header) {
-        window.addEventListener('scroll', function () {
-            const scrolled = window.scrollY > 40;
-            header.classList.toggle('scrolled', scrolled);
-            if (document.body.classList.contains('page-home')) {
-                header.classList.toggle('header-transparent', !scrolled);
-            }
-        }, { passive: true });
-    }
+    // The dot menu is the sole mobile navigation control; desktop links stay centered.
 
     // ── User dropdown (click, keyboard, Escape) ───────────────────────────────
     const userBtn      = document.getElementById('userMenuBtn');
@@ -100,12 +255,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         userDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
 
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeUserMenu(true);
-                setNav(false);
-            }
-        });
 
         document.addEventListener('click', function (e) {
             if (!e.target.closest('.nav-item-dropdown')) closeUserMenu(false);
@@ -128,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
         isLanguageSwitching = true;
         
         // Disable ALL language buttons to prevent double-click
-        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn');
+        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn, .home-navigation-languages .nav-lang-option');
         allLangButtons.forEach(function(b) {
             b.disabled = true;
             b.style.opacity = '0.6';
@@ -175,7 +324,7 @@ document.addEventListener('DOMContentLoaded', function () {
     
     function resetLanguageButtons() {
         isLanguageSwitching = false;
-        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn');
+        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn, .home-navigation-languages .nav-lang-option');
         allLangButtons.forEach(function(b) {
             b.disabled = false;
             b.style.opacity = '';
@@ -202,6 +351,13 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.addEventListener('click', function (e) { 
             e.preventDefault();
             switchLang(this); 
+        });
+    });
+
+    document.querySelectorAll('.home-navigation-languages .nav-lang-option').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            switchLang(this);
         });
     });
 
@@ -241,6 +397,79 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.key === 'Escape') {
                 closeLangDropdown();
             }
+        });
+    }
+
+    const destinationSearchForm = document.querySelector('[data-destination-live-search]');
+    const destinationSearchInput = destinationSearchForm?.querySelector('input[name="search"]');
+    if (destinationSearchForm && destinationSearchInput) {
+        let searchTimer;
+        let activeSearchRequest;
+        let searchSequence = 0;
+
+        async function refreshDestinationResults() {
+            const formData = new FormData(destinationSearchForm);
+            const searchValue = String(formData.get('search') || '');
+            const url = new URL(destinationSearchForm.action, window.location.href);
+            formData.forEach(function (value, key) {
+                if (typeof value === 'string' && value !== '') {
+                    url.searchParams.set(key, value);
+                } else {
+                    url.searchParams.delete(key);
+                }
+            });
+
+            activeSearchRequest?.abort();
+            const requestId = ++searchSequence;
+            activeSearchRequest = new AbortController();
+            const results = document.querySelector('.dest-explore-results');
+            results?.setAttribute('aria-busy', 'true');
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: activeSearchRequest.signal,
+                });
+                if (!response.ok) throw new Error('Destination search failed.');
+
+                const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const updatedResults = responseDocument.querySelector('.dest-explore-results');
+                const updatedMeta = responseDocument.querySelector('.dest-explore-controls__meta');
+                const currentResults = document.querySelector('.dest-explore-results');
+                const currentMeta = document.querySelector('.dest-explore-controls__meta');
+                if (!updatedResults || !currentResults || !updatedMeta || !currentMeta) {
+                    throw new Error('Destination search response is incomplete.');
+                }
+
+                currentResults.replaceWith(updatedResults);
+                currentMeta.replaceChildren(...Array.from(updatedMeta.childNodes, function (node) {
+                    return node.cloneNode(true);
+                }));
+                document.querySelectorAll('.dest-explore-filters a').forEach(function (link) {
+                    const filterUrl = new URL(link.href, window.location.href);
+                    filterUrl.searchParams.delete('search');
+                    if (searchValue !== '') filterUrl.searchParams.set('search', searchValue);
+                    link.href = filterUrl.toString();
+                });
+                window.history.replaceState({}, '', url.toString());
+            } catch (error) {
+                if (error.name !== 'AbortError') destinationSearchForm.requestSubmit();
+            } finally {
+                if (requestId === searchSequence) {
+                    document.querySelector('.dest-explore-results')?.removeAttribute('aria-busy');
+                    activeSearchRequest = null;
+                }
+            }
+        }
+
+        destinationSearchInput.addEventListener('input', function () {
+            window.clearTimeout(searchTimer);
+            activeSearchRequest?.abort();
+            searchTimer = window.setTimeout(refreshDestinationResults, 300);
+        });
+
+        destinationSearchForm.addEventListener('submit', function () {
+            window.clearTimeout(searchTimer);
         });
     }
 

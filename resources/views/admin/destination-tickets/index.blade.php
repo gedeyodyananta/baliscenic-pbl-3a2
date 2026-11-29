@@ -73,11 +73,17 @@
             </thead>
             <tbody>
                 @forelse($destinations as $item)
-                    @php $thumb = $item->photos->first(); @endphp
+                    @php
+                        $coverAvailable = $item->cover_image
+                            && \Illuminate\Support\Facades\Storage::disk('public')->exists($item->cover_image);
+                        $thumbUrl = $coverAvailable
+                            ? asset('storage/' . $item->cover_image)
+                            : $item->photos->first()?->url;
+                    @endphp
                     <tr>
                         <td>
-                            @if($thumb)
-                                <img src="{{ $thumb->url }}" alt="{{ $item->name }}" class="d2-thumb" loading="lazy"
+                            @if($thumbUrl)
+                                <img src="{{ $thumbUrl }}" alt="{{ $item->name }}" class="d2-thumb" loading="lazy"
                                      onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';">
                                 <div class="d2-thumb-placeholder" style="display:none;"><i class="fa-solid fa-image"></i></div>
                             @else

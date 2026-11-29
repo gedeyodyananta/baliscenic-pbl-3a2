@@ -12,3 +12,13 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
+
+<!-- ryux-rules:start -->
+## RYUX
+
+RYUX is installed as one skill, `ryux`, in this project's agent skills folder. Load it before any
+UI, UX, copy, frontend, or product visual work (illustration, 3D, imagery, motion), even when the
+request does not mention RYUX. Say what you are doing (analyze, design, build, critique, or QA); RYUX
+picks the knowledge it needs and ends with the Delivery Gate. Reference screens and structured review come
+from the ryux MCP when it is connected (early access, by key); RYUX works fully without it.
+<!-- ryux-rules:end -->

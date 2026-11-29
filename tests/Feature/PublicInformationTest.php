@@ -55,7 +55,65 @@ class PublicInformationTest extends TestCase
             'Visitor guide',
         ]);
         $response->assertDontSee('How Bali Scenic Works');
-        $this->assertSame(1, substr_count($response->getContent(), '<h3 class="information-article-title">Important site update</h3>'));
+        $this->assertSame(1, preg_match_all('/<h3 class="information-article-title">\s*<a[^>]*>Important site update<\/a>\s*<\/h3>/', $response->getContent()));
+    }
+
+    public function test_featured_and_regular_cards_render_localized_detail_ctas(): void
+    {
+        Article::query()->delete();
+
+        Article::create([
+            'slug' => 'featured-cta-guide',
+            'title_en' => 'Featured guide',
+            'title_id' => 'Panduan pilihan',
+            'content_en' => '<p>Guide</p>',
+            'content_id' => '<p>Panduan</p>',
+            'status' => Article::STATUS_PUBLISHED,
+            'is_important' => true,
+            'published_at' => now()->subDay(),
+        ]);
+        Article::create([
+            'slug' => 'regular-cta-guide',
+            'title_en' => 'Regular guide',
+            'title_id' => 'Panduan umum',
+            'content_en' => '<p>Guide</p>',
+            'content_id' => '<p>Panduan</p>',
+            'status' => Article::STATUS_PUBLISHED,
+            'published_at' => now()->subDay(),
+        ]);
+
+        $englishResponse = $this->get('/information')->assertOk();
+        $indonesianResponse = $this->withSession(['locale' => 'id'])->get('/information')->assertOk();
+
+        foreach (['featured-cta-guide', 'regular-cta-guide'] as $slug) {
+            $englishCta = '~<a class="information-article-cta"\\s+href="' . preg_quote(route('information.show', $slug), '~') . '"[^>]*>\\s*Read the Story~s';
+            $indonesianCta = '~<a class="information-article-cta"\\s+href="' . preg_quote(route('information.show', $slug), '~') . '"[^>]*>\\s*Baca Artikel~s';
+
+            $this->assertSame(1, preg_match($englishCta, $englishResponse->getContent()));
+            $this->assertSame(1, preg_match($indonesianCta, $indonesianResponse->getContent()));
+        }
+    }
+
+    public function test_article_cards_show_reading_time_from_published_localized_content(): void
+    {
+        Article::create([
+            'slug' => 'long-form-reader-time',
+            'title_en' => 'A Longer Field Note',
+            'title_id' => 'Catatan Lapangan Panjang',
+            'content_en' => '<p>' . str_repeat('travel ', 401) . '</p>',
+            'content_id' => '<p>' . str_repeat('wisata ', 201) . '</p>',
+            'status' => Article::STATUS_PUBLISHED,
+            'published_at' => now()->subDay(),
+        ]);
+
+        $this->get('/information')
+            ->assertOk()
+            ->assertSee('3 min read');
+
+        $this->withSession(['locale' => 'id'])
+            ->get('/information')
+            ->assertOk()
+            ->assertSee('2 menit baca');
     }
 
     public function test_empty_information_page_offers_a_real_destination_link(): void
@@ -65,7 +123,28 @@ class PublicInformationTest extends TestCase
         $this->get('/information')
             ->assertOk()
             ->assertSee('No information has been published yet')
+            ->assertSee('href="#journal-stories"', false)
             ->assertSee(route('destinations.index'), false);
+    }
+
+    public function test_article_without_cms_cover_uses_local_fallback_and_returns_to_index(): void
+    {
+        $article = Article::create([
+            'slug' => 'article-without-cover',
+            'title_en' => 'A local cover fallback',
+            'title_id' => 'Sampul lokal',
+            'content_en' => '<p>CMS-managed article body</p>',
+            'content_id' => '<p>Isi artikel dari CMS</p>',
+            'status' => Article::STATUS_PUBLISHED,
+            'published_at' => now()->subDay(),
+        ]);
+
+        $this->get('/information/' . $article->slug)
+            ->assertOk()
+            ->assertSee('class="journal-reading__cover"', false)
+            ->assertSee('alt=""', false)
+            ->assertSee('href="' . route('information.index') . '"', false)
+            ->assertSee('CMS-managed article body');
     }
 
     public function test_published_article_detail_returns_200(): void

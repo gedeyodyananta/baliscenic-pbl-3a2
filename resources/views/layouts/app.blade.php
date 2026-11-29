@@ -27,11 +27,21 @@
     @vite(['resources/css/app.css'])
 
     {{-- CSS tulisan tangan (TRANSISI, dilepas bertahap saat halaman dimigrasi ke utility) --}}
-    <link rel="stylesheet" href="{{ asset('css/luxury.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/stitch-design.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/public-base.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/public-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('css/home-navigation.css') }}?v={{ filemtime(public_path('css/home-navigation.css')) }}">
 </head>
-<body class="@yield('body_class')">
+@php
+    $uri = request()->path();
+    $locale = app()->getLocale();
+    $isPublicNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact');
+    $isPublicHomepage = request()->routeIs('home');
+    $hasHeroPhotography = request()->routeIs('home', 'destinations.index', 'destinations.show', 'information.index', 'about');
+    $navigationTone = $hasHeroPhotography ? 'ivory' : 'forest';
+@endphp
+<body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}@yield('body_class')">
 
 <a href="#main-content" class="skip-link">{{ __('app.skip_to_content') }}</a>
 
@@ -44,34 +54,75 @@
     </div>
 </div>
 
-@php $uri = request()->path(); $locale = app()->getLocale(); @endphp
-
 {{-- ═══ HEADER ═══ --}}
-<header id="siteHeader" class="{{ $uri === '/' ? 'header-transparent' : '' }}">
+<header id="siteHeader" class="{{ $isPublicNavigation ? 'public-site-header header-transparent' : '' }}" data-tone="{{ $navigationTone }}">
+    <div class="home-navigation-backdrop" id="homeNavigationBackdrop" aria-hidden="true"></div>
+    <div class="home-navigation">
+        <button type="button" class="home-navigation-trigger" id="homeNavigationTrigger"
+                data-tone="{{ $navigationTone }}"
+                data-open-label="{{ __('app.nav_open_menu') }}" data-close-label="{{ __('app.nav_close_menu') }}"
+                aria-label="{{ __('app.nav_open_menu') }}" aria-expanded="false" aria-controls="homeNavigationPanel">
+            <span class="home-navigation-dots" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </span>
+        </button>
+        <div class="home-navigation-panel" id="homeNavigationPanel" role="dialog" aria-modal="true"
+             aria-label="{{ __('app.nav_menu_label') }}" aria-hidden="true" inert>
+            @unless($isPublicNavigation)
+                <a href="{{ url('/') }}" class="home-navigation-wordmark">BALI SCENIC</a>
+            @endunless
+            <nav class="home-navigation-links" aria-label="Main navigation">
+                <a href="{{ route('home') }}">{{ __('app.nav_home') }}</a>
+                <a href="{{ route('destinations.index') }}">{{ __('app.nav_destinations') }}</a>
+                <a href="{{ route('about') }}">{{ __('app.nav_about') }}</a>
+                <a href="{{ route('information.index') }}">{{ __('app.nav_information') }}</a>
+                <a href="{{ route('contact') }}">{{ __('app.nav_contact') }}</a>
+            </nav>
+            <div class="home-navigation-utilities">
+                <div class="home-navigation-languages" role="group" aria-label="Language">
+                    <button type="button" class="nav-lang-option {{ $locale === 'en' ? 'is-active' : '' }}"
+                            aria-pressed="{{ $locale === 'en' ? 'true' : 'false' }}" data-locale="en"
+                            data-url="{{ route('lang.switch', 'en') }}">English</button>
+                    <button type="button" class="nav-lang-option {{ $locale === 'id' ? 'is-active' : '' }}"
+                            aria-pressed="{{ $locale === 'id' ? 'true' : 'false' }}" data-locale="id"
+                            data-url="{{ route('lang.switch', 'id') }}">Indonesian</button>
+                </div>
+                @auth
+                    @if(auth()->user()->isCustomer())
+                        <a class="home-navigation-signin" href="{{ route('profile.index') }}">{{ __('app.nav_profile') }}</a>
+                        <a class="home-navigation-signin" href="{{ route('profile.bookings') }}">{{ __('app.nav_my_bookings') }}</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="home-navigation-signin">{{ __('app.nav_logout') }}</button>
+                    </form>
+                @else
+                    <a class="home-navigation-signin" href="{{ route('login') }}">{{ __('app.nav_signin') }}</a>
+                @endauth
+            </div>
+        </div>
+    </div>
+    @if(!$isPublicNavigation || !$isPublicHomepage)
     <div class="container navbar">
 
-        {{-- Logo --}}
-        <a href="{{ route('home') }}" class="logo-container" style="text-decoration:none;">
+        @unless($isPublicNavigation)
+        <a href="{{ url('/') }}" class="logo-container" style="text-decoration:none;">
             <div class="logo-text">
                 <span class="brand">BALI</span>
                 <span class="tagline">SCENIC</span>
             </div>
         </a>
+        @endunless
 
-        {{-- Mobile toggle --}}
-        <button type="button" id="navToggle" class="nav-toggle"
-                aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
-            <span></span><span></span><span></span>
-        </button>
-
-        {{-- Nav links --}}
+        {{-- The public desktop row omits Home; all destinations remain in the dot menu. --}}
         <ul class="nav-menu" id="navMenu">
+            @unless($isPublicNavigation)
             <li>
-                <a href="{{ route('home') }}"
-                   class="nav-link {{ $uri === '/' ? 'nav-active' : '' }}">
+                <a href="{{ route('home') }}" class="nav-link {{ $uri === '/' ? 'nav-active' : '' }}">
                    {{ __('app.nav_home') }}
                 </a>
             </li>
+            @endunless
             <li>
                 <a href="{{ route('destinations.index') }}"
                    class="nav-link {{ request()->routeIs('destinations.*') || str_starts_with($uri, 'destinations') || str_starts_with($uri, 'destinasi') ? 'nav-active' : '' }}">
@@ -96,20 +147,10 @@
                    {{ __('app.nav_contact') }}
                 </a>
             </li>
-            {{-- Tombol bahasa di mobile menu (hanya tampil di mobile) --}}
-            <li class="nav-mobile-lang">
-                @php $targetLocaleMobile = app()->getLocale() === 'id' ? 'en' : 'id'; @endphp
-                <button type="button"
-                        class="nav-lang-btn nav-lang-btn--mobile"
-                        data-locale="{{ $targetLocaleMobile }}"
-                        data-url="{{ route('lang.switch', $targetLocaleMobile) }}"
-                        title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Switch to Indonesian' }}">
-                    {{ app()->getLocale() === 'id' ? 'English' : 'Indonesian' }}
-                </button>
-            </li>
+
         </ul>
 
-        {{-- Auth + Language toggle (unified header control) --}}
+        {{-- Desktop controls move into the mobile menu at narrow widths. --}}
         <div class="nav-signin-wrap">
             <div class="nav-utility-group">
                 @php $currentLocale = app()->getLocale(); @endphp
@@ -124,21 +165,21 @@
                         <span>{{ strtoupper($currentLocale) }}</span>
                         <i class="fa-solid fa-chevron-down nav-lang-chevron" aria-hidden="true"></i>
                     </button>
-                    <ul class="nav-lang-menu" id="langDropdownMenu" role="menu">
-                        <li role="none">
+                    <ul class="nav-lang-menu" id="langDropdownMenu" role="group" aria-label="Language">
+                        <li>
                             <button type="button"
-                                    role="menuitem"
                                     class="nav-lang-option {{ $currentLocale === 'en' ? 'is-active' : '' }}"
+                                    aria-pressed="{{ $currentLocale === 'en' ? 'true' : 'false' }}"
                                     data-locale="en"
                                     data-url="{{ route('lang.switch', 'en') }}">
                                 <span aria-hidden="true">🇬🇧</span>
                                 <span>English</span>
                             </button>
                         </li>
-                        <li role="none">
+                        <li>
                             <button type="button"
-                                    role="menuitem"
                                     class="nav-lang-option {{ $currentLocale === 'id' ? 'is-active' : '' }}"
+                                    aria-pressed="{{ $currentLocale === 'id' ? 'true' : 'false' }}"
                                     data-locale="id"
                                     data-url="{{ route('lang.switch', 'id') }}">
                                 <span aria-hidden="true">🇮🇩</span>
@@ -214,6 +255,7 @@
         </div>
 
     </div>
+    @endif
 </header>
 
 {{-- ═══ MAIN ═══ --}}
@@ -236,6 +278,8 @@
     @endif
     @yield('content')
 </main>
+
+<x-field-notes.divider tone="forest" class="site-footer-divider" />
 
 {{-- ═══ FOOTER ═══ --}}
 <footer class="bs-footer">

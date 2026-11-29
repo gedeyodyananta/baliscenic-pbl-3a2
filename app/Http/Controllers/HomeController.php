@@ -29,12 +29,50 @@ class HomeController extends Controller
         }
         $destinations = $featured->values();
 
+        $remaining = $candidates->whereNotIn('id', $destinations->pluck('id'));
+        $featuredCategories = $destinations->pluck('category')->filter()->all();
+        $otherCategories = $remaining->reject(
+            fn (Destination $destination) => filled($destination->category)
+                && in_array($destination->category, $featuredCategories, true)
+        );
+        $uniqueByCategory = fn (Destination $destination) => $destination->category ?: $destination->id;
+        $discoverMore = $otherCategories->unique($uniqueByCategory)->take(3);
+
+        if ($discoverMore->count() < 3) {
+            $fillCandidates = $remaining->whereNotIn('id', $discoverMore->pluck('id'));
+            $categoryFill = $fillCandidates
+                ->reject(fn (Destination $destination) => filled($destination->category)
+                    && $discoverMore->contains('category', $destination->category))
+                ->unique($uniqueByCategory)
+                ->take(3 - $discoverMore->count());
+            $discoverMore = $discoverMore->concat($categoryFill);
+        }
+
+        if ($discoverMore->count() < 3) {
+            $fillCandidates = $remaining->whereNotIn('id', $discoverMore->pluck('id'));
+            $discoverMore = $discoverMore->concat(
+                $fillCandidates->take(3 - $discoverMore->count())
+            );
+        }
+
+        $discoverMore = $discoverMore->values();
+
         $latestReviews = Review::approved()
             ->with(['booking.user', 'destination'])
             ->latest()
             ->limit(6)
             ->get();
 
-        return view('home', compact('destinations', 'latestReviews'));
+        $localDestinationImages = [
+            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
+            'gunung-batur' => asset('images/destinations/batur.webp'),
+            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
+            'danau-beratan-bedugul' => asset('images/destinations/bedugul-danau-beratan.webp')
+                            . '?v=' . filemtime(public_path('images/destinations/bedugul-danau-beratan.webp')),
+            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
+            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
+        ];
+
+        return view('home', compact('destinations', 'discoverMore', 'latestReviews', 'localDestinationImages'));
     }
 }

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Notifikasi')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/user.css') }}">
+<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
 @endsection
 
 @section('content')

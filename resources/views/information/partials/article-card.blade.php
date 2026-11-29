@@ -1,12 +1,14 @@
-<article class="info-card information-article-card {{ ($featured ?? false) ? 'information-article-card--feature' : '' }} {{ ($compact ?? false) ? 'information-article-card--compact' : '' }} {{ $article->cover_image ? 'has-cover' : '' }}">
-    @if($article->cover_image)
-        <img class="information-cover-image"
-             src="{{ Storage::url($article->cover_image) }}"
-             alt="{{ $article->localizedTitle() }}"
-             width="1200"
-             height="675"
-             @if($priorityImage ?? false) fetchpriority="high" @else loading="lazy" @endif>
-    @endif
+@php
+    $readingWords = str_word_count(strip_tags(html_entity_decode($article->localizedContent() ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    $readingMinutes = max(1, (int) ceil($readingWords / 200));
+
+@endphp
+<article class="information-article-card {{ ($featured ?? false) ? 'information-article-card--feature' : '' }} {{ ($compact ?? false) ? 'information-article-card--compact' : '' }} has-cover">
+    @include('information.partials.article-cover', [
+        'article' => $article,
+        'imageClass' => 'information-cover-image',
+        'priorityImage' => $priorityImage ?? false,
+    ])
 
     <div class="information-article-body">
         <div class="information-article-labels">
@@ -18,20 +20,29 @@
             @endif
         </div>
 
-        <h3 class="information-article-title">{{ $article->localizedTitle() }}</h3>
+        <h3 class="information-article-title">
+            <a href="{{ route('information.show', $article->slug) }}">{{ $article->localizedTitle() }}</a>
+        </h3>
 
         @if($article->localizedExcerpt())
             <p class="information-article-excerpt">{{ $article->localizedExcerpt() }}</p>
         @endif
 
-        <div class="information-article-meta">
-            <time datetime="{{ $article->published_at->toDateString() }}">
-                {{ $article->published_at->locale(app()->getLocale())->translatedFormat('d F Y') }}
-            </time>
-            <a href="{{ route('information.show', $article->slug) }}">
-                {{ __('app.info_read_more') }}
-                <span class="sr-only">: {{ $article->localizedTitle() }}</span>
+        <footer class="information-article-footer">
+            <div class="information-article-meta">
+                <div class="information-article-meta__details">
+                    <time datetime="{{ $article->published_at->toDateString() }}">
+                        {{ $article->published_at->locale(app()->getLocale())->translatedFormat('d F Y') }}
+                    </time>
+                    <span>{{ __('app.info_read_time', ['minutes' => $readingMinutes]) }}</span>
+                </div>
+            </div>
+            <a class="information-article-cta"
+               href="{{ route('information.show', $article->slug) }}"
+               aria-label="{{ __('app.info_read_story') }}: {{ $article->localizedTitle() }}">
+                {{ __('app.info_read_story') }}
+                <span aria-hidden="true">↗</span>
             </a>
-        </div>
+        </footer>
     </div>
 </article>

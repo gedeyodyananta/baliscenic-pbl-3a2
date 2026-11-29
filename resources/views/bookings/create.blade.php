@@ -2,7 +2,7 @@
 @section('title', __('app.booking_create_title') . ' — Bali Scenic')
 @section('body_class', 'page-booking')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/user.css') }}">
+<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
 @endsection
 
     @section('content')

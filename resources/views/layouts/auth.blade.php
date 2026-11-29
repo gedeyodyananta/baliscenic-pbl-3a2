@@ -15,7 +15,7 @@
 
     {{-- Design system tokens (needed for --bs-* variables) --}}
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="{{ asset('css/stitch-design.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/public-theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 
     <style>

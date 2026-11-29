@@ -8,7 +8,9 @@
 @section('styles')
 {{-- R-40: preload the hero image; it is the LCP element --}}
 <link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
-<link rel="stylesheet" href="{{ asset('css/homepage.css') }}">
+<link rel="stylesheet" href="{{ asset('css/home.css') }}">
+<link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
+
 <noscript><style>.hp-reveal { opacity: 1; transform: none; }</style></noscript>
 <script type="application/ld+json">
 {!! json_encode([
@@ -26,121 +28,181 @@
 {{-- ═══════════════════════════════════════════════════════
      HERO
 ═══════════════════════════════════════════════════════ --}}
-<section class="hp-hero" id="home">
+<section class="hp-hero" id="home" aria-labelledby="home-title">
     <div class="hp-hero-bg">
         <img src="{{ asset('images/home-hero-coastal-landscape.webp') }}"
-             alt="Coastal landscape with green cliffs above a calm sea" width="2048" height="1536"
+             alt="{{ __('app.hp_hero_alt') }}" width="2048" height="1536"
              fetchpriority="high" decoding="async">
     </div>
-    <div class="hp-hero-overlay"></div>
+    <div class="hp-hero-overlay" aria-hidden="true"></div>
 
     <div class="hp-hero-content">
-
-        <h1 class="hp-hero-title">
-            {!! __('app.hero_title') !!}
-        </h1>
+        <p class="hp-hero-kicker">{{ __('app.hp_hero_kicker') }}</p>
+        <h1 class="hp-hero-title" id="home-title">{!! __('app.hero_title') !!}</h1>
         <p class="hp-hero-subtitle">{{ __('app.hero_subtitle') }}</p>
-
+        <a href="{{ route('destinations.index') }}" class="hp-btn-primary">
+            {{ __('app.hero_explore_btn') }}
+        </a>
     </div>
+
+    <a class="hp-hero-scroll" href="#featured-destinations" aria-label="{{ __('app.hp_scroll_aria') }}">
+        <span class="hp-hero-scroll-label">{{ __('app.hp_scroll_to_discover') }}</span>
+        <span class="hp-hero-scroll-track" aria-hidden="true">
+            <span class="hp-hero-scroll-progress"></span>
+            <span class="hp-hero-scroll-arrow"></span>
+        </span>
+    </a>
 </section>
 
 {{-- ═══════════════════════════════════════════════════════
      FEATURED DESTINATIONS
 ═══════════════════════════════════════════════════════ --}}
-<section class="hp-section" style="background:var(--bs-surface);">
-    <div class="hp-inner">
+<section class="hp-journey" id="featured-destinations" aria-labelledby="destinations-title">
+    <header class="hp-journey-heading hp-inner hp-reveal">
+        <div>
+            <span class="hp-eyebrow">{{ __('app.section_destinations') }}</span>
+            <h2 class="hp-section-title" id="destinations-title">{{ __('app.section_destinations_h') }}</h2>
+        </div>
+        <a href="{{ route('destinations.index') }}" class="hp-view-all">
+            {{ __('app.view_all') }}
+        </a>
+    </header>
 
-        <div class="hp-section-header hp-reveal">
+    @forelse($destinations->take(3) as $i => $dest)
+        @php
+            $photo = $dest->photos->first();
+            $localPhoto = $localDestinationImages[$dest->slug] ?? null;
+            $chapter = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
+
+        @endphp
+        <article class="hp-chapter hp-chapter-{{ $i % 2 === 0 ? 'image-first' : 'image-last' }} hp-reveal" data-featured-destination="{{ $dest->id }}">
+            <a class="hp-chapter-image" href="{{ route('destinations.show', $dest->slug) }}"
+               aria-label="{{ $dest->localizedName() }}">
+                <img src="{{ $localPhoto ?? ($photo ? $photo->url : asset('images/destinations/home.webp')) }}"
+                     alt="{{ $localPhoto || $photo ? $dest->localizedName() : __('app.hp_fallback_destination_alt') }}"
+                     width="1200" height="900" loading="lazy" decoding="async">
+            </a>
+            <div class="hp-chapter-copy">
+                <x-field-notes.chapter :number="$chapter" tone="forest" class="hp-chapter-signature" />
+                @if($dest->category)
+                    <span class="hp-chapter-category">{{ $dest->localizedCategory() }}</span>
+                @endif
+                <h3 class="hp-chapter-title">{{ $dest->localizedName() }}</h3>
+                <p class="hp-chapter-location">{{ $dest->location ?? __('app.hp_location_fallback') }}, {{ __('app.hp_country') }}</p>
+                <p class="hp-chapter-description">{{ Str::limit(($dest->localizedDescription() ?? ''), 170) }}</p>
+                <div class="hp-chapter-bottom">
+                    <p class="hp-chapter-price">
+                        <span>{{ __('app.ticket_price') }}</span>
+                        <strong>{{ $dest->formatted_ticket_price }}</strong>
+                        <span>{{ __('app.per_person') }}</span>
+                    </p>
+                    <a href="{{ route('destinations.show', $dest->slug) }}" class="hp-chapter-link">
+                        {{ __('app.hero_explore_btn') }}
+                    </a>
+                </div>
+            </div>
+        </article>
+    @empty
+        <p class="hp-empty-state">{{ __('app.no_destinations') }}</p>
+    @endforelse
+    @if($destinations->take(3)->isNotEmpty())
+        <x-field-notes.divider tone="forest" class="hp-field-notes-divider" />
+    @endif
+</section>
+
+@if($discoverMore->isNotEmpty())
+<section class="hp-more" id="discover-more" aria-labelledby="more-title">
+    <div class="hp-inner">
+        <header class="hp-more-heading hp-reveal">
             <div>
-                <span class="hp-eyebrow">{{ __('app.section_destinations') }}</span>
-                <h2 class="hp-section-title">{{ __('app.section_destinations_h') }}</h2>
+                <span class="hp-eyebrow">{{ __('app.hp_more_eyebrow') }}</span>
+                <h2 class="hp-section-title" id="more-title">{{ __('app.hp_more_title') }}</h2>
             </div>
             <a href="{{ route('destinations.index') }}" class="hp-view-all">
                 {{ __('app.view_all') }}
             </a>
-        </div>
+        </header>
 
-        <div class="hp-dest-grid">
-            @forelse($destinations as $i => $dest)
-            <a href="{{ route('destinations.show', $dest->slug) }}"
-               class="hp-dest-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
-                <div class="hp-dest-card-media">
-                    @php $photo = $dest->photos->first(); @endphp
-                    <img src="{{ $photo ? $photo->url : asset('images/home.webp') }}"
-                         alt="{{ $photo ? $dest->localizedName() : 'Bali nature landscape' }}" width="600" height="400"
-                         loading="lazy" decoding="async">
-                    @if($dest->category)
-                        <span class="hp-dest-card-badge">
-                            {{ strtoupper($dest->localizedCategory()) }}
-                        </span>
+        <div class="hp-more-list">
+            @foreach($discoverMore as $destination)
+                @php
+                    $morePhoto = $destination->photos->first();
+                    $localMorePhoto = $localDestinationImages[$destination->slug] ?? null;
+                @endphp
+                <article class="hp-more-item hp-reveal{{ ($localMorePhoto || $morePhoto) ? '' : ' hp-more-item--no-photo' }}" data-discover-destination="{{ $destination->id }}">
+                    @if($localMorePhoto || $morePhoto)
+                        <a class="hp-more-image" href="{{ route('destinations.show', $destination->slug) }}" aria-label="{{ $destination->localizedName() }}">
+                            <img src="{{ $localMorePhoto ?? $morePhoto->url }}" alt="{{ $destination->localizedName() }}"
+                                 width="720" height="540" loading="lazy" decoding="async">
+                        </a>
                     @endif
-                </div>
-                <div class="hp-dest-card-body">
-                    <div>
-                        <div class="hp-dest-card-loc">
-                            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                            {{ $dest->location ?? 'Bali' }}, Indonesia
+                    <div class="hp-more-copy">
+                        <span class="hp-more-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                        @if($destination->category)
+                            <span class="hp-chapter-category">{{ $destination->localizedCategory() }}</span>
+                        @endif
+                        <h3 class="hp-more-title">{{ $destination->localizedName() }}</h3>
+                        @if($destination->location)
+                            <p class="hp-more-location">{{ $destination->location }}, {{ __('app.hp_country') }}</p>
+                        @endif
+                        @if($destination->localizedDescription())
+                            <p class="hp-more-description">{{ Str::limit($destination->localizedDescription(), 170) }}</p>
+                        @endif
+                        <div class="hp-more-bottom">
+                            <p class="hp-chapter-price">
+                                <span>{{ __('app.ticket_price') }}</span>
+                                <strong>{{ $destination->formatted_ticket_price }}</strong>
+                                <span>{{ __('app.per_person') }}</span>
+                            </p>
+                            <a href="{{ route('destinations.show', $destination->slug) }}" class="hp-more-link">
+                                {{ __('app.hero_explore_btn') }}
+                            </a>
                         </div>
-                        <h3 class="hp-dest-card-name">{{ $dest->localizedName() }}</h3>
-                        <p class="hp-dest-card-desc">{{ Str::limit(($dest->localizedDescription() ?? ''), 90) }}</p>
                     </div>
-                    <div class="hp-dest-card-footer">
-                        <div>
-                            <span class="hp-dest-price-label">{{ __('app.ticket_price') }}</span>
-                            <span class="hp-dest-price">
-                                {{ $dest->formatted_ticket_price }}
-                                <span class="hp-dest-price-unit">{{ __('app.per_person') }}</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </a>
-            @empty
-            <p style="grid-column:1/-1;text-align:center;padding:60px 0;
-                      font-family:var(--font-sans);font-size:14px;color:var(--bs-on-surface-var);">
-                {{ __('app.no_destinations') }}
-            </p>
-            @endforelse
+                </article>
+            @endforeach
         </div>
+    </div>
+</section>
+@endif
 
+
+<section class="hp-steps" aria-labelledby="steps-title">
+    <div class="hp-inner">
+        <header class="hp-steps-heading hp-reveal">
+            <span class="hp-eyebrow">{{ __('app.hp_steps_eyebrow') }}</span>
+            <h2 class="hp-section-title" id="steps-title">{{ __('app.hp_journey_title') }}</h2>
+        </header>
+        <ol class="hp-steps-list">
+            @foreach(['discover', 'choose', 'book', 'experience'] as $index => $step)
+                <li class="hp-step hp-reveal hp-reveal-d{{ min($index + 1, 3) }}">
+                    <span class="hp-step-number">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                    <h3>{{ __('app.hp_journey_' . $step) }}</h3>
+                    <p>{{ __('app.hp_journey_' . $step . '_copy') }}</p>
+                </li>
+            @endforeach
+        </ol>
     </div>
 </section>
 
 {{-- ═══════════════════════════════════════════════════════
      STORY / ETHOS
 ═══════════════════════════════════════════════════════ --}}
-<section class="hp-section hp-story">
+<section class="hp-story" aria-labelledby="story-title">
     <div class="hp-inner">
         <div class="hp-story-grid">
 
-            @php
-                $storyDest = $destinations->get(2) ?? $destinations->first();
-                $storyPhoto = $storyDest?->photos->first();
-                // Only label the image with the destination name when a real
-                // destination photo is shown; the fallback is a generic landscape.
-                $hasStoryPhoto = (bool) $storyPhoto;
-                $storyImage = $storyPhoto?->url ?? asset('images/misty-mountain-landscape.webp');
-                $storyAlt = $hasStoryPhoto
-                    ? $storyDest->localizedName()
-                    : 'Misty mountain landscape in the tropical highlands';
-            @endphp
-
             <div class="hp-story-media hp-reveal">
-                <img src="{{ $storyImage }}" alt="{{ $storyAlt }}"
-                     width="2048" height="1365" loading="lazy" decoding="async">
-                @if($hasStoryPhoto)
-                    <div class="hp-story-caption">
-                        <span class="hp-story-caption-title">{{ $storyDest->localizedName() }}</span>
-                        <span class="hp-story-caption-loc">{{ $storyDest->location ?? 'Bali' }}</span>
-                    </div>
-                @endif
+                <img src="{{ asset('images/destinations/misty-mountain-landscape.webp') }}"
+                     alt="{{ __('app.hp_fallback_story_alt') }}" width="1536" height="1024"
+                     loading="lazy" decoding="async">
             </div>
 
             <div class="hp-story-copy hp-reveal hp-reveal-d1">
                 <span class="hp-eyebrow">
                     {{ __('app.hp_story_eyebrow') }}
                 </span>
-                <h2 class="hp-story-title">
+                <h2 class="hp-story-title" id="story-title">
                     {{ __('app.hp_story_title') }}
                 </h2>
                 <p class="hp-story-text">
@@ -179,12 +241,12 @@
      REVIEWS
 ═══════════════════════════════════════════════════════ --}}
 @if($latestReviews->count() > 0)
-<section class="hp-section hp-reviews">
+<section class="hp-section hp-reviews" aria-labelledby="reviews-title">
     <div class="hp-inner">
         <div class="hp-section-header hp-reveal">
             <div>
                 <span class="hp-eyebrow">{{ __('app.section_reviews') }}</span>
-                <h2 class="hp-section-title">{{ __('app.section_reviews_h') }}</h2>
+                <h2 class="hp-section-title" id="reviews-title">{{ __('app.section_reviews_h') }}</h2>
             </div>
         </div>
         <div class="hp-reviews-grid">
@@ -206,6 +268,19 @@
 </section>
 @endif
 
+<section class="hp-closing" id="closing-cta" aria-labelledby="closing-title">
+    <img src="{{ asset('images/destinations/button.webp') }}"
+         alt="" width="2048" height="1365" loading="lazy" decoding="async">
+    <div class="hp-closing-overlay" aria-hidden="true"></div>
+    <div class="hp-closing-content hp-reveal">
+        <span class="hp-eyebrow">{{ __('app.hp_closing_eyebrow') }}</span>
+        <h2 id="closing-title">{{ __('app.hp_closing_title') }}</h2>
+        <a href="{{ route('destinations.index') }}" class="hp-btn-primary">
+            {{ __('app.hp_closing_action') }}
+        </a>
+    </div>
+</section>
+
 {{-- FAQ removed — see Information page (/informasi) --}}
 
 @endsection
@@ -213,6 +288,17 @@
 @section('scripts')
 <script>
 (function() {
+    const scrollLink = document.querySelector('.hp-hero-scroll');
+
+    scrollLink?.addEventListener('click', function(event) {
+        const target = document.getElementById('featured-destinations');
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+
+    document.documentElement.classList.add('hp-reveal-ready');
+
     const items = document.querySelectorAll('.hp-reveal');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

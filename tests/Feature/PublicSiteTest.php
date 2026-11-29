@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Destination;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PublicSiteTest extends TestCase
@@ -21,7 +23,75 @@ class PublicSiteTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Bali Scenic')
-            ->assertSee('images/home-hero-coastal-landscape.webp', false);
+            ->assertSee('images/home-hero-coastal-landscape.webp', false)
+            ->assertSee('images/destinations/misty-mountain-landscape.webp', false);
+    }
+
+    public function test_home_navigation_and_hero_alt_follow_the_selected_locale(): void
+    {
+        $this->get('/')
+            ->assertSee('data-open-label="Open navigation menu"', false)
+            ->assertSee('alt="Bali coastline framed by green cliffs and open sea"', false);
+
+        $this->post(route('lang.switch', 'id'));
+
+        $this->get('/')
+            ->assertSee('data-open-label="Buka menu navigasi"', false)
+            ->assertSee('alt="Pesisir Bali dengan tebing hijau dan laut terbuka"', false);
+    }
+
+    public function test_home_featured_and_more_destinations_do_not_repeat(): void
+    {
+        $response = $this->get('/')->assertOk();
+        preg_match_all('/data-featured-destination="([^"]+)"/', $response->getContent(), $featured);
+        preg_match_all('/data-discover-destination="([^"]+)"/', $response->getContent(), $more);
+
+        $destinationIds = array_merge($featured[1], $more[1]);
+        $this->assertSame($destinationIds, array_values(array_unique($destinationIds)));
+    }
+
+    public function test_public_pages_share_the_top_nav_and_floating_dot_menu(): void
+    {
+        $destination = Destination::active()->firstOrFail();
+        $paths = ['/', '/destinations', route('destinations.show', $destination->slug), '/about', '/information', '/contact'];
+
+        foreach ($paths as $path) {
+            $response = $this->get($path)
+                ->assertOk()
+                ->assertSee('id="siteHeader"', false)
+                ->assertSee('id="homeNavigationTrigger"', false)
+                ->assertSee('id="homeNavigationPanel"', false)
+                ->assertSee('css/home-navigation.css?v=', false)
+                ->assertDontSee('id="navToggle"', false)
+                ->assertDontSee('class="logo-container"', false);
+
+            if ($path === '/') {
+                $response
+                    ->assertDontSee('id="navMenu"', false)
+                    ->assertDontSee('id="langDropdownBtn"', false)
+                    ->assertDontSee('class="nav-utility-signin"', false)
+                    ->assertSee('>Home</a>', false);
+                continue;
+            }
+
+            $header = Str::between($response->getContent(), '<header', '</header>');
+            preg_match('/<ul class="nav-menu" id="navMenu">(.*?)<\/ul>/s', $header, $navMatch);
+            $visibleNav = Str::squish(strip_tags($navMatch[1] ?? ''));
+
+            $response
+                ->assertSee('id="navMenu"', false)
+                ->assertSee('class="nav-signin-wrap"', false)
+                ->assertSee('id="langDropdownBtn"', false);
+            $this->assertSame(
+                implode(' ', [
+                    __('app.nav_destinations'),
+                    __('app.nav_about'),
+                    __('app.nav_information'),
+                    __('app.nav_contact'),
+                ]),
+                Str::squish(strip_tags($visibleNav))
+            );
+        }
     }
 
     public function test_default_locale_is_english(): void
@@ -34,6 +104,47 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('Destinasi');
     }
 
+    public function test_destinations_and_details_share_the_same_navigation_alignment(): void
+    {
+        $destination = Destination::active()->firstOrFail();
+        $paths = ['/destinations', route('destinations.show', $destination->slug)];
+
+        foreach ($paths as $path) {
+            $response = $this->get($path)->assertOk();
+            $header = Str::between($response->getContent(), '<header', '</header>');
+            preg_match('/<ul class="nav-menu" id="navMenu">(.*?)<\/ul>/s', $header, $navMatch);
+            $visibleNav = Str::squish(strip_tags($navMatch[1] ?? ''));
+
+            $response
+                ->assertSee('id="homeNavigationTrigger"', false)
+                ->assertSee('id="homeNavigationPanel"', false)
+                ->assertDontSee('class="home-navigation-wordmark"', false)
+                ->assertDontSee('class="logo-container"', false)
+                ->assertSee('id="navMenu"', false)
+                ->assertSee('>Destinations</a>', false)
+                ->assertSee('>About</a>', false)
+                ->assertSee('>Information</a>', false)
+                ->assertSee('>Contact</a>', false)
+                ->assertSee('id="langDropdownBtn"', false)
+                ->assertSee('class="nav-utility-signin"', false);
+
+            $this->assertStringNotContainsString('>Home</a>', $visibleNav);
+            $this->assertStringNotContainsString('href="'.route('home').'"', $visibleNav);
+        }
+    }
+
+    public function test_destination_listing_localizes_its_intro_and_categories(): void
+    {
+        $this->post(route('lang.switch', 'id'));
+
+        $this->get('/destinations')
+            ->assertOk()
+            ->assertSee('Bali, lebih dari yang biasa dikenal')
+            ->assertSee('Temukan tempat untuk dikunjungi di Bali')
+            ->assertSee('Air Terjun')
+            ->assertSee('Rp20.000');
+    }
+
     public function test_public_pages_load(): void
     {
         foreach (['/', '/destinations', '/about', '/information', '/contact', '/login', '/daftar'] as $path) {
@@ -43,11 +154,45 @@ class PublicSiteTest extends TestCase
 
     public function test_destination_detail_loads(): void
     {
-        $destination = Destination::active()->firstOrFail();
+        Storage::fake('public');
+        Storage::disk('public')->put('destination-covers/detail-test.webp', 'cover');
+        Storage::disk('public')->put('destinasi/detail-first.webp', 'first');
+        Storage::disk('public')->put('destinasi/detail-second.webp', 'second');
 
-        $this->get('/destinations/'.$destination->slug)
+        $destination = Destination::active()->firstOrFail();
+        $destination->update([
+            'description_en' => 'A real destination description for this test.',
+            'additional_information_en' => 'Real additional destination information.',
+            'cover_image' => 'destination-covers/detail-test.webp',
+        ]);
+        $destination->photos()->createMany([
+            ['image_path' => 'destinasi/detail-first.webp', 'sort_order' => 10],
+            ['image_path' => 'destinasi/detail-second.webp', 'sort_order' => 11],
+            ['image_path' => 'destinasi/detail-missing.webp', 'sort_order' => 12],
+        ]);
+
+        $response = $this->get('/destinations/'.$destination->slug)
             ->assertOk()
-            ->assertSee($destination->name);
+            ->assertSee($destination->name)
+            ->assertSee('fa-location-dot', false)
+            ->assertSee('dest-detail-hero', false)
+            ->assertSee('destination-detail.css?v=', false)
+            ->assertSee('destination-covers/detail-test.webp', false)
+            ->assertSee('dest-detail-gallery__item', false)
+            ->assertSee('dest-detail-story', false)
+            ->assertSee('dest-detail-information', false)
+            ->assertSee('dest-detail-booking', false)
+            ->assertSee('A real destination description for this test.')
+            ->assertSee('Real additional destination information.')
+            ->assertSee('detail-first.webp', false)
+            ->assertSee('detail-second.webp', false)
+            ->assertDontSee('detail-missing.webp', false)
+            ->assertDontSee('field-notes-chapter', false)
+            ->assertSee('field-notes-divider', false);
+
+        $this->assertTrue(
+            strpos($response->getContent(), 'detail-first.webp') < strpos($response->getContent(), 'detail-second.webp')
+        );
     }
 
     public function test_unknown_destination_returns_404(): void
@@ -204,6 +349,67 @@ class PublicSiteTest extends TestCase
             $this->get('/destinations/'.$slug)->assertNotFound();
             $this->assertDatabaseHas('destinations', ['slug' => $slug, 'is_active' => false]);
         }
+    }
+
+    public function test_destination_listing_omits_decorative_field_notes_symbols(): void
+    {
+        $this->get('/destinations')
+            ->assertOk()
+            ->assertDontSee('field-notes-chapter', false)
+            ->assertDontSee('mountain-contour', false)
+            ->assertDontSee('ocean-wave', false)
+            ->assertDontSee('flowing-water', false)
+            ->assertDontSee('dest-explore-index', false);
+    }
+
+    public function test_destination_pagination_keeps_search_and_category_filters(): void
+    {
+        for ($index = 1; $index <= 13; $index++) {
+            Destination::create([
+                'name' => "Pagination Place {$index}",
+                'name_en' => "Pagination Place {$index}",
+                'slug' => "pagination-place-{$index}",
+                'category' => 'Forest',
+                'location' => 'Bali',
+                'ticket_price' => 25000,
+                'is_active' => true,
+            ]);
+        }
+
+        $firstPage = $this->get('/destinations?category=Forest&search=Pagination')
+            ->assertOk()
+            ->assertSee('Pagination Place 1')
+            ->assertSee('Pagination Place 12')
+            ->assertDontSee('Pagination Place 13')
+            ->assertSee('page=2', false);
+
+        $firstPage->assertSee('category=Forest', false)
+            ->assertSee('search=Pagination', false);
+
+        $this->get('/destinations?category=Forest&search=Pagination&page=2')
+            ->assertOk()
+            ->assertSee('Pagination Place 13')
+            ->assertDontSee('Pagination Place 12');
+    }
+
+    public function test_destination_search_is_automatic_and_keeps_the_selected_category(): void
+    {
+        $response = $this->get('/destinations?category=Air%20Terjun&search=Sekumpul')
+            ->assertOk()
+            ->assertSee('data-destination-live-search', false)
+            ->assertSee('aria-label="' . e(__('app.search')) . '"', false)
+            ->assertSee('name="category" value="Air Terjun"', false)
+            ->assertSee('value="Sekumpul"', false)
+            ->assertDontSee('dest-explore-search__label', false)
+            ->assertDontSee('>Search</button>', false)
+            ->assertSee('dest-explore-item--lead', false);
+
+        $response->assertSeeInOrder([
+            'class="dest-explore-hero"',
+            'data-destination-live-search',
+            'class="dest-explore-discovery"',
+            'dest-explore-item--lead',
+        ], false);
     }
 
     public function test_destination_search_and_type_filter(): void

@@ -9,6 +9,7 @@ return [
     'nav_information'  => 'Informasi',
     'nav_contact'      => 'Kontak',
     'nav_signin'       => 'Masuk',
+
     'nav_profile'      => 'Profil',
     'nav_my_bookings'  => 'Pemesanan Saya',
     'nav_notifications'=> 'Notifikasi',
@@ -51,6 +52,17 @@ return [
     'hero_explore_btn' => 'JELAJAHI DESTINASI',
     'hero_register_btn'=> 'DAFTAR GRATIS',
     'hp_ghost_btn'     => 'Cara Kerjanya',
+    'hp_scroll_to_discover' => 'Gulir untuk menjelajah',
+    'hp_hero_kicker' => 'Bali, Indonesia',
+    'hp_country' => 'Indonesia',
+    'hp_location_fallback' => 'Bali',
+    'hp_fallback_destination_alt' => 'Pemandangan alam Bali',
+    'hp_fallback_story_alt' => 'Pemandangan pegunungan berkabut di dataran tinggi tropis',
+    'hp_scroll_aria' => 'Gulir ke destinasi pilihan',
+    'hp_hero_alt' => 'Pesisir Bali dengan tebing hijau dan laut terbuka',
+    'nav_open_menu' => 'Buka menu navigasi',
+    'nav_close_menu' => 'Tutup menu navigasi',
+    'nav_menu_label' => 'Navigasi Bali Scenic',
 
     'section_destinations'   => 'DESTINASI PILIHAN',
     'section_destinations_h' => 'Tempat yang Wajib Dikunjungi',
@@ -85,6 +97,11 @@ return [
     'dest_related'     => 'Destinasi Lainnya',
 
     // Halaman detail destinasi
+    'dest_gallery_label'    => 'Kisah dalam foto',
+    'dest_gallery_controls' => 'Kontrol galeri',
+    'dest_gallery_previous' => 'Foto sebelumnya',
+    'dest_gallery_next'     => 'Foto berikutnya',
+    'dest_gallery_of'       => 'dari',
     'dest_about'       => 'Tentang Destinasi Ini',
     'dest_additional'  => 'Informasi Tambahan',
     'dest_rating_of'   => 'dari',
@@ -96,26 +113,29 @@ return [
     'dest_pay_verified'=> 'Terverifikasi admin',
 
     // Halaman Destinations hero
-    'dest_hero_title'    => 'Temukan Cagar Alam Bali',
-    'dest_hero_subtitle' => 'Jelajahi air terjun, sawah terasering, puncak vulkanik, dan hutan tersembunyi yang dikelola oleh komunitas lokal.',
+    'dest_hero_title'    => 'Bali, lebih dari yang biasa dikenal',
+    'dest_hero_subtitle' => 'Lihat destinasi di Bali, bandingkan lokasi dan harga tiketnya, lalu pilih tempat yang ingin dikunjungi.',
     'dest_filter_label'  => 'Filter berdasarkan jenis destinasi',
     'dest_starting_from' => 'Mulai',
     'dest_view_details'  => 'Lihat detail untuk :name',
+    'dest_result_count'  => ':count destinasi',
+    'dest_pagination_label' => 'Navigasi halaman',
 
     // Bagian Destinations
     'dest_section_eyebrow' => 'SEMUA DESTINASI',
-    'dest_section_title'   => 'Pengalaman Alam Terkurasi',
-    'dest_section_desc'    => 'Setiap destinasi dipilih dengan cermat dan dikelola oleh petugas lokal untuk memastikan pariwisata berkelanjutan dan pengalaman autentik.',
+    'dest_section_title'   => 'Temukan tempat untuk dikunjungi di Bali',
+    'dest_section_desc'    => 'Bandingkan lokasi, kategori, harga tiket, dan status ketersediaan sebelum melihat detail destinasi.',
 
     // Bagian story dari home
     'hp_story_eyebrow' => 'JELAJAHI BALI',
-    'hp_story_title'   => 'Melestarikan Surga, Satu Perjalanan pada Satu Waktu',
-    'hp_story_body'    => 'Setiap tiket yang Anda pesan langsung mendukung komunitas lokal yang melindungi lanskap suci ini. Kami bermitra dengan koperasi desa untuk memastikan pariwisata berkelanjutan yang menghormati keseimbangan ekologi dan warisan budaya Bali.',
-    'hp_story_feat_1_title' => 'Konservasi Berbasis Komunitas',
-    'hp_story_feat_1_desc'  => 'Pendapatan mendanai pemeliharaan jalur dan perlindungan habitat',
-    'hp_story_feat_2_title' => 'Komitmen Bebas Plastik',
-    'hp_story_feat_2_desc'  => 'Semua destinasi mengikuti protokol pengelolaan sampah yang ketat',
-    'hp_story_cta'          => 'Pelajari Kisah Kami',
+    'hp_story_title'   => 'Temukan tempat, rencanakan kunjungan',
+
+    'hp_story_body'    => 'Bali Scenic menyatukan informasi destinasi wisata alam di Bali dan pemesanan tiket. Bandingkan detail destinasi, pilih tempat yang ingin dikunjungi, lalu pesan tiket secara online.',
+    'hp_story_feat_1_title' => 'Informasi destinasi',
+    'hp_story_feat_1_desc'  => 'Baca tentang setiap tempat sebelum berkunjung.',
+    'hp_story_feat_2_title' => 'Pemesanan tiket online',
+    'hp_story_feat_2_desc'  => 'Pesan tiket masuk melalui Bali Scenic.',
+    'hp_story_cta'          => 'Tentang Bali Scenic',
 
     // ── About ─────────────────────────────────────────────────────────────────
     'about_title'      => 'Tentang Bali Scenic',
@@ -138,9 +158,32 @@ return [
     'about_cta_p'      => 'Temukan destinasi impian Anda dan pesan tiket sekarang.',
     'about_cta_btn'    => 'Jelajahi Destinasi',
 
-    // Halaman About hero
-    'about_hero_title' => 'Penjaga Warisan Alam Bali',
-    'about_hero_desc'  => 'Kami menghubungkan wisatawan dengan cagar alam Bali yang masih alami sambil menjaga integritas ekologis dan memberdayakan komunitas lokal.',
+    // Halaman About
+    'about_hero_title' => 'Lebih dekat mengenal Bali',
+    'about_page_description' => 'Bali Scenic menyatukan informasi destinasi wisata alam di Bali dan pemesanan tiket online dalam satu tempat.',
+    'about_hero_eyebrow' => 'Bali, dari sudut yang berbeda',
+    'about_hero_image_alt' => 'Gunung Batur menjulang di atas bentang alam Bali',
+    'about_hero_caption' => 'Gunung Batur · Kintamani, Bali',
+    'about_hero_action' => 'Jelajahi destinasi',
+
+    'about_intro_eyebrow' => 'Gagasannya',
+    'about_intro_title' => 'Bali menyimpan lebih dari satu jenis keindahan.',
+    'about_intro_lead' => 'Bali Scenic membantu Anda menemukan destinasi alam di Bali dan merencanakan kunjungan dengan cara Anda.',
+    'about_intro_body' => 'Jelajahi detail destinasi, bandingkan harga dan ketersediaan tiket, lalu pesan secara online. Layanan tersedia dalam bahasa Indonesia dan Inggris.',
+    'about_jatiluwih_alt' => 'Sawah terasering Jatiluwih di Bali',
+    'about_jatiluwih_caption' => 'Jatiluwih · Tabanan, Bali',
+    'about_perspective_eyebrow' => 'Sudut Pandang Kami',
+    'about_perspective_title' => 'Bentang alam mengundang kita untuk melihat lebih dekat.',
+    'about_perspective_lead' => 'Pemandangan memikat perhatian. Detailnya membantu membayangkan kunjungan.',
+    'about_perspective_body' => 'Bali Scenic menampilkan deskripsi destinasi, lokasi, harga tiket, dan ketersediaan, sekaligus menyediakan pemesanan online. Jelajahi dengan santai dan biarkan setiap tempat menjadi penunjuk arah.',
+    'about_places_eyebrow' => 'Nikmati perjalanan',
+    'about_places_title' => 'Selalu ada sisi Bali lainnya untuk dilihat.',
+    'about_places_copy' => 'Dari dataran tinggi hingga pesisir, jelajahi destinasi di seluruh pulau dan temukan informasi untuk merencanakan kunjungan.',
+    'about_places_action' => 'Lihat semua destinasi',
+    'about_sekumpul_alt' => 'Air terjun mengalir di antara lanskap hijau di Sekumpul',
+    'about_sekumpul_caption' => 'Sekumpul · Buleleng, Bali',
+    'about_bedugul_alt' => 'Danau Beratan di Bedugul, Bali',
+    'about_bedugul_caption' => 'Danau Beratan · Tabanan, Bali',
 
     // About statistik
     'about_stat_1_label' => 'Destinasi kelola komunitas',
@@ -212,6 +255,9 @@ return [
     'info_title'       => 'Informasi Wisata',
     'info_subtitle'    => 'Tips, panduan, dan informasi seputar wisata alam Bali.',
     'info_read_more'   => 'Baca Selengkapnya',
+    'info_read_story'  => 'Baca Artikel',
+    'info_read_time'   => ':minutes menit baca',
+    'info_journal_folio' => 'Bali Scenic · Jurnal Lapangan',
     'info_tip_label'   => 'TIPS & PANDUAN',
     'info_page_heading' => 'Berita dan Informasi Wisata',
     'info_page_intro' => 'Kabar dari Bali Scenic dan panduan kunjungan untuk membantu wisatawan merencanakan perjalanan.',
@@ -466,5 +512,23 @@ return [
     'auth_invalid_credentials'        => 'Email atau password salah.',
     'auth_logged_out'                 => 'Anda telah keluar.',
     'auth_register_success'           => 'Registrasi berhasil! Selamat datang, :name.',
+   'hp_nature_eyebrow' => 'Temukan Bali sesuai minat Anda',
+   'hp_nature_title' => 'Jelajahi Alam Bali',
+
+   'hp_steps_eyebrow' => 'Dari mencari hingga hari kunjungan',
+   'hp_journey_title' => 'Perjalanan yang Lebih Mudah',
+   'hp_journey_discover' => 'Temukan',
+   'hp_journey_discover_copy' => 'Lihat destinasi alam Bali beserta ceritanya.',
+   'hp_journey_choose' => 'Pilih',
+   'hp_journey_choose_copy' => 'Bandingkan informasi destinasi, lokasi, dan harga tiket.',
+   'hp_journey_book' => 'Pesan',
+   'hp_journey_book_copy' => 'Tentukan detail kunjungan dan ikuti langkah pemesanan.',
+   'hp_journey_experience' => 'Berkunjung',
+   'hp_journey_experience_copy' => 'Akses e-tiket setelah pembayaran Anda dikonfirmasi.',
+   'hp_closing_eyebrow' => 'Temukan tempatmu di Bali',
+   'hp_closing_title' => 'Temukan tempat yang membekas di hati.',
+   'hp_closing_action' => 'Lihat destinasi Bali',
+   'hp_more_eyebrow' => 'Destinasi lainnya',
+   'hp_more_title' => 'Jelajahi Destinasi Bali Lainnya',
 
 ];

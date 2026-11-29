@@ -3,194 +3,150 @@
 @section('title', __('app.nav_destinations') . ', Bali Scenic')
 @section('meta_description', __('app.dest_hero_subtitle'))
 @section('body_class', 'page-destinations')
+@section('main_class', 'main-destinations')
 @section('page_intro_title', __('app.nav_destinations'))
 
 @section('styles')
-    <link rel="preload" as="image" href="{{ asset('images/volcanic-landscape.webp') }}" fetchpriority="high">
-    <link rel="stylesheet" href="{{ asset('css/destinations.css') }}">
+    <link rel="preload" as="image" href="{{ asset('images/destinations/batur.webp') }}" fetchpriority="high">
+    <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
+
+    <link rel="stylesheet" href="{{ asset('css/destination-pages.css') }}">
 @endsection
 
 @section('content')
-
-{{-- Hero: full-bleed image, centered title, and search --}}
-<section class="dest-hero" aria-labelledby="dest-hero-title">
-    <div class="dest-hero-media" aria-hidden="true">
-        <img src="{{ asset('images/volcanic-landscape.webp') }}"
-             alt="Volcanic mountain landscape at dawn" width="2048" height="1365"
+<section class="dest-explore-hero" aria-labelledby="dest-hero-title">
+    <div class="dest-explore-hero__image" aria-hidden="true">
+        <img src="{{ asset('images/destinations/batur.webp') }}"
+             alt="" width="2048" height="1365"
              fetchpriority="high" decoding="async">
     </div>
-    <div class="dest-hero-shade" aria-hidden="true"></div>
-
-    <div class="container-page dest-hero-inner">
-        <h1 id="dest-hero-title" class="dest-hero-title">{{ __('app.dest_hero_title') }}</h1>
-        <p class="dest-hero-subtitle">{{ __('app.dest_hero_subtitle') }}</p>
-
-        <form action="{{ route('destinations.index') }}" method="GET" class="dest-hero-search" role="search">
+    <div class="dest-explore-hero__scrim" aria-hidden="true"></div>
+    <div class="dest-explore-hero__content container-page">
+        <h1 id="dest-hero-title" class="dest-explore-hero__title">{{ __('app.dest_hero_title') }}</h1>
+        <p class="dest-explore-hero__intro">{{ __('app.dest_hero_subtitle') }}</p>
+        <form action="{{ route('destinations.index') }}" method="GET" class="dest-explore-search" role="search" data-destination-live-search>
             @if(request()->filled('category'))
                 <input type="hidden" name="category" value="{{ request('category') }}">
             @endif
-
-            <i class="fa-solid fa-magnifying-glass dest-hero-search-icon" aria-hidden="true"></i>
-            <label for="dest-search" class="sr-only">{{ __('app.search') }}</label>
-            <input type="text" id="dest-search" name="search"
-                   value="{{ request('search') }}"
-                   placeholder="{{ __('app.dest_search_placeholder') }}"
-                   autocomplete="off">
-            <button type="submit" class="dest-hero-search-btn">
-                {{ __('app.search') }}
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </button>
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="dest-search" name="search" value="{{ request('search') }}"
+                   aria-label="{{ __('app.search') }}"
+                   placeholder="{{ __('app.dest_search_placeholder') }}" autocomplete="off">
         </form>
     </div>
 </section>
 
-{{-- Type filters --}}
-<section class="dest-filter-bar" aria-label="{{ __('app.dest_filter_label') }}">
-    <div class="container-page dest-filter-inner">
-        @if($categories->count() > 0)
-            <div class="dest-filter-chips" role="group" aria-label="{{ __('app.dest_filter_label') }}">
-                <a href="{{ route('destinations.index', array_filter(['search' => request('search')], fn ($value) => $value !== null && $value !== '')) }}"
-                   class="chip @if(!request()->filled('category')) chip-active @endif"
-                   @if(!request()->filled('category')) aria-current="true" @endif>
-                    {{ __('app.dest_filter_all') }}
-                </a>
-
-                @foreach($categories as $category)
-                    <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category], fn ($value) => $value !== null && $value !== '')) }}"
-                       class="chip @if(request('category') === $category) chip-active @endif"
-                       @if(request('category') === $category) aria-current="true" @endif>
-                        {{ \App\Models\Destination::translateCategory($category) }}
-                    </a>
-                @endforeach
+<section class="dest-explore-discovery" aria-labelledby="dest-results-title">
+    <div class="container-page dest-explore-discovery__inner">
+        <header class="dest-explore-intro">
+            <div class="dest-explore-intro__heading">
+                <p class="dest-explore-eyebrow">{{ __('app.dest_section_eyebrow') }}</p>
+                <h2 id="dest-results-title">{{ __('app.dest_section_title') }}</h2>
             </div>
-        @endif
+            <p class="dest-explore-intro__copy">{{ __('app.dest_section_desc') }}</p>
+        </header>
 
-        <div class="dest-filter-meta">
-            @if(request()->hasAny(['search', 'category']))
-                <a href="{{ route('destinations.index') }}" class="dest-reset">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    {{ __('app.dest_reset') }}
-                </a>
-            @endif
+        <div class="dest-explore-controls">
+            <div class="dest-explore-filter-area">
+                @if($categories->isNotEmpty())
+                    <nav class="dest-explore-filters" aria-label="{{ __('app.dest_filter_label') }}">
+                        <a href="{{ route('destinations.index', array_filter(['search' => request('search')], fn ($value) => $value !== null && $value !== '')) }}"
+                           class="dest-explore-filter @if(!request()->filled('category')) is-active @endif"
+                           @if(!request()->filled('category')) aria-current="page" @endif>
+                            {{ __('app.dest_filter_all') }}
+                        </a>
+                        @foreach($categories as $category)
+                            <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category], fn ($value) => $value !== null && $value !== '')) }}"
+                               class="dest-explore-filter @if(request('category') === $category) is-active @endif"
+                               @if(request('category') === $category) aria-current="page" @endif>
+                                {{ \App\Models\Destination::translateCategory($category) }}
+                            </a>
+                        @endforeach
+                    </nav>
+                @endif
 
-            <span class="dest-result-count">
-                {{ $destinations->total() }} {{ Str::plural('destination', $destinations->total()) }}
-            </span>
+                <div class="dest-explore-controls__meta">
+                    @if(request()->hasAny(['search', 'category']))
+                        <a href="{{ route('destinations.index') }}" class="dest-explore-reset">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            {{ __('app.dest_reset') }}
+                        </a>
+                    @endif
+                    <p class="dest-explore-count" role="status" aria-live="polite">
+                        {{ trans_choice('app.dest_result_count', $destinations->total(), ['count' => $destinations->total()]) }}
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-{{-- Destination results --}}
-<section class="dest-results" id="destinations">
-    <div class="container-page dest-results-inner">
-
-        <div class="dest-section-head">
-            <div>
-                <span class="t-eyebrow dest-section-eyebrow">{{ __('app.dest_section_eyebrow') }}</span>
-                <h2 class="dest-section-title">{{ __('app.dest_section_title') }}</h2>
-            </div>
-            <p class="dest-section-desc">{{ __('app.dest_section_desc') }}</p>
-        </div>
-
+<section class="dest-explore-results" id="destinations" aria-label="{{ __('app.nav_destinations') }}">
+    <div class="container-page dest-explore-results__inner">
         @if($destinations->isEmpty())
-            <div class="dest-empty-state">
-                <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+            <div class="dest-explore-empty" role="status">
                 <p>{{ __('app.dest_not_found') }}</p>
                 <a href="{{ route('destinations.index') }}">{{ __('app.dest_reset') }}</a>
             </div>
         @else
-            <div class="dest-grid">
+            <div class="dest-explore-list">
                 @foreach($destinations as $dest)
                     @php
                         $photo = $dest->photos->first();
-                        $icon = match ($dest->category) {
-                            'Beach' => 'fa-umbrella-beach',
-                            'Mountain' => 'fa-mountain',
-                            'Rice Terrace' => 'fa-seedling',
-                            'Waterfall' => 'fa-water',
-                            default => 'fa-location-dot',
-                        };
+                        $coverImage = $dest->cover_image
+                            ? asset('storage/' . $dest->cover_image)
+                            : null;
+                        $image = $coverImage ?? $localDestinationImages[$dest->slug] ?? $photo?->url;
+                        $closed = $dest->isTemporarilyClosed();
                     @endphp
+                    <article class="dest-explore-item{{ $loop->first ? ' dest-explore-item--lead' : '' }}">
+                        @if($image)
+                            <a href="{{ route('destinations.show', $dest->slug) }}"
+                               class="dest-explore-media"
+                               aria-label="{{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}">
+                                <img src="{{ $image }}" alt="{{ $dest->localizedName() }}"
+                                     width="1200" height="900" loading="lazy" decoding="async">
+                            </a>
+                        @endif
 
-                    <a href="{{ route('destinations.show', $dest->slug) }}"
-                       class="dest-listing-card"
-                       aria-label="{{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}">
-                        <div class="dest-listing-media">
-                            <img src="{{ $photo ? $photo->url : asset('images/home.webp') }}"
-                                 alt="{{ $photo ? $dest->localizedName() : 'Bali nature landscape' }}"
-                                 width="600" height="375"
-                                 loading="lazy" decoding="async">
-
-                            @if($dest->category)
-                                <span class="dest-listing-badge">
-                                    <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
-                                    {{ $dest->localizedCategory() }}
-                                </span>
-                            @endif
-
-                            @if($dest->isTemporarilyClosed())
-                                <span class="dest-listing-badge" style="top:auto;bottom:12px;background:rgba(180,83,9,0.92);color:#fff;">
-                                    <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
-                                    {{ __('app.availability_temporarily_closed') }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="dest-listing-body">
-                            <p class="dest-listing-location">
-                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                                <span>{{ $dest->location ?? 'Bali' }}, Bali</span>
+                        <div class="dest-explore-copy">
+                            <p class="dest-explore-context">
+                                {{ $dest->location }}@if($dest->location && $dest->localizedCategory()), @endif{{ $dest->localizedCategory() }}
                             </p>
-
-                            <h3 class="dest-listing-title">{{ $dest->localizedName() }}</h3>
-
-                            <div class="dest-listing-footer">
-                                <div class="dest-listing-price">
-                                    <span class="dest-listing-price-label">{{ __('app.dest_starting_from') }}</span>
-                                    <span class="dest-listing-price-value">
-                                        IDR {{ number_format((float) $dest->ticket_price, 0, ',', ',') }}
-                                        <span class="dest-listing-price-unit">{{ __('app.per_person') }}</span>
+                            <h3>
+                                <a href="{{ route('destinations.show', $dest->slug) }}">
+                                    {{ $dest->localizedName() }}
+                                </a>
+                            </h3>
+                            @if($dest->localizedDescription())
+                                <p class="dest-explore-description">{{ Str::limit($dest->localizedDescription(), 150) }}</p>
+                            @endif
+                            <div class="dest-explore-details">
+                                <p class="dest-explore-price">
+                                    <span>{{ __('app.dest_starting_from') }}</span>
+                                    <strong>Rp{{ number_format((float) $dest->ticket_price, 0, ',', '.') }}</strong>
+                                    <span>{{ __('app.per_person') }}</span>
+                                </p>
+                                <div class="dest-explore-action">
+                                    <span class="dest-explore-availability{{ $closed ? ' is-closed' : '' }}">
+                                        {{ $closed ? __('app.availability_temporarily_closed') : __('app.availability_available') }}
                                     </span>
+                                    <a class="dest-explore-details-link" href="{{ route('destinations.show', $dest->slug) }}">
+                                        {{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}
+                                    </a>
                                 </div>
-
-                                <span class="dest-listing-arrow" aria-hidden="true">
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </span>
                             </div>
                         </div>
-                    </a>
+                    </article>
                 @endforeach
             </div>
 
             @if($destinations->hasPages())
-                <div class="dest-pagination">
+                <nav class="dest-explore-pagination" aria-label="{{ __('app.dest_pagination_label') }}">
                     {{ $destinations->withQueryString()->links('pagination::tailwind') }}
-                </div>
+                </nav>
             @endif
         @endif
     </div>
 </section>
-
-{{-- Closing call to action --}}
-<section class="dest-cta">
-    <div class="container-page">
-        <div class="dest-cta-panel">
-            <div class="dest-cta-copy">
-                <span class="t-eyebrow dest-cta-eyebrow">{{ __('app.hp_story_eyebrow') }}</span>
-                <h2>{{ __('app.about_cta_h') }}</h2>
-                <p>{{ __('app.about_cta_p') }}</p>
-            </div>
-
-            <div class="dest-cta-actions">
-                <a href="#destinations" class="dest-cta-btn dest-cta-btn--light">
-                    {{ __('app.about_cta_btn') }}
-                </a>
-                <a href="{{ route('about') }}" class="dest-cta-btn dest-cta-btn--ghost">
-                    {{ __('app.nav_about') }}
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
-
 @endsection

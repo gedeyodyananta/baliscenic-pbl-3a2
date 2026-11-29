@@ -39,6 +39,15 @@
     color: var(--adm-primary);
     font-weight: 500;
 }
+.dest-cover-preview {
+    display: block;
+    width: min(100%, 560px);
+    max-height: 280px;
+    margin-top: 12px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #f0f2ee;
+}
 .dest-photo-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -200,6 +209,28 @@
                 </div>
 
                 <div class="adm-form-group full">
+                    <label for="cover_image">Destination Cover Image</label>
+                    @if($destination->cover_image)
+                        @php $coverImageExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($destination->cover_image); @endphp
+                        @if($coverImageExists)
+                            <img id="destCoverPreview" class="dest-cover-preview"
+                                 src="{{ asset('storage/' . $destination->cover_image) }}"
+                                 alt="Current cover image for {{ $destination->localizedName() }}">
+                        @endif
+                    @endif
+                    <input id="cover_image" type="file" name="cover_image"
+                           accept="image/jpeg,image/png,image/webp" class="adm-form-control">
+                    <div class="dest-upload-hint" style="margin-top:6px;">Choose a JPG, PNG, or WEBP image (max 5 MB). Uploading a new image replaces the current cover.</div>
+                    <div class="dest-upload-files" id="destCoverFileName" aria-live="polite"></div>
+                    @if($destination->cover_image)
+                        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;">
+                            <input type="checkbox" name="remove_cover_image" value="1">
+                            Remove current cover image
+                        </label>
+                    @endif
+                </div>
+
+                <div class="adm-form-group full">
                     <label for="new_photos">Upload Photos</label>
                     <label for="new_photos" class="dest-upload-box" style="display:block;">
                         <div class="dest-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
@@ -261,15 +292,38 @@
 document.addEventListener('DOMContentLoaded', function () {
     var input = document.getElementById('new_photos');
     var list = document.getElementById('destUploadFileList');
-    if (!input || !list) return;
-    input.addEventListener('change', function () {
-        if (!input.files || input.files.length === 0) {
-            list.textContent = '';
-            return;
-        }
-        var names = Array.from(input.files).map(function (f) { return f.name; });
-        list.textContent = names.length + ' file(s) selected: ' + names.join(', ');
-    });
+    if (input && list) {
+        input.addEventListener('change', function () {
+            if (!input.files || input.files.length === 0) {
+                list.textContent = '';
+                return;
+            }
+            var names = Array.from(input.files).map(function (file) { return file.name; });
+            list.textContent = names.length + ' file(s) selected: ' + names.join(', ');
+        });
+    }
+
+    var coverInput = document.getElementById('cover_image');
+    var coverFileName = document.getElementById('destCoverFileName');
+    if (coverInput && coverFileName) {
+        coverInput.addEventListener('change', function () {
+            var file = coverInput.files && coverInput.files[0];
+            coverFileName.textContent = file ? 'Selected: ' + file.name : '';
+
+            if (!file) return;
+            var preview = document.getElementById('destCoverPreview');
+            if (!preview) {
+                preview = document.createElement('img');
+                preview.id = 'destCoverPreview';
+                preview.className = 'dest-cover-preview';
+                preview.alt = 'Selected destination cover image preview';
+                coverFileName.insertAdjacentElement('afterend', preview);
+            }
+            if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);
+            preview.dataset.previewUrl = URL.createObjectURL(file);
+            preview.src = preview.dataset.previewUrl;
+        });
+    }
 });
 </script>
 @endsection

@@ -3,223 +3,355 @@
 @section('title', $destination->localizedName() . ', Bali Scenic')
 @section('meta_description', Str::limit(($destination->localizedDescription() ?? ''), 160))
 @section('page_intro_title', $destination->localizedName())
+@section('body_class', 'page-destination-detail')
 
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/destinations.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/destination-pages.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/destination-detail.css') }}?v={{ filemtime(public_path('css/destination-detail.css')) }}">
 @endsection
 
 @section('content')
+@php
+    $coverPhoto = $destination->photos->first();
+    [$fallbackSrc, $fallbackW, $fallbackH, $fallbackAlt] = match ($destination->category) {
+        'Air Terjun'       => ['images/destinations/twin-waterfalls.webp', 1638, 2048, 'Twin waterfalls in a tropical ravine'],
+        'Sawah Terasering' => ['images/destinations/rice-terraces-landscape.webp', 1365, 2048, 'Rice terraces carved into a hillside'],
+        'Gunung'           => ['images/destinations/batur.webp', 1600, 900, 'Volcanic mountain landscape'],
+        'Pantai'           => ['images/home-hero-coastal-landscape.webp', 2048, 1536, 'Coastal landscape with green cliffs'],
+        'Hutan'            => ['images/destinations/forest-waterfall.webp', 1365, 2048, 'Lush tropical forest landscape'],
+        'Danau'            => ['images/destinations/misty-mountain-landscape.webp', 2048, 1365, 'Misty highland lake landscape'],
+        default            => ['images/destinations/home.webp', 1920, 1280, 'Bali nature landscape'],
+    };
 
-{{-- ── Hero foto (img, fetchpriority high, R-40) ── --}}
-<section class="dest-show-hero relative flex min-h-[460px] items-end overflow-hidden md:min-h-[540px]">
-    @php
-        $coverPhoto = $destination->photos->first();
-        // Generic type-based fallback when a destination has no photos yet.
-        // These are generic landscape images, not photos of the named destination,
-        // so they must never carry the destination name in the alt text.
-        [$fallbackSrc, $fallbackW, $fallbackH, $fallbackAlt] = match ($destination->category) {
-            'Air Terjun'       => ['images/twin-waterfalls.webp', 1638, 2048, 'Twin waterfalls in a tropical ravine'],
-            'Sawah Terasering' => ['images/rice-terraces-landscape.webp', 1365, 2048, 'Rice terraces carved into a hillside'],
-            'Gunung'           => ['images/volcanic-landscape.webp', 2048, 1365, 'Volcanic mountain landscape'],
-            'Pantai'           => ['images/home-hero-coastal-landscape.webp', 2048, 1536, 'Coastal landscape with green cliffs'],
-            'Hutan'            => ['images/forest-waterfall.webp', 1600, 1200, 'Lush tropical forest landscape'],
-            'Danau'            => ['images/misty-mountain-landscape.webp', 1600, 1200, 'Misty highland lake landscape'],
-            default            => ['images/home.webp', 1920, 1280, 'Bali nature landscape'],
-        };
-        $heroSrc = $coverPhoto?->url ?? asset($fallbackSrc);
-        $heroAlt = $coverPhoto ? $destination->localizedName() : $fallbackAlt;
-        $heroW = $coverPhoto ? 1600 : $fallbackW;
-        $heroH = $coverPhoto ? 900 : $fallbackH;
-    @endphp
+    $dedicatedCoverUrl = $destination->cover_image
+        ? asset('storage/' . $destination->cover_image)
+        : null;
+    $heroSrc = $dedicatedCoverUrl ?? $coverPhoto?->url ?? $localDestinationImage ?? asset($fallbackSrc);
+    $heroAlt = $dedicatedCoverUrl || $coverPhoto || $localDestinationImage
+        ? $destination->localizedName()
+        : $fallbackAlt;
+    $hasDestinationPhoto = $dedicatedCoverUrl || $coverPhoto || $localDestinationImage;
+    $heroW = $hasDestinationPhoto ? 1600 : $fallbackW;
+    $heroH = $hasDestinationPhoto ? 900 : $fallbackH;
+    $galleryPhotos = $dedicatedCoverUrl ? $destination->photos : $destination->photos->skip(1);
+    $galleryPhotos = $galleryPhotos->filter(function ($photo) {
+        return str_starts_with($photo->image_path, 'images/')
+            ? file_exists(public_path($photo->image_path))
+            : \Illuminate\Support\Facades\Storage::disk('public')->exists($photo->image_path);
+    });
+@endphp
+
+<section class="dest-show-hero dest-detail-hero" aria-labelledby="destination-title">
     <img src="{{ $heroSrc }}"
          alt="{{ $heroAlt }}"
-         class="absolute inset-0 h-full w-full object-cover"
+         class="dest-detail-hero__image"
          width="{{ $heroW }}" height="{{ $heroH }}" fetchpriority="high" decoding="async">
-    <div class="absolute inset-0 [background:linear-gradient(to_top,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.25)_58%,transparent_100%)]"></div>
+    <div class="dest-detail-hero__scrim" aria-hidden="true"></div>
 
-    <div class="container-page relative z-[2] w-full pb-10 pt-24">
+    <div class="dest-detail-hero__content">
         @if($destination->category)
-            <span class="mb-2.5 inline-flex items-center rounded-pill border border-white/20 bg-white/15 px-3 py-1 t-eyebrow text-white backdrop-blur-sm">
-                {{ $destination->localizedCategory() }}
-            </span>
+            <p class="dest-detail-hero__category">{{ $destination->localizedCategory() }}</p>
         @endif
-        <h1 class="t-headline-lg text-white">{{ $destination->localizedName() }}</h1>
-        <p class="dest-location mt-2 flex items-center gap-1.5 t-body-md text-white/85">
+        <h1 id="destination-title">{{ $destination->localizedName() }}</h1>
+        <p class="dest-detail-hero__location">
             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            {{ $destination->location ?? 'Bali' }}, Indonesia
+            <span>{{ $destination->location ?? 'Bali' }}, Indonesia</span>
         </p>
         @if($destination->localizedDescription())
-            <p class="mt-3 max-w-2xl t-body-md text-white/85">
-                {{ Str::limit($destination->localizedDescription(), 160) }}
-            </p>
+            <p class="dest-detail-hero__intro">{{ Str::limit($destination->localizedDescription(), 180) }}</p>
         @endif
     </div>
 </section>
 
-{{-- ── Konten ── --}}
-<section class="bg-canvas">
-    <div class="container-page py-12">
-        <div class="grid items-start gap-8 lg:grid-cols-[1fr_320px]">
-
-            {{-- Kiri: detail --}}
-            <div class="dest-show-content">
-                {{-- Galeri foto --}}
-                @if($destination->photos->count() > 1)
-                    <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        @foreach($destination->photos->skip(1) as $idx => $photo)
-                            <div class="{{ $idx === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-[4/3]' }} overflow-hidden rounded-card">
-                                <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}"
-                                     width="{{ $idx === 0 ? 960 : 600 }}" height="{{ $idx === 0 ? 600 : 450 }}" loading="lazy" decoding="async"
-                                     class="h-full w-full object-cover transition duration-500 hover:scale-105">
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-
-                {{-- Tentang destinasi --}}
-                @if($destination->localizedDescription())
-                    <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
-                        <h2 class="t-headline-sm text-primary">
-                            {{ __('app.dest_about') }}
-                        </h2>
-                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->localizedDescription() }}</p>
-                    </div>
-                @endif
-
-                {{-- Informasi lainnya --}}
-                @if($destination->localizedAdditionalInformation())
-                    <div class="mb-6 rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
-                        <h2 class="t-headline-sm text-primary">
-                            {{ __('app.dest_additional') }}
-                        </h2>
-                        <p class="mt-3 t-body-md text-charcoal">{{ $destination->localizedAdditionalInformation() }}</p>
-                    </div>
-                @endif
-
-                {{-- Ulasan --}}
-                <div class="rounded-card border border-outline-variant/60 bg-surface-lowest p-7">
-                    <div class="mb-5 flex items-center justify-between">
-                        <h2 class="t-headline-sm text-primary">
-                            {{ __('app.dest_reviews') }}
-                            @if($reviewCount > 0)
-                                <span class="t-body-sm font-normal text-charcoal-muted">({{ $reviewCount }})</span>
-                            @endif
-                        </h2>
-                        @if($reviewCount > 0)
-                            <div class="flex items-center gap-1.5">
-                                <span class="flex gap-0.5" aria-label="{{ $averageRating }} {{ __('app.dest_rating_of') }} 5">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <i class="fa-solid fa-star text-sm {{ $i <= round($averageRating) ? 'text-gold' : 'text-outline-variant' }}" aria-hidden="true"></i>
-                                    @endfor
-                                </span>
-                                <strong class="t-label-md text-charcoal">{{ number_format($averageRating, 1) }}</strong>
-                            </div>
-                        @endif
-                    </div>
-
-                    @forelse($reviews as $u)
-                        <div class="border-b border-outline-variant/60 py-4 last:border-0">
-                            <div class="mb-1.5 flex items-center justify-between">
-                                <div class="flex items-center gap-2">
-                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary t-label-sm">
-                                        {{ strtoupper(substr($u->booking?->user?->name ?? __('app.dest_visitor'), 0, 1)) }}
-                                    </span>
-                                    <strong class="t-body-sm text-charcoal">{{ $u->booking?->user?->name ?? __('app.dest_visitor') }}</strong>
-                                </div>
-                                <span class="flex gap-0.5" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <i class="fa-solid fa-star text-xs {{ $i <= $u->rating ? 'text-gold' : 'text-outline-variant' }}" aria-hidden="true"></i>
-                                    @endfor
-                                </span>
-                            </div>
-                            @if($u->comment)
-                                <p class="t-body-sm text-charcoal-muted">{{ $u->comment }}</p>
-                            @endif
-                            <small class="t-body-sm text-charcoal-muted">{{ $u->created_at->diffForHumans() }}</small>
-                        </div>
-                    @empty
-                        <p class="t-body-sm py-6 text-center text-charcoal-muted">{{ __('app.dest_no_reviews') }}</p>
-                    @endforelse
+<div class="dest-detail-main">
+    <section class="dest-detail-booking-band" aria-label="{{ __('app.ticket_price') }}" id="destination-booking">
+        <div class="container-page">
+            <div class="dest-detail-booking">
+                <div class="dest-detail-booking__price">
+                    <span class="dest-detail-booking__label">{{ __('app.ticket_price') }}</span>
+                    <p>{{ $destination->formatted_ticket_price }}</p>
+                    <span class="dest-detail-booking__unit">{{ __('app.per_person') }}</span>
                 </div>
-            </div>
 
-            {{-- Kanan: sidebar booking --}}
-            <div class="dest-sidebar lg:sticky lg:top-24">
-                <div class="rounded-card border border-outline-variant/60 bg-surface-lowest p-7 shadow-ambient">
-                    <div class="mb-5 border-b border-outline-variant/60 pb-5 text-center">
-                        <span class="mb-1 block t-body-sm text-charcoal-muted">{{ __('app.ticket_price') }}</span>
-                        <span class="font-sans text-[28px] font-extrabold text-primary">{{ $destination->formatted_ticket_price }}</span>
-                        <span class="t-body-md text-charcoal-muted">{{ __('app.per_person') }}</span>
-                    </div>
-
+                <div class="dest-detail-booking__availability">
                     @if($destination->isTemporarilyClosed())
-                        <div class="mb-3 rounded-card border border-amber-200 bg-amber-50 p-4 text-center">
-                            <span class="inline-flex items-center gap-1.5 rounded-pill bg-amber-100 px-3 py-1 t-label-sm font-semibold text-amber-800">
-                                <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
-                                {{ __('app.availability_temporarily_closed') }}
-                            </span>
-                            <p class="mt-2.5 t-body-sm text-amber-900">
-                                {{ __('app.dest_temporarily_closed_desc') }}
-                            </p>
-                        </div>
+                        <p class="dest-detail-booking__status dest-detail-booking__status--closed">
+                            <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
+                            {{ __('app.availability_temporarily_closed') }}
+                        </p>
+                        <p class="dest-detail-booking__message">{{ __('app.dest_temporarily_closed_desc') }}</p>
                     @else
+                        <p class="dest-detail-booking__status">
+                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                            {{ __('app.availability_available') }}
+                        </p>
+                    @endif
+                </div>
+
+                <div class="dest-detail-booking__action">
+                    @if(!$destination->isTemporarilyClosed())
                         @auth
-                            <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}"
-                               class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
+                            <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}" class="dest-detail-booking__cta">
                                 <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                                 {{ __('app.dest_book_btn') }}
                             </a>
                         @else
-                            <a href="{{ route('login', ['booking_destination' => $destination->slug]) }}"
-                               class="dest-btn-cta mb-3 flex items-center justify-center gap-2 rounded-pill bg-primary px-5 py-3.5 min-h-[44px] t-label-md text-on-primary transition hover:bg-primary-dark">
+                            <a href="{{ route('login', ['booking_destination' => $destination->slug]) }}" class="dest-detail-booking__cta">
                                 <i class="fa-solid fa-user" aria-hidden="true"></i>
                                 {{ __('app.dest_login_book') }}
                             </a>
-                            <p class="mt-3 text-center t-body-sm text-charcoal-muted">
+                            <p class="dest-detail-booking__register">
                                 {{ __('app.dest_no_account') }}
-                                <a href="{{ route('register') }}" class="dest-register-link font-semibold text-primary hover:text-primary-dark">
-                                    {{ __('app.dest_register') }}
-                                </a>
+                                <a href="{{ route('register') }}">{{ __('app.dest_register') }}</a>
                             </p>
                         @endauth
                     @endif
-
-                    <div class="mt-4 space-y-1.5 border-t border-outline-variant/60 pt-4 t-body-sm text-charcoal-muted">
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-clock text-primary" aria-hidden="true"></i>
-                            {{ __('app.dest_pay_24h') }}
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved text-primary" aria-hidden="true"></i>
-                            {{ __('app.dest_pay_verified') }}
-                        </div>
+                    <div class="dest-detail-booking__assurance">
+                        <span><i class="fa-solid fa-clock" aria-hidden="true"></i>{{ __('app.dest_pay_24h') }}</span>
+                        <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>{{ __('app.dest_pay_verified') }}</span>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
 
-                {{-- Destinasi terkait --}}
-                @if($relatedDestinations->count() > 0)
-                    <div class="mt-5 rounded-card border border-outline-variant/60 bg-surface-lowest p-5">
-                        <h3 class="mb-3.5 t-eyebrow text-primary">{{ __('app.dest_related') }}</h3>
-                        @foreach($relatedDestinations as $terkait)
-                            @php $relatedPhoto = $terkait->photos->first(); @endphp
-                            <a href="{{ route('destinations.show', $terkait->slug) }}"
-                               class="dest-related-link flex items-center gap-2.5 border-b border-outline-variant/60 py-2 transition last:border-0 hover:bg-surface-low">
-                                <img src="{{ $relatedPhoto ? $relatedPhoto->url : asset('images/home.webp') }}"
-                                     alt="{{ $terkait->localizedName() }}" width="96" height="80"
-                                     loading="lazy" decoding="async"
-                                     class="h-10 w-12 shrink-0 rounded-md object-cover">
-                                <div>
-                                    <p class="t-body-sm font-semibold text-charcoal">{{ $terkait->localizedName() }}</p>
-                                    <p class="dest-related-price t-label-sm text-primary">{{ $terkait->formatted_ticket_price }}</p>
-                                </div>
-                            </a>
-                        @endforeach
+    @if($galleryPhotos->isNotEmpty())
+        <section class="dest-detail-gallery-section" data-destination-reveal>
+            <header class="dest-detail-gallery__heading">
+                <p>{{ __('app.dest_gallery_label') }}</p>
+                <h2>{{ $destination->localizedName() }}</h2>
+                <div class="dest-detail-gallery__controls" role="group" aria-label="{{ __('app.dest_gallery_controls') }}">
+                    @if($galleryPhotos->count() > 1)
+                        <button type="button" data-gallery-previous aria-label="{{ __('app.dest_gallery_previous') }}">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        </button>
+                    @endif
+                    <span class="dest-detail-gallery__counter" aria-live="polite" aria-atomic="true"
+                          data-gallery-counter data-label-of="{{ __('app.dest_gallery_of') }}">
+                        1 {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}
+                    </span>
+                    @if($galleryPhotos->count() > 1)
+                        <button type="button" data-gallery-next aria-label="{{ __('app.dest_gallery_next') }}">
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    @endif
+                </div>
+            </header>
+            <div class="dest-detail-gallery" data-gallery-track role="region" aria-roledescription="carousel"
+                 aria-label="{{ __('app.dest_gallery_label') }}" tabindex="0">
+                @foreach($galleryPhotos as $idx => $photo)
+                    <figure class="dest-detail-gallery__item" data-gallery-reveal role="group"
+                            aria-label="{{ $idx + 1 }} {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}">
+                        <img src="{{ $photo->url }}"
+                             alt="{{ $destination->localizedName() }}"
+                             width="{{ $idx === 0 ? 1600 : 1200 }}"
+                             height="{{ $idx === 0 ? 1000 : 800 }}"
+                             loading="lazy" decoding="async">
+                    </figure>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <section class="dest-detail-information" aria-label="{{ $destination->localizedName() }}">
+        <div class="dest-detail-information__inner">
+            <article class="dest-detail-story" data-destination-reveal>
+                @if($destination->localizedDescription())
+                    <header class="dest-detail-story__heading">
+                        @if($destination->category)
+                            <p>{{ $destination->localizedCategory() }}</p>
+                        @endif
+                        <h2>{{ __('app.dest_about') }}</h2>
+                    </header>
+                    <div class="dest-detail-story__copy">
+                        <p>{{ $destination->localizedDescription() }}</p>
                     </div>
                 @endif
-            </div>
+            </article>
 
+            @if($destination->localizedAdditionalInformation())
+                <aside class="dest-detail-notes" data-destination-reveal>
+                    <h2>{{ __('app.dest_additional') }}</h2>
+                    <p>{{ $destination->localizedAdditionalInformation() }}</p>
+                </aside>
+            @endif
         </div>
-    </div>
-</section>
+    </section>
+
+    <section class="dest-detail-reviews" aria-labelledby="destination-reviews-title" data-destination-reveal>
+        <div class="dest-detail-reviews__inner">
+            <header class="dest-detail-reviews__heading">
+                <h2 id="destination-reviews-title">{{ __('app.dest_reviews') }}</h2>
+                @if($reviewCount > 0)
+                    <div class="dest-detail-rating">
+                        <span class="dest-detail-rating__stars" aria-label="{{ $averageRating }} {{ __('app.dest_rating_of') }} 5">
+                            @for($i = 1; $i <= 5; $i++)
+                                <i class="fa-solid fa-star {{ $i <= round($averageRating) ? 'is-filled' : '' }}" aria-hidden="true"></i>
+                            @endfor
+                        </span>
+                        <strong>{{ number_format($averageRating, 1) }}</strong>
+                        <span>({{ $reviewCount }})</span>
+                    </div>
+                @endif
+            </header>
+
+            <div class="dest-detail-reviews__list">
+                @forelse($reviews as $u)
+                    <article class="dest-detail-review">
+                        <div class="dest-detail-review__byline">
+                            <span class="dest-detail-review__avatar" aria-hidden="true">
+                                {{ strtoupper(substr($u->booking?->user?->name ?? __('app.dest_visitor'), 0, 1)) }}
+                            </span>
+                            <strong>{{ $u->booking?->user?->name ?? __('app.dest_visitor') }}</strong>
+                            <span class="dest-detail-review__stars" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <i class="fa-solid fa-star {{ $i <= $u->rating ? 'is-filled' : '' }}" aria-hidden="true"></i>
+                                @endfor
+                            </span>
+                        </div>
+                        @if($u->comment)
+                            <p>{{ $u->comment }}</p>
+                        @endif
+                        <time datetime="{{ $u->created_at->toDateString() }}">{{ $u->created_at->diffForHumans() }}</time>
+                    </article>
+                @empty
+                    <p class="dest-detail-reviews__empty">{{ __('app.dest_no_reviews') }}</p>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    @if($relatedDestinations->count() > 0)
+        <section class="dest-detail-related" aria-labelledby="destination-related-title" data-destination-reveal>
+            <div class="dest-detail-related__inner">
+                <h2 id="destination-related-title">{{ __('app.dest_related') }}</h2>
+                <div class="dest-detail-related__list">
+                    @foreach($relatedDestinations as $terkait)
+                        @php $relatedPhoto = $terkait->photos->first(); @endphp
+                        <a href="{{ route('destinations.show', $terkait->slug) }}" class="dest-detail-related__link">
+                            <img src="{{ $relatedPhoto ? $relatedPhoto->url : asset('images/destinations/home.webp') }}"
+                                 alt="{{ $terkait->localizedName() }}" width="480" height="360"
+                                 loading="lazy" decoding="async">
+                            <span class="dest-detail-related__copy">
+                                <strong>{{ $terkait->localizedName() }}</strong>
+                                <span>{{ $terkait->location ?? 'Bali' }}</span>
+                                <span>{{ $terkait->formatted_ticket_price }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+</div>
+
+<script>
+    (() => {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const targets = document.querySelectorAll('[data-destination-reveal]');
+
+        if (!reduceMotion && 'IntersectionObserver' in window && targets.length) {
+            document.body.classList.add('destination-detail-motion-ready');
+            const observer = new IntersectionObserver((entries, currentObserver) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    currentObserver.unobserve(entry.target);
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+            targets.forEach((target) => observer.observe(target));
+        }
+
+        const track = document.querySelector('[data-gallery-track]');
+        if (track) {
+            const slides = Array.from(track.querySelectorAll('.dest-detail-gallery__item'));
+            const counter = document.querySelector('[data-gallery-counter]');
+            const previousButton = document.querySelector('[data-gallery-previous]');
+            const nextButton = document.querySelector('[data-gallery-next]');
+            let activeIndex = 0;
+            let frame = 0;
+
+            function updateControls() {
+                if (previousButton) previousButton.disabled = activeIndex === 0;
+                if (nextButton) nextButton.disabled = activeIndex === slides.length - 1;
+            }
+
+            function syncGallery() {
+                frame = 0;
+                const trackRect = track.getBoundingClientRect();
+                const center = trackRect.left + trackRect.width / 2;
+                activeIndex = slides.reduce((closest, slide, index) => {
+                    const rect = slide.getBoundingClientRect();
+                    const distance = Math.abs(rect.left + rect.width / 2 - center);
+                    return distance < closest.distance ? { index, distance } : closest;
+                }, { index: 0, distance: Infinity }).index;
+                if (counter) {
+                    counter.textContent = `${activeIndex + 1} ${counter.dataset.labelOf} ${slides.length}`;
+                }
+                updateControls();
+            }
+
+            function scheduleSync() {
+                if (!frame) frame = window.requestAnimationFrame(syncGallery);
+            }
+
+            function goToSlide(offset) {
+                const nextIndex = Math.max(0, Math.min(slides.length - 1, activeIndex + offset));
+                slides[nextIndex]?.scrollIntoView({
+                    behavior: reduceMotion ? 'instant' : 'smooth',
+                    block: 'nearest',
+                    inline: 'center',
+                });
+                activeIndex = nextIndex;
+                updateControls();
+                scheduleSync();
+            }
+
+            track.addEventListener('scroll', scheduleSync, { passive: true });
+            previousButton?.addEventListener('click', () => goToSlide(-1));
+            nextButton?.addEventListener('click', () => goToSlide(1));
+            updateControls();
+
+            if (!reduceMotion && 'IntersectionObserver' in window) {
+                const imageObserver = new IntersectionObserver((entries, currentObserver) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-image-visible');
+                        currentObserver.unobserve(entry.target);
+                    });
+                }, { threshold: 0.18, rootMargin: '0px 8% 0px 8%' });
+                slides.forEach((slide) => imageObserver.observe(slide));
+            }
+
+            track.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    goToSlide(-1);
+                }
+                if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    goToSlide(1);
+                }
+            });
+        }
+
+        const hero = document.querySelector('.dest-detail-hero');
+        const heroImage = hero?.querySelector('.dest-detail-hero__image');
+        if (hero && heroImage && !reduceMotion && window.matchMedia('(min-width: 761px)').matches) {
+            let parallaxFrame = 0;
+            const updateHero = () => {
+                if (parallaxFrame) return;
+                parallaxFrame = window.requestAnimationFrame(() => {
+                    parallaxFrame = 0;
+                    const bounds = hero.getBoundingClientRect();
+                    const offset = Math.max(0, Math.min(36, window.scrollY * 0.035));
+                    if (bounds.bottom > 0) heroImage.style.setProperty('--dest-parallax-y', `${offset}px`);
+                });
+            };
+            window.addEventListener('scroll', updateHero, { passive: true });
+        }
+    })();
+</script>
 
 @endsection

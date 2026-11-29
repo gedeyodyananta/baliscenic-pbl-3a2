@@ -155,62 +155,73 @@ img {
     transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
-/* Transparent header on homepage hero */
+/* Transparent header over the homepage and destinations hero */
 #siteHeader.header-transparent {
-    background-color: rgba(10, 28, 22, 0.22);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: transparent;
     box-shadow: none;
 }
-body.page-home #siteHeader.header-transparent .nav-link {
+body.page-home #siteHeader.header-transparent .nav-link,
+body.page-destinations #siteHeader.header-transparent .nav-link {
     color: rgba(255, 255, 255, 0.94);
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
 }
 body.page-home #siteHeader.header-transparent .nav-link:hover,
-body.page-home #siteHeader.header-transparent .nav-link.nav-active {
+body.page-home #siteHeader.header-transparent .nav-link.nav-active,
+body.page-destinations #siteHeader.header-transparent .nav-link:hover,
+body.page-destinations #siteHeader.header-transparent .nav-link.nav-active {
     color: var(--accent);
 }
-body.page-home #siteHeader.header-transparent .logo-text .brand {
+body.page-home #siteHeader.header-transparent .logo-text .brand,
+body.page-destinations #siteHeader.header-transparent .logo-text .brand {
     color: white;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
-body.page-home #siteHeader.header-transparent .logo-text .tagline {
+body.page-home #siteHeader.header-transparent .logo-text .tagline,
+body.page-destinations #siteHeader.header-transparent .logo-text .tagline {
     color: rgba(255, 255, 255, 0.78);
 }
-body.page-home #siteHeader.header-transparent .logo-text .subtitle {
+body.page-home #siteHeader.header-transparent .logo-text .subtitle,
+body.page-destinations #siteHeader.header-transparent .logo-text .subtitle {
     color: rgba(212, 175, 55, 0.95);
 }
-body.page-home #siteHeader.header-transparent .logo-img {
+body.page-home #siteHeader.header-transparent .logo-img,
+body.page-destinations #siteHeader.header-transparent .logo-img {
     filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.35));
 }
-body.page-home #siteHeader.header-transparent .nav-toggle span {
+body.page-home #siteHeader.header-transparent .nav-toggle span,
+body.page-destinations #siteHeader.header-transparent .nav-toggle span {
     background: white;
 }
 
 /* Home page — full-bleed hero, no main top padding */
-main.main-home { padding-top: 0 !important; }
+main.main-home,
+main.main-destinations { padding-top: 0 !important; }
 main.main-default { padding-top: 84px; }
 
-#siteHeader.header-transparent.scrolled,
-#siteHeader.scrolled {
-    background-color: rgba(255, 255, 255, 0.98) !important;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+body:not(.page-destinations):not(.page-destination-detail) #siteHeader.header-transparent.scrolled,
+body:not(.page-destinations):not(.page-destination-detail) #siteHeader.scrolled {
+    background-color: var(--bs-surface-ivory, #f8f7f2) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     border-bottom: 1px solid rgba(18, 60, 36, 0.1);
     box-shadow: 0 4px 28px rgba(18, 60, 36, 0.1);
 }
 #siteHeader.header-transparent.scrolled .nav-link,
-#siteHeader.scrolled .nav-link {
-    color: var(--primary);
+#siteHeader.scrolled .nav-link,
+#siteHeader.scrolled .nav-link.nav-active {
+    color: var(--bs-primary, var(--primary)) !important;
+    text-shadow: none;
 }
 #siteHeader.header-transparent.scrolled .logo-text .brand,
 #siteHeader.scrolled .logo-text .brand {
-    color: var(--dark);
+    color: var(--bs-primary, var(--primary));
 }
 #siteHeader.header-transparent.scrolled .logo-text .tagline,
 #siteHeader.scrolled .logo-text .tagline {
-    color: var(--secondary);
+    color: var(--bs-primary, var(--primary));
 }
 #siteHeader.header-transparent.scrolled .nav-toggle span,
 #siteHeader.scrolled .nav-toggle span {
@@ -260,6 +271,7 @@ main.main-default { padding-top: 84px; }
     color: var(--dark);
     letter-spacing: 5px;
     line-height: 1;
+    transition: color 0.35s ease, text-shadow 0.35s ease;
 }
 
 .logo-text .tagline {
@@ -270,6 +282,7 @@ main.main-default { padding-top: 84px; }
     text-transform: uppercase;
     letter-spacing: 6px;
     margin-top: 3px;
+    transition: color 0.35s ease;
 }
 
 .logo-text .subtitle {
@@ -402,6 +415,11 @@ main.main-default { padding-top: 84px; }
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
+    }
+
+    #siteHeader.header-transparent .nav-menu.active .nav-link {
+        color: var(--bs-primary, var(--primary));
+        text-shadow: none;
     }
 }
 
@@ -2413,6 +2431,13 @@ body.page-home #siteHeader.header-transparent .nav-user-btn .nav-chevron { color
     padding: 2px;
 }
 
+body.page-home #siteHeader.header-transparent .nav-utility-group,
+body.page-destinations #siteHeader.header-transparent .nav-utility-group {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
 .nav-lang-dropdown {
     position: relative;
 }
@@ -2440,6 +2465,18 @@ body.page-home #siteHeader.header-transparent .nav-user-btn .nav-chevron { color
 .nav-lang-chevron {
     font-size: 9px;
     opacity: 0.75;
+    transform: rotate(0deg);
+    transition: transform 0.25s ease;
+}
+
+.nav-lang-trigger[aria-expanded="true"] .nav-lang-chevron {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-lang-chevron {
+        transition-duration: 0.01ms;
+    }
 }
 
 .nav-utility-divider {
@@ -2465,6 +2502,38 @@ body.page-home #siteHeader.header-transparent .nav-user-btn .nav-chevron { color
 .nav-utility-signin:hover {
     background: var(--bs-primary, #17452f);
     color: #fcf9f4;
+}
+
+body.page-home #siteHeader.header-transparent .nav-lang-trigger,
+body.page-home #siteHeader.header-transparent .nav-utility-signin,
+body.page-destinations #siteHeader.header-transparent .nav-lang-trigger,
+body.page-destinations #siteHeader.header-transparent .nav-utility-signin {
+    color: #ffffff;
+}
+
+body.page-home #siteHeader.header-transparent .nav-lang-chevron,
+body.page-destinations #siteHeader.header-transparent .nav-lang-chevron {
+    color: #ffffff;
+}
+
+body.page-home #siteHeader.header-transparent .nav-utility-divider,
+body.page-destinations #siteHeader.header-transparent .nav-utility-divider {
+    background: rgba(255, 255, 255, 0.48);
+}
+
+#siteHeader.scrolled .nav-lang-trigger,
+#siteHeader.scrolled .nav-utility-signin,
+#siteHeader.scrolled .nav-lang-chevron {
+    color: var(--bs-primary, #17452f);
+}
+
+#siteHeader.scrolled .nav-utility-group {
+    border-color: rgba(23, 69, 47, 0.22);
+    background: rgba(252, 249, 244, 0.92);
+}
+
+#siteHeader.scrolled .nav-utility-divider {
+    background: rgba(23, 69, 47, 0.18);
 }
 
 .nav-lang-menu {
