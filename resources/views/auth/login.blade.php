@@ -19,9 +19,8 @@
         </a>
 
         {{-- Brand --}}
-        <div class="auth-brand">
-            <span class="auth-brand-name">BALI SCENIC</span>
-            <span class="auth-brand-sub">Natural Sanctuaries</span>
+        <div class="auth-brand auth-brand-prominent">
+            <x-brand-logo class="auth-brand-logo" width="128" height="60" />
         </div>
 
         <div class="auth-divider"></div>
@@ -101,6 +100,9 @@
                            {{ old('remember') ? 'checked' : '' }}>
                     {{ __('app.login_remember') }}
                 </label>
+                <a class="auth-forgot-link" href="{{ route('password.request') }}">
+                    {{ __('app.login_forgot_password') }}
+                </a>
             </div>
 
             {{-- Submit --}}

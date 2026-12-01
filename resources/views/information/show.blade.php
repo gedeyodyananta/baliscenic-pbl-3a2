@@ -8,6 +8,7 @@
 @endphp
 
 @section('title', $pageTitle)
+@section('tab_title', $article->localizedTitle())
 @section('body_class', 'page-informations page-information-detail')
 @section('meta_description', $pageDesc)
 @section('og_title', $pageTitle)

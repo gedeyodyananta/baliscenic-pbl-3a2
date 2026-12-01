@@ -68,17 +68,22 @@ class BookingController extends Controller
         }
         $booking->save();
 
-        $cancelDetails = trim(($booking->reason ?? '') . ($booking->refund_issued ? ' Dana refund telah diterbitkan.' : ''));
+        $cancelDetails = trim(($booking->reason ?? '') . ($booking->refund_issued
+            ? ' ' . __('app.booking_refund_issued_notif_detail')
+            : ''));
         $messages = [
-            Booking::STATUS_COMPLETED => "Pemesanan #{$booking->booking_code} selesai. Terima kasih!",
-            Booking::STATUS_CANCELLED => trim("Pemesanan #{$booking->booking_code} dibatalkan. {$cancelDetails}"),
-            Booking::STATUS_EXPIRED => "Pemesanan #{$booking->booking_code} kedaluwarsa.",
+            Booking::STATUS_COMPLETED => __('app.booking_completed_notif_body', ['code' => $booking->booking_code]),
+            Booking::STATUS_CANCELLED => trim(
+                __('app.booking_cancelled_admin_notif_body', ['code' => $booking->booking_code])
+                . ' ' . $cancelDetails
+            ),
+            Booking::STATUS_EXPIRED => __('app.booking_expired_notif_body', ['code' => $booking->booking_code]),
         ];
 
         if (isset($messages[$booking->status])) {
             UserNotification::send(
                 $booking->user_id,
-                'Update Pemesanan #' . $booking->booking_code,
+                __('app.booking_status_notif_title', ['code' => $booking->booking_code]),
                 $messages[$booking->status],
                 $booking->id
             );

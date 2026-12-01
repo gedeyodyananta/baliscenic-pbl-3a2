@@ -61,14 +61,20 @@ class PublicSiteTest extends TestCase
                 ->assertSee('id="siteHeader"', false)
                 ->assertSee('id="homeNavigationTrigger"', false)
                 ->assertSee('id="homeNavigationPanel"', false)
+                ->assertSee('class="bs-footer bs-footer--editorial"', false)
+                ->assertSee('class="bs-footer__wordmark"', false)
                 ->assertSee('css/home-navigation.css?v=', false)
                 ->assertDontSee('id="navToggle"', false)
-                ->assertDontSee('class="logo-container"', false);
+                ->assertDontSee('class="logo-container"', false)
+                ->assertDontSee('id="langDropdown"', false)
+                ->assertDontSee('id="langDropdownBtn"', false)
+                ->assertSee('class="home-navigation-languages"', false)
+                ->assertSee('data-locale="en"', false)
+                ->assertSee('data-locale="id"', false);
 
             if ($path === '/') {
                 $response
                     ->assertDontSee('id="navMenu"', false)
-                    ->assertDontSee('id="langDropdownBtn"', false)
                     ->assertDontSee('class="nav-utility-signin"', false)
                     ->assertSee('>Home</a>', false);
                 continue;
@@ -80,8 +86,7 @@ class PublicSiteTest extends TestCase
 
             $response
                 ->assertSee('id="navMenu"', false)
-                ->assertSee('class="nav-signin-wrap"', false)
-                ->assertSee('id="langDropdownBtn"', false);
+                ->assertSee('class="nav-signin-wrap"', false);
             $this->assertSame(
                 implode(' ', [
                     __('app.nav_destinations'),
@@ -91,6 +96,172 @@ class PublicSiteTest extends TestCase
                 ]),
                 Str::squish(strip_tags($visibleNav))
             );
+        }
+    }
+
+    public function test_information_navbar_starts_in_black_tone_without_changing_destinations(): void
+    {
+        $informationResponse = $this->get(route('information.index'))
+            ->assertOk()
+            ->assertSee('id="siteHeader" class="public-site-header header-transparent" data-tone="forest"', false)
+            ->assertSee('js/site.js?v=', false);
+        preg_match(
+            '/<button\b(?=[^>]*id="homeNavigationTrigger")(?=[^>]*data-tone="forest")[^>]*>/s',
+            $informationResponse->getContent(),
+            $informationTrigger
+        );
+        $this->assertNotEmpty($informationTrigger);
+
+        $destinationsResponse = $this->get(route('destinations.index'))
+            ->assertOk()
+            ->assertSee('id="siteHeader" class="public-site-header header-transparent" data-tone="ivory"', false);
+        preg_match(
+            '/<button\b(?=[^>]*id="homeNavigationTrigger")(?=[^>]*data-tone="ivory")[^>]*>/s',
+            $destinationsResponse->getContent(),
+            $destinationsTrigger
+        );
+        $this->assertNotEmpty($destinationsTrigger);
+    }
+
+    public function test_contact_drawer_has_complete_localized_navigation(): void
+    {
+        $locales = [
+            'en' => ['Home', 'Destinations', 'About', 'Information', 'Contact'],
+            'id' => ['Beranda', 'Destinasi', 'Kami', 'Informasi', 'Kontak'],
+        ];
+
+        foreach ($locales as $locale => $expectedLabels) {
+            if ($locale === 'id') {
+                $this->post(route('lang.switch', 'id'));
+            }
+
+            $response = $this->get(route('contact'))->assertOk();
+            $header = Str::between($response->getContent(), '<header', '</header>');
+            preg_match('/<nav class="home-navigation-links"[^>]*>(.*?)<\/nav>/s', $header, $navMatch);
+            $navHtml = $navMatch[1] ?? '';
+
+            $this->assertSame(implode(' ', $expectedLabels), Str::squish(strip_tags($navHtml)));
+
+            preg_match_all('/<a\s+href="([^"]+)"/', $navHtml, $linkMatches);
+            $this->assertSame([
+                route('home'),
+                route('destinations.index'),
+                route('about'),
+                route('information.index'),
+                route('contact'),
+            ], $linkMatches[1]);
+        }
+    }
+
+    public function test_drawer_language_switch_preserves_the_current_page_and_selected_locale(): void
+    {
+        $this->from(route('contact'))
+            ->post(route('lang.switch', 'id'))
+            ->assertRedirect(route('contact'));
+
+        $this->get(route('contact'))
+            ->assertOk()
+            ->assertSee('aria-pressed="true" data-locale="id"', false)
+            ->assertSee('>Indonesian</button>', false);
+
+        $this->from(route('contact'))
+            ->post(route('lang.switch', 'en'))
+            ->assertRedirect(route('contact'));
+
+        $this->get(route('contact'))
+            ->assertOk()
+            ->assertSee('aria-pressed="true" data-locale="en"', false)
+            ->assertSee('>English</button>', false);
+    }
+
+    public function test_shared_footer_uses_localized_links_to_existing_public_content(): void
+    {
+        $locales = [
+            'en' => [
+                'statement' => 'Discover the beauty of Bali, one journey at a time.',
+                'headings' => ['Explore', 'Discover', 'Get in touch'],
+                'links' => [
+                    'Home',
+                    'Destinations',
+                    'About',
+                    'Information',
+                    'Travel articles',
+                    'Travel Guides',
+                    'FAQs',
+                    'Contact Us',
+                    'WhatsApp support',
+                    'Email support',
+                ],
+                'language' => 'Language',
+            ],
+            'id' => [
+                'statement' => 'Temukan keindahan Bali di setiap perjalanan.',
+                'headings' => ['Jelajahi', 'Temukan', 'Hubungi kami'],
+                'links' => [
+                    'Beranda',
+                    'Destinasi',
+                    'Kami',
+                    'Informasi',
+                    'Artikel wisata',
+                    'Panduan wisata',
+                    'Pertanyaan umum',
+                    'Hubungi Kami',
+                    'Dukungan WhatsApp',
+                    'Dukungan email',
+                ],
+                'language' => 'Bahasa',
+            ],
+        ];
+
+        foreach ($locales as $locale => $expected) {
+            $this->post(route('lang.switch', $locale));
+            $response = $this->get(route('home'))->assertOk();
+            preg_match('/<footer\b[^>]*bs-footer[^>]*>.*?<\/footer>/s', $response->getContent(), $footerMatch);
+            $footer = $footerMatch[0] ?? '';
+
+            $this->assertNotSame('', $footer);
+            $this->assertStringContainsString('media="(min-width: 1101px)"', $footer);
+            $this->assertStringContainsString('baliscenic-dark-footer-desktop.svg', $footer);
+            $this->assertStringContainsString('baliscenic-dark.svg', $footer);
+            $this->assertStringContainsString(
+                'viewBox="258 0 700 330"',
+                file_get_contents(public_path('assets/branding/baliscenic-dark-footer-desktop.svg'))
+            );
+            $footerText = Str::squish(strip_tags($footer));
+            $this->assertStringContainsString($expected['statement'], $footerText);
+            $this->assertStringContainsString($expected['language'], $footerText);
+
+            foreach ($expected['headings'] as $heading) {
+                $this->assertStringContainsString($heading, $footerText);
+            }
+
+            preg_match_all('/<a\b[^>]*>(.*?)<\/a>/s', $footer, $linkMatches);
+            $this->assertSame(
+                $expected['links'],
+                array_map(
+                    static fn (string $label): string => Str::squish(strip_tags($label)),
+                    $linkMatches[1]
+                )
+            );
+
+            preg_match_all('/<a\b[^>]*href="([^"]+)"/', $footer, $hrefMatches);
+            $this->assertSame([
+                route('home'),
+                route('destinations.index'),
+                route('about'),
+                route('information.index'),
+                route('information.index') . '#journal-stories',
+                route('information.index') . '#visitor-guidance-title',
+                route('information.index') . '#journal-faq-title',
+                route('contact'),
+                'https://wa.me/62881081111791',
+                'mailto:baliscenic1@gmail.com',
+            ], $hrefMatches[1]);
+
+            $this->assertStringContainsString('action="' . route('lang.switch', 'en') . '"', $footer);
+            $this->assertStringContainsString('action="' . route('lang.switch', 'id') . '"', $footer);
+            $this->assertStringNotContainsString('Privacy Policy', $footerText);
+            $this->assertStringNotContainsString('Terms & Conditions', $footerText);
         }
     }
 
@@ -125,7 +296,8 @@ class PublicSiteTest extends TestCase
                 ->assertSee('>About</a>', false)
                 ->assertSee('>Information</a>', false)
                 ->assertSee('>Contact</a>', false)
-                ->assertSee('id="langDropdownBtn"', false)
+                ->assertDontSee('id="langDropdownBtn"', false)
+                ->assertSee('class="home-navigation-languages"', false)
                 ->assertSee('class="nav-utility-signin"', false);
 
             $this->assertStringNotContainsString('>Home</a>', $visibleNav);
@@ -188,7 +360,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('detail-second.webp', false)
             ->assertDontSee('detail-missing.webp', false)
             ->assertDontSee('field-notes-chapter', false)
-            ->assertSee('field-notes-divider', false);
+            ->assertSee('class="bs-footer bs-footer--editorial"', false);
 
         $this->assertTrue(
             strpos($response->getContent(), 'detail-first.webp') < strpos($response->getContent(), 'detail-second.webp')
@@ -235,6 +407,7 @@ class PublicSiteTest extends TestCase
             'email' => 'visitor@example.com',
             'telepon' => '+62 812 0000 0000',
             'pesan' => 'I would like to ask about visiting Gunung Batur.',
+            'persetujuan' => '1',
         ])
             ->assertRedirect(route('contact'))
             ->assertSessionHas('success');
@@ -242,14 +415,15 @@ class PublicSiteTest extends TestCase
 
     public function test_contact_success_message_is_shown_once_above_the_contact_form(): void
     {
-        $message = 'Pesan Anda telah kami terima. Kami akan menghubungi Anda segera.';
+        app()->setLocale('id');
+        $message = __('app.contact_success');
         $response = $this->withSession(['success' => $message])->get(route('contact'));
 
         $response->assertOk()
             ->assertSeeInOrder([
                 __('app.contact_hero_title'),
-                $message,
                 __('app.contact_form_title'),
+                $message,
             ]);
         $this->assertSame(1, substr_count($response->getContent(), $message));
     }
@@ -281,14 +455,18 @@ class PublicSiteTest extends TestCase
             'password_confirmation' => 'password123',
         ])->assertRedirect(route('profile.index'));
 
-        $accountDetailsLabel = app()->getLocale() === 'id' ? 'Informasi Akun' : 'Account Details';
-
         $profilePage = $this->get(route('profile.index'));
         $profilePage
             ->assertOk()
             ->assertSee('Profile Owner')
-            ->assertSee($accountDetailsLabel)
+            ->assertSee(__('app.account_personal_information'))
             ->assertSee('aria-current="page"', false)
+            ->assertSee('id="homeNavigationTrigger"', false)
+            ->assertSee('id="homeNavigationPanel"', false)
+            ->assertDontSee('class="container navbar"', false)
+            ->assertDontSee('id="navMenu"', false)
+            ->assertDontSee('id="langDropdownBtn"', false)
+            ->assertDontSee('id="userMenuBtn"', false)
             ->assertSee('href="' . route('profile.edit') . '"', false);
         $this->assertSame(1, substr_count($profilePage->getContent(), 'Registration successful!'));
 

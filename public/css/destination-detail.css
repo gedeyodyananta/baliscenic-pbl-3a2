@@ -1,8 +1,4 @@
 /* The destination page uses the real cover as its focal scene, then shifts to a restrained reading and booking rhythm. */
-body.page-destination-detail #pageIntroCurtain {
-    display: none !important;
-}
-
 .page-destination-detail .dest-detail-hero {
     position: relative;
     isolation: isolate;
@@ -28,13 +24,6 @@ body.page-destination-detail #pageIntroCurtain {
     display: block;
     object-fit: cover;
     object-position: center 46%;
-    transform: scale(1.045) translate3d(0, var(--dest-parallax-y, 0px), 0);
-    animation: destination-hero-arrive 1100ms cubic-bezier(.16, 1, .3, 1) both;
-}
-
-@keyframes destination-hero-arrive {
-    from { transform: scale(1.12) translate3d(0, 0, 0); }
-    to { transform: scale(1.045) translate3d(0, var(--dest-parallax-y, 0px), 0); }
 }
 
 .page-destination-detail .dest-detail-hero__scrim {
@@ -51,18 +40,11 @@ body.page-destination-detail #pageIntroCurtain {
     z-index: 1;
 }
 
-.page-destination-detail .dest-detail-hero__category,
-.page-destination-detail .dest-detail-hero h1,
-.page-destination-detail .dest-detail-hero__location,
-.page-destination-detail .dest-detail-hero__intro {
-    animation: destination-title-arrive 620ms cubic-bezier(.2, .75, .25, 1) both;
-}
 
 .page-destination-detail .dest-detail-hero__category {
     margin: 0 0 1.1rem;
     color: var(--bs-secondary);
     font: 700 0.78rem/1.4 var(--font-sans);
-    animation-delay: 80ms;
     letter-spacing: 0.16em;
     text-transform: uppercase;
 }
@@ -74,7 +56,6 @@ body.page-destination-detail #pageIntroCurtain {
     font: 600 clamp(4rem, 8.6vw, 8.5rem)/0.98 var(--font-serif);
     letter-spacing: -0.045em;
     text-wrap: balance;
-    animation-delay: 150ms;
 }
 
 .page-destination-detail .dest-detail-hero__location {
@@ -84,7 +65,6 @@ body.page-destination-detail #pageIntroCurtain {
     margin: 1.5rem 0 0;
     color: rgba(255, 255, 255, 0.96);
     font: 600 0.95rem/1.5 var(--font-sans);
-    animation-delay: 230ms;
 }
 
 .page-destination-detail .dest-detail-hero__location i {
@@ -96,12 +76,6 @@ body.page-destination-detail #pageIntroCurtain {
     margin: 1.1rem 0 0;
     color: rgba(255, 255, 255, 0.94);
     font: 400 clamp(0.98rem, 1.25vw, 1.1rem)/1.8 var(--font-sans);
-    animation-delay: 310ms;
-}
-
-@keyframes destination-title-arrive {
-    from { opacity: 0; transform: translate3d(0, 18px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .page-destination-detail .dest-detail-main {
@@ -369,25 +343,12 @@ body.page-destination-detail #pageIntroCurtain {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 350ms cubic-bezier(.2, .65, .3, 1);
-}
-
-body.destination-detail-motion-ready .dest-detail-gallery__item[data-gallery-reveal] img {
-    clip-path: inset(3%);
-    opacity: .88;
-    transform: scale(1.045);
-    transition: clip-path 400ms cubic-bezier(.2, .65, .3, 1), opacity 280ms ease-out, transform 400ms cubic-bezier(.2, .65, .3, 1);
-}
-
-body.destination-detail-motion-ready .dest-detail-gallery__item.is-image-visible img {
-    clip-path: inset(0);
-    opacity: 1;
-    transform: scale(1);
+    transition: transform 220ms cubic-bezier(.2, .65, .3, 1);
 }
 
 @media (hover: hover) {
     .page-destination-detail .dest-detail-gallery__item:hover img {
-        transform: scale(1.025);
+        transform: scale(1.02);
     }
 }
 
@@ -611,16 +572,6 @@ body.destination-detail-motion-ready .dest-detail-gallery__item.is-image-visible
     text-underline-offset: 0.2em;
 }
 
-body.destination-detail-motion-ready [data-destination-reveal] {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 380ms cubic-bezier(.2, .65, .3, 1), transform 380ms cubic-bezier(.2, .65, .3, 1);
-}
-
-body.destination-detail-motion-ready [data-destination-reveal].is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
 
 @media (max-width: 900px) {
     .page-destination-detail .dest-detail-hero {
@@ -833,30 +784,8 @@ body.destination-detail-motion-ready [data-destination-reveal].is-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .page-destination-detail .dest-detail-hero__image,
-    .page-destination-detail .dest-detail-hero__category,
-    .page-destination-detail .dest-detail-hero h1,
-    .page-destination-detail .dest-detail-hero__location,
-    .page-destination-detail .dest-detail-hero__intro,
     .page-destination-detail .dest-detail-gallery__item img,
-    body.destination-detail-motion-ready .dest-detail-gallery__item[data-gallery-reveal] img,
-    .page-destination-detail .dest-detail-booking__cta,
-    body.destination-detail-motion-ready [data-destination-reveal] {
-        animation: none !important;
-        scroll-behavior: auto;
+    .page-destination-detail .dest-detail-booking__cta {
         transition: none !important;
-    }
-
-    .page-destination-detail .dest-detail-hero__image,
-    .page-destination-detail .dest-detail-hero__category,
-    .page-destination-detail .dest-detail-hero h1,
-    .page-destination-detail .dest-detail-hero__location,
-    .page-destination-detail .dest-detail-hero__intro,
-    body.destination-detail-motion-ready .dest-detail-gallery__item[data-gallery-reveal] img,
-    body.destination-detail-motion-ready [data-destination-reveal] {
-        opacity: 1;
-        transform: none;
-        clip-path: inset(0);
-        will-change: auto;
     }
 }

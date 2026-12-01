@@ -64,7 +64,9 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $response = redirect('/')->with('success', __('app.auth_logged_out'));
+        $response = redirect('/')
+            ->with('success', __('app.auth_logged_out'))
+            ->with('logout_notice', true);
 
         // Re-issue the locale cookie so the preference survives the new session.
         $response->cookie('app_locale', $locale, 525600, '/', null, false, false);

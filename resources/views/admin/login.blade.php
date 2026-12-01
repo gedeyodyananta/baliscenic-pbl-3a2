@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Admin Login | Avondora Travels')
+@section('title', 'Admin Login | Bali Scenic')
 
 @section('content')
     <section class="section-padding container" style="display: flex; justify-content: center; align-items: center; min-height: 50vh;">

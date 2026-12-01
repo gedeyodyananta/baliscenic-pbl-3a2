@@ -8,7 +8,7 @@
 .rv-tab {
     padding:8px 16px; border-radius:8px; border:1.5px solid #e0e7dc;
     background:#fff; color:#6b7c72; font-size:13px; font-weight:600;
-    text-decoration:none; transition:all .15s;
+    text-decoration:none; transition:background-color .15s ease, color .15s ease, border-color .15s ease;
 }
 .rv-tab:hover { background:#f0f2ee; }
 .rv-tab.rv-tab-active { background:#123C24; color:#fff; border-color:#123C24; }

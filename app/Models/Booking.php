@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
@@ -29,6 +30,11 @@ class Booking extends Model
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_EXPIRED = 'expired';
     public const STATUS_CANCELLED = 'cancelled';
+
+    public const REVIEW_STATE_UPCOMING = 'upcoming';
+    public const REVIEW_STATE_ELIGIBLE = 'eligible';
+    public const REVIEW_STATE_SUBMITTED = 'submitted';
+    public const REVIEW_STATE_UNAVAILABLE = 'unavailable';
 
     public static function allStatuses(): array
     {
@@ -102,18 +108,36 @@ class Booking extends Model
 
     public function canReview(): bool
     {
-        if ($this->review !== null) {
-            return false;
-        }
-        if ($this->status === self::STATUS_COMPLETED) {
-            return true;
-        }
-        if ($this->status === self::STATUS_PAID
-            && $this->visit_date->lte(now()->startOfDay())) {
-            return true;
+        return $this->reviewEligibilityState() === self::REVIEW_STATE_ELIGIBLE;
+    }
+
+    public function reviewEligibilityState(): string
+    {
+        if ($this->hasReview()) {
+            return self::REVIEW_STATE_SUBMITTED;
         }
 
-        return false;
+        if (! in_array($this->status, [self::STATUS_PAID, self::STATUS_COMPLETED], true)
+            || $this->refund_issued
+            || $this->refunded_at !== null
+            || $this->visit_date === null) {
+            return self::REVIEW_STATE_UNAVAILABLE;
+        }
+
+        if ($this->visit_date->toDateString() > CarbonImmutable::now('Asia/Jakarta')->toDateString()) {
+            return self::REVIEW_STATE_UPCOMING;
+        }
+
+        return self::REVIEW_STATE_ELIGIBLE;
+    }
+
+    private function hasReview(): bool
+    {
+        if ($this->relationLoaded('review')) {
+            return $this->getRelation('review') !== null;
+        }
+
+        return $this->review()->exists();
     }
 
     public function canBeCancelledByCustomer(): bool
@@ -191,6 +215,13 @@ class Booking extends Model
 
     public function hasVerifiedPayment(): bool
     {
+        if ($this->relationLoaded('paymentAttempts')) {
+            return $this->getRelation('paymentAttempts')->contains(
+                fn (PaymentAttempt $attempt): bool => $attempt->status === 'paid'
+                    && $attempt->transaction_id !== null
+            );
+        }
+
         return $this->paymentAttempts()
             ->where('status', 'paid')
             ->whereNotNull('transaction_id')

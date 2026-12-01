@@ -10,11 +10,21 @@ class NotificationController extends Controller
     {
         $user = auth()->user();
         $notifications = $user->userNotifications()
-            ->with('booking')
+            ->with(['booking' => fn ($query) => $query->where('user_id', $user->getKey())])
             ->latest()
+            ->orderByDesc('id')
             ->paginate(20);
 
-        $user->unreadUserNotifications()->update(['is_read' => true]);
+        $visibleIds = $notifications->getCollection()->modelKeys();
+        if ($visibleIds !== []) {
+            $user->unreadUserNotifications()
+                ->whereKey($visibleIds)
+                ->update(['is_read' => true]);
+
+            $notifications->getCollection()->each(function ($notification): void {
+                $notification->is_read = true;
+            });
+        }
 
         return view('user.notifications.index', compact('notifications'));
     }

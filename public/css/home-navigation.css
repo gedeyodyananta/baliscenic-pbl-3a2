@@ -12,7 +12,7 @@
     -webkit-backdrop-filter: none;
 }
 
-body:not(.page-destinations):not(.page-destination-detail):not(.page-informations:not(.page-information-detail)) #siteHeader.public-site-header[data-tone="forest"] {
+body:not(.page-booking--create):not(.page-payment):not(.page-eticket):not(.page-destinations):not(.page-destination-detail):not(.page-informations:not(.page-information-detail)) #siteHeader.public-site-header[data-tone="forest"] {
     position: static;
 }
 
@@ -61,14 +61,17 @@ body:is(.page-destinations, .page-informations):not(.page-information-detail) #s
     box-shadow: none;
 }
 
-body.page-home #siteHeader.public-site-header {
+body.page-home #siteHeader.public-site-header,
+body.page-booking--create #siteHeader.public-site-header,
+body.page-payment #siteHeader.public-site-header,
+body.page-eticket #siteHeader.public-site-header {
     position: absolute;
     height: 0;
 }
 
-body:is(.page-destinations, .page-destination-detail, .page-informations) .home-navigation-trigger {
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact, .page-booking--create, .page-payment, .page-eticket) .home-navigation-trigger {
     position: fixed;
-    top: max(24px, env(safe-area-inset-top));
+    top: var(--home-navigation-top, max(24px, env(safe-area-inset-top)));
     left: var(--home-navigation-left, max(24px, env(safe-area-inset-left)));
 }
 
@@ -163,6 +166,12 @@ body:is(.page-destinations, .page-informations):not(.page-information-detail) #s
     justify-self: start;
 }
 
+#siteHeader:not(.public-site-header) .app-header-logo {
+    display: block;
+    width: min(8.75rem, 100%);
+    height: auto;
+}
+
 #siteHeader:not(.public-site-header) .nav-menu {
     position: static;
     grid-column: 2;
@@ -208,35 +217,35 @@ body:is(.page-destinations, .page-informations):not(.page-information-detail) #s
     text-shadow: none;
 }
 
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-link,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-trigger,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-utility-signin,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-user-btn,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-user-name,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-chevron,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="ivory"] .nav-chevron {
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-link,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-trigger,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-utility-signin,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-user-btn,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-user-name,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-chevron,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-chevron {
     color: var(--bs-surface-ivory) !important;
     text-shadow: 0 1px 8px rgba(0, 0, 0, .42);
 }
 
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-link,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-lang-trigger,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-utility-signin,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-user-btn,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-user-name,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-lang-chevron,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header[data-tone="forest"] .nav-chevron {
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-link,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-lang-trigger,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-utility-signin,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-user-btn,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-user-name,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-lang-chevron,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-chevron {
     color: var(--bs-primary-dark) !important;
     text-shadow: none;
 }
 
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header .nav-link::after {
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-link::after {
     background: #FFFFFF !important;
 }
 
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header .nav-lang-trigger:hover,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header .nav-utility-signin:hover,
-body:is(.page-destinations, .page-destination-detail, .page-informations) #siteHeader.public-site-header .nav-user-btn:hover {
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-lang-trigger:hover,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-utility-signin:hover,
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-user-btn:hover {
     opacity: 1;
 }
 
@@ -309,8 +318,8 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
 .home-navigation-trigger {
     position: fixed;
     z-index: 1012;
-    top: max(24px, env(safe-area-inset-top));
-    left: max(24px, env(safe-area-inset-left));
+    top: var(--home-navigation-top, max(24px, env(safe-area-inset-top)));
+    left: var(--home-navigation-left, max(24px, env(safe-area-inset-left)));
     display: grid;
     width: 48px;
     height: 48px;
@@ -439,12 +448,24 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
     position: absolute;
     top: 24px;
     right: 28px;
-    color: var(--bs-on-primary);
-    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .18em;
+    display: block;
+    width: 112px;
+    line-height: 0;
     text-decoration: none;
+}
+
+.home-navigation-panel.home-navigation-panel-password {
+    padding-top: max(160px, calc(env(safe-area-inset-top) + 136px));
+}
+
+.home-navigation-panel-password .home-navigation-wordmark {
+    width: min(15rem, calc(88vw - 3rem));
+}
+
+.home-navigation-logo {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 .home-navigation-links {
@@ -615,8 +636,8 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
 
 @media (max-width: 600px) {
     .home-navigation-trigger {
-        top: max(24px, env(safe-area-inset-top));
-        left: max(24px, env(safe-area-inset-left));
+        top: var(--home-navigation-top, max(24px, env(safe-area-inset-top)));
+        left: var(--home-navigation-left, max(24px, env(safe-area-inset-left)));
         width: 48px;
         height: 48px;
     }
@@ -642,7 +663,7 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
     .home-navigation-wordmark {
         top: 22px;
         right: 24px;
-        font-size: 12px;
+        width: 104px;
     }
 
     .home-navigation-links {
@@ -713,6 +734,34 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
 /* The homepage keeps its page-specific dot alignment; the drawer is shared. */
 body.page-home .home-navigation-trigger {
     position: fixed;
-    top: max(24px, env(safe-area-inset-top));
+    top: var(--home-navigation-top, max(24px, env(safe-area-inset-top)));
     left: var(--home-navigation-left, max(24px, env(safe-area-inset-left)));
+}
+
+@media (max-width: 767px) {
+    .home-navigation-trigger {
+        --home-navigation-top: max(16px, env(safe-area-inset-top, 0px));
+        --home-navigation-left: max(16px, env(safe-area-inset-left, 0px));
+    }
+}
+
+body.page-home .home-navigation-trigger[data-tone="ivory"] {
+    color: var(--bs-surface-ivory);
+}
+
+body.page-home .home-navigation-trigger[data-tone="ivory"] .home-navigation-dots span {
+    border-color: currentColor;
+}
+
+body.page-home #siteHeader.public-site-header .home-navigation-panel .home-navigation-languages .nav-lang-option.is-active,
+body.page-home .home-navigation-languages .nav-lang-option.is-active {
+    border-color: var(--bs-surface-ivory);
+    background: rgba(240, 235, 227, .12);
+    color: var(--bs-surface-ivory);
+    box-shadow: inset 0 -2px var(--bs-surface-ivory);
+}
+
+body.page-home .home-navigation a:focus-visible,
+body.page-home .home-navigation button:focus-visible {
+    outline-color: var(--bs-surface-ivory);
 }

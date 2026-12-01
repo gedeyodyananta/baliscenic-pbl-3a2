@@ -4,7 +4,7 @@
 @section('meta_description', __('app.dest_hero_subtitle'))
 @section('body_class', 'page-destinations')
 @section('main_class', 'main-destinations')
-@section('page_intro_title', __('app.nav_destinations'))
+
 
 @section('styles')
     <link rel="preload" as="image" href="{{ asset('images/destinations/batur.webp') }}" fetchpriority="high">
@@ -92,11 +92,7 @@
             <div class="dest-explore-list">
                 @foreach($destinations as $dest)
                     @php
-                        $photo = $dest->photos->first();
-                        $coverImage = $dest->cover_image
-                            ? asset('storage/' . $dest->cover_image)
-                            : null;
-                        $image = $coverImage ?? $localDestinationImages[$dest->slug] ?? $photo?->url;
+                        $image = $dest->cardImageUrl($localDestinationImages);
                         $closed = $dest->isTemporarilyClosed();
                     @endphp
                     <article class="dest-explore-item{{ $loop->first ? ' dest-explore-item--lead' : '' }}">

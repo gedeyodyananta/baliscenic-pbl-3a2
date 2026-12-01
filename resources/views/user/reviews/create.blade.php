@@ -1,92 +1,133 @@
 @extends('layouts.app')
-@section('title', 'Tulis Ulasan')
+@section('title', __('app.review_form_title') . ' | Bali Scenic')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
 @endsection
 
 @section('content')
-<section class="usr-section">
-    <div class="container" style="max-width:640px;padding:48px 24px;">
-        <h1 style="font-size:22px;margin-bottom:4px;">Tulis Ulasan</h1>
+<section class="usr-section usr-account-page usr-review-page">
+    <div class="container usr-wrap">
+        @include('user.profile._sidebar', ['active' => 'booking'])
 
-        @if(!$booking && $reviewableBookings->isEmpty())
-            <div class="alert alert-error">Pemesanan tidak ditemukan atau belum selesai.</div>
+        <div class="usr-main">
+            @include('user.profile._page-heading', [
+                'title' => __('app.review_form_title'),
+            ])
+
+            <section class="usr-card usr-review-card" aria-labelledby="usr-account-page-title">
+        @if($requestedBooking && !$booking)
+            <div class="usr-review-unavailable" role="status">
+                @if($requestedBooking->reviewEligibilityState() === \App\Models\Booking::REVIEW_STATE_UPCOMING)
+                    {{ __('app.review_unavailable_until_visit') }}
+                @elseif($requestedBooking->reviewEligibilityState() === \App\Models\Booking::REVIEW_STATE_SUBMITTED)
+                    {{ __('app.review_already_submitted') }}
+                @else
+                    {{ __('app.review_form_unavailable') }}
+                @endif
+            </div>
+            <a href="{{ route('profile.bookings') }}" class="usr-review-back">
+                {{ __('app.review_form_cancel') }}
+            </a>
+        @elseif(!$booking && $reviewableBookings->isEmpty())
+            <div class="usr-review-unavailable" role="status">
+                {{ __('app.review_form_empty') }}
+            </div>
+            <a href="{{ route('profile.bookings') }}" class="usr-review-back">
+                {{ __('app.review_form_cancel') }}
+            </a>
         @else
-        <p style="color:var(--gray-dark);margin-bottom:24px;">
+            <p class="usr-review-intro">
+                @if($booking)
+                    {{ __('app.review_form_intro', ['destination' => $booking->destination?->name ?? __('app.booking_destination_unavailable')]) }}
+                @else
+                    {{ __('app.review_form_select_booking') }}
+                @endif
+            </p>
             @if($booking)
-                Pemesanan: <strong>{{ $booking->booking_code }}</strong> — {{ $booking->destination?->name ?? '-' }}
-            @else
-                Pilih pemesanan destinasi yang ingin Anda ulas.
+                <p class="usr-booking-code">{{ __('app.booking_code') }}: {{ $booking->booking_code }}</p>
             @endif
-        </p>
 
-        @if($errors->any())
-            <div class="alert alert-error" style="margin-bottom:16px;">
-                @foreach($errors->all() as $e)<p style="margin:2px 0;font-size:13px;">{{ $e }}</p>@endforeach
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('reviews.store') }}">
-            @csrf
-            @if($booking)
-                <input type="hidden" name="booking_id" value="{{ $booking->id }}">
-            @else
-                <div class="adm-form-group">
-                    <label for="booking_id">Pemesanan <span style="color:red">*</span></label>
-                    <select id="booking_id" name="booking_id" class="adm-form-control" required>
-                        <option value="">-- Pilih pemesanan --</option>
-                        @foreach($reviewableBookings as $reviewableBooking)
-                            <option value="{{ $reviewableBooking->id }}" @selected(old('booking_id') == $reviewableBooking->id)>
-                                {{ $reviewableBooking->booking_code }} — {{ $reviewableBooking->destination?->name ?? '-' }}
-                            </option>
-                        @endforeach
-                    </select>
+            @if($errors->any())
+                <div class="usr-alert usr-alert-error" role="alert">
+                    <ul>
+                        @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                    </ul>
                 </div>
             @endif
 
-            <div class="adm-form-group">
-                <label>Rating <span style="color:red">*</span></label>
-                <div style="display:flex;gap:8px;margin-top:4px;">
-                    @for($i=1;$i<=5;$i++)
-                    <label style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;">
-                        <input type="radio" name="rating" value="{{ $i }}" {{ old('rating')==$i ? 'checked' : '' }} style="display:none;" required>
-                        <i class="fa-solid fa-star" style="font-size:28px;color:{{ old('rating') >= $i ? '#f59e0b' : '#d1d5db' }};" data-star="{{ $i }}"></i>
-                        <small>{{ $i }}</small>
-                    </label>
-                    @endfor
+            <form method="POST" action="{{ route('reviews.store') }}" class="usr-form usr-review-form">
+                @csrf
+                @if($booking)
+                    <input type="hidden" name="booking_id" value="{{ $booking->id }}">
+                @else
+                    <div class="usr-form-group">
+                        <label for="booking_id">{{ __('app.review_form_booking_label') }}</label>
+                        <select id="booking_id" name="booking_id" class="usr-select" required
+                                aria-invalid="{{ $errors->has('booking_id') ? 'true' : 'false' }}"
+                                @if($errors->has('booking_id')) aria-describedby="booking-id-error" @endif>
+                            <option value="">{{ __('app.review_form_select_booking') }}</option>
+                            @foreach($reviewableBookings as $reviewableBooking)
+                                <option value="{{ $reviewableBooking->id }}" @selected(old('booking_id') == $reviewableBooking->id)>
+                                    {{ $reviewableBooking->booking_code }} · {{ $reviewableBooking->destination?->name ?? __('app.booking_destination_unavailable') }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('booking_id')<span class="usr-error" id="booking-id-error">{{ $message }}</span>@enderror
+                    </div>
+                @endif
+
+                <fieldset class="usr-form-group usr-rating-fieldset"
+                          @if($errors->has('rating')) aria-describedby="rating-error" @endif>
+                    <legend>{{ __('app.review_form_rating') }}</legend>
+                    <div class="usr-rating-options">
+                        @for($rating = 1; $rating <= 5; $rating++)
+                            <label class="usr-rating-option">
+                                <input class="sr-only" type="radio" name="rating" value="{{ $rating }}"
+                                       @checked(old('rating') == $rating) required
+                                       aria-label="{{ __('app.review_rating_option', ['count' => $rating]) }}">
+                                <i class="fa-solid fa-star usr-rating-star" data-star="{{ $rating }}" aria-hidden="true"></i>
+                                <span>{{ $rating }}</span>
+                            </label>
+                        @endfor
+                    </div>
+                    @error('rating')<span class="usr-error" id="rating-error">{{ $message }}</span>@enderror
+                </fieldset>
+
+                <div class="usr-form-group">
+                    <label for="comment">{{ __('app.review_form_comment') }}</label>
+                    <textarea id="comment" name="comment" rows="5" maxlength="2000"
+                              placeholder="{{ __('app.review_form_comment_placeholder') }}"
+                              aria-invalid="{{ $errors->has('comment') ? 'true' : 'false' }}"
+                              @if($errors->has('comment')) aria-describedby="comment-error" @endif>{{ old('comment') }}</textarea>
+                    <span class="usr-form-hint">{{ __('app.review_form_comment_limit') }}</span>
+                    @error('comment')<span class="usr-error" id="comment-error">{{ $message }}</span>@enderror
                 </div>
-            </div>
 
-            <div class="adm-form-group">
-                <label>Komentar</label>
-                <textarea name="comment" class="adm-form-control" rows="4" placeholder="Ceritakan pengalaman Anda..." style="resize:vertical;">{{ old('comment') }}</textarea>
-            </div>
-
-            <div style="margin-top:24px;display:flex;gap:12px;">
-                <button type="submit" class="btn btn-gold">Kirim Ulasan</button>
-                <a href="{{ route('profile.bookings') }}" class="btn btn-outline">Batal</a>
-            </div>
-        </form>
-        @endif
+                <div class="usr-form-actions">
+                    <button type="submit" class="btn btn-gold">{{ __('app.review_form_submit') }}</button>
+                    <a href="{{ route('profile.bookings') }}" class="btn btn-outline">{{ __('app.review_form_cancel') }}</a>
+                </div>
+            </form>
+            @endif
+            </section>
+        </div>
     </div>
 </section>
 
 <script>
-// Star rating interaktif
-document.querySelectorAll('input[name="rating"]').forEach(radio => {
+document.querySelectorAll('input[name="rating"]').forEach((radio) => {
     radio.addEventListener('change', function() {
-        const val = parseInt(this.value);
-        document.querySelectorAll('[data-star]').forEach(star => {
-            star.style.color = parseInt(star.dataset.star) <= val ? '#f59e0b' : '#d1d5db';
+        const selectedRating = Number(this.value);
+        document.querySelectorAll('[data-star]').forEach((star) => {
+            star.classList.toggle('is-selected', Number(star.dataset.star) <= selectedRating);
+        });
+        document.querySelectorAll('.usr-rating-option').forEach((option) => {
+            option.classList.toggle('is-selected', option.contains(this));
         });
     });
 });
-document.querySelectorAll('[data-star]').forEach(star => {
-    star.addEventListener('click', function() {
-        const val = parseInt(this.dataset.star);
-        const radio = document.querySelector(`input[name="rating"][value="${val}"]`);
-        if (radio) { radio.checked = true; radio.dispatchEvent(new Event('change')); }
-    });
-});
+
+const selectedRating = document.querySelector('input[name="rating"]:checked');
+if (selectedRating) selectedRating.dispatchEvent(new Event('change'));
 </script>
 @endsection

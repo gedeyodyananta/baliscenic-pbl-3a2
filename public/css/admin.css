@@ -50,10 +50,12 @@ body.adm-body {
     border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 .adm-brand h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    margin: 0 0 4px;
-    color: white;
+    margin: 0 0 8px;
+}
+.adm-brand-logo {
+    display: block;
+    width: min(8.25rem, 100%);
+    height: auto;
 }
 .adm-brand span {
     font-size: 11px;
@@ -74,7 +76,7 @@ body.adm-body {
     margin-bottom: 4px;
     font-size: 13px;
     font-weight: 500;
-    transition: all 0.2s;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
 }
 .adm-nav a:hover, .adm-nav a.active {
     background: rgba(197,168,90,0.15);
@@ -333,7 +335,7 @@ body.adm-body {
     border: none;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.2s;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 .adm-btn-primary { background: var(--adm-primary); color: white; }
 .adm-btn-primary:hover { background: var(--adm-primary-dark); }
@@ -411,7 +413,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     inset: 0;
     background-size: cover;
     background-position: center;
-    animation: adm-login-kenburns 28s ease infinite alternate;
+
 }
 .adm-login-hero-bg::after {
     content: '';
@@ -419,10 +421,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     inset: 0;
     background: linear-gradient(135deg, rgba(10,25,15,0.82) 0%, rgba(18,60,36,0.65) 50%, rgba(10,25,15,0.88) 100%);
 }
-@keyframes adm-login-kenburns {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.08); }
-}
+
 .adm-login-hero-content {
     position: relative;
     z-index: 2;
@@ -494,7 +493,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     border: 1px solid rgba(197,168,90,0.2);
     position: relative;
     overflow: hidden;
-    animation: adm-login-fade 0.6s ease;
+
 }
 .adm-login-card::before {
     content: '';
@@ -503,10 +502,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     height: 3px;
     background: linear-gradient(90deg, var(--adm-accent), var(--adm-primary));
 }
-@keyframes adm-login-fade {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: none; }
-}
+
 
 .adm-login-brand {
     text-align: center;
@@ -3700,7 +3696,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
 .dest-type-tab {
     padding:5px 14px; border:1px solid var(--adm-border); border-radius:20px;
     font-size:12px; font-weight:500; color:var(--adm-muted); background:var(--adm-white);
-    cursor:pointer; transition:all .15s;
+    cursor:pointer; transition:border-color .15s ease, color .15s ease, background-color .15s ease;
 }
 .dest-type-tab:hover { border-color:var(--adm-primary); color:var(--adm-primary); }
 .dest-type-tab--active { background:var(--adm-primary); color:white; border-color:var(--adm-primary); font-weight:600; }
@@ -3730,7 +3726,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
 .dest-status-pill--published { background:#dcfce7; color:#15803d; }
 .dest-status-pill--draft { background:#f3f4f6; color:#374151; }
 .dest-actions-cell { white-space:nowrap; }
-.dest-action-btn { width:30px; height:30px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-white); color:var(--adm-muted); font-size:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:4px; transition:all .15s; }
+.dest-action-btn { width:30px; height:30px; border:1px solid var(--adm-border); border-radius:6px; background:var(--adm-white); color:var(--adm-muted); font-size:12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; margin-left:4px; transition:border-color .15s ease, color .15s ease, background-color .15s ease; }
 .dest-action-btn:hover { border-color:var(--adm-primary); color:var(--adm-primary); background:#f0f9f4; }
 .dest-action-btn--danger:hover { border-color:#dc2626; color:#dc2626; background:#fef2f2; }
 .dest-table-footer { padding:10px 14px; font-size:12px; color:var(--adm-muted); border-top:1px solid var(--adm-border); background:#fafafa; }

@@ -181,4 +181,47 @@ class DestinationCoverImageTest extends TestCase
         $this->assertStringContainsString('storage/destinasi/gallery-first.webp', $hero);
         $this->assertStringNotContainsString('storage/destinasi/gallery-second.webp', $hero);
     }
+
+    public function test_related_destination_cards_use_the_listing_cover_image_priority(): void
+    {
+        Destination::whereNotIn('slug', ['gunung-batur', 'air-terjun-sekumpul'])
+            ->update(['is_active' => false]);
+
+        $coveredDestination = Destination::where('slug', 'gunung-batur')->firstOrFail();
+        $coveredDestination->update([
+            'is_active' => true,
+            'cover_image' => 'destination-covers/related-cover.webp',
+        ]);
+        $coveredDestination->photos()->create([
+            'image_path' => 'destinasi/related-gallery.webp',
+            'sort_order' => 0,
+        ]);
+
+        Destination::where('slug', 'air-terjun-sekumpul')->update([
+            'is_active' => true,
+            'cover_image' => null,
+        ]);
+
+        $currentDestination = Destination::create([
+            'name' => 'Related Image Test',
+            'name_en' => 'Related Image Test',
+            'slug' => 'related-image-test',
+            'ticket_price' => 10000,
+            'is_active' => true,
+        ]);
+
+        $response = $this->get(route('destinations.show', $currentDestination->slug))->assertOk();
+        $html = $response->getContent();
+        $relatedStart = strpos($html, '<section class="dest-detail-related"');
+        $this->assertNotFalse($relatedStart);
+        $relatedSection = substr($html, $relatedStart, strpos($html, '</section>', $relatedStart) - $relatedStart);
+
+        $this->assertStringContainsString(
+            'src="' . asset('storage/destination-covers/related-cover.webp') . '"',
+            $relatedSection
+        );
+        $this->assertStringNotContainsString('storage/destinasi/related-gallery.webp', $relatedSection);
+        $this->assertStringContainsString(asset('images/destinations/sekumpul.webp'), $relatedSection);
+        $this->assertStringNotContainsString('storage/destinasi/air-terjun-sekumpul.jpg', $relatedSection);
+    }
 }

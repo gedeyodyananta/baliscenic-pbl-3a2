@@ -1,6 +1,6 @@
 <aside class="adm-sidebar" id="adm-sidebar">
     <div class="adm-brand">
-        <h1>Bali Scenic</h1>
+        <h1 class="adm-brand-heading"><x-brand-logo variant="dark" class="adm-brand-logo" width="132" height="62" /></h1>
         <span>Admin Panel</span>
     </div>
 

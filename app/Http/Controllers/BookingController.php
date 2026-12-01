@@ -106,8 +106,15 @@ class BookingController extends Controller
         $status = $booking->isExpired()
             ? Booking::STATUS_EXPIRED
             : $booking->status;
+        $paymentConfirmed = in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED], true)
+            && $booking->hasVerifiedPayment();
+        $terminal = in_array($status, [Booking::STATUS_EXPIRED, Booking::STATUS_CANCELLED], true);
 
-        return response()->json(['status' => $status]);
+        return response()->json([
+            'status' => $status,
+            'payment_confirmed' => $paymentConfirmed,
+            'terminal' => $terminal,
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function createPaymentToken(string $code)
@@ -147,10 +154,22 @@ class BookingController extends Controller
         if (!is_string($clientKey) || $clientKey === '') {
             return response()->json(['message' => 'Konfigurasi pembayaran belum tersedia.'], 503);
         }
-        if (!config('midtrans.is_production')
-            && (!str_starts_with($serverKey, 'SB-') || !str_starts_with($clientKey, 'Mid-client-'))) {
-            Log::warning('Midtrans Sandbox configuration key type mismatch.');
-            return response()->json(['message' => 'Konfigurasi Sandbox pembayaran tidak valid.'], 503);
+        $isProduction = (bool) config('midtrans.is_production');
+        $expectedServerPrefix = $isProduction ? 'Mid-server-' : 'SB-Mid-server-';
+        $expectedClientPrefix = $isProduction ? 'Mid-client-' : 'SB-Mid-client-';
+        $serverKeyMatchesEnvironment = str_starts_with($serverKey, $expectedServerPrefix);
+        $clientKeyMatchesEnvironment = str_starts_with($clientKey, $expectedClientPrefix);
+
+        if (!$serverKeyMatchesEnvironment || !$clientKeyMatchesEnvironment) {
+            Log::warning('Midtrans credentials do not match the selected environment.', [
+                'is_production' => $isProduction,
+                'server_key_environment_matches' => $serverKeyMatchesEnvironment,
+                'client_key_environment_matches' => $clientKeyMatchesEnvironment,
+            ]);
+
+            return response()->json([
+                'message' => 'Konfigurasi pembayaran tidak sesuai dengan lingkungan yang dipilih.',
+            ], 503);
         }
 
         do {
@@ -315,8 +334,8 @@ class BookingController extends Controller
                 $booking->update(['status' => Booking::STATUS_PAID]);
                 UserNotification::send(
                     $booking->user_id,
-                    'Pembayaran Berhasil',
-                    "Pembayaran #{$booking->booking_code} telah terverifikasi. E-Ticket telah tersedia.",
+                    __('app.booking_payment_verified_notif_title'),
+                    __('app.booking_payment_verified_notif_body', ['code' => $booking->booking_code]),
                     $booking->id
                 );
             } elseif ($newStatus === 'expired') {
@@ -336,21 +355,24 @@ class BookingController extends Controller
             ->firstOrFail();
 
         if (! $booking->canBeCancelledByCustomer()) {
-            return back()->with('error', 'Pemesanan hanya bisa dibatalkan saat status Menunggu Pembayaran.');
+            return back()->with('error', __('app.booking_cancel_unavailable'));
         }
 
-        $booking->update(['status' => Booking::STATUS_CANCELLED, 'reason' => 'Dibatalkan oleh customer.']);
+        $booking->update([
+            'status' => Booking::STATUS_CANCELLED,
+            'reason' => __('app.booking_cancelled_by_customer_reason'),
+        ]);
         $booking->paymentAttempts()
             ->whereIn('status', ['pending'])
             ->update(['status' => 'cancelled']);
 
         UserNotification::send(
             auth()->id(),
-            'Pemesanan Dibatalkan',
-            "Pemesanan #{$booking->booking_code} telah dibatalkan.",
+            __('app.booking_cancelled_notif_title'),
+            __('app.booking_cancelled_notif_body', ['code' => $booking->booking_code]),
             $booking->id
         );
 
-        return redirect()->route('profile.bookings')->with('success', 'Pemesanan berhasil dibatalkan.');
+        return redirect()->route('profile.bookings')->with('success', __('app.booking_cancel_success'));
     }
 }

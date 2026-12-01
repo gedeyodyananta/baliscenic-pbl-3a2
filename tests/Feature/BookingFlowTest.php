@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Destination;
 use App\Models\Booking;
 use App\Models\PaymentAccount;
+use App\Models\PaymentAttempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -59,6 +60,115 @@ class BookingFlowTest extends TestCase
             ->assertSee($this->destination->name);
     }
 
+    public function test_booking_form_shows_progress_and_pricing_without_platform_fees(): void
+    {
+        $this->actingAs($this->customer)
+            ->get('/pesan?destination_id='.$this->destination->id)
+            ->assertOk()
+            ->assertSee('id="booking-progress"', false)
+            ->assertSee('id="summaryTotal"', false)
+            ->assertSee($this->destination->localizedName())
+            ->assertDontSee('Platform fee')
+            ->assertDontSee('Biaya platform');
+    }
+
+    public function test_booking_progress_and_section_headings_omit_leading_numbers(): void
+    {
+        $this->actingAs($this->customer)
+            ->get('/pesan?destination_id='.$this->destination->id)
+            ->assertOk()
+            ->assertSee('class="booking-progress__label">Booking</span>', false)
+            ->assertSee('class="booking-progress__label">Payment</span>', false)
+            ->assertSee('class="booking-progress__label">E-ticket</span>', false)
+            ->assertDontSee('class="booking-flow__section-index"', false)
+            ->assertSee('id="booking-destination-title">Destination</h2>', false)
+            ->assertSee('id="booking-visit-title">Visit details</h2>', false)
+            ->assertSee('id="booking-visitor-title">Visitor details</h2>', false);
+    }
+
+    public function test_booking_page_uses_only_the_shared_floating_navigation(): void
+    {
+        $this->actingAs($this->customer)
+            ->get('/pesan?destination_id='.$this->destination->id)
+            ->assertOk()
+            ->assertSee('class="public-navigation-page page-booking page-booking--create"', false)
+            ->assertSee('class="public-site-header header-transparent"', false)
+            ->assertSee('data-tone="forest"', false)
+            ->assertSee('id="homeNavigationTrigger"', false)
+            ->assertSee('id="homeNavigationPanel"', false)
+            ->assertSee('class="bs-footer bs-footer--compact"', false)
+            ->assertDontSee('bs-footer__compact-wordmark', false)
+            ->assertSee('class="bs-footer__compact-copyright"', false)
+            ->assertDontSee('bs-footer__brand-statement', false)
+            ->assertDontSee('class="container navbar"', false)
+            ->assertDontSee('id="navMenu"', false)
+            ->assertDontSee('class="logo-container"', false)
+            ->assertDontSee('id="langDropdown"', false)
+            ->assertDontSee('id="langDropdownBtn"', false)
+            ->assertSee('class="home-navigation-languages"', false)
+            ->assertSee('data-locale="en"', false)
+            ->assertSee('data-locale="id"', false)
+            ->assertDontSee('class="nav-signin-wrap"', false);
+    }
+
+    public function test_pending_booking_shows_payment_status_without_ticket_print_controls_or_platform_fees(): void
+    {
+        $booking = $this->makeBooking();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('id="payment-status"', false)
+            ->assertSee('id="payWithMidtrans"', false)
+            ->assertDontSee('id="print-ticket"', false)
+            ->assertDontSee('OFFICIAL ENTRY PASS')
+            ->assertDontSee('Platform fee')
+            ->assertDontSee('Biaya platform');
+    }
+
+    public function test_payment_page_uses_the_dot_navigation_and_shows_payment_instructions(): void
+    {
+        $booking = $this->makeBooking();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('class="public-navigation-page page-booking page-booking--show page-payment"', false)
+            ->assertSee('id="homeNavigationTrigger"', false)
+            ->assertDontSee('id="langDropdownBtn"', false)
+            ->assertSee('class="home-navigation-languages"', false)
+            ->assertSee('data-locale="en"', false)
+            ->assertSee('data-locale="id"', false)
+            ->assertSee('class="bs-footer bs-footer--compact"', false)
+            ->assertDontSee('bs-footer__compact-wordmark', false)
+            ->assertSee('class="bs-footer__compact-copyright"', false)
+            ->assertDontSee('bs-footer__brand-statement', false)
+            ->assertDontSee('class="container navbar"', false)
+            ->assertDontSee('id="navMenu"', false)
+            ->assertSee('id="payment-instructions"', false)
+            ->assertSee('id="payment-feedback"', false);
+    }
+
+    public function test_payment_page_shows_server_reported_pending_status_without_claiming_success(): void
+    {
+        $booking = $this->makeBooking();
+        PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-PENDING-' . $booking->booking_code,
+            'gross_amount' => $booking->total_amount,
+            'status' => 'pending',
+            'transaction_status' => 'pending',
+        ]);
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('Payment pending confirmation')
+            ->assertSee('Midtrans has marked this payment as pending.')
+            ->assertSee('id="payWithMidtrans"', false)
+            ->assertDontSee('Payment verified');
+    }
+
     public function test_customer_can_create_booking(): void
     {
         $this->actingAs($this->customer);
@@ -90,7 +200,10 @@ class BookingFlowTest extends TestCase
     public function test_customer_can_review_a_completed_booking(): void
     {
         $booking = $this->makeBooking();
-        $booking->update(['status' => Booking::STATUS_COMPLETED]);
+        $booking->update([
+            'status' => Booking::STATUS_COMPLETED,
+            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+        ]);
 
         $this->actingAs($this->customer)
             ->get(route('reviews.create', ['booking_code' => $booking->booking_code]))

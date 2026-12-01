@@ -3,13 +3,15 @@
 @section('main_class', 'main-home')
 @section('title', 'Bali Scenic | ' . __('app.hero_subtitle'))
 @section('meta_description', __('app.hero_subtitle'))
-@section('page_intro_title', __('app.nav_home'))
+
 
 @section('styles')
 {{-- R-40: preload the hero image; it is the LCP element --}}
 <link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
+<link rel="preload" as="image" href="{{ asset('assets/branding/baliscenic-dark.svg') }}" fetchpriority="high">
 <link rel="stylesheet" href="{{ asset('css/home.css') }}">
 <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
+
 
 <noscript><style>.hp-reveal { opacity: 1; transform: none; }</style></noscript>
 <script type="application/ld+json">
@@ -25,6 +27,21 @@
 
 @section('content')
 
+<div
+    class="welcome-intro"
+    data-welcome-intro
+    aria-hidden="true"
+>
+    <canvas
+        class="welcome-intro__canvas"
+        data-welcome-intro-canvas
+        data-src="{{ asset('assets/branding/baliscenic-intro-single.lottie') }}"
+        width="960"
+        height="720"
+        aria-hidden="true"
+    ></canvas>
+</div>
+
 {{-- ═══════════════════════════════════════════════════════
      HERO
 ═══════════════════════════════════════════════════════ --}}
@@ -36,6 +53,7 @@
     </div>
     <div class="hp-hero-overlay" aria-hidden="true"></div>
 
+
     <div class="hp-hero-content">
         <p class="hp-hero-kicker">{{ __('app.hp_hero_kicker') }}</p>
         <h1 class="hp-hero-title" id="home-title">{!! __('app.hero_title') !!}</h1>
@@ -45,13 +63,6 @@
         </a>
     </div>
 
-    <a class="hp-hero-scroll" href="#featured-destinations" aria-label="{{ __('app.hp_scroll_aria') }}">
-        <span class="hp-hero-scroll-label">{{ __('app.hp_scroll_to_discover') }}</span>
-        <span class="hp-hero-scroll-track" aria-hidden="true">
-            <span class="hp-hero-scroll-progress"></span>
-            <span class="hp-hero-scroll-arrow"></span>
-        </span>
-    </a>
 </section>
 
 {{-- ═══════════════════════════════════════════════════════
@@ -137,7 +148,6 @@
                         </a>
                     @endif
                     <div class="hp-more-copy">
-                        <span class="hp-more-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         @if($destination->category)
                             <span class="hp-chapter-category">{{ $destination->localizedCategory() }}</span>
                         @endif
@@ -254,8 +264,7 @@
             <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
                 <div class="hp-review-stars" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
                     @for($s = 1; $s <= 5; $s++)
-                        <i class="fa-solid fa-star" aria-hidden="true"
-                           style="color:{{ $s <= $review->rating ? '#c59b27' : '#e0e2dc' }};"></i>
+                        <i class="fa-solid fa-star {{ $s <= $review->rating ? 'is-filled' : 'is-unfilled' }}" aria-hidden="true"></i>
                     @endfor
                 </div>
                 <p class="hp-review-text">"{{ Str::limit($review->comment, 120) }}"</p>
@@ -286,17 +295,9 @@
 @endsection
 
 @section('scripts')
+@vite(['resources/js/welcome-intro.js'])
 <script>
 (function() {
-    const scrollLink = document.querySelector('.hp-hero-scroll');
-
-    scrollLink?.addEventListener('click', function(event) {
-        const target = document.getElementById('featured-destinations');
-        if (!target) return;
-        event.preventDefault();
-        target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
-
     document.documentElement.classList.add('hp-reveal-ready');
 
     const items = document.querySelectorAll('.hp-reveal');

@@ -490,11 +490,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.65s ease;
+    transition: transform 220ms ease;
 }
 
 .dest-listing-card:hover .dest-listing-media img {
-    transform: scale(1.05);
+    transform: scale(1.02);
 }
 
 .dest-listing-badge {
@@ -1432,12 +1432,12 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 320ms cubic-bezier(.16, 1, .3, 1);
+    transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
 }
 
 .dest-explore-link:hover .dest-explore-media img,
 .dest-explore-link:focus-visible .dest-explore-media img {
-    transform: scale(1.035);
+    transform: scale(1.02);
 }
 
 .dest-explore-item--lead .dest-explore-media {
@@ -1854,10 +1854,6 @@
 }
 
 /* Listing redesign: image scale and typography carry the page, not ornament. */
-body:has(.main-destinations) #pageIntroCurtain .page-intro-divider {
-    display: none;
-}
-
 body.page-destinations {
     --dest-forest: var(--bs-primary, #17452f);
     --dest-forest-deep: var(--bs-primary-dark, #002e1b);
@@ -1875,7 +1871,6 @@ body.page-destinations {
 
 .dest-explore-hero__image img {
     object-position: center 44%;
-    animation: dest-hero-settle 900ms cubic-bezier(.16, 1, .3, 1) both;
 }
 
 .dest-explore-hero__scrim {
@@ -2082,12 +2077,12 @@ body.page-destinations {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 320ms cubic-bezier(.16, 1, .3, 1);
+    transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
 }
 
 .dest-explore-media:hover img,
 .dest-explore-media:focus-visible img {
-    transform: scale(1.025);
+    transform: scale(1.02);
 }
 
 .dest-explore-copy,
@@ -2209,10 +2204,6 @@ body.page-destinations {
     outline-offset: 4px;
 }
 
-@keyframes dest-hero-settle {
-    from { transform: scale(1.035); }
-    to { transform: scale(1); }
-}
 
 @media (max-width: 900px) {
     .dest-explore-intro {
@@ -2401,10 +2392,6 @@ body.page-destinations {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .dest-explore-hero__image img {
-        animation: none;
-    }
-
     .dest-explore-media img {
         transition: none;
     }

@@ -12,10 +12,9 @@ class ProfileController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $bookingCount = $user->bookings()->count();
         $unreadNotificationCount = $user->unreadUserNotifications()->count();
 
-        return view('user.profile.index', compact('user', 'bookingCount', 'unreadNotificationCount'));
+        return view('user.profile.index', compact('user', 'unreadNotificationCount'));
     }
 
     public function edit()
@@ -46,14 +45,20 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profile.index')
-            ->with('success', 'Profil berhasil diperbarui.');
+            ->with('success', __('app.account_profile_updated'));
     }
 
     public function bookings()
     {
         $bookings = auth()->user()
             ->bookings()
-            ->with('destination')
+            ->with([
+                'destination',
+                'review',
+                'paymentAttempts' => fn ($query) => $query
+                    ->where('status', 'paid')
+                    ->whereNotNull('transaction_id'),
+            ])
             ->latest()
             ->paginate(10);
 
@@ -74,12 +79,12 @@ class ProfileController extends Controller
 
         $user = auth()->user();
         if (! Hash::check($request->current_password, $user->password)) {
-            return back()->with('error', 'Password saat ini salah.');
+            return back()->with('error', __('app.account_current_password_incorrect'));
         }
 
         $user->update(['password' => Hash::make($request->password)]);
 
         return redirect()->route('profile.index')
-            ->with('success', 'Password berhasil diubah.');
+            ->with('success', __('app.account_password_updated'));
     }
 }

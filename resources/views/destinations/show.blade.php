@@ -2,7 +2,7 @@
 
 @section('title', $destination->localizedName() . ', Bali Scenic')
 @section('meta_description', Str::limit(($destination->localizedDescription() ?? ''), 160))
-@section('page_intro_title', $destination->localizedName())
+
 @section('body_class', 'page-destination-detail')
 
 @section('styles')
@@ -117,7 +117,7 @@
     </section>
 
     @if($galleryPhotos->isNotEmpty())
-        <section class="dest-detail-gallery-section" data-destination-reveal>
+        <section class="dest-detail-gallery-section">
             <header class="dest-detail-gallery__heading">
                 <p>{{ __('app.dest_gallery_label') }}</p>
                 <h2>{{ $destination->localizedName() }}</h2>
@@ -141,7 +141,7 @@
             <div class="dest-detail-gallery" data-gallery-track role="region" aria-roledescription="carousel"
                  aria-label="{{ __('app.dest_gallery_label') }}" tabindex="0">
                 @foreach($galleryPhotos as $idx => $photo)
-                    <figure class="dest-detail-gallery__item" data-gallery-reveal role="group"
+                    <figure class="dest-detail-gallery__item" role="group"
                             aria-label="{{ $idx + 1 }} {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}">
                         <img src="{{ $photo->url }}"
                              alt="{{ $destination->localizedName() }}"
@@ -156,7 +156,7 @@
 
     <section class="dest-detail-information" aria-label="{{ $destination->localizedName() }}">
         <div class="dest-detail-information__inner">
-            <article class="dest-detail-story" data-destination-reveal>
+            <article class="dest-detail-story">
                 @if($destination->localizedDescription())
                     <header class="dest-detail-story__heading">
                         @if($destination->category)
@@ -171,7 +171,7 @@
             </article>
 
             @if($destination->localizedAdditionalInformation())
-                <aside class="dest-detail-notes" data-destination-reveal>
+                <aside class="dest-detail-notes">
                     <h2>{{ __('app.dest_additional') }}</h2>
                     <p>{{ $destination->localizedAdditionalInformation() }}</p>
                 </aside>
@@ -179,7 +179,7 @@
         </div>
     </section>
 
-    <section class="dest-detail-reviews" aria-labelledby="destination-reviews-title" data-destination-reveal>
+    <section class="dest-detail-reviews" aria-labelledby="destination-reviews-title">
         <div class="dest-detail-reviews__inner">
             <header class="dest-detail-reviews__heading">
                 <h2 id="destination-reviews-title">{{ __('app.dest_reviews') }}</h2>
@@ -223,14 +223,17 @@
     </section>
 
     @if($relatedDestinations->count() > 0)
-        <section class="dest-detail-related" aria-labelledby="destination-related-title" data-destination-reveal>
+        <section class="dest-detail-related" aria-labelledby="destination-related-title">
             <div class="dest-detail-related__inner">
                 <h2 id="destination-related-title">{{ __('app.dest_related') }}</h2>
                 <div class="dest-detail-related__list">
                     @foreach($relatedDestinations as $terkait)
-                        @php $relatedPhoto = $terkait->photos->first(); @endphp
+                        @php
+                            $relatedImage = $terkait->cardImageUrl($localDestinationImages)
+                                ?? asset('images/destinations/home.webp');
+                        @endphp
                         <a href="{{ route('destinations.show', $terkait->slug) }}" class="dest-detail-related__link">
-                            <img src="{{ $relatedPhoto ? $relatedPhoto->url : asset('images/destinations/home.webp') }}"
+                            <img src="{{ $relatedImage }}"
                                  alt="{{ $terkait->localizedName() }}" width="480" height="360"
                                  loading="lazy" decoding="async">
                             <span class="dest-detail-related__copy">
@@ -249,19 +252,6 @@
 <script>
     (() => {
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const targets = document.querySelectorAll('[data-destination-reveal]');
-
-        if (!reduceMotion && 'IntersectionObserver' in window && targets.length) {
-            document.body.classList.add('destination-detail-motion-ready');
-            const observer = new IntersectionObserver((entries, currentObserver) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) return;
-                    entry.target.classList.add('is-visible');
-                    currentObserver.unobserve(entry.target);
-                });
-            }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-            targets.forEach((target) => observer.observe(target));
-        }
 
         const track = document.querySelector('[data-gallery-track]');
         if (track) {
@@ -313,16 +303,6 @@
             nextButton?.addEventListener('click', () => goToSlide(1));
             updateControls();
 
-            if (!reduceMotion && 'IntersectionObserver' in window) {
-                const imageObserver = new IntersectionObserver((entries, currentObserver) => {
-                    entries.forEach((entry) => {
-                        if (!entry.isIntersecting) return;
-                        entry.target.classList.add('is-image-visible');
-                        currentObserver.unobserve(entry.target);
-                    });
-                }, { threshold: 0.18, rootMargin: '0px 8% 0px 8%' });
-                slides.forEach((slide) => imageObserver.observe(slide));
-            }
 
             track.addEventListener('keydown', (event) => {
                 if (event.key === 'ArrowLeft') {
@@ -336,21 +316,6 @@
             });
         }
 
-        const hero = document.querySelector('.dest-detail-hero');
-        const heroImage = hero?.querySelector('.dest-detail-hero__image');
-        if (hero && heroImage && !reduceMotion && window.matchMedia('(min-width: 761px)').matches) {
-            let parallaxFrame = 0;
-            const updateHero = () => {
-                if (parallaxFrame) return;
-                parallaxFrame = window.requestAnimationFrame(() => {
-                    parallaxFrame = 0;
-                    const bounds = hero.getBoundingClientRect();
-                    const offset = Math.max(0, Math.min(36, window.scrollY * 0.035));
-                    if (bounds.bottom > 0) heroImage.style.setProperty('--dest-parallax-y', `${offset}px`);
-                });
-            };
-            window.addEventListener('scroll', updateHero, { passive: true });
-        }
     })();
 </script>
 

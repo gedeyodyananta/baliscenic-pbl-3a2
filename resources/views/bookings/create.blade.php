@@ -1,310 +1,212 @@
 @extends('layouts.app')
-@section('title', __('app.booking_create_title') . ' — Bali Scenic')
-@section('body_class', 'page-booking')
+@section('title', __('app.booking_create_title') . ' | Bali Scenic')
+@section('body_class', 'page-booking page-booking--create')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
+<link rel="stylesheet" href="{{ asset('css/booking-flow.css') }}?v={{ filemtime(public_path('css/booking-flow.css')) }}">
 @endsection
 
-    @section('content')
-<section class="usr-section" style="padding-top:40px;">
-<div class="container-page">
+@section('content')
+<section class="usr-section booking-flow booking-flow--create">
+    <div class="container-page booking-flow__container">
+        @include('bookings.partials.progress', ['currentStep' => 1])
 
-    {{-- ── Stepper ── --}}
-    <div class="bk-stepper-fw">
-        <div class="bk-step-fw bk-step-fw--active">
-            <div class="bk-step-fw-circle">1</div>
-            <span class="bk-step-fw-label">{{ app()->getLocale() === 'id' ? '1. Pemesanan' : '1. Booking' }}</span>
-        </div>
-        <div class="bk-step-fw-line"></div>
-        <div class="bk-step-fw">
-            <div class="bk-step-fw-circle">2</div>
-            <span class="bk-step-fw-label">{{ app()->getLocale() === 'id' ? '2. Pembayaran' : '2. Payment' }}</span>
-        </div>
-        <div class="bk-step-fw-line"></div>
-        <div class="bk-step-fw">
-            <div class="bk-step-fw-circle">3</div>
-            <span class="bk-step-fw-label">3. E-Ticket</span>
-        </div>
-    </div>
+        <header class="booking-flow__heading">
+            <div class="booking-flow__heading-copy">
+                <p class="booking-flow__kicker">{{ app()->getLocale() === 'id' ? 'Pemesanan tiket' : 'Ticket booking' }}</p>
+                <h1>{{ __('app.booking_create_title') }}</h1>
+                <p class="booking-flow__intro">
+                    {{ app()->getLocale() === 'id'
+                        ? 'Pilih destinasi dan tanggal kunjungan. Total akan mengikuti jumlah tiket.'
+                        : 'Choose a destination and visit date. The total updates with the number of tickets.' }}
+                </p>
+            </div>
+        </header>
 
-    {{-- ── Notice banner ── --}}
-    <div class="bk-notice">
-        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-        <span>
-            {{ app()->getLocale() === 'id'
-                ? 'Pemesanan dibuat terlebih dahulu, lalu pembayaran aman melalui Midtrans Snap.'
-                : 'Your booking is created first, then payment is completed securely through Midtrans Snap.' }}
-        </span>
-    </div>
-
-    {{-- ── Validation errors ── --}}
-    @if($errors->any())
-        <div style="margin-bottom:20px;padding:14px 18px;background:#fef2f2;border-radius:12px;border:1px solid #fecaca;">
-            <ul style="margin:0;padding-left:18px;font-size:13px;color:#991b1b;">
-                @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
-            </ul>
-        </div>
-    @endif
-
-    {{-- ── 2-column layout ── --}}
-    <form method="POST" action="{{ route('bookings.store') }}" id="bookingForm">
-        @csrf
-
-        <div class="bk-layout">
-
-            {{-- ── LEFT — form ── --}}
-            <div class="bk-col-form">
-
-                {{-- Destination selector --}}
-                <div class="bk-card">
-                    <h2 class="bk-card-title">
-                        {{ app()->getLocale() === 'id' ? 'Destinasi' : 'Destination' }}
-                    </h2>
-
-                    @if($destination)
-                        {{-- Destination pre-selected --}}
-                        <input type="hidden" name="destination_id" value="{{ $destination->id }}"
-                               data-price="{{ $destination->ticket_price }}">
-                        <div class="bk-dest-preview">
-                            @php $photo = $destination->photos->first(); @endphp
-                            @if($photo)
-                                <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}"
-                                     class="bk-dest-preview-img">
-                            @endif
-                            <div>
-                                <p class="bk-dest-preview-name">{{ $destination->localizedName() }}</p>
-                                <p class="bk-dest-preview-loc">
-                                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                                    {{ $destination->location ?? 'Bali' }}, Indonesia
-                                </p>
-                                <p class="bk-dest-preview-price">
-                                    {{ $destination->formatted_ticket_price }}
-                                    <span>/ {{ app()->getLocale() === 'id' ? 'tiket' : 'ticket' }}</span>
-                                </p>
-                            </div>
+        <form method="POST" action="{{ route('bookings.store') }}" id="bookingForm">
+            @csrf
+            <div class="booking-flow__layout">
+                <div class="booking-flow__form">
+                    <section class="booking-flow__section booking-flow__section--destination" aria-labelledby="booking-destination-title">
+                        <div class="booking-flow__section-heading">
+                            <h2 id="booking-destination-title">{{ app()->getLocale() === 'id' ? 'Destinasi' : 'Destination' }}</h2>
                         </div>
-                    @else
-                        {{-- Free destination selection --}}
-                        <div class="bk-field">
-                            <label for="destination_id" class="bk-label">
-                                {{ app()->getLocale() === 'id' ? 'Pilih Destinasi' : 'Select Destination' }}
-                                <span class="bk-required">*</span>
-                            </label>
-                            <select id="destination_id" name="destination_id" class="bk-input" required
-                                    onchange="updateSummaryFromSelect(this)">
-                                <option value="">
-                                    {{ app()->getLocale() === 'id' ? '-- Pilih destinasi --' : '-- Select a destination --' }}
-                                </option>
-                                @foreach($destinations as $d)
-                                    <option value="{{ $d->id }}"
-                                            data-price="{{ $d->ticket_price }}"
-                                            data-name="{{ $d->localizedName() }}"
-                                            {{ old('destination_id') == $d->id ? 'selected' : '' }}>
-                                        {{ $d->localizedName() }} — {{ $d->formatted_ticket_price }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('destination_id')
-                                <span class="bk-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    @endif
-                </div>
 
-                {{-- Visit details --}}
-                <div class="bk-card">
-                    <h2 class="bk-card-title">
-                        {{ app()->getLocale() === 'id' ? 'Detail Kunjungan' : 'Visit Details' }}
-                    </h2>
-
-                    <div class="bk-field">
-                        <label for="visit_date" class="bk-label">
-                            {{ __('app.booking_visit_date') }} <span class="bk-required">*</span>
-                        </label>
-                        <input type="date" id="visit_date" name="visit_date"
-                               class="bk-input"
-                               value="{{ old('visit_date') }}"
-                               min="{{ date('Y-m-d', strtotime('+1 day')) }}"
-                               required
-                               onchange="updateSummaryDate(this.value)">
-                        @error('visit_date')
-                            <span class="bk-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="bk-field">
-                        <label for="ticket_quantity" class="bk-label">
-                            {{ __('app.booking_num_tickets') }} <span class="bk-required">*</span>
-                        </label>
-                        <div class="bk-qty-wrap">
-                            <button type="button" class="bk-qty-btn" onclick="changeQty(-1)" aria-label="Kurang">
-                                <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                            </button>
-                            <input type="number" id="ticket_quantity" name="ticket_quantity"
-                                   class="bk-qty-input"
-                                   value="{{ old('ticket_quantity', 1) }}"
-                                   min="1" max="20" required
-                                   onchange="updateSummaryQty(parseInt(this.value) || 1)">
-                            <button type="button" class="bk-qty-btn" onclick="changeQty(1)" aria-label="Tambah">
-                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                        @error('ticket_quantity')
-                            <span class="bk-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-                </div>
-
-                {{-- Lead visitor details --}}
-                <div class="bk-card">
-                    <h2 class="bk-card-title">
-                        {{ app()->getLocale() === 'id' ? 'Data Pemesan' : 'Visitor Details' }}
-                    </h2>
-
-                    <div class="bk-field">
-                        <label for="customer_name" class="bk-label">
-                            {{ __('app.booking_full_name') }} <span class="bk-required">*</span>
-                        </label>
-                        <input type="text" id="customer_name" name="customer_name"
-                               class="bk-input"
-                               value="{{ old('customer_name', auth()->user()->name) }}"
-                               maxlength="100" required>
-                        @error('customer_name')
-                            <span class="bk-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="bk-row">
-                        <div class="bk-field">
-                            <label for="email" class="bk-label">
-                                {{ __('app.booking_email') }} <span class="bk-required">*</span>
-                            </label>
-                            <input type="email" id="email" name="email"
-                                   class="bk-input"
-                                   value="{{ old('email', auth()->user()->email) }}"
-                                   maxlength="100" required>
-                            @error('email')
-                                <span class="bk-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div class="bk-field">
-                            <label for="phone" class="bk-label">
-                                {{ __('app.booking_phone') }} <span class="bk-required">*</span>
-                            </label>
-                            <input type="tel" id="phone" name="phone"
-                                   class="bk-input"
-                                   value="{{ old('phone', auth()->user()->phone ?? '') }}"
-                                   maxlength="20" required>
-                            @error('phone')
-                                <span class="bk-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="bk-field">
-                        <label for="address" class="bk-label">
-                            {{ __('app.booking_address') }}
-                            <span class="bk-optional">({{ __('app.booking_optional') }})</span>
-                        </label>
-                        <input type="text" id="address" name="address"
-                               class="bk-input"
-                               value="{{ old('address') }}"
-                               maxlength="255">
-                        @error('address')
-                            <span class="bk-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-                </div>
-
-            </div>{{-- /.bk-col-form --}}
-
-            {{-- ── RIGHT — order summary ── --}}
-            <aside class="bk-col-summary">
-                <div class="bk-summary-card">
-                    <h2 class="bk-card-title">
-                        {{ app()->getLocale() === 'id' ? 'Ringkasan Pesanan' : 'Order Summary' }}
-                    </h2>
-
-                    {{-- Destination summary row --}}
-                    <div class="bk-summary-dest" id="summaryDest">
                         @if($destination)
+                            <input type="hidden" name="destination_id" value="{{ $destination->id }}" data-price="{{ $destination->ticket_price }}">
                             @php $photo = $destination->photos->first(); @endphp
-                            @if($photo)
-                                <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}"
-                                     class="bk-summary-thumb">
-                            @endif
-                            <div>
-                                <p class="bk-summary-dest-name">{{ $destination->localizedName() }}</p>
-                                <p class="bk-summary-dest-date" id="summaryDate">
-                                    {{ app()->getLocale() === 'id' ? 'Belum dipilih' : 'Date not selected' }}
-                                </p>
+                            <div class="booking-flow__destination">
+                                @if($photo)
+                                    <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}" class="booking-flow__destination-image" width="144" height="112">
+                                @endif
+                                <div>
+                                    <p class="booking-flow__destination-name">{{ $destination->localizedName() }}</p>
+                                    <p class="booking-flow__destination-location">
+                                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                        {{ $destination->location ?? 'Bali' }}, Indonesia
+                                    </p>
+                                    <p class="booking-flow__destination-price">
+                                        Rp{{ number_format($destination->ticket_price, 0, ',', '.') }}
+                                        / {{ app()->getLocale() === 'id' ? 'tiket' : 'ticket' }}
+                                    </p>
+                                </div>
                             </div>
                         @else
-                            <div>
-                                <p class="bk-summary-dest-name" id="summaryDestName">
-                                    {{ app()->getLocale() === 'id' ? 'Belum dipilih' : 'Not selected' }}
-                                </p>
-                                <p class="bk-summary-dest-date" id="summaryDate">—</p>
+                            <div class="bk-field">
+                                <label for="destination_id" class="bk-label">
+                                    {{ app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Select a destination' }}
+                                    <span class="bk-required">*</span>
+                                </label>
+                                <select id="destination_id" name="destination_id" class="bk-input" required onchange="updateSummaryFromSelect(this)" aria-invalid="{{ $errors->has('destination_id') ? 'true' : 'false' }}" @if($errors->has('destination_id')) aria-describedby="destination_id-error" @endif>
+                                    <option value="">{{ app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination' }}</option>
+                                    @foreach($destinations as $d)
+                                        <option value="{{ $d->id }}" data-price="{{ $d->ticket_price }}" data-name="{{ $d->localizedName() }}" {{ old('destination_id') == $d->id ? 'selected' : '' }}>
+                                            {{ $d->localizedName() }} | Rp{{ number_format($d->ticket_price, 0, ',', '.') }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('destination_id')
+                                    <span class="bk-error" id="destination_id-error">{{ $message }}</span>
+                                @enderror
                             </div>
                         @endif
+                    </section>
+
+                    <section class="booking-flow__section booking-flow__section--visit" aria-labelledby="booking-visit-title">
+                        <div class="booking-flow__section-heading">
+                            <h2 id="booking-visit-title">{{ app()->getLocale() === 'id' ? 'Detail kunjungan' : 'Visit details' }}</h2>
+                        </div>
+
+                        <div class="bk-field">
+                            <label for="visit_date" class="bk-label">
+                                {{ __('app.booking_visit_date') }} <span class="bk-required">*</span>
+                            </label>
+                            <input type="date" id="visit_date" name="visit_date" class="bk-input" value="{{ old('visit_date') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required onchange="updateSummaryDate(this.value)" aria-invalid="{{ $errors->has('visit_date') ? 'true' : 'false' }}" @if($errors->has('visit_date')) aria-describedby="visit_date-error" @endif>
+                            @error('visit_date')
+                                <span class="bk-error" id="visit_date-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="bk-field">
+                            <label for="ticket_quantity" class="bk-label">
+                                {{ __('app.booking_num_tickets') }} <span class="bk-required">*</span>
+                            </label>
+                            <div class="bk-qty-wrap">
+                                <button type="button" class="bk-qty-btn" onclick="changeQty(-1)" aria-label="{{ app()->getLocale() === 'id' ? 'Kurangi jumlah tiket' : 'Decrease ticket quantity' }}">
+                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                </button>
+                                <input type="number" id="ticket_quantity" name="ticket_quantity" class="bk-qty-input" value="{{ old('ticket_quantity', 1) }}" min="1" max="20" required onchange="updateSummaryQty(parseInt(this.value) || 1)" aria-invalid="{{ $errors->has('ticket_quantity') ? 'true' : 'false' }}" @if($errors->has('ticket_quantity')) aria-describedby="ticket_quantity-error" @endif>
+                                <button type="button" class="bk-qty-btn" onclick="changeQty(1)" aria-label="{{ app()->getLocale() === 'id' ? 'Tambah jumlah tiket' : 'Increase ticket quantity' }}">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            @error('ticket_quantity')
+                                <span class="bk-error" id="ticket_quantity-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </section>
+
+                    <section class="booking-flow__section booking-flow__section--visitor" aria-labelledby="booking-visitor-title">
+                        <div class="booking-flow__section-heading">
+                            <h2 id="booking-visitor-title">{{ app()->getLocale() === 'id' ? 'Data pemesan' : 'Visitor details' }}</h2>
+                        </div>
+
+                        <div class="bk-field">
+                            <label for="customer_name" class="bk-label">
+                                {{ __('app.booking_full_name') }} <span class="bk-required">*</span>
+                            </label>
+                            <input type="text" id="customer_name" name="customer_name" class="bk-input" value="{{ old('customer_name', auth()->user()->name) }}" maxlength="100" autocomplete="name" required aria-invalid="{{ $errors->has('customer_name') ? 'true' : 'false' }}" @if($errors->has('customer_name')) aria-describedby="customer_name-error" @endif>
+                            @error('customer_name')
+                                <span class="bk-error" id="customer_name-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="bk-row">
+                            <div class="bk-field">
+                                <label for="email" class="bk-label">
+                                    {{ __('app.booking_email') }} <span class="bk-required">*</span>
+                                </label>
+                                <input type="email" id="email" name="email" class="bk-input" value="{{ old('email', auth()->user()->email) }}" maxlength="100" autocomplete="email" required aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @if($errors->has('email')) aria-describedby="email-error" @endif>
+                                @error('email')
+                                    <span class="bk-error" id="email-error">{{ $message }}</span>
+                                @enderror
+                            </div>
+                            <div class="bk-field">
+                                <label for="phone" class="bk-label">
+                                    {{ __('app.booking_phone') }} <span class="bk-required">*</span>
+                                </label>
+                                <input type="tel" id="phone" name="phone" class="bk-input" value="{{ old('phone', auth()->user()->phone ?? '') }}" maxlength="20" autocomplete="tel" inputmode="tel" required aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}" @if($errors->has('phone')) aria-describedby="phone-error" @endif>
+                                @error('phone')
+                                    <span class="bk-error" id="phone-error">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="bk-field">
+                            <label for="address" class="bk-label">
+                                {{ __('app.booking_address') }}
+                                <span class="bk-optional">({{ __('app.booking_optional') }})</span>
+                            </label>
+                            <input type="text" id="address" name="address" class="bk-input" value="{{ old('address') }}" maxlength="255" autocomplete="street-address" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @if($errors->has('address')) aria-describedby="address-error" @endif>
+                            @error('address')
+                                <span class="bk-error" id="address-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="booking-flow__summary booking-flow__summary--create" aria-labelledby="booking-summary-title">
+                    <h2 class="booking-flow__summary-title" id="booking-summary-title">
+                        {{ app()->getLocale() === 'id' ? 'Ringkasan pesanan' : 'Order summary' }}
+                    </h2>
+
+                    <div class="booking-flow__summary-destination" id="summaryDest">
+                        @if($destination && $destination->photos->first())
+                            <img src="{{ $destination->photos->first()->url }}" alt="" class="booking-flow__summary-thumb" width="76" height="64">
+                        @endif
+                        <div class="booking-flow__summary-place">
+                            <p class="bk-summary-dest-name" id="summaryDestName">{{ $destination?->localizedName() ?? (app()->getLocale() === 'id' ? 'Belum dipilih' : 'Not selected') }}</p>
+                            <p class="bk-summary-dest-date" id="summaryDate">{{ app()->getLocale() === 'id' ? 'Tanggal belum dipilih' : 'Date not selected' }}</p>
+                        </div>
                     </div>
 
                     <div class="bk-summary-divider"></div>
-
-                    {{-- Price breakdown --}}
                     <div class="bk-summary-rows">
                         <div class="bk-summary-row">
                             <span id="summaryQtyLabel">
-                                1 ×
-                                {{ $destination
-                                    ? $destination->formatted_ticket_price
-                                    : (app()->getLocale() === 'id' ? 'Harga tiket' : 'Ticket price') }}
+                                1 × {{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Harga tiket' : 'Ticket price') }}
                             </span>
-                            <span id="summarySubtotal">
-                                {{ $destination ? $destination->formatted_ticket_price : '—' }}
-                            </span>
+                            <span id="summarySubtotal">{{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
                         </div>
                     </div>
-
                     <div class="bk-summary-divider"></div>
-
                     <div class="bk-summary-total">
                         <span>Total</span>
-                        <span id="summaryTotal">
-                            {{ $destination ? $destination->formatted_ticket_price : '—' }}
-                        </span>
+                        <span id="summaryTotal">{{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
                     </div>
 
                     <div class="bk-summary-divider"></div>
-
-                    {{-- Terms checkbox --}}
-                    <label class="bk-terms">
+                    <label class="booking-flow__terms">
                         <input type="checkbox" name="terms" required>
-                        <span>
-                            {{ app()->getLocale() === 'id'
-                                ? 'Saya menyetujui ketentuan kunjungan dan memahami proses pemesanan ini.'
-                                : 'I agree to the visit terms and understand this booking process.' }}
-                        </span>
+                        <span>{{ app()->getLocale() === 'id'
+                            ? 'Saya menyetujui ketentuan kunjungan dan memahami proses pemesanan ini.'
+                            : 'I agree to the visit terms and understand this booking process.' }}</span>
                     </label>
 
-                    {{-- Submit --}}
                     <button type="submit" class="bk-submit-btn">
-                        {{ app()->getLocale() === 'id' ? 'Ajukan Pemesanan' : 'Submit Booking' }}
-                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        {{ app()->getLocale() === 'id' ? 'Ajukan pemesanan' : 'Submit booking' }}
                     </button>
-
-                    <a href="javascript:history.back()" class="bk-cancel-link">
+                    <a href="{{ $destination ? route('destinations.show', $destination->slug) : route('destinations.index') }}" class="booking-flow__cancel-link">
                         {{ __('app.booking_cancel_btn') }}
                     </a>
-                </div>
-            </aside>
-
-        </div>{{-- /.bk-layout --}}
-    </form>
-
-</div>
+                </aside>
+            </div>
+        </form>
+    </div>
 </section>
+@endsection
 
+@section('scripts')
 <script>
 (function () {
     @if($destination)
@@ -314,7 +216,7 @@
     @endif
 
     function formatRp(n) {
-        return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+        return 'Rp' + Math.round(n).toLocaleString('id-ID');
     }
 
     function refresh() {
@@ -350,7 +252,7 @@
     window.updateSummaryDate = function (val) {
         var el = document.getElementById('summaryDate');
         if (!el) return;
-        if (!val) { el.textContent = "{{ app()->getLocale() === 'id' ? 'Belum dipilih' : 'Date not selected' }}"; return; }
+        if (!val) { el.textContent = "{{ app()->getLocale() === 'id' ? 'Tanggal belum dipilih' : 'Date not selected' }}"; return; }
         var d = new Date(val + 'T00:00:00');
         var opts = { day: 'numeric', month: 'long', year: 'numeric' };
         el.textContent = d.toLocaleDateString('{{ app()->getLocale() === 'id' ? 'id-ID' : 'en-GB' }}', opts);
@@ -360,11 +262,11 @@
         var opt = sel.options[sel.selectedIndex];
         unitPrice = parseFloat(opt.dataset.price) || 0;
         var nameEl = document.getElementById('summaryDestName');
-        if (nameEl) nameEl.textContent = opt.dataset.name || '—';
+        if (nameEl) nameEl.textContent = opt.dataset.name || "{{ app()->getLocale() === 'id' ? 'Belum dipilih' : 'Not selected' }}";
         refresh();
     };
 
-    // Run once to sync state from old() values on validation error return
+    // Restore the calculated summary after Laravel redirects back with old form values.
     refresh();
     var dateInput = document.getElementById('visit_date');
     if (dateInput && dateInput.value) updateSummaryDate(dateInput.value);

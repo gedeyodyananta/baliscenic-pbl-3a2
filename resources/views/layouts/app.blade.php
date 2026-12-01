@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Bali Scenic')</title>
+    @include('layouts.partials.branding-head')
     <meta name="description" content="@yield('meta_description', __('app.hero_subtitle'))">
     <link rel="canonical" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
     <meta property="og:image" content="{{ asset('images/home-hero-coastal-landscape.webp') }}">
     <meta property="og:image:alt" content="Bali Scenic landscape">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#17452F">
+    <meta name="theme-color" content="#123C24">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Fonts: Playfair Display + Plus Jakarta Sans (DESIGN.md) -->
@@ -36,23 +36,26 @@
 @php
     $uri = request()->path();
     $locale = app()->getLocale();
-    $isPublicNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact');
+    $isBookingCreate = request()->routeIs('bookings.create');
+    $isPaymentPage = request()->routeIs('bookings.show')
+        && isset($booking)
+        && $booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT;
+    $isEticketPage = request()->routeIs('bookings.show')
+        && isset($booking)
+        && in_array($booking->status, [\App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_COMPLETED], true)
+        && $booking->hasVerifiedPayment();
+    $isTransactionalPage = request()->routeIs('bookings.create', 'bookings.show');
+    $isCustomerAccountPage = request()->routeIs('profile.*', 'reviews.create', 'notifications.index');
+    $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact');
     $isPublicHomepage = request()->routeIs('home');
-    $hasHeroPhotography = request()->routeIs('home', 'destinations.index', 'destinations.show', 'information.index', 'about');
-    $navigationTone = $hasHeroPhotography ? 'ivory' : 'forest';
+    $usesIvoryNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'contact');
+    $navigationTone = $usesIvoryNavigation ? 'ivory' : 'forest';
 @endphp
-<body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}@yield('body_class')">
+<body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}{{ $isCustomerAccountPage ? 'customer-account-page ' : '' }}@yield('body_class')">
+
 
 <a href="#main-content" class="skip-link">{{ __('app.skip_to_content') }}</a>
 
-{{-- Cinematic Page Intro Curtain --}}
-<div class="page-intro-curtain" id="pageIntroCurtain" aria-hidden="true">
-    <div class="page-intro-content">
-        <div class="page-intro-brand">BALI SCENIC</div>
-        <h1 class="page-intro-title">@yield('page_intro_title', __('app.nav_home'))</h1>
-        <div class="page-intro-divider"></div>
-    </div>
-</div>
 
 {{-- ═══ HEADER ═══ --}}
 <header id="siteHeader" class="{{ $isPublicNavigation ? 'public-site-header header-transparent' : '' }}" data-tone="{{ $navigationTone }}">
@@ -66,10 +69,12 @@
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </span>
         </button>
-        <div class="home-navigation-panel" id="homeNavigationPanel" role="dialog" aria-modal="true"
+        <div class="home-navigation-panel{{ request()->routeIs('profile.password') ? ' home-navigation-panel-password' : '' }}" id="homeNavigationPanel" role="dialog" aria-modal="true"
              aria-label="{{ __('app.nav_menu_label') }}" aria-hidden="true" inert>
-            @unless($isPublicNavigation)
-                <a href="{{ url('/') }}" class="home-navigation-wordmark">BALI SCENIC</a>
+            @unless($isPublicNavigation || $isCustomerAccountPage)
+                <a href="{{ url('/') }}" class="home-navigation-wordmark">
+                    <x-brand-logo variant="dark" class="home-navigation-logo" width="112" height="53" />
+                </a>
             @endunless
             <nav class="home-navigation-links" aria-label="Main navigation">
                 <a href="{{ route('home') }}">{{ __('app.nav_home') }}</a>
@@ -102,15 +107,12 @@
             </div>
         </div>
     </div>
-    @if(!$isPublicNavigation || !$isPublicHomepage)
+    @if((!$isPublicNavigation || !$isPublicHomepage) && !$isTransactionalPage && !$isCustomerAccountPage)
     <div class="container navbar">
 
         @unless($isPublicNavigation)
         <a href="{{ url('/') }}" class="logo-container" style="text-decoration:none;">
-            <div class="logo-text">
-                <span class="brand">BALI</span>
-                <span class="tagline">SCENIC</span>
-            </div>
+            <x-brand-logo variant="horizontal" class="app-header-logo" width="140" height="66" />
         </a>
         @endunless
 
@@ -153,82 +155,46 @@
         {{-- Desktop controls move into the mobile menu at narrow widths. --}}
         <div class="nav-signin-wrap">
             <div class="nav-utility-group">
-                @php $currentLocale = app()->getLocale(); @endphp
-                <div class="nav-lang-dropdown" id="langDropdown">
-                    <button type="button"
-                            id="langDropdownBtn"
-                            class="nav-lang-trigger"
-                            aria-haspopup="true"
-                            aria-expanded="false"
-                            aria-controls="langDropdownMenu"
-                            aria-label="Select language">
-                        <span>{{ strtoupper($currentLocale) }}</span>
-                        <i class="fa-solid fa-chevron-down nav-lang-chevron" aria-hidden="true"></i>
-                    </button>
-                    <ul class="nav-lang-menu" id="langDropdownMenu" role="group" aria-label="Language">
-                        <li>
-                            <button type="button"
-                                    class="nav-lang-option {{ $currentLocale === 'en' ? 'is-active' : '' }}"
-                                    aria-pressed="{{ $currentLocale === 'en' ? 'true' : 'false' }}"
-                                    data-locale="en"
-                                    data-url="{{ route('lang.switch', 'en') }}">
-                                <span aria-hidden="true">🇬🇧</span>
-                                <span>English</span>
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button"
-                                    class="nav-lang-option {{ $currentLocale === 'id' ? 'is-active' : '' }}"
-                                    aria-pressed="{{ $currentLocale === 'id' ? 'true' : 'false' }}"
-                                    data-locale="id"
-                                    data-url="{{ route('lang.switch', 'id') }}">
-                                <span aria-hidden="true">🇮🇩</span>
-                                <span>Indonesia</span>
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-
-                <span class="nav-utility-divider" aria-hidden="true"></span>
-
                 @auth
                     @if(auth()->user()->isCustomer())
                     <div class="nav-item-dropdown" style="position:relative;">
                         <button type="button" class="nav-user-btn" id="userMenuBtn"
+                                aria-label="{{ __('app.nav_account_menu_label', ['name' => auth()->user()->name]) }}"
                                 aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
                             @if(auth()->user()->photo)
                                 <img src="{{ asset('storage/' . auth()->user()->photo) }}"
-                                     class="nav-user-avatar" alt="{{ auth()->user()->name }}">
+                                     class="nav-user-avatar" alt="">
                             @else
-                                <span class="nav-user-initials">
+                                <span class="nav-user-initials" aria-hidden="true">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                                 </span>
                             @endif
                             <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
-                            <i class="fa-solid fa-chevron-down nav-chevron"></i>
+                            <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
                         </button>
-                        <ul class="dropdown-menu nav-user-menu" id="userDropdown">
+                        <ul class="dropdown-menu nav-user-menu" id="userDropdown"
+                            aria-labelledby="userMenuBtn" aria-hidden="true">
                             <li class="nav-user-menu-header">
                                 <span class="nav-user-menu-header-name">{{ auth()->user()->name }}</span>
                                 <span class="nav-user-menu-header-label">{{ auth()->user()->email }}</span>
                             </li>
                             <li class="dropdown-item">
                                 <a href="{{ route('profile.index') }}">
-                                    <i class="fa-solid fa-user"></i> {{ __('app.nav_profile') }}
+                                    <i class="fa-solid fa-user" aria-hidden="true"></i> {{ __('app.nav_profile') }}
                                 </a>
                             </li>
                             <li class="dropdown-item">
                                 <a href="{{ route('profile.bookings') }}">
-                                    <i class="fa-solid fa-calendar-check"></i> {{ __('app.nav_my_bookings') }}
+                                    <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> {{ __('app.nav_my_bookings') }}
                                 </a>
                             </li>
                             <li class="dropdown-item">
                                 <a href="{{ route('notifications.index') }}">
-                                    <i class="fa-solid fa-bell"></i> {{ __('app.nav_notifications') }}
+                                    <i class="fa-solid fa-bell" aria-hidden="true"></i> {{ __('app.nav_notifications') }}
                                     @php $unread = auth()->user()->unreadUserNotifications()->count(); @endphp
                                     @if($unread > 0)
                                         <span style="background:#ef4444;color:white;border-radius:999px;
-                                                     font-size:10px;padding:1px 7px;margin-left:4px;font-weight:700;">
+                                                     font-size:12px;padding:1px 7px;margin-left:4px;font-weight:700;">
                                             {{ $unread }}
                                         </span>
                                     @endif
@@ -239,7 +205,7 @@
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="nav-logout-btn">
-                                        <i class="fa-solid fa-right-from-bracket"></i> {{ __('app.nav_logout') }}
+                                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{ __('app.nav_logout') }}
                                     </button>
                                 </form>
                             </li>
@@ -258,9 +224,11 @@
     @endif
 </header>
 
+@include('layouts.partials.logout-toast')
+
 {{-- ═══ MAIN ═══ --}}
 <main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;">
-    @if(session('success') && !request()->routeIs('contact'))
+    @if(session('success') && !session('logout_notice') && !request()->routeIs('contact'))
         <div class="container" style="margin-top:20px;">
             <div class="alert alert-success">
                 <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>
@@ -268,7 +236,7 @@
             </div>
         </div>
     @endif
-    @if(session('error'))
+    @if(session('error') && !request()->routeIs('contact', 'profile.password'))
         <div class="container" style="margin-top:20px;">
             <div class="alert alert-error">
                 <i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>
@@ -279,54 +247,10 @@
     @yield('content')
 </main>
 
-<x-field-notes.divider tone="forest" class="site-footer-divider" />
-
 {{-- ═══ FOOTER ═══ --}}
-<footer class="bs-footer">
-    <div class="container">
-        <div class="bs-footer-grid">
+<x-site-footer :compact="$isTransactionalPage || $isCustomerAccountPage" />
 
-            <div class="bs-footer-brand">
-                <h3>BALI SCENIC</h3>
-                <p>{{ __('app.footer_tagline') }}</p>
-                <div class="bs-footer-pledge">
-                    <h4>{{ __('app.footer_pledge_title') }}</h4>
-                    <p>{{ __('app.footer_pledge_desc') }}</p>
-                </div>
-            </div>
-
-            <div class="bs-footer-nav">
-                <h4>{{ __('app.footer_explore_title') }}</h4>
-                <ul>
-                    <li><a href="{{ route('home') }}">{{ __('app.nav_home') }}</a></li>
-                    <li><a href="{{ route('destinations.index') }}">{{ __('app.nav_destinations') }}</a></li>
-                    <li><a href="{{ route('about') }}">{{ __('app.nav_about') }}</a></li>
-                    <li><a href="{{ route('information.index') }}">{{ __('app.nav_information') }}</a></li>
-                    <li><a href="{{ route('profile.bookings') }}">{{ __('app.nav_my_bookings') }}</a></li>
-                    <li><a href="{{ route('contact') }}">{{ __('app.nav_contact') }}</a></li>
-                </ul>
-            </div>
-
-            <div class="bs-footer-newsletter">
-                <h4>{{ __('app.contact_care_title') }}</h4>
-                <p>{{ __('app.footer_contact_text') }}</p>
-                <a href="{{ route('contact') }}" class="btn btn-outline-primary" style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:8px 16px;font-size:12px;">
-                    {{ __('app.footer_send_msg') }}
-                </a>
-                <div class="bs-footer-socials">
-                    <a href="{{ route('information.index') }}" aria-label="{{ __('app.nav_information') }}"><i class="fa-solid fa-book-open"></i></a>
-                    <a href="mailto:baliscenic1@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
-                </div>
-            </div>
-        </div>
-
-        <div class="bs-footer-bottom">
-            <p>&copy; {{ date('Y') }} BALI SCENIC. {{ __('app.footer_rights') }}</p>
-        </div>
-    </div>
-</footer>
-
-<script src="{{ asset('js/site.js') }}" defer></script>
+<script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 @yield('scripts')
 </body>
 </html>

@@ -41,6 +41,19 @@ body.page-destinations {
     --color-charcoal-muted: var(--field-notes-text-muted);
 }
 
+body.page-home {
+    --field-notes-primary: #123C24;
+    --field-notes-ivory: #F0EBE3;
+    --field-notes-beige: #F0EBE3;
+    --field-notes-gold: #F0EBE3;
+    --field-notes-focus: #123C24;
+    --bs-surface-ivory: #F0EBE3;
+}
+
+body.page-home .field-notes-chapter__prefix {
+    font-size: 12px;
+}
+
 .field-notes-symbol,
 .field-notes-divider {
     display: block;

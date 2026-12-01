@@ -7,7 +7,7 @@
 
 {{-- Full-screen bg wrapper --}}
 <div class="auth-page"
-     style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
+     style="background-image: url('{{ asset('images/destinations/jatiluwih.webp') }}');">
 
     {{-- Centered card --}}
     <div class="auth-card">
@@ -19,9 +19,8 @@
         </a>
 
         {{-- Brand --}}
-        <div class="auth-brand">
-            <span class="auth-brand-name">BALI SCENIC</span>
-            <span class="auth-brand-sub">Natural Sanctuaries</span>
+        <div class="auth-brand auth-brand-prominent">
+            <x-brand-logo class="auth-brand-logo" width="128" height="60" />
         </div>
 
         <div class="auth-divider"></div>

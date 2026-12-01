@@ -6,7 +6,8 @@
         'bedugul-danau-beratan.webp',
         'destinations/candidasa.webp',
     ];
-    $fallbackPhoto = $editorialPhotos[abs(crc32($article->slug)) % count($editorialPhotos)];
+    $fallbackPhoto = $fallbackPhotoOverride
+        ?? $editorialPhotos[abs(crc32($article->slug)) % count($editorialPhotos)];
     $imageUrl = $article->cover_image
         ? Storage::url($article->cover_image)
         : asset('images/' . $fallbackPhoto);

@@ -106,6 +106,7 @@ class SiteAuditTest extends TestCase
             'email'   => 'audit@example.com',
             'telepon' => '+628123456789',
             'pesan'   => 'Testing contact form submission.',
+            'persetujuan' => '1',
         ]);
 
         $response->assertRedirect(route('contact'));

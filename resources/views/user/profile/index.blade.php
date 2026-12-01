@@ -1,11 +1,11 @@
 @extends('layouts.app')
-@section('title', __('app.nav_profile') . ' — Bali Scenic')
+@section('title', __('app.nav_profile') . ' | Bali Scenic')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
 @endsection
 
 @section('content')
-<section class="usr-section usr-profile-page">
+<section class="usr-section usr-account-page usr-profile-page">
     <div class="container usr-wrap">
         @include('user.profile._sidebar', [
             'active' => 'profile',
@@ -13,59 +13,78 @@
         ])
 
         <div class="usr-main">
-            <header class="usr-profile-heading">
-                <div>
-                    <p class="usr-profile-eyebrow">
-                        {{ app()->getLocale() === 'id' ? 'AKUN ANDA' : 'YOUR ACCOUNT' }}
-                    </p>
-                    <h1>{{ __('app.nav_profile') }}</h1>
+            <header class="usr-account-intro">
+                <div class="usr-account-intro-copy">
+                    <p class="usr-profile-eyebrow">{{ __('app.account_section') }}</p>
+                    <h1 id="usr-account-page-title">{{ $user->name }}</h1>
+                    <p>{{ __('app.account_intro') }}</p>
                 </div>
-                <a href="{{ route('profile.edit') }}" class="usr-profile-edit">
-                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                    <span>{{ __('app.edit') }}</span>
-                </a>
+                <div class="usr-account-portrait" aria-hidden="true">
+                    @if($user->photo)
+                        <img src="{{ asset('storage/' . $user->photo) }}" alt="">
+                    @else
+                        <span>{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                    @endif
+                </div>
             </header>
 
-            <section class="usr-card usr-profile-card" aria-labelledby="usr-profile-details-title">
+            <section class="usr-card usr-profile-card" aria-labelledby="usr-personal-information-title">
                 <div class="usr-card-head">
-                    <h2 id="usr-profile-details-title">
-                        {{ app()->getLocale() === 'id' ? 'Informasi Akun' : 'Account Details' }}
-                    </h2>
+                    <h2 id="usr-personal-information-title">{{ __('app.account_personal_information') }}</h2>
                 </div>
 
                 <dl class="usr-profile-grid">
                     <div class="usr-profile-item">
-                        <dt class="usr-label">
-                            {{ app()->getLocale() === 'id' ? 'Nama Lengkap' : 'Full Name' }}
-                        </dt>
+                        <dt class="usr-label">{{ __('app.register_name') }}</dt>
                         <dd class="usr-value">{{ $user->name }}</dd>
                     </div>
                     <div class="usr-profile-item">
-                        <dt class="usr-label">Email</dt>
+                        <dt class="usr-label">{{ __('app.login_email') }}</dt>
                         <dd class="usr-value">{{ $user->email }}</dd>
                     </div>
                     <div class="usr-profile-item">
-                        <dt class="usr-label">
-                            {{ app()->getLocale() === 'id' ? 'Bergabung sejak' : 'Member since' }}
-                        </dt>
-                        <dd class="usr-value">{{ $user->created_at->translatedFormat('M Y') }}</dd>
-                    </div>
-                    <div class="usr-profile-item">
-                        <dt class="usr-label">
-                            {{ app()->getLocale() === 'id' ? 'Total Pemesanan' : 'Total Bookings' }}
-                        </dt>
-                        <dd class="usr-value">{{ $bookingCount }}</dd>
+                        <dt class="usr-label">{{ __('app.account_member_since') }}</dt>
+                        <dd class="usr-value">{{ $user->created_at->locale(app()->getLocale())->translatedFormat('F Y') }}</dd>
                     </div>
                 </dl>
+            </section>
 
-                <div class="usr-profile-card-action">
-                    <a href="{{ route('reviews.create') }}" class="usr-profile-review-link">
-                        {{ app()->getLocale() === 'id' ? 'Tulis Ulasan' : 'Write a Review' }}
+            <section class="usr-card usr-account-settings" aria-labelledby="usr-account-settings-title">
+                <div class="usr-card-head">
+                    <h2 id="usr-account-settings-title">{{ __('app.account_settings') }}</h2>
+                </div>
+                <div class="usr-account-setting-list">
+                    <a href="{{ route('profile.edit') }}" class="usr-account-setting-link">
+                        <span class="usr-account-setting-copy">
+                            <strong>{{ __('app.account_update_profile') }}</strong>
+                            <span>{{ __('app.account_update_profile_description') }}</span>
+                        </span>
+                        <span class="usr-account-setting-action">
+                            {{ __('app.account_manage') }}
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    </a>
+                    <a href="{{ route('profile.password') }}" class="usr-account-setting-link">
+                        <span class="usr-account-setting-copy">
+                            <strong>{{ __('app.account_password') }}</strong>
+                            <span>{{ __('app.account_password_description') }}</span>
+                        </span>
+                        <span class="usr-account-setting-action">
+                            {{ __('app.account_manage') }}
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
                     </a>
                 </div>
             </section>
-        </div>
 
+            <a href="{{ route('profile.bookings') }}" class="usr-account-bookings-link">
+                <span>
+                    <strong>{{ __('app.account_booking_history') }}</strong>
+                    <span>{{ __('app.account_booking_history_description') }}</span>
+                </span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
     </div>
 </section>
 @endsection

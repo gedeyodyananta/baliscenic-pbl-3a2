@@ -55,7 +55,16 @@ class PublicInformationTest extends TestCase
             'Visitor guide',
         ]);
         $response->assertDontSee('How Bali Scenic Works');
+        $response->assertDontSee('NEWS AND GUIDES');
         $this->assertSame(1, preg_match_all('/<h3 class="information-article-title">\s*<a[^>]*>Important site update<\/a>\s*<\/h3>/', $response->getContent()));
+
+        $this->withSession(['locale' => 'id'])
+            ->get('/information')
+            ->assertOk()
+            ->assertSee('Informasi Penting')
+            ->assertSee('Artikel untuk Wisatawan')
+            ->assertDontSee('NEWS AND GUIDES')
+            ->assertDontSee('BERITA DAN PANDUAN');
     }
 
     public function test_featured_and_regular_cards_render_localized_detail_ctas(): void

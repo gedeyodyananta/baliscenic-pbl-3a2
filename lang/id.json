@@ -1,0 +1,10 @@
+{
+    "Reset Password Notification": "Permintaan Atur Ulang Kata Sandi",
+    "You are receiving this email because we received a password reset request for your account.": "Anda menerima email ini karena kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.",
+    "Reset Password": "Atur Ulang Kata Sandi",
+    "This password reset link will expire in :count minutes.": "Tautan reset kata sandi ini akan kedaluwarsa dalam :count menit.",
+    "If you did not request a password reset, no further action is required.": "Jika Anda tidak meminta reset kata sandi, Anda tidak perlu melakukan apa pun.",
+    "Hello!": "Halo!",
+    "Regards,": "Salam,",
+    "Whoops!": "Ups!"
+}

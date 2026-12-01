@@ -1,4 +1,84 @@
+window.addEventListener('pageswap', function (event) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || event.activation?.navigationType === 'traverse') {
+        event.viewTransition?.skipTransition();
+    }
+});
+
 document.addEventListener('DOMContentLoaded', function () {
+    const currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.has('_locale_switched')) {
+        currentUrl.searchParams.delete('_locale_switched');
+        window.history.replaceState(window.history.state, '', currentUrl);
+    }
+
+    const logoutToast = document.querySelector('[data-logout-toast]');
+    if (logoutToast) {
+        const dismissButton = logoutToast.querySelector('[data-dismiss-logout-toast]');
+        let remainingTime = 4000;
+        let timerStartedAt = 0;
+        let dismissTimer = null;
+        let isDismissing = false;
+        let pointerInside = false;
+        let focusInside = logoutToast.contains(document.activeElement);
+
+        function pauseDismissal() {
+            if (dismissTimer === null) return;
+
+            window.clearTimeout(dismissTimer);
+            dismissTimer = null;
+            remainingTime = Math.max(0, remainingTime - (Date.now() - timerStartedAt));
+        }
+
+        function dismissLogoutToast() {
+            if (isDismissing) return;
+
+            isDismissing = true;
+            pauseDismissal();
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                logoutToast.remove();
+                return;
+            }
+
+            logoutToast.classList.add('is-dismissing');
+            window.setTimeout(function () {
+                logoutToast.remove();
+            }, 180);
+        }
+
+        function scheduleDismissal() {
+            if (dismissTimer !== null || isDismissing || pointerInside || focusInside) return;
+            if (remainingTime <= 0) {
+                dismissLogoutToast();
+                return;
+            }
+
+            timerStartedAt = Date.now();
+            dismissTimer = window.setTimeout(dismissLogoutToast, remainingTime);
+        }
+
+        dismissButton?.addEventListener('click', dismissLogoutToast);
+        logoutToast.addEventListener('pointerenter', function () {
+            pointerInside = true;
+            pauseDismissal();
+        });
+        logoutToast.addEventListener('pointerleave', function () {
+            pointerInside = false;
+            scheduleDismissal();
+        });
+        logoutToast.addEventListener('focusin', function () {
+            focusInside = true;
+            pauseDismissal();
+        });
+        logoutToast.addEventListener('focusout', function (event) {
+            if (!logoutToast.contains(event.relatedTarget)) {
+                focusInside = false;
+                scheduleDismissal();
+            }
+        });
+        scheduleDismissal();
+    }
 
     // ── Floating dot navigation ────────────────────────────────────────────────
     const homeNavTrigger = document.getElementById('homeNavigationTrigger');
@@ -8,9 +88,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (homeNavTrigger && homeNavPanel) {
         const menuLinks = Array.from(homeNavPanel.querySelectorAll('a, button:not(:disabled)'));
         let isOpen = false;
+        let pendingMenuFocusTimer = null;
 
         function setHomeNavOpen(open, restoreFocus) {
             isOpen = open;
+            if (pendingMenuFocusTimer !== null) {
+                window.clearTimeout(pendingMenuFocusTimer);
+                pendingMenuFocusTimer = null;
+            }
             homeNavTrigger.setAttribute('aria-expanded', String(open));
             homeNavTrigger.setAttribute('aria-label', open ? homeNavTrigger.dataset.closeLabel : homeNavTrigger.dataset.openLabel);
             homeNavPanel.setAttribute('aria-hidden', String(!open));
@@ -18,9 +103,19 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.classList.toggle('home-navigation-open', open);
 
             if (open) {
-                requestAnimationFrame(function() {
-                    menuLinks[0]?.focus();
-                });
+                const focusFirstMenuLink = function() {
+                    pendingMenuFocusTimer = null;
+                    if (isOpen) menuLinks[0]?.focus();
+                };
+                const drawerTransitionNeedsFocusDelay = document.body.matches('.page-contact, .page-payment')
+                    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (drawerTransitionNeedsFocusDelay) {
+                    // These drawers need their visibility transition to finish before focus can enter.
+                    pendingMenuFocusTimer = window.setTimeout(focusFirstMenuLink, 250);
+                } else {
+                    requestAnimationFrame(focusFirstMenuLink);
+                }
             } else if (restoreFocus) {
                 homeNavTrigger.focus();
             }
@@ -70,6 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const siteHeader = document.getElementById('siteHeader');
         const homeHero = document.querySelector('body.page-home .hp-hero');
+        const isInformationIndex = document.body.matches('.page-informations:not(.page-information-detail)');
 
         function positionHomepageNavigation() {
             if (!homeHero) return;
@@ -145,17 +241,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 let tone = homeNavTrigger.dataset.tone || 'forest';
                 let imageTone = null;
                 let surfaceTone = null;
-                let destinationHeroScrimAtTrigger = false;
+                let heroScrimAtTrigger = false;
 
                 for (const element of document.elementsFromPoint(x, y)) {
-                    if (element.closest('.home-navigation, #siteHeader, #pageIntroCurtain')) continue;
+                    if (element.closest('.home-navigation, #siteHeader')) continue;
                     let node = element;
                     while (node && node !== document.body) {
                         if (
-                            document.body.matches('.page-destinations, .page-destination-detail')
-                            && node.matches('.dest-explore-hero__scrim, .dest-detail-hero__scrim')
+                            document.body.matches('.page-destinations, .page-destination-detail, .page-contact')
+                            && node.matches('.dest-explore-hero__scrim, .dest-detail-hero__scrim, .contact-hero__scrim')
                         ) {
-                            destinationHeroScrimAtTrigger = true;
+                            heroScrimAtTrigger = true;
                         }
 
                         if (node instanceof HTMLImageElement) {
@@ -173,8 +269,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
 
-                // The raw photo pixel can be bright even when its rendered hero scrim is dark.
-                tone = destinationHeroScrimAtTrigger ? 'ivory' : imageTone || surfaceTone || tone;
+                // Keep the Information listing's required black top state from changing with its hero crop.
+                tone = isInformationIndex && window.scrollY < 2
+                    ? 'forest'
+                    : heroScrimAtTrigger ? 'ivory' : imageTone || surfaceTone || tone;
 
                 homeNavTrigger.dataset.tone = tone;
                 if (siteHeader && window.scrollY < 2) siteHeader.dataset.tone = tone;
@@ -183,61 +281,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
         window.addEventListener('scroll', updateNavigationTone, { passive: true });
         window.addEventListener('resize', updateNavigationTone);
+        if (isInformationIndex) window.addEventListener('pageshow', updateNavigationTone);
         updateNavigationTone();
     }
 
-    // ── Cinematic page intro curtain reveal ──────────────────────────────────
-    const curtain = document.getElementById('pageIntroCurtain');
-    if (curtain) {
-        // Check if user prefers reduced motion
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        
-        // Keep the first-visit reveal, but do not replay after browser restart.
-        const curtainShown = localStorage.getItem('baliScenicCurtainSeen') === 'true';
-        
-        // Check if this is a locale switch (language change)
-        const urlParams = new URLSearchParams(window.location.search);
-        const isLocaleSwitched = urlParams.has('_locale_switched');
-        
-        if (prefersReducedMotion || curtainShown || isLocaleSwitched) {
-            // Skip animation entirely
-            curtain.style.display = 'none';
-            
-            // Clean up URL if it has locale switch parameter
-            if (isLocaleSwitched) {
-                urlParams.delete('_locale_switched');
-                const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
-                window.history.replaceState({}, '', cleanUrl);
-            }
-        } else {
-            // Persist only the first successful first-visit reveal.
-            localStorage.setItem('baliScenicCurtainSeen', 'true');
-            
-            // Wait for page to be ready, then start animation after brief hold
-            requestAnimationFrame(function() {
-                setTimeout(function() {
-                    curtain.classList.add('is-animating');
-                    
-                    // Remove curtain from DOM after animation completes
-                    setTimeout(function() {
-                        curtain.classList.add('is-complete');
-                    }, 1100);
-                }, 600); // Hold title for 600ms so it can be read
-            });
-        }
-    }
 
     // The dot menu is the sole mobile navigation control; desktop links stay centered.
 
     // ── User dropdown (click, keyboard, Escape) ───────────────────────────────
     const userBtn      = document.getElementById('userMenuBtn');
     const userDropdown = document.getElementById('userDropdown');
+    const userDropdownParent = userBtn?.closest('.nav-item-dropdown');
 
     function setUserMenu(open) {
         if (!userBtn || !userDropdown) return;
-        const dropdownParent = userBtn.closest('.nav-item-dropdown');
-        dropdownParent?.classList.toggle('is-open', open);
+        userDropdownParent?.classList.toggle('is-open', open);
+        document.body.classList.toggle('user-menu-open', open);
         userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        userDropdown.setAttribute('aria-hidden', open ? 'false' : 'true');
+        userDropdown.inert = !open;
     }
 
     function closeUserMenu(returnFocus) {
@@ -248,6 +310,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (userBtn && userDropdown) {
+        setUserMenu(false);
+
         userBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             setUserMenu(userBtn.getAttribute('aria-expanded') !== 'true');
@@ -255,9 +319,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
         userDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
 
+        userDropdownParent?.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeUserMenu(true);
+            }
+        });
+
+        userDropdownParent?.addEventListener('focusout', function (e) {
+            if (!userDropdownParent.contains(e.relatedTarget)) closeUserMenu(false);
+        });
 
         document.addEventListener('click', function (e) {
-            if (!e.target.closest('.nav-item-dropdown')) closeUserMenu(false);
+            if (!userDropdownParent?.contains(e.target)) closeUserMenu(false);
         });
     }
 
@@ -277,7 +351,7 @@ document.addEventListener('DOMContentLoaded', function () {
         isLanguageSwitching = true;
         
         // Disable ALL language buttons to prevent double-click
-        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn, .home-navigation-languages .nav-lang-option');
+        const allLangButtons = document.querySelectorAll('.home-navigation-languages .nav-lang-option');
         allLangButtons.forEach(function(b) {
             b.disabled = true;
             b.style.opacity = '0.6';
@@ -324,7 +398,7 @@ document.addEventListener('DOMContentLoaded', function () {
     
     function resetLanguageButtons() {
         isLanguageSwitching = false;
-        const allLangButtons = document.querySelectorAll('.nav-lang-btn, .nav-lang-btn--mobile, #langSwitchBtn, .home-navigation-languages .nav-lang-option');
+        const allLangButtons = document.querySelectorAll('.home-navigation-languages .nav-lang-option');
         allLangButtons.forEach(function(b) {
             b.disabled = false;
             b.style.opacity = '';
@@ -338,67 +412,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return fallback || key;
     }
 
-    // Attach event listeners with event delegation for reliability
-    const langBtn = document.getElementById('langSwitchBtn');
-    if (langBtn) {
-        langBtn.addEventListener('click', function (e) { 
-            e.preventDefault();
-            switchLang(this); 
-        });
-    }
-
-    document.querySelectorAll('.nav-lang-btn--mobile').forEach(function (btn) {
-        btn.addEventListener('click', function (e) { 
-            e.preventDefault();
-            switchLang(this); 
-        });
-    });
-
     document.querySelectorAll('.home-navigation-languages .nav-lang-option').forEach(function (button) {
         button.addEventListener('click', function (event) {
             event.preventDefault();
             switchLang(this);
         });
     });
-
-    // Unified header language dropdown
-    const langDropdown = document.getElementById('langDropdown');
-    const langDropdownBtn = document.getElementById('langDropdownBtn');
-    const langDropdownMenu = document.getElementById('langDropdownMenu');
-
-    if (langDropdown && langDropdownBtn && langDropdownMenu) {
-        const closeLangDropdown = function () {
-            langDropdownMenu.classList.remove('is-open');
-            langDropdownBtn.setAttribute('aria-expanded', 'false');
-        };
-
-        langDropdownBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const isOpen = langDropdownMenu.classList.toggle('is-open');
-            langDropdownBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        });
-
-        langDropdownMenu.querySelectorAll('.nav-lang-option').forEach(function (opt) {
-            opt.addEventListener('click', function (e) {
-                e.preventDefault();
-                closeLangDropdown();
-                switchLang(this);
-            });
-        });
-
-        document.addEventListener('click', function (e) {
-            if (!langDropdown.contains(e.target)) {
-                closeLangDropdown();
-            }
-        });
-
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeLangDropdown();
-            }
-        });
-    }
 
     const destinationSearchForm = document.querySelector('[data-destination-live-search]');
     const destinationSearchInput = destinationSearchForm?.querySelector('input[name="search"]');

@@ -9,7 +9,7 @@ class DestinationsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Destination::active()->withCount('approvedReviews');
+        $query = Destination::active()->with('photos')->withCount('approvedReviews');
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
@@ -32,15 +32,7 @@ class DestinationsController extends Controller
             ->sort()
             ->values();
 
-        $localDestinationImages = [
-            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
-            'gunung-batur' => asset('images/destinations/batur.webp'),
-            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
-            'danau-beratan-bedugul' => asset('images/destinations/pura.webp')
-                            . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
-            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
-            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
-        ];
+        $localDestinationImages = $this->localDestinationImages();
 
         return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages'));
     }
@@ -63,8 +55,10 @@ class DestinationsController extends Controller
         $localDestinationImage = $destination->slug === 'danau-beratan-bedugul'
             ? asset('images/destinations/bedugul-danau-beratan.webp')
             : null;
+        $localDestinationImages = $this->localDestinationImages();
 
         $relatedDestinations = Destination::active()
+            ->with('photos')
             ->where('slug', '!=', $slug)
             ->when($destination->category, fn ($query) => $query->where('category', $destination->category))
             ->limit(3)
@@ -73,6 +67,7 @@ class DestinationsController extends Controller
         if ($relatedDestinations->count() < 3) {
             $ids = $relatedDestinations->pluck('id')->push($destination->id);
             $additionalDestinations = Destination::active()
+                ->with('photos')
                 ->whereNotIn('id', $ids)
                 ->limit(3 - $relatedDestinations->count())
                 ->get();
@@ -85,7 +80,21 @@ class DestinationsController extends Controller
             'averageRating',
             'reviewCount',
             'relatedDestinations',
-            'localDestinationImage'
+            'localDestinationImage',
+            'localDestinationImages'
         ));
+    }
+
+    private function localDestinationImages(): array
+    {
+        return [
+            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
+            'gunung-batur' => asset('images/destinations/batur.webp'),
+            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
+            'danau-beratan-bedugul' => asset('images/destinations/pura.webp')
+                            . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
+            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
+            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
+        ];
     }
 }

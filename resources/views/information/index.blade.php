@@ -3,7 +3,7 @@
 @section('title', __('app.info_title') . ' | Bali Scenic')
 @section('body_class', 'page-informations')
 @section('meta_description', __('app.info_page_intro'))
-@section('page_intro_title', __('app.nav_information'))
+
 
 @section('og_title', __('app.info_title') . ' | Bali Scenic')
 @section('og_description', __('app.info_page_intro'))
@@ -21,7 +21,6 @@
              alt="" width="2048" height="1536" fetchpriority="high" decoding="async">
     </div>
     <div class="container-page journal-hero__content">
-        <p class="journal-eyebrow">{{ __('app.info_articles_tag') }}</p>
         <h1>{{ __('app.info_page_heading') }}</h1>
         <p class="journal-hero__intro">{{ __('app.info_page_intro') }}</p>
         <a class="journal-hero__link" href="#journal-stories">{{ __('app.info_articles_title') }} <span aria-hidden="true">↓</span></a>
@@ -56,7 +55,6 @@
         <div class="container-page">
             <div class="journal-section-heading journal-section-heading--split">
                 <div>
-                    <p class="journal-eyebrow">{{ __('app.info_articles_tag') }}</p>
                     <h2 id="visitor-articles-title">{{ __('app.info_articles_title') }}</h2>
                 </div>
                 <p>{{ __('app.info_page_intro') }}</p>
@@ -74,7 +72,7 @@
             </div>
 
             @if($articles->hasPages())
-                <nav class="journal-pagination" aria-label="{{ __('app.info_articles_tag') }}">
+                <nav class="journal-pagination" aria-label="{{ __('app.info_articles_title') }}">
                     {{ $articles->links() }}
                 </nav>
             @endif

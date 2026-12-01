@@ -1,0 +1,270 @@
+
+.page-payment .booking-flow__container {
+    max-width: 1160px;
+}
+
+.page-payment .booking-flow__show-heading {
+    align-items: flex-end;
+    margin-bottom: 30px;
+}
+
+.page-payment .booking-flow__show-heading h1 {
+    max-width: 620px;
+    font-size: clamp(30px, 3.2vw, 38px);
+    line-height: 1.15;
+}
+
+.page-payment .booking-flow__status {
+    border-color: var(--flow-forest);
+    background: var(--flow-beige);
+    color: var(--flow-deep-forest);
+}
+
+.page-payment #homeNavigationTrigger:focus-visible {
+    color: var(--flow-deep-forest);
+    outline-color: var(--flow-deep-forest);
+}
+
+html body.page-payment a:focus-visible,
+html body.page-payment button:focus-visible {
+    outline-color: var(--flow-deep-forest);
+}
+
+.page-payment .booking-flow__layout--payment {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(28px, 5vw, 68px);
+}
+
+.page-payment .booking-flow__order {
+    position: static;
+    padding: clamp(22px, 3vw, 32px);
+    border-color: var(--flow-border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.page-payment .booking-flow__order .booking-flow__summary-title {
+    margin-bottom: 22px;
+    color: var(--flow-deep-forest);
+    font-size: 23px;
+}
+
+.page-payment .booking-flow__order .bk-summary-dest-name {
+    color: var(--flow-ink);
+}
+
+.page-payment .booking-flow__order .bk-summary-dest-date {
+    color: var(--flow-muted);
+}
+
+.page-payment .booking-flow__order .bk-summary-divider {
+    margin-block: 20px;
+    background: var(--flow-border);
+}
+
+.page-payment .booking-flow__order .bk-summary-row {
+    color: var(--flow-muted);
+}
+
+.page-payment .booking-flow__order .bk-summary-row span:last-child {
+    color: var(--flow-ink);
+}
+
+.page-payment .booking-flow__payment-panel {
+    padding: clamp(26px, 4vw, 38px);
+    margin: 0;
+    border-radius: 16px;
+    background: var(--flow-deep-forest);
+    color: var(--flow-ivory);
+}
+
+.page-payment .payment-amount {
+    margin-bottom: 25px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(251, 249, 248, .36);
+}
+
+.page-payment .payment-amount__label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--flow-ivory);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.page-payment .payment-amount__value {
+    margin: 0;
+    color: var(--flow-ivory);
+    font-family: var(--flow-display);
+    font-size: clamp(32px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.page-payment .booking-flow__payment-panel .booking-flow__panel-title {
+    margin-bottom: 8px;
+    color: var(--flow-ivory);
+    font-size: 22px;
+}
+
+.page-payment .booking-flow__payment-copy {
+    margin-bottom: 22px;
+    color: var(--flow-ivory);
+}
+
+.page-payment .payment-pending-note {
+    padding: 13px 15px;
+    margin: 0 0 18px;
+    border: 1px solid var(--flow-forest);
+    border-radius: 8px;
+    background: var(--flow-beige);
+    color: var(--flow-deep-forest);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.page-payment .booking-flow__payment-panel .bk-submit-btn {
+    display: flex;
+    width: 100%;
+    max-width: none;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    border-color: var(--flow-ivory);
+    border-radius: 8px;
+    background: var(--flow-ivory);
+    color: var(--flow-deep-forest);
+}
+
+.page-payment .booking-flow__payment-panel .bk-submit-btn:hover {
+    border-color: var(--flow-beige);
+    background: var(--flow-beige);
+    color: var(--flow-deep-forest);
+}
+
+.page-payment .booking-flow__payment-panel .bk-submit-btn:active {
+    border-color: var(--flow-border);
+    background: var(--flow-border);
+}
+
+.page-payment .booking-flow__payment-panel .bk-submit-btn:disabled {
+    border-color: var(--flow-beige);
+    background: var(--flow-beige);
+    color: var(--flow-ink);
+}
+
+.page-payment .booking-flow__payment-panel .bk-submit-btn:focus-visible {
+    outline: 3px solid var(--flow-ivory);
+    outline-offset: 3px;
+}
+
+.page-payment .payment-loading-indicator {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: payment-spin .8s linear infinite;
+}
+
+.page-payment .payment-feedback {
+    padding: 13px 15px;
+    margin: 16px 0 0;
+    border: 1px solid var(--color-error);
+    border-radius: 8px;
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.page-payment .payment-feedback[data-state='closed'] {
+    border-color: var(--flow-border);
+    background: var(--flow-beige);
+    color: var(--flow-deep-forest);
+}
+
+.page-payment .payment-feedback[hidden] {
+    display: none;
+}
+
+.page-payment .payment-instructions {
+    padding-top: 24px;
+    margin-top: 26px;
+    border-top: 1px solid var(--flow-border);
+    color: var(--flow-ink);
+}
+
+.page-payment .payment-instructions h2 {
+    margin: 0 0 13px;
+    color: var(--flow-deep-forest);
+    font-family: var(--flow-display);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.page-payment .payment-instructions ol {
+    display: grid;
+    gap: 9px;
+    padding-left: 22px;
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.page-payment .payment-instructions li {
+    padding-left: 4px;
+}
+
+.page-payment .payment-instructions p {
+    margin: 0;
+    color: var(--flow-muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+@keyframes payment-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 900px) {
+    .page-payment .booking-flow__layout--payment {
+        grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+        gap: 26px;
+    }
+}
+
+@media (max-width: 760px) {
+    .page-payment .booking-flow__layout--payment {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 25px;
+    }
+
+    .page-payment .booking-flow__show-heading {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 520px) {
+    .page-payment .booking-flow__show-heading h1 {
+        font-size: clamp(29px, 8vw, 34px);
+    }
+
+    .page-payment .booking-flow__payment-panel {
+        padding: 25px 21px;
+    }
+
+    .page-payment .payment-amount__value {
+        font-size: clamp(30px, 9vw, 38px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-payment .payment-loading-indicator {
+        animation: none;
+    }
+}

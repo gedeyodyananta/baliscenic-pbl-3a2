@@ -32,6 +32,17 @@ class ContextAwareAuthenticationTest extends TestCase
         $this->destination = Destination::active()->firstOrFail();
     }
 
+    public function test_auth_pages_show_the_bali_scenic_logo_without_the_tagline(): void
+    {
+        foreach ([route('login'), route('register')] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('class="auth-brand-logo"', false)
+                ->assertSee('assets/branding/baliscenic-primary.svg', false)
+                ->assertDontSee('Natural Sanctuaries');
+        }
+    }
+
     public function test_login_returns_guest_to_the_destinations_listing(): void
     {
         $this->from(route('destinations.index'))
@@ -184,5 +195,47 @@ class ContextAwareAuthenticationTest extends TestCase
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ])->assertRedirect(route('profile.index'));
+    }
+
+    public function test_logout_shows_one_english_toast_after_redirect_instead_of_a_banner(): void
+    {
+        $this->actingAs($this->customer)
+            ->post(route('logout'))
+            ->assertRedirect('/')
+            ->assertSessionHas('success', 'You have been signed out.')
+            ->assertSessionHas('logout_notice', true);
+
+        $this->assertGuest();
+
+        $response = $this->get('/')->assertOk()
+            ->assertSee('data-logout-toast', false)
+            ->assertSee('role="status"', false)
+            ->assertSee('aria-label="Dismiss sign-out message"', false)
+            ->assertDontSee('class="alert alert-success"', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'You have been signed out.'));
+
+        $this->get('/')->assertOk()->assertDontSee('data-logout-toast', false);
+    }
+
+    public function test_logout_toast_uses_indonesian_and_is_rendered_once(): void
+    {
+        $this->withSession(['locale' => 'id'])
+            ->actingAs($this->customer)
+            ->post(route('logout'))
+            ->assertRedirect('/')
+            ->assertSessionHas('success', 'Anda telah keluar.')
+            ->assertSessionHas('logout_notice', true);
+
+        $this->assertGuest();
+
+        $response = $this->get('/')->assertOk()
+            ->assertSee('data-logout-toast', false)
+            ->assertSee('aria-label="Tutup pesan keluar"', false)
+            ->assertDontSee('class="alert alert-success"', false);
+
+        $this->assertSame(1, substr_count($response->getContent(), 'Anda telah keluar.'));
+
+        $this->get('/')->assertOk()->assertDontSee('data-logout-toast', false);
     }
 }

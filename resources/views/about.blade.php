@@ -1,10 +1,11 @@
 @extends('layouts.app')
 
 @section('title', __('app.about_title') . ' | Bali Scenic')
+@section('tab_title', __('app.nav_about'))
 @section('meta_description', __('app.about_page_description'))
 @section('body_class', 'page-about')
 @section('main_class', 'main-about')
-@section('page_intro_title', __('app.nav_about'))
+
 
 @section('styles')
     <link rel="preload" as="image" href="{{ asset('images/destinations/home.webp') }}" fetchpriority="high">

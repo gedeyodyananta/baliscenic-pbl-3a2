@@ -1,0 +1,80 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Booking;
+use App\Models\Destination;
+use App\Models\DestinationPhoto;
+use App\Models\PaymentAttempt;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Tests\TestCase;
+
+class ETicketExperienceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_verified_booking_shows_a_ticket_with_its_details_actions_and_dot_navigation(): void
+    {
+        $this->seed();
+
+        $customer = User::create([
+            'name' => 'Ticket Visitor',
+            'email' => 'ticket@example.com',
+            'password' => Hash::make('password123'),
+            'role' => 'customer',
+            'is_active' => true,
+        ]);
+        $destination = Destination::active()->firstOrFail();
+        DestinationPhoto::where('destination_id', $destination->id)->delete();
+        DestinationPhoto::create([
+            'destination_id' => $destination->id,
+            'image_path' => 'destinasi/missing-ticket-photo-test.jpg',
+            'sort_order' => 1,
+        ]);
+        $booking = Booking::create([
+            'booking_code' => Booking::generateCode(),
+            'user_id' => $customer->id,
+            'destination_id' => $destination->id,
+            'customer_name' => $customer->name,
+            'address' => 'Denpasar',
+            'phone' => '081234567890',
+            'email' => $customer->email,
+            'visit_date' => now()->addDays(2)->toDateString(),
+            'ticket_quantity' => 2,
+            'total_amount' => $destination->ticket_price * 2,
+            'status' => Booking::STATUS_PAID,
+            'payment_deadline' => now()->addDay(),
+        ]);
+        PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . $booking->booking_code . '-TICKET01',
+            'gross_amount' => $booking->total_amount,
+            'transaction_id' => 'verified-ticket-transaction',
+            'status' => 'paid',
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('assets/branding/baliscenic-dark.svg', false)
+            ->assertSee($booking->booking_code)
+            ->assertSee($destination->localizedName())
+            ->assertSee($customer->name)
+            ->assertSee('id="payment-status"', false)
+            ->assertSee('id="download-ticket"', false)
+            ->assertSee('id="print-ticket"', false)
+            ->assertSee('id="copy-booking-code"', false)
+            ->assertSee('id="ticket-action-feedback"', false)
+            ->assertDontSee('class="bk-eticket-thumb"', false)
+            ->assertSee('class="public-navigation-page page-booking page-booking--show page-eticket"', false)
+            ->assertSee('id="homeNavigationTrigger"', false)
+            ->assertSee('class="bs-footer bs-footer--compact"', false)
+            ->assertDontSee('bs-footer__compact-wordmark', false)
+            ->assertSee('class="bs-footer__compact-copyright"', false)
+            ->assertDontSee('bs-footer__brand-statement', false)
+            ->assertDontSee('class="container navbar"', false)
+            ->assertDontSee('id="navMenu"', false);
+    }
+}

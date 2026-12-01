@@ -256,18 +256,19 @@ direction:
     interface: Plus Jakarta Sans
     status: existing families; scale remains the documented system unless implementation verifies otherwise
   color:
-    status: existing colors observed; the Field Notes prototype uses page-scoped semantic roles; global role mapping remains unresolved
-    roles: forest green, deep forest, ivory/warm neutral, charcoal, restrained gold
+    status: homepage content uses Forest Green #123C24 and Warm Ivory #F0EBE3; the Welcome intro uses a separate solid Forest Green #17452F surface per the motion inventory
+    roles: forest green #123C24, Welcome intro green #17452F, deep forest, warm ivory #F0EBE3, charcoal; gold remains only on existing non-home surfaces
   layout:
     status: existing 1280px max width and responsive grid documented; chapter compositions proposed
     patterns: full-bleed scene, editorial split, layered landscape, horizontal image sequence, task layout
   motion:
-    status: proposed tokens below; current code has separate and conflicting motion values
-    personality: cinematic, precise, spatial, reversible, non-blocking
-    reduced_motion: remove parallax and large movement; retain stable content and use static or short fade states
+    status: implemented; the Welcome/Homepage keeps its signature hero and chapter entrances
+    personality: cinematic at Home; precise, reversible, and non-blocking elsewhere
+    non_home: no cross-page transitions; keep restrained interaction feedback only, with no curtain, page movement, scroll reveals, or parallax
+    reduced_motion: show content immediately; replace page and component motion with a cut or static state
   responsive:
-    desktop: expansive image composition and optional bounded scroll-linked movement
-    tablet: retain chapter hierarchy while reducing parallel image tracks and motion distance
+    desktop: expansive image composition with static page imagery outside Home
+    tablet: retain chapter hierarchy without scroll-linked movement
     mobile: vertical narrative or user-operated horizontal galleries; no hover dependency or scroll hijacking
   avoid:
     - AYANA branding, exact layouts, text, photography, or proprietary graphics
@@ -280,43 +281,34 @@ direction:
     - Horizontal sequences need accessible controls and a vertical mobile alternative
 ```
 
-### Proposed motion tokens
+### Implemented motion levels
 
-The following values are **proposed**, pending implementation measurement and visual QA. They are not existing CSS values and are not measurements from AYANA.
+These are the current CSS values observed in the project, not measurements from AYANA.
 
-| Token | Proposed value | Use |
+| Motion | Current value | Use |
 |---|---:|---|
-| `--motion-feedback` | `140ms` | Pressed and small control feedback |
-| `--motion-ui` | `220ms` | Header, menu, dropdown, and component state transitions |
-| `--motion-gallery` | `320ms` | User-triggered gallery and horizontal-track movement |
-| `--motion-chapter` | `650ms` | Occasional section/image reveal |
-| `--motion-hero` | `900ms` | Initial hero reveal only; content stays available immediately |
-| `--ease-enter` | `cubic-bezier(0.16, 1, 0.3, 1)` | Image and chapter entrance |
-| `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` | Reversible interface state |
-| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Exit motion shorter than entrance |
-| `--motion-distance-small` | `8px` | Small text or control movement |
-| `--motion-distance-story` | `16px` | Chapter entrance; not for data or task-critical content |
-| `--motion-stagger` | `45ms` | Related elements entering together |
-| `--motion-image-scale` | `1.03` to `1` | Subtle image settling or hover, where crop permits |
-| `--motion-parallax-range` | `0` on mobile; bounded to `12px` on larger screens | Optional low-amplitude scroll relationship, disabled for reduced motion |
+| Shared control transitions | `180ms` | Color, opacity, transform, and shadow feedback |
 
-Use these as CSS custom properties only after the current values and page-specific interactions have been inventoried. Animate `transform` and `opacity`; avoid `transition: all` and layout animation. Keep exits no slower than entrances. Menus and galleries must reverse smoothly when closed or operated again.
+| Destination gallery hover | `220ms` | Small image-scale change; gallery controls remain user-operated |
+| Homepage hero copy | `700ms` | Existing Welcome/Homepage signature entrance |
+| Homepage chapter reveal | `650ms` | Existing Welcome/Homepage scroll reveal only |
+| Reduced motion | `0` | Suppress the homepage entrance and component motion; content remains visible and interactive |
+
+Avoid `transition: all`, layout animation, long delays, and large movement. Keep entrances and exits interruptible and never hold back interactive content. The shared dot drawer and account dropdown retain their existing short, reversible interaction transitions.
 
 ### Motion patterns and lifecycle
 
 | Pattern | Trigger and behavior | Reduced-motion and fallback |
 |---|---|---|
-| **Cinematic hero reveal** | On first paint, image/video poster is already present. A restrained opacity reveal and small scale settle may run once. Text enters in a short sequence after or with the image; CTA is available without waiting. No animation may conceal the hero until a timer completes. | Show the final image and text immediately; no scale or parallax. If video is unavailable or slow, show the local poster image. |
-| **Image depth / parallax** | On scroll, image position shifts only slightly relative to the surrounding chapter. Apply only to selected large landscape images where the focal subject and text remain clear. | Disable completely. On mobile, default to a static crop unless tested performance and touch behavior support a bounded alternative. |
-| **Numbered chapter entrance** | When a chapter first enters the viewport, number/eyebrow, heading, and image reveal as one coordinated group. Stagger only a small number of dependent elements; content is never hidden awaiting observer activation. | Render all chapter content in its final position. |
-| **Horizontal visual sequence** | Visitor uses explicit previous/next controls, drag/swipe with a control alternative, or a naturally scrollable track. Keep progress/location understandable and preserve normal page scrolling. | Keep the content in a vertical sequence or static grid; preserve all captions and destinations. |
-| **Image transition / gallery** | User selects a new image; update the image with a short crossfade or directional transition matching previous/next. Keep focus and caption context stable. | Change immediately or use a minimal fade; native keyboard/touch controls remain functional. |
-| **Navbar state** | Scroll past the hero threshold: transparent-on-image changes to a solid warm surface, with logo/navigation contrast updated together. Avoid separate animations that make parts of the header disagree. | Immediate state change or a brief opacity transition; always preserve contrast and access to navigation. |
-| **Page transition** | If native View Transitions are supported, use one restrained transition between public pages. It must not interrupt form submission, payment callbacks, language switching, or browser back/forward. | Normal navigation with no dependency on the API. Do not combine with a universal curtain or duplicate entrance reveal. |
-| **Menu open/close** | Mobile menu opens from its trigger with a short, reversible opacity/transform transition; focus, `aria-expanded`, Escape, and close-on-navigation behavior stay correct. | Immediate open/close. Menu contents remain operable without animation. |
-| **Destination card interaction** | Hover-capable pointers may receive a subtle image crop/scale and clear link state. Focus-visible has an equally clear non-motion indicator; active state acknowledges a tap. | No scale or movement. Destination name and action remain available. |
-| **Button states** | Hover changes color or underline where appropriate; pressed feedback is brief; focus-visible is distinct and high contrast. No movement suggests a different action. | Preserve visible focus and pressed states without animation. |
-| **Loading and status** | Use an inline status that explains the active task. Use progress motion only when the underlying process is actually ongoing; do not add a branded wait screen. | Static status text or indicator. Errors and results remain perceivable without motion. |
+| **Welcome/Homepage entrance** | On eligible top-of-page navigation, show the existing Lottie centered over solid forest green (`#17452F`). Fade the entire intro together over the final 400 ms of the Lottie timeline, reaching zero opacity at completion; scroll can still dismiss it early. The coastal Hero stays separate and actionable beneath the pointer-transparent intro. | Skip the intro and show all content immediately. |
+| **Other-page navigation** | Navigate directly with no cross-page transition, including same-origin links and browser back/forward. Do not add a curtain, fade, slide, zoom, delayed entrance, or non-home scroll reveal. | Navigate directly; keep content visible and interactive. |
+| **Image depth / parallax** | Keep destination and task imagery static while scrolling. | Static imagery; no parallax or scroll-linked movement. |
+| **Horizontal visual sequence** | Visitors use explicit previous/next controls or a naturally scrollable track. Preserve normal page scrolling, captions, keyboard controls, and progress/location. | Scroll directly to the selected item; keep all controls and content available. |
+| **Interactive image state** | Hover-capable pointers may receive a small image-scale change over a short transition; do not use image zoom as page entrance. | No movement; keep focus and action states visible. |
+| **Navbar state** | Use a brief color/opacity change when the header changes appearance; navigation stays available throughout. | Immediate state change. |
+| **Menu open/close** | The floating dot drawer and account dropdown keep their short, reversible opacity/transform transitions; focus, `aria-expanded`, Escape, and close-on-navigation behavior remain functional. | Immediate open/close with the same operable contents. |
+| **Button and form states** | Use brief color, border, opacity, or pressed feedback. Form steps do not animate into view; validation remains associated with its field. | Preserve focus, errors, and status without movement. |
+| **Loading and status** | Keep progress animation only for work actually in progress, such as contact or payment feedback. | Use the existing static/reduced-motion indicator while preserving status text. |
 
 ### Media and performance rules
 
@@ -330,7 +322,7 @@ Use these as CSS custom properties only after the current values and page-specif
 
 ### Color roles
 
-Use the existing forest green, ivory/warm beige, charcoal, and restrained gold identity. Forest green carries primary identity and actions; deep green is for dark emphasis; warm light surfaces support reading; charcoal carries body text; gold is a selective accent, not the primary text color on pale surfaces. Image overlays exist to maintain legibility and must be measured against the rendered image. Preserve red/green-independent status cues.
+Use the existing forest green, ivory/warm beige, charcoal, and restrained gold identity. Forest green carries primary identity and actions; deep green is for dark emphasis; warm light surfaces support reading; charcoal carries body text; gold is a selective accent, not the primary text color on pale surfaces. The Welcome/Homepage uses Forest Green `#123C24` and Warm Ivory `#F0EBE3` without gold; shared gold tokens remain for other existing pages only. Image overlays exist to maintain legibility and must be measured against the rendered image. Preserve red/green-independent status cues.
 
 Do not use plum as a new dominant public color without a named product reason. The repository currently defines plum/tertiary values; their public role is not consistently evidenced. Keep them as observed legacy tokens pending a deliberate component-level decision.
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Review;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
@@ -12,31 +13,33 @@ class ReviewController extends Controller
     public function create(Request $request)
     {
         $booking = null;
+        $requestedBooking = null;
         if ($request->filled('booking_code')) {
-            $booking = Booking::where('booking_code', $request->input('booking_code'))
+            $requestedBooking = Booking::where('booking_code', $request->input('booking_code'))
                 ->where('user_id', auth()->id())
-                ->with('destination')
+                ->with(['destination', 'review'])
                 ->first();
 
-            if ($booking && ! $booking->canReview()) {
-                $booking = null;
+            if ($requestedBooking?->canReview()) {
+                $booking = $requestedBooking;
             }
         }
 
+        $todayInJakarta = CarbonImmutable::now('Asia/Jakarta')->toDateString();
         $reviewableBookings = Booking::where('user_id', auth()->id())
-            ->whereDoesntHave('review')
+            ->whereIn('status', [Booking::STATUS_PAID, Booking::STATUS_COMPLETED])
             ->where(function ($query): void {
-                $query->where('status', Booking::STATUS_COMPLETED)
-                    ->orWhere(function ($query): void {
-                        $query->where('status', Booking::STATUS_PAID)
-                            ->whereDate('visit_date', '<=', now()->toDateString());
-                    });
+                $query->where('refund_issued', false)
+                    ->orWhereNull('refund_issued');
             })
+            ->whereNull('refunded_at')
+            ->whereDate('visit_date', '<=', $todayInJakarta)
+            ->whereDoesntHave('review')
             ->with('destination')
             ->latest()
             ->get();
 
-        return view('user.reviews.create', compact('booking', 'reviewableBookings'));
+        return view('user.reviews.create', compact('booking', 'requestedBooking', 'reviewableBookings'));
     }
 
     public function store(Request $request)
@@ -52,7 +55,13 @@ class ReviewController extends Controller
             ->firstOrFail();
 
         if (! $booking->canReview()) {
-            return back()->with('error', 'Pemesanan ini tidak dapat diberi ulasan.');
+            $message = match ($booking->reviewEligibilityState()) {
+                Booking::REVIEW_STATE_UPCOMING => __('app.review_unavailable_until_visit'),
+                Booking::REVIEW_STATE_SUBMITTED => __('app.review_already_submitted'),
+                default => __('app.review_unavailable_error'),
+            };
+
+            return back()->with('error', $message);
         }
 
         Review::create([
@@ -64,6 +73,6 @@ class ReviewController extends Controller
         ]);
 
         return redirect()->route('profile.bookings')
-            ->with('success', 'Ulasan berhasil dikirim. Akan tampil setelah disetujui admin.');
+            ->with('success', __('app.review_submitted_success'));
     }
 }

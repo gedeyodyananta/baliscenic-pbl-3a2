@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <nav class="usr-nav" aria-label="{{ app()->getLocale() === 'id' ? 'Navigasi akun' : 'Account navigation' }}">
+    <nav class="usr-nav" aria-label="{{ __('app.account_navigation') }}">
         <a href="{{ route('profile.index') }}"
            class="usr-nav-link {{ $active === 'profile' ? 'usr-nav-active' : '' }}"
            @if($active === 'profile') aria-current="page" @endif>
@@ -55,7 +55,7 @@
            @if($active === 'password') aria-current="page" @endif>
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
             <span class="usr-nav-label">
-                {{ app()->getLocale() === 'id' ? 'Ganti Password' : 'Change Password' }}
+                {{ __('app.account_password') }}
             </span>
         </a>
         <form method="POST" action="{{ route('logout') }}">

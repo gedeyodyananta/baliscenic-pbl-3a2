@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'My Wishlist | Avondora Travels')
+@section('title', 'My Wishlist | Bali Scenic')
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
 @endsection

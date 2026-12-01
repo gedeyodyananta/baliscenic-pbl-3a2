@@ -107,6 +107,17 @@ class Destination extends Model
         return static::translateCategory($this->category);
     }
 
+    public function cardImageUrl(array $localDestinationImages): ?string
+    {
+        $coverImage = $this->cover_image
+            ? asset('storage/' . $this->cover_image)
+            : null;
+
+        return $coverImage
+            ?? $localDestinationImages[$this->slug]
+            ?? $this->photos->first()?->url;
+    }
+
     public static function translateCategory(?string $category): ?string
     {
         if (empty($category)) {

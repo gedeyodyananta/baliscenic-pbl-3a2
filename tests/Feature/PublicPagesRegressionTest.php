@@ -39,6 +39,12 @@ class PublicPagesRegressionTest extends TestCase
             ->assertSee('id="closing-cta"', false)
             ->assertSee(__('app.hp_closing_title'));
 
+        $this->assertSame(
+            1,
+            preg_match('/<section class="hp-more" id="discover-more".*?<\/section>/s', $response->getContent(), $discoverMoreSection)
+        );
+        $this->assertStringNotContainsString('hp-more-number', $discoverMoreSection[0]);
+
         $destination = Destination::active()->available()->whereNotNull('category')->first();
         $this->assertNotNull($destination);
         $response->assertSee(route('destinations.show', $destination->slug), false)

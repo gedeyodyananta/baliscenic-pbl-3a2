@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#123C24">
-    <title>Admin Sign In | Bali Scenic</title>
+    @include('layouts.partials.branding-head', ['brandingTabTitle' => 'Admin Sign In'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -45,12 +45,11 @@
             margin-bottom: 24px;
         }
 
-        .al-brand-name {
-            font-size: 20px;
-            font-weight: 700;
-            color: #123C24;
-            letter-spacing: 0.04em;
-            font-family: 'Playfair Display', serif;
+        .al-brand-logo {
+            display: block;
+            width: 128px;
+            max-width: 100%;
+            height: auto;
         }
 
         .al-brand-badge {
@@ -252,7 +251,7 @@
     <div class="al-inner">
 
         <div class="al-brand">
-            <span class="al-brand-name">BALI SCENIC</span>
+            <x-brand-logo class="al-brand-logo" width="128" height="60" />
             <span class="al-brand-badge">Admin Panel</span>
         </div>
 

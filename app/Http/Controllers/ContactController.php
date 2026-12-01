@@ -2,27 +2,66 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ContactInquiryMail;
+use App\Models\Article;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ContactController extends Controller
 {
-    public function index()
+    private const SUPPORT_EMAIL = 'baliscenic1@gmail.com';
+
+    private const SUPPORT_PHONE = '+62 881 0811 11791';
+
+    private const SUBJECTS = ['general', 'booking', 'payment', 'destination', 'other'];
+
+    public function index(Request $request)
     {
-        return view('contact');
+        $requestedSubject = $request->query('subject');
+        $formSubject = is_string($requestedSubject) && in_array($requestedSubject, self::SUBJECTS, true)
+            ? $requestedSubject
+            : '';
+
+        return view('contact', [
+            'supportEmail' => self::SUPPORT_EMAIL,
+            'supportPhone' => self::SUPPORT_PHONE,
+            'formSubject' => $formSubject,
+            'contactArticles' => Article::published()
+                ->orderByDesc('is_important')
+                ->latest('published_at')
+                ->take(3)
+                ->get(),
+        ]);
     }
 
     public function submit(Request $request)
     {
-        $request->validate([
-            'nama'    => 'required|string|max:100',
-            'email'   => 'required|email|max:100',
+        $inquiry = $request->validate([
+            'nama' => 'required|string|max:100',
+            'email' => 'required|email|max:100',
             'telepon' => 'nullable|string|max:30',
-            'pesan'   => 'required|string|max:3000',
+            'subjek' => 'nullable|string|in:' . implode(',', self::SUBJECTS),
+            'booking_ref' => 'nullable|string|max:40',
+            'pesan' => 'required|string|max:3000',
+            'persetujuan' => 'accepted',
         ]);
 
-        // Halaman kontak cukup redirect dengan flash message
-        // Integrasi email/notifikasi bisa ditambah belakangan
+        try {
+            if (config('mail.default') === 'log') {
+                throw new \RuntimeException('The configured mailer only logs messages.');
+            }
+
+            Mail::to(self::SUPPORT_EMAIL)->send(new ContactInquiryMail($inquiry));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('contact')
+                ->withInput()
+                ->with('error', __('app.contact_error'));
+        }
+
         return redirect()->route('contact')
-            ->with('success', 'Pesan Anda telah kami terima. Kami akan menghubungi Anda segera.');
+            ->with('success', __('app.contact_success'));
     }
 }

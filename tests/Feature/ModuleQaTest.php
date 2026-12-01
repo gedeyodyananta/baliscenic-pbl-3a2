@@ -52,6 +52,7 @@ class ModuleQaTest extends TestCase
             'email'   => 'qa@example.com',
             'telepon' => '+628123456789',
             'pesan'   => 'Automated module QA contact submission.',
+            'persetujuan' => '1',
         ]);
 
         $response->assertRedirect(route('contact'));

@@ -5,12 +5,29 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\User;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class DashboardAnalyticsTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        CarbonImmutable::setTestNow();
+
+        parent::tearDown();
+    }
+
+    private function freezeAt(string $dateTime): void
+    {
+        $now = CarbonImmutable::parse($dateTime, 'UTC');
+        Carbon::setTestNow($now);
+        CarbonImmutable::setTestNow($now);
+    }
 
     private function adminUser(): User
     {
@@ -151,6 +168,8 @@ class DashboardAnalyticsTest extends TestCase
 
     public function test_monthly_velocity_and_month_over_month_revenue_delta(): void
     {
+        $this->freezeAt('2026-12-20 12:00:00');
+
         $dest = $this->makeDestination('Nusa Penida');
         $monthStart = now()->startOfMonth();
 
@@ -237,8 +256,56 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertStringNotContainsString('Previous Month Destination', $content);
     }
 
+    public function test_weekly_analytics_include_the_entire_historical_month(): void
+    {
+        $this->freezeAt('2026-12-20 12:00:00');
+
+        $monthStart = now()->startOfMonth()->subMonthNoOverflow()->startOfMonth();
+        $destination = $this->makeDestination('Historical Destination');
+
+        $this->makeBooking($destination, Booking::STATUS_PAID, 100000, $monthStart->copy()->addDays(2));
+        $this->makeBooking($destination, Booking::STATUS_COMPLETED, 200000, $monthStart->copy()->addDays(9));
+        $this->makeBooking($destination, Booking::STATUS_PAID, 300000, $monthStart->copy()->addDays(28));
+        $this->makeBooking($destination, Booking::STATUS_AWAITING_PAYMENT, 900000, $monthStart->copy()->addDays(28));
+
+        $response = $this->actingAs($this->adminUser())
+            ->get(route('admin.dashboard', ['month' => $monthStart->format('Y-m')]))
+            ->assertOk();
+
+        $this->assertSame([100000.0, 200000.0, 0.0, 0.0, 300000.0], $response->viewData('weeklyRevenue'));
+        $this->assertSame([1, 1, 0, 0, 1], $response->viewData('weeklyVolume'));
+        $labels = $response->viewData('weeklyLabels');
+        $this->assertSame('29 Nov - 30 Nov', $labels[array_key_last($labels)]);
+    }
+
+    public function test_current_month_weekly_analytics_exclude_future_created_bookings(): void
+    {
+        $this->freezeAt('2026-12-15 12:00:00');
+
+        $monthStart = now()->startOfMonth();
+        $destination = $this->makeDestination('Current Month Destination');
+
+        $this->makeBooking($destination, Booking::STATUS_PAID, 100000, $monthStart->copy()->addDays(2));
+        $this->makeBooking($destination, Booking::STATUS_COMPLETED, 200000, $monthStart->copy()->addDays(9));
+        $this->makeBooking($destination, Booking::STATUS_AWAITING_PAYMENT, 900000, $monthStart->copy()->addDays(13));
+        $this->makeBooking($destination, Booking::STATUS_PAID, 300000, $monthStart->copy()->addDays(14));
+        $this->makeBooking($destination, Booking::STATUS_PAID, 400000, $monthStart->copy()->addDays(15));
+
+        $response = $this->actingAs($this->adminUser())
+            ->get(route('admin.dashboard', ['month' => $monthStart->format('Y-m')]))
+            ->assertOk();
+
+        $this->assertSame([100000.0, 200000.0, 300000.0], $response->viewData('weeklyRevenue'));
+        $this->assertSame([1, 1, 1], $response->viewData('weeklyVolume'));
+        $labels = $response->viewData('weeklyLabels');
+        $this->assertSame(3, count($labels));
+        $this->assertStringEndsWith('15 Dec', $labels[array_key_last($labels)]);
+    }
+
     public function test_dashboard_filters_booking_analytics_and_export(): void
     {
+        $this->freezeAt('2026-12-20 12:00:00');
+
         $monthStart = now()->startOfMonth();
         $month = $monthStart->format('Y-m');
         $selectedDestination = $this->makeDestination('Selected Destination');

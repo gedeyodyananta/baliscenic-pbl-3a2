@@ -1,9 +1,10 @@
 @extends('layouts.app')
 
 @section('title', __('app.about_title') . ' | Bali Scenic')
+@section('tab_title', __('app.nav_about'))
 @section('body_class', 'page-about')
 @section('meta_description', __('app.about_hero_desc'))
-@section('page_intro_title', __('app.nav_about'))
+
 
 @section('content')
 
