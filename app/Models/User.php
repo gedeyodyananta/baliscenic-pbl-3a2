@@ -44,6 +44,16 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public function savedDestinations()
+    {
+        return $this->belongsToMany(Destination::class, 'saved_destinations')->withTimestamps();
+    }
+
+    public function vouchers()
+    {
+        return $this->hasMany(Voucher::class);
+    }
+
     public function userNotifications()
     {
         return $this->hasMany(UserNotification::class);

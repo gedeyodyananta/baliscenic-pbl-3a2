@@ -104,6 +104,29 @@
     padding: 1.75rem clamp(1.25rem, 3vw, 2.75rem);
 }
 
+.page-destination-detail .dest-detail-booking__action > .save-destination-button {
+    margin-bottom: 0.75rem;
+}
+
+.page-destination-detail .dest-detail-review__incentive {
+    margin-top: 0.65rem;
+    color: rgba(18, 60, 36, 0.76);
+    font-size: 0.78rem;
+    font-style: italic;
+}
+
+.page-destination-detail .dest-detail-related__item {
+    position: relative;
+    min-width: 0;
+}
+
+.page-destination-detail .dest-detail-related__item > .save-destination-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+}
+
 .page-destination-detail .dest-detail-booking__availability,
 .page-destination-detail .dest-detail-booking__action {
     border-left: 1px solid rgba(255, 255, 255, 0.2);

@@ -33,8 +33,11 @@ class DestinationsController extends Controller
             ->values();
 
         $localDestinationImages = Destination::localImageUrls();
+        $savedDestinationIds = auth()->check() && auth()->user()->isCustomer()
+            ? auth()->user()->savedDestinations()->pluck('destinations.id')->all()
+            : [];
 
-        return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages'));
+        return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages', 'savedDestinationIds'));
     }
 
     public function show(string $slug)
@@ -45,7 +48,7 @@ class DestinationsController extends Controller
             ->firstOrFail();
 
         $reviews = $destination->approvedReviews()
-            ->with('booking.user')
+            ->with(['booking.user', 'rewardVoucher'])
             ->latest()
             ->get();
 
@@ -74,6 +77,10 @@ class DestinationsController extends Controller
             $relatedDestinations = $relatedDestinations->concat($additionalDestinations);
         }
 
+        $savedDestinationIds = auth()->check() && auth()->user()->isCustomer()
+            ? auth()->user()->savedDestinations()->pluck('destinations.id')->all()
+            : [];
+
         return view('destinations.show', compact(
             'destination',
             'reviews',
@@ -81,8 +88,8 @@ class DestinationsController extends Controller
             'reviewCount',
             'relatedDestinations',
             'localDestinationImage',
-            'localDestinationImages'
+            'localDestinationImages',
+            'savedDestinationIds'
         ));
     }
-
 }

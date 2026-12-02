@@ -14,8 +14,6 @@ use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
-    private const WEBSITE_COMMISSION_RATE = 0.10;
-
     public function index(Request $request)
     {
         $monthStart = $this->resolveMonth($request);
@@ -60,13 +58,15 @@ class DashboardController extends Controller
                 throw new \RuntimeException('Unable to open CSV output stream.');
             }
 
-            fwrite($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF));
             fputcsv($handle, ['Month', 'Section', 'Item', 'Bookings', 'Revenue (IDR)']);
 
             $summaryRows = [
                 ['Bookings', $analytics['stats']['total_bookings'], ''],
                 ['Revenue', '', $analytics['stats']['total_revenue']],
-                ['Website net income (10%)', '', $analytics['stats']['website_net_income']],
+                ['Website commission after discounts', '', $analytics['stats']['website_net_income']],
+                ['Destination revenue', '', $analytics['stats']['destination_revenue']],
+                ['Voucher discounts', '', $analytics['stats']['total_discounts']],
                 ['Previous month revenue', '', $analytics['revenuePrevMonth']],
                 ['Active destinations', $analytics['stats']['active_destinations'], ''],
                 ['Pending reviews', $analytics['stats']['pending_reviews'], ''],
@@ -98,7 +98,7 @@ class DashboardController extends Controller
             }
 
             fclose($handle);
-        }, 'dashboard-summary-' . $monthStart->format('Y-m') . '.csv', [
+        }, 'dashboard-summary-'.$monthStart->format('Y-m').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
@@ -168,7 +168,9 @@ class DashboardController extends Controller
         $paidBookingsQuery = (clone $monthBookingsQuery)->whereIn('status', $paidStatuses);
         $monthlyBookingCount = (clone $monthBookingsQuery)->count();
         $revenueThisMonth = (float) (clone $paidBookingsQuery)->sum('total_amount');
-        $websiteNetIncomeThisMonth = $revenueThisMonth * self::WEBSITE_COMMISSION_RATE;
+        $websiteNetIncomeThisMonth = (float) (clone $paidBookingsQuery)->sum('commission_amount');
+        $destinationRevenueThisMonth = (float) (clone $paidBookingsQuery)->sum('destination_revenue_amount');
+        $discountsThisMonth = (float) (clone $paidBookingsQuery)->sum('discount_amount');
         $paidTicketCount = (int) (clone $paidBookingsQuery)->sum('ticket_quantity');
 
         $previousMonthStart = $monthStart->subMonthNoOverflow();
@@ -188,6 +190,12 @@ class DashboardController extends Controller
             ->sortDesc()
             ->take(5);
         $destRevenue = $destRevenueRows->values()->all();
+        $destCommission = $bookingQueryForPeriod($monthStart, $monthEnd)
+            ->with('destination')
+            ->whereIn('status', $paidStatuses)
+            ->get()
+            ->groupBy(fn ($booking) => $booking->destination?->name ?? 'Other')
+            ->map(fn ($group) => (float) $group->sum('commission_amount'));
 
         $weeklyLabels = [];
         $weeklyRevenue = [];
@@ -203,7 +211,7 @@ class DashboardController extends Controller
                 $weekEnd = $weeklyEnd;
             }
 
-            $weeklyLabels[] = $weekStart->format('d M') . ' - ' . $weekEnd->format('d M');
+            $weeklyLabels[] = $weekStart->format('d M').' - '.$weekEnd->format('d M');
             $weekBookingQuery = $bookingQueryForPeriod($weekStart, $weekEnd);
             $weekRevenueQuery = (clone $weekBookingQuery)->whereIn('status', $paidStatuses);
             $weekVolumeQuery = $status === null
@@ -228,16 +236,18 @@ class DashboardController extends Controller
                 'total_customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
                 'total_revenue' => $revenueThisMonth,
                 'website_net_income' => $websiteNetIncomeThisMonth,
+                'destination_revenue' => $destinationRevenueThisMonth,
+                'total_discounts' => $discountsThisMonth,
                 'paid_ticket_count' => $paidTicketCount,
             ],
             'revenueThisMonth' => $revenueThisMonth,
             'revenuePrevMonth' => $revenuePrevMonth,
             'destLabels' => $destRevenueRows->keys()->values()->all(),
             'destRevenue' => $destRevenue,
-            'destWebsiteNetIncome' => array_map(
-                fn ($revenue) => $revenue * self::WEBSITE_COMMISSION_RATE,
-                $destRevenue
-            ),
+            'destWebsiteNetIncome' => $destRevenueRows->keys()
+                ->map(fn ($name) => (float) ($destCommission[$name] ?? 0))
+                ->values()
+                ->all(),
             'weeklyLabels' => $weeklyLabels,
             'weeklyRevenue' => $weeklyRevenue,
             'weeklyVolume' => $weeklyVolume,

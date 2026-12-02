@@ -46,6 +46,7 @@
             @if($booking)
                 <p class="usr-booking-code">{{ __('app.booking_code') }}: {{ $booking->booking_code }}</p>
             @endif
+            <p class="usr-review-reward-note">{{ __('app.review_reward_disclosure') }}</p>
 
             @if($errors->any())
                 <div class="usr-alert usr-alert-error" role="alert">

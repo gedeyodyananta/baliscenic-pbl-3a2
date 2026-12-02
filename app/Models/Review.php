@@ -13,6 +13,7 @@ class Review extends Model
     protected $casts = ['rating' => 'integer'];
 
     public const STATUS_PENDING = 'menunggu';
+
     public const STATUS_APPROVED = 'disetujui';
 
     public function scopeApproved($query)
@@ -28,5 +29,10 @@ class Review extends Model
     public function destination()
     {
         return $this->belongsTo(Destination::class);
+    }
+
+    public function rewardVoucher()
+    {
+        return $this->hasOne(Voucher::class);
     }
 }

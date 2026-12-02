@@ -13,6 +13,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\ReviewController;
+use App\Http\Controllers\User\SavedDestinationController;
+use App\Http\Controllers\User\VoucherController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__ . '/admin.php';
@@ -112,6 +114,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::middleware('auth.user')->group(function () use ($redirect301) {
+    Route::get('/saved-destinations', [SavedDestinationController::class, 'index'])->name('saved-destinations.index');
+    Route::post('/saved-destinations/{destination}', [SavedDestinationController::class, 'store'])->name('saved-destinations.store');
+    Route::delete('/saved-destinations/{destination}', [SavedDestinationController::class, 'destroy'])->name('saved-destinations.destroy');
+    Route::get('/my-vouchers', [VoucherController::class, 'index'])->name('vouchers.index');
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile/edit', [ProfileController::class, 'update'])->name('profile.update');

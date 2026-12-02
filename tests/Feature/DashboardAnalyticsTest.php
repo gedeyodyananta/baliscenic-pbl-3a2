@@ -162,8 +162,8 @@ class DashboardAnalyticsTest extends TestCase
             30000.0,
             20000.0,
         ]);
-        $response->assertSee('Gross Ticket Revenue by Destination', false)
-            ->assertSee('Website net income (10%)', false);
+        $response->assertSee('Collected Ticket Revenue by Destination', false)
+            ->assertSee('Website commission', false);
     }
 
     public function test_monthly_velocity_and_month_over_month_revenue_delta(): void
@@ -207,8 +207,8 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(3, $response->viewData('stats')['paid_ticket_count']);
         $this->assertSame(50000.0, $response->viewData('stats')['website_net_income']);
         $this->assertSame(['Nusa Penida'], $response->viewData('destLabels'));
-        $response->assertSee('Website Net Income (10%)')
-            ->assertSee('for website costs')
+        $response->assertSee('Website Commission')
+            ->assertSee('After voucher discounts')
             ->assertSee('Rp 50.000');
 
         $this->assertSame(250000.0, $response->viewData('revenuePrevMonth'));
@@ -246,7 +246,15 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Revenue', '', '123456'], $rows);
         $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Active destinations', '2', ''], $rows);
         $this->assertContains(
-            [$monthStart->format('F Y'), 'Summary', 'Website net income (10%)', '', '12345.6'],
+            [$monthStart->format('F Y'), 'Summary', 'Website commission after discounts', '', '12346'],
+            $rows
+        );
+        $this->assertContains(
+            [$monthStart->format('F Y'), 'Summary', 'Destination revenue', '', '111110'],
+            $rows
+        );
+        $this->assertContains(
+            [$monthStart->format('F Y'), 'Summary', 'Voucher discounts', '', '0'],
             $rows
         );
         $this->assertContains(

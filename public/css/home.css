@@ -296,6 +296,7 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
     line-height: 1.08;
     text-wrap: balance;
 }
+
 .hp-chapter-location {
     margin: 13px 0 23px;
     color: var(--bs-on-surface-var);
@@ -422,6 +423,7 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
 .hp-review-text { margin: 0 0 21px; color: var(--bs-on-surface); font-family: var(--font-serif); font-size: 19px; line-height: 1.55; }
 .hp-review-author { margin: 0; color: var(--bs-primary); font-family: var(--font-sans); font-size: 13px; font-weight: 700; }
 .hp-review-dest { margin: 5px 0 0; color: var(--bs-on-surface-var); font-family: var(--font-sans); font-size: 13px; }
+.hp-review-incentive { margin: 0.7rem 0 0; color: var(--bs-on-surface-var); font-family: var(--font-sans); font-size: 0.72rem; font-style: italic; line-height: 1.55; }
 
 /* The second destination section is a details-first editorial index, not another hero-card grid. */
 .hp-more { padding: 104px 0 116px; background: var(--bs-surface-low); }

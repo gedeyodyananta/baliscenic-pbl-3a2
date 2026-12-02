@@ -45,13 +45,15 @@
         && in_array($booking->status, [\App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_COMPLETED], true)
         && $booking->hasVerifiedPayment();
     $isTransactionalPage = request()->routeIs('bookings.create', 'bookings.show');
-    $isCustomerAccountPage = request()->routeIs('profile.*', 'reviews.create', 'notifications.index');
+    $isCustomerAccountPage = request()->routeIs('profile.*', 'reviews.create', 'notifications.index', 'saved-destinations.index', 'vouchers.index');
     $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact');
     $isPublicHomepage = request()->routeIs('home');
     $usesIvoryNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'contact');
     $navigationTone = $usesIvoryNavigation ? 'ivory' : 'forest';
 @endphp
-<body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}{{ $isCustomerAccountPage ? 'customer-account-page ' : '' }}@yield('body_class')">
+<body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}{{ $isCustomerAccountPage ? 'customer-account-page ' : '' }}@yield('body_class')"
+      data-toast-close-label="{{ __('app.toast_close') }}"
+      data-saved-destination-error="{{ __('app.saved_destination_error') }}">
 
 
 <a href="#main-content" class="skip-link">{{ __('app.skip_to_content') }}</a>
@@ -96,6 +98,8 @@
                     @if(auth()->user()->isCustomer())
                         <a class="home-navigation-signin" href="{{ route('profile.index') }}">{{ __('app.nav_profile') }}</a>
                         <a class="home-navigation-signin" href="{{ route('profile.bookings') }}">{{ __('app.nav_my_bookings') }}</a>
+                        <a class="home-navigation-signin" href="{{ route('saved-destinations.index') }}">{{ __('app.saved_destinations_title') }}</a>
+                        <a class="home-navigation-signin" href="{{ route('vouchers.index') }}">{{ __('app.vouchers_title') }}</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -189,6 +193,16 @@
                                 </a>
                             </li>
                             <li class="dropdown-item">
+                                <a href="{{ route('saved-destinations.index') }}">
+                                    <i class="fa-solid fa-heart" aria-hidden="true"></i> {{ __('app.saved_destinations_title') }}
+                                </a>
+                            </li>
+                            <li class="dropdown-item">
+                                <a href="{{ route('vouchers.index') }}">
+                                    <i class="fa-solid fa-ticket" aria-hidden="true"></i> {{ __('app.vouchers_title') }}
+                                </a>
+                            </li>
+                            <li class="dropdown-item">
                                 <a href="{{ route('notifications.index') }}">
                                     <i class="fa-solid fa-bell" aria-hidden="true"></i> {{ __('app.nav_notifications') }}
                                     @php $unread = auth()->user()->unreadUserNotifications()->count(); @endphp
@@ -255,6 +269,7 @@
 <x-site-footer :compact="$isTransactionalPage || $isCustomerAccountPage" />
 
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
+<script src="{{ asset('js/saved-destinations.js') }}?v={{ filemtime(public_path('js/saved-destinations.js')) }}" defer></script>
 @yield('scripts')
 </body>
 </html>

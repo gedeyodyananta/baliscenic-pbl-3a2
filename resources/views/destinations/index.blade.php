@@ -113,11 +113,14 @@
                             <p class="dest-explore-context">
                                 {{ $location }}@if($location !== '' && $category !== '') - @endif{{ $category }}
                             </p>
-                            <h3>
-                                <a href="{{ route('destinations.show', $dest->slug) }}">
-                                    {{ $dest->localizedName() }}
-                                </a>
-                            </h3>
+                            <div class="dest-explore-title-row">
+                                <h3>
+                                    <a href="{{ route('destinations.show', $dest->slug) }}">
+                                        {{ $dest->localizedName() }}
+                                    </a>
+                                </h3>
+                                <x-save-destination-button :destination="$dest" :saved="in_array($dest->id, $savedDestinationIds, true)" />
+                            </div>
                             @if($dest->localizedDescription())
                                 <p class="dest-explore-description">{{ Str::limit($dest->localizedDescription(), 150) }}</p>
                             @endif

@@ -7,10 +7,26 @@ use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
+    protected static function booted(): void
+    {
+        static::creating(function (Booking $booking): void {
+            if (! $booking->isDirty('subtotal_amount')) {
+                $subtotal = (int) round((float) $booking->total_amount);
+                $destinationRevenue = (int) round($subtotal * 0.90);
+                $booking->subtotal_amount = $subtotal;
+                $booking->discount_amount = 0;
+                $booking->destination_revenue_amount = $destinationRevenue;
+                $booking->commission_amount = $subtotal - $destinationRevenue;
+            }
+        });
+    }
+
     protected $fillable = [
         'booking_code', 'user_id', 'destination_id',
+        'voucher_id',
         'customer_name', 'address', 'phone', 'email',
-        'visit_date', 'ticket_quantity', 'total_amount',
+        'visit_date', 'ticket_quantity', 'total_amount', 'subtotal_amount',
+        'discount_amount', 'destination_revenue_amount', 'commission_amount',
         'status', 'payment_deadline', 'reason',
         'refund_issued', 'refunded_at',
     ];
@@ -20,20 +36,32 @@ class Booking extends Model
         'payment_deadline' => 'datetime',
         'refunded_at' => 'datetime',
         'total_amount' => 'decimal:2',
+        'subtotal_amount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'destination_revenue_amount' => 'decimal:2',
+        'commission_amount' => 'decimal:2',
         'ticket_quantity' => 'integer',
         'refund_issued' => 'boolean',
     ];
 
     public const STATUS_AWAITING_PAYMENT = 'awaiting_payment';
+
     public const STATUS_AWAITING_VERIFICATION = 'awaiting_verification';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_EXPIRED = 'expired';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     public const REVIEW_STATE_UPCOMING = 'upcoming';
+
     public const REVIEW_STATE_ELIGIBLE = 'eligible';
+
     public const REVIEW_STATE_SUBMITTED = 'submitted';
+
     public const REVIEW_STATE_UNAVAILABLE = 'unavailable';
 
     public static function allStatuses(): array
@@ -117,7 +145,7 @@ class Booking extends Model
             return self::REVIEW_STATE_SUBMITTED;
         }
 
-        if (! in_array($this->status, [self::STATUS_PAID, self::STATUS_COMPLETED], true)
+        if ($this->status !== self::STATUS_COMPLETED
             || $this->refund_issued
             || $this->refunded_at !== null
             || $this->visit_date === null) {
@@ -187,7 +215,7 @@ class Booking extends Model
     public static function generateCode(): string
     {
         do {
-            $code = 'BS-' . strtoupper(substr(md5(uniqid()), 0, 8));
+            $code = 'BS-'.strtoupper(substr(md5(uniqid()), 0, 8));
         } while (self::where('booking_code', $code)->exists());
 
         return $code;
@@ -201,6 +229,27 @@ class Booking extends Model
     public function destination()
     {
         return $this->belongsTo(Destination::class);
+    }
+
+    public function voucher()
+    {
+        return $this->belongsTo(Voucher::class);
+    }
+
+    public function releaseVoucherReservation(): void
+    {
+        if ($this->voucher_id === null) {
+            return;
+        }
+
+        if ($this->paymentAttempts()->where('status', 'pending')->exists()) {
+            return;
+        }
+
+        Voucher::whereKey($this->voucher_id)
+            ->where('current_booking_id', $this->id)
+            ->whereNull('redeemed_at')
+            ->update(['current_booking_id' => null, 'reserved_at' => null]);
     }
 
     public function payments()

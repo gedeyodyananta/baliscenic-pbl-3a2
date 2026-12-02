@@ -107,6 +107,25 @@
                         </div>
                     </section>
 
+                    <section class="booking-flow__section" aria-labelledby="booking-voucher-title">
+                        <div class="booking-flow__section-heading">
+                            <h2 id="booking-voucher-title">{{ __('app.checkout_voucher_title') }}</h2>
+                        </div>
+                        <div class="bk-field">
+                            <label for="voucher_id" class="bk-label">{{ __('app.checkout_voucher_label') }}</label>
+                            <select id="voucher_id" name="voucher_id" class="bk-input" onchange="updateVoucher(this)" aria-describedby="voucher-help" aria-invalid="{{ $errors->has('voucher_id') ? 'true' : 'false' }}">
+                                <option value="">{{ __('app.checkout_voucher_none') }}</option>
+                                @foreach($availableVouchers as $voucher)
+                                    <option value="{{ $voucher->id }}" data-discount-basis-points="{{ $voucher->discount_basis_points }}" @selected((string) old('voucher_id') === (string) $voucher->id)>
+                                        {{ $voucher->code }} - 3% - {{ __('app.voucher_expires') }} {{ $voucher->expires_at->translatedFormat('d M Y') }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <span class="bk-optional" id="voucher-help">{{ __('app.checkout_voucher_help') }}</span>
+                            @error('voucher_id')<span class="bk-error">{{ $message }}</span>@enderror
+                        </div>
+                    </section>
+
                     <section class="booking-flow__section booking-flow__section--visitor" aria-labelledby="booking-visitor-title">
                         <div class="booking-flow__section-heading">
                             <h2 id="booking-visitor-title">{{ app()->getLocale() === 'id' ? 'Data pemesan' : 'Visitor details' }}</h2>
@@ -174,6 +193,10 @@
                             </span>
                             <span id="summarySubtotal">{{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
                         </div>
+                        <div class="bk-summary-row" id="summaryDiscountRow" hidden>
+                            <span>{{ __('app.voucher_discount') }} (3%)</span>
+                            <span id="summaryDiscount">-Rp0</span>
+                        </div>
                     </div>
                     <div class="bk-summary-divider"></div>
                     <div class="bk-summary-total">
@@ -210,6 +233,7 @@
     @else
     var unitPrice = 0;
     @endif
+    var discountBasisPoints = 0;
 
     function formatRp(n) {
         return 'Rp' + Math.round(n).toLocaleString('id-ID');
@@ -224,6 +248,7 @@
         document.getElementById('increaseTicketQuantity').disabled = qty >= 20;
 
         var subtotal = unitPrice * qty;
+        var discount = Math.round(subtotal * discountBasisPoints / 10000);
 
         var label = document.getElementById('summaryQtyLabel');
         var sub   = document.getElementById('summarySubtotal');
@@ -232,7 +257,11 @@
         if (unitPrice > 0) {
             label.textContent = qty + ' × ' + formatRp(unitPrice);
             sub.textContent   = formatRp(subtotal);
-            tot.textContent   = formatRp(subtotal);
+            tot.textContent   = formatRp(subtotal - discount);
+            var discountRow = document.getElementById('summaryDiscountRow');
+            var discountValue = document.getElementById('summaryDiscount');
+            discountRow.hidden = discount <= 0;
+            discountValue.textContent = '-' + formatRp(discount);
         }
     }
 
@@ -265,8 +294,16 @@
         refresh();
     };
 
+    window.updateVoucher = function (select) {
+        var option = select.options[select.selectedIndex];
+        discountBasisPoints = parseInt(option.dataset.discountBasisPoints, 10) || 0;
+        refresh();
+    };
+
     // Restore the calculated summary after Laravel redirects back with old form values.
     refresh();
+    var voucherInput = document.getElementById('voucher_id');
+    if (voucherInput) updateVoucher(voucherInput);
     var dateInput = document.getElementById('visit_date');
     if (dateInput && dateInput.value) updateSummaryDate(dateInput.value);
 })();

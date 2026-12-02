@@ -195,6 +195,24 @@
                                 <span>Rp{{ number_format($booking->destination->ticket_price, 0, ',', '.') }}</span>
                             </div>
                         @endif
+                        <div class="bk-summary-row">
+                            <span>{{ __('app.booking_subtotal') }}</span>
+                            <span>Rp{{ number_format($booking->subtotal_amount, 0, ',', '.') }}</span>
+                        </div>
+                        @if((float) $booking->discount_amount > 0)
+                            <div class="bk-summary-row">
+                                <span>{{ __('app.voucher_discount') }}</span>
+                                <span>-Rp{{ number_format($booking->discount_amount, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="bk-summary-row">
+                                <span>{{ __('app.voucher_code') }}</span>
+                                <span>{{ $booking->voucher?->code }}</span>
+                            </div>
+                        @endif
+                        <div class="bk-summary-row">
+                            <strong>{{ __('app.booking_total') }}</strong>
+                            <strong>Rp{{ number_format($booking->total_amount, 0, ',', '.') }}</strong>
+                        </div>
                     </div>
                 </aside>
 
@@ -352,6 +370,7 @@ const paymentMessages = {
     confirmationPending: @json(app()->getLocale() === 'id' ? 'Pembayaran diterima oleh Midtrans. Kami sedang menunggu konfirmasi aman sebelum membuka tiket.' : 'Midtrans reported a successful payment. We are waiting for secure confirmation before opening your ticket.'),
     paymentPending: @json(app()->getLocale() === 'id' ? 'Pembayaran masih diproses. Tiket akan tersedia setelah pembayaran dikonfirmasi.' : 'Payment is still processing. Your ticket will appear after payment is confirmed.'),
     confirmationTimeout: @json(app()->getLocale() === 'id' ? 'Pembayaran belum dapat dikonfirmasi dalam 5 menit. Statusnya mungkin masih diproses. Muat ulang halaman atau periksa pemesanan Anda nanti; tiket hanya tersedia setelah pembayaran terverifikasi.' : 'Payment could not be confirmed within 5 minutes. It may still be processing. Refresh this page or check your bookings later; the ticket appears only after payment is verified.'),
+    paymentRequestPending: @json(app()->getLocale() === 'id' ? 'Permintaan pembayaran masih diproses atau status pemesanan sudah berubah. Muat ulang halaman untuk memeriksa status terbaru sebelum mencoba lagi.' : 'A payment request is still processing or the booking status has changed. Refresh the page to check its current status before trying again.'),
     statusCheckFailed: @json(app()->getLocale() === 'id' ? 'Status pembayaran belum dapat diperbarui. Kami akan mencoba lagi.' : 'Payment status could not be refreshed. We will keep trying.')
 };
 
@@ -501,7 +520,8 @@ paymentButton?.addEventListener('click', async function () {
         responseStatus = response.status;
         const data = await response.json();
         if (!response.ok) {
-            if (response.status === 503) failureMessage = paymentMessages.configurationFailed;
+            if (response.status === 409) failureMessage = paymentMessages.paymentRequestPending;
+            else if (response.status === 503) failureMessage = paymentMessages.configurationFailed;
             throw new Error('token-request-failed');
         }
 

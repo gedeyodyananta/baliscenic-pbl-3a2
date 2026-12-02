@@ -36,6 +36,10 @@
                 <p><strong>Destination:</strong> {{ $booking->destination?->name ?? '-' }}</p>
                 <p><strong>Visit Date:</strong> {{ $booking->visit_date->format('d M Y') }}</p>
                 <p><strong>Ticket Quantity:</strong> {{ $booking->ticket_quantity }}</p>
+                <p><strong>Subtotal:</strong> Rp {{ number_format($booking->subtotal_amount, 0, ',', '.') }}</p>
+                <p><strong>Voucher Discount:</strong> Rp {{ number_format($booking->discount_amount, 0, ',', '.') }}@if($booking->voucher) ({{ $booking->voucher->code }})@endif</p>
+                <p><strong>Destination Revenue (90% of subtotal):</strong> Rp {{ number_format($booking->destination_revenue_amount, 0, ',', '.') }}</p>
+                <p><strong>Bali Scenic Commission:</strong> Rp {{ number_format($booking->commission_amount, 0, ',', '.') }}</p>
                 <p><strong>Total Amount:</strong> <strong style="color:var(--adm-primary);font-size:16px;">Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></p>
                 <p><strong>Payment Deadline:</strong> {{ $booking->payment_deadline?->format('d M Y H:i') ?? '-' }}</p>
                 @if($booking->refund_issued)
@@ -59,6 +63,9 @@
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Transaction ID:</strong> {{ $attempt->transaction_id ?? '-' }}</p>
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Method:</strong> {{ $attempt->payment_type ?? '-' }}</p>
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Amount:</strong> Rp {{ number_format($attempt->gross_amount, 0, ',', '.') }}</p>
+                    <p style="margin:0 0 4px;font-size:13px;"><strong>Discount:</strong> Rp {{ number_format($attempt->discount_amount, 0, ',', '.') }}</p>
+                    <p style="margin:0 0 4px;font-size:13px;"><strong>Destination Revenue:</strong> Rp {{ number_format($attempt->destination_revenue_amount, 0, ',', '.') }}</p>
+                    <p style="margin:0 0 4px;font-size:13px;"><strong>Commission:</strong> Rp {{ number_format($attempt->commission_amount, 0, ',', '.') }}</p>
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Status:</strong> {{ $attempt->transaction_status ?? $attempt->status }}</p>
                     <p style="margin:0;font-size:13px;"><strong>Paid At:</strong> {{ $attempt->settlement_time?->format('d M Y H:i') ?? '-' }}</p>
                 </div>

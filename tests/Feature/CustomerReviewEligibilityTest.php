@@ -140,7 +140,7 @@ class CustomerReviewEligibilityTest extends TestCase
     {
         $this->freezeAt('2026-03-10 17:00:00');
         $booking = $this->makeBooking([
-            'status' => Booking::STATUS_PAID,
+            'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
         ]);
 
@@ -265,12 +265,12 @@ class CustomerReviewEligibilityTest extends TestCase
         $this->freezeAt('2026-03-10 10:00:00');
         $upcomingBooking = $this->makeBooking([
             'booking_code' => 'BALI-UPCOMING',
-            'status' => Booking::STATUS_PAID,
+            'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
         ]);
         $eligibleBooking = $this->makeBooking([
             'booking_code' => 'BALI-ELIGIBLE',
-            'status' => Booking::STATUS_PAID,
+            'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-10',
         ]);
         PaymentAttempt::create([
@@ -311,7 +311,7 @@ class CustomerReviewEligibilityTest extends TestCase
         $this->freezeAt('2026-03-10 10:00:00');
         $booking = $this->makeBooking([
             'booking_code' => 'BALI-UPCOMING',
-            'status' => Booking::STATUS_PAID,
+            'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
         ]);
 
@@ -379,7 +379,7 @@ class CustomerReviewEligibilityTest extends TestCase
     {
         $this->freezeAt('2026-03-12 17:00:00');
         $booking = $this->makeBooking([
-            'status' => Booking::STATUS_PAID,
+            'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
         ]);
         $this->actingAs($this->customer)

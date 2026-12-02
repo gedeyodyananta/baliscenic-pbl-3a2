@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\UserNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -26,56 +27,77 @@ class BookingController extends Controller
 
     public function show(Booking $booking)
     {
-        $booking->load(['user', 'destination', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
+        $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
 
         return view('admin.bookings.show', compact('booking'));
     }
 
     public function updateStatus(Request $request, Booking $booking)
     {
-        if ($request->input('status') === Booking::STATUS_PAID && $booking->status !== Booking::STATUS_PAID) {
-            return back()->with('error', 'Status dibayar hanya dapat ditetapkan oleh notifikasi Midtrans terverifikasi.');
-        }
-
         $validated = $request->validate([
-            'status' => 'required|in:' . implode(',', Booking::allStatuses()),
+            'status' => 'required|in:'.implode(',', Booking::allStatuses()),
             'reason' => 'nullable|string|max:1000',
             'refund_issued' => 'nullable|boolean',
         ]);
 
-        if ($validated['status'] === Booking::STATUS_COMPLETED
-            && in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED], true) === false) {
-            return back()->with('error', 'Pemesanan hanya dapat diselesaikan setelah pembayaran terverifikasi.');
-        }
+        $result = DB::transaction(function () use ($booking, $validated, $request): array {
+            $booking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
-        if (in_array($validated['status'], $booking->allowedAdminStatuses(), true) === false) {
-            return back()->with('error', 'Transisi status pemesanan tidak valid.');
-        }
-
-        $wasRefundEligible = $booking->isRefundEligible();
-
-        $booking->status = $validated['status'];
-        if ($request->exists('reason')) {
-            $booking->reason = $validated['reason'] ?: null;
-        }
-        if ($booking->status === Booking::STATUS_CANCELLED
-            && $wasRefundEligible
-            && $request->boolean('refund_issued')) {
-            if (!$booking->refund_issued) {
-                $booking->refunded_at = now();
+            if ($validated['status'] === Booking::STATUS_PAID && $booking->status !== Booking::STATUS_PAID) {
+                return ['error' => 'paid'];
             }
-            $booking->refund_issued = true;
-        }
-        $booking->save();
 
-        $cancelDetails = trim(($booking->reason ?? '') . ($booking->refund_issued
-            ? ' ' . __('app.booking_refund_issued_notif_detail')
+            if ($validated['status'] === Booking::STATUS_COMPLETED
+                && in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED], true) === false) {
+                return ['error' => 'completed'];
+            }
+
+            if (in_array($validated['status'], $booking->allowedAdminStatuses(), true) === false) {
+                return ['error' => 'transition'];
+            }
+
+            $wasRefundEligible = $booking->isRefundEligible();
+            $booking->status = $validated['status'];
+            if ($request->exists('reason')) {
+                $booking->reason = $validated['reason'] ?: null;
+            }
+            if ($booking->status === Booking::STATUS_CANCELLED
+                && $wasRefundEligible
+                && $request->boolean('refund_issued')) {
+                if (! $booking->refund_issued) {
+                    $booking->refunded_at = now();
+                }
+                $booking->refund_issued = true;
+            }
+            $booking->save();
+
+            if (in_array($booking->status, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true)) {
+                $booking->releaseVoucherReservation();
+            }
+
+            return ['booking' => $booking];
+        });
+
+        if (isset($result['error'])) {
+            $message = match ($result['error']) {
+                'paid' => 'Status dibayar hanya dapat ditetapkan oleh notifikasi Midtrans terverifikasi.',
+                'completed' => 'Pemesanan hanya dapat diselesaikan setelah pembayaran terverifikasi.',
+                default => 'Transisi status pemesanan tidak valid.',
+            };
+
+            return back()->with('error', $message);
+        }
+
+        $booking = $result['booking'];
+
+        $cancelDetails = trim(($booking->reason ?? '').($booking->refund_issued
+            ? ' '.__('app.booking_refund_issued_notif_detail')
             : ''));
         $messages = [
             Booking::STATUS_COMPLETED => __('app.booking_completed_notif_body', ['code' => $booking->booking_code]),
             Booking::STATUS_CANCELLED => trim(
                 __('app.booking_cancelled_admin_notif_body', ['code' => $booking->booking_code])
-                . ' ' . $cancelDetails
+                .' '.$cancelDetails
             ),
             Booking::STATUS_EXPIRED => __('app.booking_expired_notif_body', ['code' => $booking->booking_code]),
         ];
@@ -94,15 +116,15 @@ class BookingController extends Controller
 
     public function export(Request $request)
     {
-        $filename = 'bookings-' . now()->format('Y-m-d') . '.csv';
+        $filename = 'bookings-'.now()->format('Y-m-d').'.csv';
         $bookings = $this->filteredBookings($request)
             ->with('destination')
             ->orderBy('id');
 
         return response()->streamDownload(function () use ($bookings): void {
             $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($handle, ['Code', 'Name', 'Email', 'Phone', 'Destination', 'Visit Date', 'Tickets', 'Total', 'Status', 'Created']);
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+            fputcsv($handle, ['Code', 'Name', 'Email', 'Phone', 'Destination', 'Visit Date', 'Tickets', 'Subtotal', 'Discount', 'Destination Revenue', 'Commission', 'Total', 'Status', 'Created']);
 
             $bookings->chunk(100, function ($chunk) use ($handle): void {
                 foreach ($chunk as $booking) {
@@ -114,6 +136,10 @@ class BookingController extends Controller
                         $booking->destination?->name ?? '-',
                         $booking->visit_date->format('d/m/Y'),
                         $booking->ticket_quantity,
+                        number_format($booking->subtotal_amount, 0, ',', '.'),
+                        number_format($booking->discount_amount, 0, ',', '.'),
+                        number_format($booking->destination_revenue_amount, 0, ',', '.'),
+                        number_format($booking->commission_amount, 0, ',', '.'),
                         number_format($booking->total_amount, 0, ',', '.'),
                         Booking::statusLabel($booking->status),
                         $booking->created_at->format('d/m/Y H:i'),

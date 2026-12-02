@@ -78,7 +78,7 @@
     @endphp
     <div class="dash-metric">
         <i class="fa-solid fa-coins dash-metric-icon"></i>
-        <div class="dash-metric-label">Gross Ticket Revenue</div>
+        <div class="dash-metric-label">Collected Ticket Revenue</div>
         <div class="dash-metric-value" style="font-size:20px;">
             Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}
         </div>
@@ -94,16 +94,17 @@
         @else
             <div class="dash-metric-sub">Paid &amp; completed bookings</div>
         @endif
+        <div class="dash-metric-sub">Destination revenue: Rp {{ number_format($stats['destination_revenue'], 0, ',', '.') }} · Voucher discounts: Rp {{ number_format($stats['total_discounts'], 0, ',', '.') }}</div>
     </div>
 
     <div class="dash-metric">
         <i class="fa-solid fa-wallet dash-metric-icon"></i>
-        <div class="dash-metric-label">Website Net Income (10%)</div>
+        <div class="dash-metric-label">Website Commission</div>
         <div class="dash-metric-value" style="font-size:20px;">
             Rp {{ number_format($stats['website_net_income'], 0, ',', '.') }}
         </div>
         <div class="dash-metric-sub">
-            10% of paid ticket revenue for website costs · {{ number_format($stats['paid_ticket_count']) }} tickets
+            After voucher discounts · {{ number_format($stats['paid_ticket_count']) }} tickets
         </div>
     </div>
 
@@ -120,7 +121,7 @@
 <div class="dash-charts-row">
     {{-- Left: Destination Revenue --}}
     <div class="dash-chart-card">
-        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Gross Ticket Revenue by Destination</p>
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--adm-accent);margin-right:6px;"></i>Collected Ticket Revenue by Destination</p>
         <div class="dash-chart-wrap">
             <canvas id="destinationChart"></canvas>
         </div>
@@ -283,8 +284,8 @@ document.addEventListener('DOMContentLoaded', function () {
                                 var websiteNetIncome = @json($destWebsiteNetIncome)[context.dataIndex] || 0;
 
                                 return [
-                                    'Gross revenue: Rp ' + formatter.format(revenue),
-                                    'Website net income (10%): Rp ' + formatter.format(websiteNetIncome)
+                                    'Collected revenue: Rp ' + formatter.format(revenue),
+                                    'Website commission: Rp ' + formatter.format(websiteNetIncome)
                                 ];
                             }
                         }

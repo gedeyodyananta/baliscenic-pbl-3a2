@@ -58,11 +58,15 @@ class HomeController extends Controller
         $discoverMore = $discoverMore->values();
 
         $latestReviews = Review::approved()
-            ->with(['booking.user', 'destination'])
+            ->with(['booking.user', 'destination', 'rewardVoucher'])
             ->latest()
             ->limit(6)
             ->get();
 
-        return view('home', compact('destinations', 'discoverMore', 'latestReviews'));
+        $savedDestinationIds = auth()->check() && auth()->user()->isCustomer()
+            ? auth()->user()->savedDestinations()->pluck('destinations.id')->all()
+            : [];
+
+        return view('home', compact('destinations', 'discoverMore', 'latestReviews', 'savedDestinationIds'));
     }
 }

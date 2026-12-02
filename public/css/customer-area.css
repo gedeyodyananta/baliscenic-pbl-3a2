@@ -573,6 +573,49 @@
     white-space: nowrap;
     border: 0;
 }
+
+.usr-saved-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.usr-saved-card {
+    min-width: 0;
+    border-bottom: 1px solid var(--bs-outline, #dedbd2);
+    padding-bottom: 1.25rem;
+}
+
+.usr-saved-image {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #e8e5dc;
+}
+
+.usr-saved-image img { width: 100%; height: 100%; object-fit: cover; }
+.usr-saved-copy { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-top: 1rem; }
+.usr-saved-copy p { margin: 0 0 0.35rem; color: var(--bs-on-surface-var); font-size: 0.78rem; }
+.usr-saved-copy h2 { margin: 0 0 0.5rem; font: 600 1.35rem/1.2 var(--font-serif); }
+.usr-saved-copy h2 a { color: inherit; text-decoration: none; }
+.usr-saved-copy strong { font-size: 0.82rem; }
+
+.usr-voucher-list { display: grid; gap: 1rem; }
+.usr-voucher { display: grid; grid-template-columns: minmax(170px, 0.75fr) minmax(0, 1.25fr); gap: 1.5rem; padding: 1.25rem 0; border-bottom: 1px solid var(--bs-outline, #dedbd2); }
+.usr-voucher:first-child { padding-top: 0; }
+.usr-voucher-label { margin: 0 0 0.35rem; color: var(--bs-on-surface-var); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.usr-voucher h2 { margin: 0 0 0.65rem; font: 600 1.5rem/1.2 var(--font-serif); }
+.usr-voucher code { color: var(--bs-primary); font: 700 0.85rem/1.4 var(--font-sans); letter-spacing: 0.06em; }
+.usr-voucher dl { display: grid; gap: 0.65rem; margin: 0; }
+.usr-voucher dl div { display: grid; grid-template-columns: minmax(110px, 0.45fr) 1fr; gap: 0.75rem; }
+.usr-voucher dt { color: var(--bs-on-surface-var); font-size: 0.78rem; }
+.usr-voucher dd { margin: 0; font-size: 0.84rem; font-weight: 600; }
+.usr-review-reward-note { margin: 1rem 0 1.25rem; padding-left: 0.85rem; border-left: 2px solid var(--bs-secondary); color: var(--bs-on-surface-var); font-size: 0.82rem; line-height: 1.65; }
+
+@media (max-width: 760px) {
+    .usr-saved-grid { grid-template-columns: minmax(0, 1fr); }
+    .usr-voucher { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
 .usr-form-group input.sr-only {
     width: 1px;
     height: 1px;

@@ -1860,3 +1860,40 @@ header.header-transparent.scrolled .nav-user-initials {
         transition: none;
     }
 }
+
+.save-destination-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border: 1px solid rgba(18, 60, 36, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--bs-primary, #123c24);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.save-destination-button:hover,
+.save-destination-button.is-saved {
+    border-color: var(--bs-primary, #123c24);
+    background: var(--bs-primary, #123c24);
+    color: #fff;
+}
+
+.save-destination-button:focus-visible {
+    outline: 3px solid var(--bs-secondary, #c59b27);
+    outline-offset: 3px;
+}
+
+.save-destination-button:disabled {
+    cursor: wait;
+    opacity: 0.62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .save-destination-button { transition: none; }
+}

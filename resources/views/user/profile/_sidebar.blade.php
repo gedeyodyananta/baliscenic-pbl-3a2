@@ -38,6 +38,18 @@
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
             <span class="usr-nav-label">{{ __('app.nav_my_bookings') }}</span>
         </a>
+        <a href="{{ route('saved-destinations.index') }}"
+           class="usr-nav-link {{ $active === 'saved_destinations' ? 'usr-nav-active' : '' }}"
+           @if($active === 'saved_destinations') aria-current="page" @endif>
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <span class="usr-nav-label">{{ __('app.saved_destinations_title') }}</span>
+        </a>
+        <a href="{{ route('vouchers.index') }}"
+           class="usr-nav-link {{ $active === 'vouchers' ? 'usr-nav-active' : '' }}"
+           @if($active === 'vouchers') aria-current="page" @endif>
+            <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+            <span class="usr-nav-label">{{ __('app.vouchers_title') }}</span>
+        </a>
         <a href="{{ route('notifications.index') }}"
            class="usr-nav-link usr-nav-link-notifications {{ $active === 'user_notifications' ? 'usr-nav-active' : '' }}"
            @if($active === 'user_notifications') aria-current="page" @endif>

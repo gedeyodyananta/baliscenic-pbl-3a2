@@ -90,6 +90,7 @@
                 </div>
 
                 <div class="dest-detail-booking__action">
+                    <x-save-destination-button :destination="$destination" :saved="in_array($destination->id, $savedDestinationIds, true)" />
                     @if(!$destination->isTemporarilyClosed())
                         @auth
                             <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}" class="dest-detail-booking__cta">
@@ -213,6 +214,9 @@
                         @if($u->comment)
                             <p>{{ $u->comment }}</p>
                         @endif
+                        @if($u->rewardVoucher)
+                            <p class="dest-detail-review__incentive">{{ __('app.review_incentive_disclosure') }}</p>
+                        @endif
                         <time datetime="{{ $u->created_at->toDateString() }}">{{ $u->created_at->diffForHumans() }}</time>
                     </article>
                 @empty
@@ -232,16 +236,19 @@
                             $relatedImage = $terkait->cardImageUrl($localDestinationImages)
                                 ?? asset('images/destinations/home.webp');
                         @endphp
-                        <a href="{{ route('destinations.show', $terkait->slug) }}" class="dest-detail-related__link">
-                            <img src="{{ $relatedImage }}"
-                                 alt="{{ $terkait->localizedName() }}" width="480" height="360"
-                                 loading="lazy" decoding="async">
-                            <span class="dest-detail-related__copy">
-                                <strong>{{ $terkait->localizedName() }}</strong>
-                                <span>{{ $terkait->location ?? 'Bali' }}</span>
-                                <span>{{ $terkait->formatted_ticket_price }}</span>
-                            </span>
-                        </a>
+                        <article class="dest-detail-related__item">
+                            <a href="{{ route('destinations.show', $terkait->slug) }}" class="dest-detail-related__link">
+                                <img src="{{ $relatedImage }}"
+                                     alt="{{ $terkait->localizedName() }}" width="480" height="360"
+                                     loading="lazy" decoding="async">
+                                <span class="dest-detail-related__copy">
+                                    <strong>{{ $terkait->localizedName() }}</strong>
+                                    <span>{{ $terkait->location ?? 'Bali' }}</span>
+                                    <span>{{ $terkait->formatted_ticket_price }}</span>
+                                </span>
+                            </a>
+                            <x-save-destination-button :destination="$terkait" :saved="in_array($terkait->id, $savedDestinationIds, true)" />
+                        </article>
                     @endforeach
                 </div>
             </div>

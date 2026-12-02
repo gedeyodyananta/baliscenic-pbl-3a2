@@ -1407,6 +1407,15 @@
     grid-column: span 6;
 }
 
+.dest-explore-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.dest-explore-title-row h3 { min-width: 0; }
+
 .dest-explore-item--lead {
     grid-column: span 7;
     grid-row: span 2;

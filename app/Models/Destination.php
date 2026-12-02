@@ -154,6 +154,11 @@ class Destination extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function savedByUsers()
+    {
+        return $this->belongsToMany(User::class, 'saved_destinations')->withTimestamps();
+    }
+
     public function reviews()
     {
         return $this->hasMany(Review::class);

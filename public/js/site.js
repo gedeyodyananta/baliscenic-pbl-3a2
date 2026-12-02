@@ -12,8 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
         window.history.replaceState(window.history.state, '', currentUrl);
     }
 
-    const logoutToast = document.querySelector('[data-logout-toast]');
-    if (logoutToast) {
+    function initializeToast(logoutToast) {
         const dismissButton = logoutToast.querySelector('[data-dismiss-logout-toast]');
         let remainingTime = 4000;
         let timerStartedAt = 0;
@@ -79,6 +78,35 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         scheduleDismissal();
     }
+
+    document.querySelectorAll('[data-logout-toast]').forEach(initializeToast);
+    window.BaliScenicToast = {
+        show: function (message) {
+            document.querySelectorAll('[data-logout-toast]').forEach(function (toast) { toast.remove(); });
+            const toast = document.createElement('div');
+            toast.className = 'logout-toast';
+            toast.dataset.logoutToast = '';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            toast.setAttribute('aria-atomic', 'true');
+
+            const text = document.createElement('p');
+            text.className = 'logout-toast__message';
+            text.textContent = message;
+            toast.appendChild(text);
+
+            const close = document.createElement('button');
+            close.className = 'logout-toast__close';
+            close.type = 'button';
+            close.dataset.dismissLogoutToast = '';
+            close.setAttribute('aria-label', document.body.dataset.toastCloseLabel || 'Close');
+            close.innerHTML = '<span aria-hidden="true">&times;</span>';
+            toast.appendChild(close);
+
+            document.body.appendChild(toast);
+            initializeToast(toast);
+        },
+    };
 
     // ── Floating dot navigation ────────────────────────────────────────────────
     const homeNavTrigger = document.getElementById('homeNavigationTrigger');

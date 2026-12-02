@@ -292,6 +292,9 @@
                 <p class="hp-review-text">"{{ Str::limit($review->comment, 120) }}"</p>
                 <p class="hp-review-author">{{ $review->booking?->user?->name ?? __('app.dest_visitor') }}</p>
                 <p class="hp-review-dest">{{ $review->destination?->localizedName() ?? '' }}</p>
+                @if($review->rewardVoucher)
+                    <p class="hp-review-incentive">{{ __('app.review_incentive_disclosure') }}</p>
+                @endif
             </div>
             @endforeach
         </div>

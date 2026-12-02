@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Destination;
 use App\Models\Booking;
+use App\Models\PaymentAttempt;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -334,6 +335,47 @@ class AdminPanelTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
+    }
+
+    public function test_admin_cancellation_keeps_an_in_flight_midtrans_attempt_pending(): void
+    {
+        $customer = User::create([
+            'name' => 'Pending Payment Customer',
+            'email' => 'pending-payment@example.com',
+            'password' => Hash::make('password123'),
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
+        ]);
+        $destination = Destination::firstOrFail();
+        $booking = Booking::create([
+            'booking_code' => 'BS-ADMIN-CANCEL-PENDING',
+            'user_id' => $customer->id,
+            'destination_id' => $destination->id,
+            'customer_name' => $customer->name,
+            'phone' => '081234567890',
+            'email' => $customer->email,
+            'visit_date' => now()->addDay()->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_AWAITING_PAYMENT,
+            'payment_deadline' => now()->addDay(),
+        ]);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-ADMIN-CANCEL-PENDING-1',
+            'gross_amount' => $booking->total_amount,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.bookings.status', $booking), [
+                'status' => Booking::STATUS_CANCELLED,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame('pending', $attempt->fresh()->status);
     }
 
     public function test_booking_export_applies_list_search_and_status_filters(): void

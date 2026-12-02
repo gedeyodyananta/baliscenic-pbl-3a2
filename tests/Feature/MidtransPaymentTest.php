@@ -198,7 +198,7 @@ class MidtransPaymentTest extends TestCase
             ]);
 
         $this->assertSame(
-            Booking::STATUS_AWAITING_PAYMENT,
+            Booking::STATUS_EXPIRED,
             $booking->fresh()->status
         );
     }
@@ -504,6 +504,12 @@ class MidtransPaymentTest extends TestCase
             'role' => 'admin',
             'is_active' => true,
         ]);
+
+        // Route model binding (SubstituteBindings) is part of the web middleware group
+        // and would be skipped by the class-level withoutMiddleware() in setUp.
+        // Re-enable all middleware for this request so the {booking} route parameter
+        // resolves correctly to a Booking model instance.
+        $this->withMiddleware();
 
         $this->actingAs($admin)
             ->post(route('admin.bookings.status', $booking), [
