@@ -14,6 +14,6 @@ These six WebP files are local copies of the supplied Pexels photographs. The ap
 
 ## Verification notes
 
-- The destination names and administrative locations in the second column are the application records in `database/seeders/DestinationTicketSeeder.php`; the image-to-destination mapping is explicit in both homepage and listing controllers.
+- The destination names and administrative locations in the second column are the application records in `database/seeders/DestinationTicketSeeder.php`; the verified local-image mapping is centralized in `Destination::localImageUrls()` and consumed by `Destination::cardImageUrl()` for destination cards.
 - Pexels source records identify the photographer and license. Only the Jatiluwih source page currently exposes a matching, destination-specific Pexels photo URL in the supplied asset notes; the other supplied files retain their photographer profile as the source record rather than inventing a photo-page URL.
 - The photographs are used as supplied. No remote image hotlink, generated image, or unverified new location claim was added.

@@ -41,7 +41,7 @@ class BookingController extends Controller
             'phone'        => 'required|string|max:20',
             'email'             => 'required|email|max:100',
             'visit_date' => 'required|date|after_or_equal:today',
-            'ticket_quantity'      => 'required|integer|min:1',
+            'ticket_quantity'      => 'required|integer|min:1|max:20',
         ]);
 
         $destination  = Destination::active()->findOrFail($validated['destination_id']);

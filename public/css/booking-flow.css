@@ -39,6 +39,10 @@
     outline-offset: 3px;
 }
 
+.booking-flow--create .booking-flow__summary :focus-visible {
+    outline-color: var(--flow-ivory);
+}
+
 .booking-progress {
     max-width: 690px;
     margin: 0 auto 42px;
@@ -270,8 +274,14 @@
     background: var(--flow-beige);
 }
 
-.booking-flow .bk-qty-btn:active {
+.booking-flow .bk-qty-btn:active:not(:disabled) {
     background: #e1ded8;
+}
+
+.booking-flow .bk-qty-btn:disabled {
+    background: #e7e5df;
+    color: #414943;
+    cursor: not-allowed;
 }
 
 .booking-flow .bk-qty-input {
@@ -361,6 +371,10 @@
     flex: 0 0 auto;
     border-radius: 7px;
     object-fit: cover;
+}
+
+.booking-flow__summary-thumb--fallback {
+    background: var(--flow-beige);
 }
 
 .booking-flow__summary-place {
@@ -971,7 +985,30 @@
     }
 
     .booking-flow__intro {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
         font-size: 14px;
+    }
+
+    .booking-flow__intro-booking,
+    .booking-flow__intro-created {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .booking-flow__intro-booking {
+        overflow-wrap: anywhere;
+    }
+
+    .booking-flow__intro-code {
+        color: var(--flow-deep-forest);
+        font-size: 16px;
+    }
+
+    .booking-flow__intro-separator {
+        display: none;
     }
 
     .booking-flow__section-heading h2,
@@ -1273,10 +1310,8 @@
     font-size: 23px;
 }
 
-.booking-flow--create .booking-flow__summary-thumb {
-    width: 72px;
-    height: 64px;
-    border-radius: 6px;
+.booking-flow__summary--create .booking-flow__summary-place {
+    text-align: left;
 }
 
 .booking-flow--create .bk-summary-dest-date {
@@ -1351,6 +1386,13 @@
 @media (max-width: 760px) {
     .booking-flow--create .booking-flow__heading {
         margin-bottom: 28px;
+    }
+
+    .booking-flow--create .booking-flow__section--visit input[type='date'] {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .booking-flow--create .booking-flow__layout {

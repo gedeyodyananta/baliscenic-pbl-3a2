@@ -21,23 +21,24 @@
             <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
             <input type="text" name="search" class="bk-search-input"
                    placeholder="Search title or slug..."
+                   aria-label="Search articles"
                    value="{{ request('search') }}">
         </div>
 
         <div class="bk-filter-select-wrap">
             <i class="fa-solid fa-filter" style="color:var(--adm-muted);font-size:12px;"></i>
-            <select name="status" class="bk-filter-select" onchange="this.form.submit()">
+            <select name="status" class="bk-filter-select" aria-label="Filter articles by status" onchange="this.form.submit()">
                 <option value="">All Statuses</option>
                 <option value="{{ \App\Models\Article::STATUS_PUBLISHED }}" @selected(request('status') === \App\Models\Article::STATUS_PUBLISHED)>Published</option>
                 <option value="{{ \App\Models\Article::STATUS_DRAFT }}" @selected(request('status') === \App\Models\Article::STATUS_DRAFT)>Draft</option>
             </select>
         </div>
 
-        <button type="submit" class="bk-filter-btn" title="Search">
+        <button type="submit" class="bk-filter-btn" title="Search" aria-label="Apply article filters">
             <i class="fa-solid fa-magnifying-glass"></i>
         </button>
         @if(request()->hasAny(['search', 'status', 'category']))
-            <a href="{{ route('admin.articles.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Clear filters">
+            <a href="{{ route('admin.articles.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Clear filters" aria-label="Clear article filters">
                 <i class="fa-solid fa-xmark"></i>
             </a>
         @endif

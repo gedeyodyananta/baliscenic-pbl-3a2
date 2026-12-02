@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
     getWelcomeIntroOpacity,
@@ -11,6 +12,24 @@ const freshTopVisit = {
     navigationType: 'navigate',
     reducedMotion: false,
 };
+
+test('marks eligible first paints before the homepage stylesheet', () => {
+    const template = readFileSync(new URL('../../resources/views/home.blade.php', import.meta.url), 'utf8');
+    const styles = template.slice(template.indexOf("@section('styles')"), template.indexOf('@endsection'));
+    const introCss = readFileSync(new URL('../../public/css/home.css', import.meta.url), 'utf8');
+    const bootstrapIndex = styles.indexOf('welcome-intro-pending');
+    const stylesheetIndex = styles.indexOf("asset('css/home.css')");
+
+    assert.ok(bootstrapIndex !== -1 && bootstrapIndex < stylesheetIndex);
+    assert.match(styles, /navigation\?\.type/);
+    assert.match(styles, /'navigate'/);
+    assert.match(styles, /scrollY\s*===\s*0/);
+    assert.match(styles, /prefers-reduced-motion/);
+    assert.match(styles, /addEventListener\('load'/);
+    assert.match(template, /class="welcome-intro__logo"/);
+    assert.match(introCss, /\.welcome-intro__logo\s*\{[^}]*display:\s*block/s);
+    assert.match(introCss, /html\.welcome-intro-playing \.welcome-intro__logo \{ visibility: hidden; \}/);
+});
 
 test('plays on a fresh homepage navigation at scroll position zero', () => {
     assert.equal(shouldPlayWelcomeIntro(freshTopVisit), true);

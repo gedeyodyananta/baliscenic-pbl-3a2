@@ -224,11 +224,15 @@
     @endif
 </header>
 
-@include('layouts.partials.logout-toast')
+@php
+    $isBookingCreatedToast = request()->routeIs('bookings.show')
+        && session('success') === __('app.booking_created_success');
+@endphp
+@include('layouts.partials.logout-toast', ['isBookingCreatedToast' => $isBookingCreatedToast])
 
 {{-- ═══ MAIN ═══ --}}
 <main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;">
-    @if(session('success') && !session('logout_notice') && !request()->routeIs('contact'))
+    @if(session('success') && !session('logout_notice') && !$isBookingCreatedToast && !request()->routeIs('contact'))
         <div class="container" style="margin-top:20px;">
             <div class="alert alert-success">
                 <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>

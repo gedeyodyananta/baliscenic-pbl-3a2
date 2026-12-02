@@ -38,9 +38,13 @@
                 </h1>
                 @unless($isPaid)
                     <p class="booking-flow__intro">
-                        {{ __('app.booking_title') }}: <strong>{{ $booking->booking_code }}</strong>
-                        <span aria-hidden="true">·</span>
-                        {{ __('app.booking_created') }} {{ $booking->created_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                        <span class="booking-flow__intro-booking">
+                            {{ __('app.booking_title') }}: <strong class="booking-flow__intro-code">{{ $booking->booking_code }}</strong>
+                        </span>
+                        <span class="booking-flow__intro-separator" aria-hidden="true">·</span>
+                        <span class="booking-flow__intro-created">
+                            {{ __('app.booking_created') }} {{ $booking->created_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                        </span>
                     </p>
                 @endunless
             </div>
@@ -58,8 +62,7 @@
             <article class="bk-eticket booking-flow__ticket" aria-labelledby="ticket-heading">
                 <header class="bk-eticket-header">
                     <div class="bk-eticket-branding">
-                        <x-brand-logo variant="dark" class="bk-eticket-brand" width="108" height="51" />
-                        <span class="bk-eticket-brand-sep" aria-hidden="true">·</span>
+                        <x-brand-logo variant="dark" class="bk-eticket-brand" width="210" height="99" />
                         <span class="bk-eticket-brand-sub" id="ticket-heading">
                             {{ app()->getLocale() === 'id' ? 'Tiket masuk resmi' : 'Official entry pass' }}
                         </span>
@@ -163,10 +166,12 @@
                         {{ app()->getLocale() === 'id' ? 'Ringkasan pesanan' : 'Order summary' }}
                     </h2>
                     @if($booking->destination)
-                        @php $orderPhoto = $booking->destination->photos->first(); @endphp
+                        @php $orderImage = $booking->destination->cardImageUrl(); @endphp
                         <div class="booking-flow__summary-destination">
-                            @if($orderPhoto)
-                                <img src="{{ $orderPhoto->url }}" alt="" class="booking-flow__summary-thumb" width="76" height="64">
+                            @if($orderImage)
+                                <img src="{{ $orderImage }}" alt="" class="booking-flow__summary-thumb" width="76" height="64">
+                            @else
+                                <span class="booking-flow__summary-thumb booking-flow__summary-thumb--fallback" aria-hidden="true"></span>
                             @endif
                             <div class="booking-flow__summary-place">
                                 <p class="bk-summary-dest-name">{{ $booking->destination->localizedName() }}</p>

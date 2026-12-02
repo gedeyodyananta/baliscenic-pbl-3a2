@@ -7,6 +7,8 @@
 @endsection
 
 @section('content')
+@php $destinationImage = $destination?->cardImageUrl(); @endphp
+
 <section class="usr-section booking-flow booking-flow--create">
     <div class="container-page booking-flow__container">
         @include('bookings.partials.progress', ['currentStep' => 1])
@@ -34,10 +36,9 @@
 
                         @if($destination)
                             <input type="hidden" name="destination_id" value="{{ $destination->id }}" data-price="{{ $destination->ticket_price }}">
-                            @php $photo = $destination->photos->first(); @endphp
                             <div class="booking-flow__destination">
-                                @if($photo)
-                                    <img src="{{ $photo->url }}" alt="{{ $destination->localizedName() }}" class="booking-flow__destination-image" width="144" height="112">
+                                @if($destinationImage)
+                                    <img src="{{ $destinationImage }}" alt="{{ $destination->localizedName() }}" class="booking-flow__destination-image" width="144" height="112">
                                 @endif
                                 <div>
                                     <p class="booking-flow__destination-name">{{ $destination->localizedName() }}</p>
@@ -92,11 +93,11 @@
                                 {{ __('app.booking_num_tickets') }} <span class="bk-required">*</span>
                             </label>
                             <div class="bk-qty-wrap">
-                                <button type="button" class="bk-qty-btn" onclick="changeQty(-1)" aria-label="{{ app()->getLocale() === 'id' ? 'Kurangi jumlah tiket' : 'Decrease ticket quantity' }}">
+                                <button type="button" id="decreaseTicketQuantity" class="bk-qty-btn" onclick="changeQty(-1)" aria-label="{{ app()->getLocale() === 'id' ? 'Kurangi jumlah tiket' : 'Decrease ticket quantity' }}" @disabled((int) old('ticket_quantity', 1) <= 1)>
                                     <i class="fa-solid fa-minus" aria-hidden="true"></i>
                                 </button>
                                 <input type="number" id="ticket_quantity" name="ticket_quantity" class="bk-qty-input" value="{{ old('ticket_quantity', 1) }}" min="1" max="20" required onchange="updateSummaryQty(parseInt(this.value) || 1)" aria-invalid="{{ $errors->has('ticket_quantity') ? 'true' : 'false' }}" @if($errors->has('ticket_quantity')) aria-describedby="ticket_quantity-error" @endif>
-                                <button type="button" class="bk-qty-btn" onclick="changeQty(1)" aria-label="{{ app()->getLocale() === 'id' ? 'Tambah jumlah tiket' : 'Increase ticket quantity' }}">
+                                <button type="button" id="increaseTicketQuantity" class="bk-qty-btn" onclick="changeQty(1)" aria-label="{{ app()->getLocale() === 'id' ? 'Tambah jumlah tiket' : 'Increase ticket quantity' }}" @disabled((int) old('ticket_quantity', 1) >= 20)>
                                     <i class="fa-solid fa-plus" aria-hidden="true"></i>
                                 </button>
                             </div>
@@ -160,14 +161,9 @@
                         {{ app()->getLocale() === 'id' ? 'Ringkasan pesanan' : 'Order summary' }}
                     </h2>
 
-                    <div class="booking-flow__summary-destination" id="summaryDest">
-                        @if($destination && $destination->photos->first())
-                            <img src="{{ $destination->photos->first()->url }}" alt="" class="booking-flow__summary-thumb" width="76" height="64">
-                        @endif
-                        <div class="booking-flow__summary-place">
-                            <p class="bk-summary-dest-name" id="summaryDestName">{{ $destination?->localizedName() ?? (app()->getLocale() === 'id' ? 'Belum dipilih' : 'Not selected') }}</p>
-                            <p class="bk-summary-dest-date" id="summaryDate">{{ app()->getLocale() === 'id' ? 'Tanggal belum dipilih' : 'Date not selected' }}</p>
-                        </div>
+                    <div class="booking-flow__summary-place">
+                        <p class="bk-summary-dest-name" id="summaryDestName">{{ $destination?->localizedName() ?? (app()->getLocale() === 'id' ? 'Belum dipilih' : 'Not selected') }}</p>
+                        <p class="bk-summary-dest-date" id="summaryDate">{{ app()->getLocale() === 'id' ? 'Tanggal belum dipilih' : 'Date not selected' }}</p>
                     </div>
 
                     <div class="bk-summary-divider"></div>
@@ -220,9 +216,12 @@
     }
 
     function refresh() {
-        var qty = parseInt(document.getElementById('ticket_quantity').value) || 1;
-        if (qty < 1) qty = 1;
-        if (qty > 20) qty = 20;
+        var input = document.getElementById('ticket_quantity');
+        var qty = parseInt(input.value, 10) || 1;
+        qty = Math.max(1, Math.min(20, qty));
+        input.value = qty;
+        document.getElementById('decreaseTicketQuantity').disabled = qty <= 1;
+        document.getElementById('increaseTicketQuantity').disabled = qty >= 20;
 
         var subtotal = unitPrice * qty;
 

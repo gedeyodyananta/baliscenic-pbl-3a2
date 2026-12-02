@@ -119,7 +119,7 @@ body.page-about #siteHeader.public-site-header .nav-link::after { background: #F
     transition: color 180ms ease, border-color 180ms ease;
 }
 .about-link:hover { color: var(--about-deep); border-color: var(--about-gold); }
-.about-link:focus-visible { outline: 2px solid var(--about-gold); outline-offset: 5px; }
+.about-link:focus-visible { outline: 3px solid var(--about-forest); outline-offset: 5px; }
 .about-link--light { color: #FFFFFF; }
 .about-link--light:hover { color: #FFFFFF; border-color: #FFFFFF; }
 .about-link--light:focus-visible { outline-color: #FFFFFF; }

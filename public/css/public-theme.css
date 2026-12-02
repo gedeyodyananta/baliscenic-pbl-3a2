@@ -390,8 +390,10 @@ header.header-transparent.scrolled .logo-text .tagline {
     background: rgba(23, 69, 47, 0.05);
 }
 .nav-lang-btn:disabled {
-    opacity: 0.5;
-    cursor: wait;
+    border-color: #9ba69e;
+    background: #e8ece8;
+    color: #405247;
+    cursor: not-allowed;
 }
 
 /* Mobile controls are moved into this slot by the existing nav script. */
@@ -1486,18 +1488,18 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible {
-    outline: 3px solid var(--bs-secondary);
+    outline: 3px solid currentColor;
     outline-offset: 2px;
 }
 details.hp-faq-item summary:focus-visible,
 details.bs-faq-item summary:focus-visible {
-    outline: 3px solid var(--bs-secondary);
+    outline: 3px solid currentColor;
     outline-offset: 4px;
     border-radius: 8px;
 }
 .hp-search-inner:focus-within,
 .bs-hero-search form:focus-within {
-    box-shadow: 0 0 0 3px rgba(197, 155, 39, 0.55);
+    box-shadow: 0 0 0 3px var(--bs-primary);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1742,7 +1744,7 @@ header.header-transparent.scrolled .nav-user-initials {
 }
 .nav-user-menu a:focus-visible,
 .nav-user-menu button:focus-visible {
-    outline: 2px solid #C5A85A;
+    outline: 2px solid var(--bs-primary);
     outline-offset: -2px;
 }
 
@@ -1769,7 +1771,7 @@ header.header-transparent.scrolled .nav-user-initials {
     background: #fef2f2;
 }
 .nav-logout-btn:focus-visible {
-    outline: 2px solid #C5A85A;
+    outline: 2px solid var(--bs-primary);
     outline-offset: -2px;
 }
 .nav-logout-btn i {

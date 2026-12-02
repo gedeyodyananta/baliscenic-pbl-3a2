@@ -288,8 +288,10 @@
 }
 
 .page-destination-detail .dest-detail-gallery__controls button:disabled {
+    border-color: rgba(255, 255, 255, .62);
+    background: rgba(255, 255, 255, .12);
+    color: #ffffff;
     cursor: not-allowed;
-    opacity: .45;
 }
 
 .page-destination-detail .dest-detail-gallery__controls button:focus-visible,

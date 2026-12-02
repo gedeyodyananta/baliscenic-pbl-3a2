@@ -238,8 +238,7 @@
                         <div class="dest-upload-hint">JPG, JPEG, PNG, or WEBP (max 5 MB per image, multiple selection supported)</div>
                         <div class="dest-upload-files" id="destUploadFileList"></div>
                     </label>
-                    <input id="new_photos" type="file" name="new_photos[]" accept="image/*" multiple
-                           style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;">
+                    <input id="new_photos" class="adm-visually-hidden-input" type="file" name="new_photos[]" accept="image/*" multiple>
                 </div>
             </div>
 

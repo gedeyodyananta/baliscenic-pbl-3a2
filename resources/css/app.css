@@ -913,6 +913,19 @@ details[open] > summary i.fa-chevron-down {
     line-height: 1.5;
 }
 
+.logout-toast__message--stacked {
+    display: grid;
+    gap: 0.125rem;
+}
+
+.logout-toast__message--stacked strong {
+    font-weight: 700;
+}
+
+.logout-toast__message--stacked span {
+    font-size: 0.875rem;
+}
+
 .logout-toast__close {
     display: grid;
     width: 44px;

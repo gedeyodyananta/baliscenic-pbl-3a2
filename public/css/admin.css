@@ -969,6 +969,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
 .adm-empty { padding: 40px; text-align: center; color: var(--adm-muted); }
 .adm-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
 .adm-chart-wrap { padding: 20px; height: 280px; }
+.adm-chart-wrap canvas { max-width: 100%; }
 .adm-page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
 .adm-day-row { background: #f8faf6; border: 1px solid var(--adm-border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
 .adm-pagination { padding: 16px 20px; }
@@ -1152,7 +1153,7 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     }
     .adm-sidebar.open { left: 0; }
     .adm-sidebar-backdrop.show { display: block; }
-    .adm-main { width: 100%; }
+    .adm-main { width: 100%; margin-left: 0; }
     .adm-content { padding: 16px; }
     .adm-form-grid { grid-template-columns: 1fr; }
     .adm-page-cards { grid-template-columns: 1fr; }
@@ -3986,7 +3987,8 @@ textarea.adm-form-control {
 @media (max-width: 760px) {
     .adm-sidebar { width: 260px; }
     .adm-main { margin-left: 0; }
-    .adm-topbar { padding: 12px 16px; }
+    .adm-topbar { padding: 12px 16px; flex-wrap: wrap; gap: 12px; }
+    .adm-topbar > div:last-child { flex-wrap: wrap; width: 100%; min-width: 0; }
     .adm-topbar h2 { font-size: 18px; }
     .adm-content { padding: 18px 14px 28px; }
     .adm-form-grid { grid-template-columns: 1fr; }
@@ -4076,4 +4078,110 @@ textarea.adm-form-control {
 .adm-card-body a,
 .adm-card-body small {
     overflow-wrap: anywhere;
+}
+
+/* Shared interaction states */
+body.adm-body :focus-visible {
+    outline: 3px solid var(--adm-primary);
+    outline-offset: 3px;
+}
+body.adm-body a[href],
+body.adm-body button:not(:disabled),
+body.adm-body select:not(:disabled),
+body.adm-body summary,
+body.adm-body label[for],
+body.adm-body input[type="checkbox"]:not(:disabled),
+body.adm-body input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+}
+body.adm-body :disabled {
+    cursor: not-allowed;
+}
+body.adm-body .adm-sidebar :focus-visible {
+    outline-color: var(--adm-accent);
+}
+body.adm-body .adm-form-control:focus-visible {
+    border-color: var(--adm-primary);
+    box-shadow: 0 0 0 2px rgba(18, 60, 36, .16);
+}
+body.adm-body .adm-btn-outline:hover:not(:disabled):not([aria-disabled="true"]) {
+    border-color: var(--adm-primary);
+    background: #edf3ed;
+    color: var(--adm-primary);
+}
+body.adm-body .adm-btn-gold:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: #d4bd7d;
+    color: var(--adm-primary-dark);
+}
+body.adm-body .adm-btn-danger:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: #b02a37;
+    color: #ffffff;
+}
+body.adm-body .adm-btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px);
+}
+body.adm-body .adm-btn:disabled,
+body.adm-body .adm-btn[aria-disabled="true"] {
+    border: 1px solid #aab2ab;
+    background: #e7eae6;
+    box-shadow: none;
+    color: #465349;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+}
+body.adm-body .bk-filter-btn:active {
+    background: #e2e9e1;
+}
+body.adm-body .bk-page-btn--disabled {
+    border-color: #aab2ab;
+    background: #e7eae6;
+    color: #465349;
+    cursor: not-allowed;
+    opacity: 1;
+}
+body.adm-body .adm-upload-zone:has(.adm-upload-input:focus-visible),
+body.adm-body .adm-form-group:has(.adm-visually-hidden-input:focus-visible) .dest-upload-box {
+    outline: 3px solid var(--adm-primary);
+    outline-offset: 3px;
+}
+.adm-visually-hidden-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+body.adm-body [contenteditable="true"]:focus-visible {
+    outline: 3px solid var(--adm-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 992px) {
+    body.adm-body .adm-main {
+        margin-left: 0;
+    }
+}
+
+@media (pointer: coarse) {
+    body.adm-body .adm-btn-sm,
+    body.adm-body .bk-filter-btn,
+    body.adm-body .bk-page-btn,
+    body.adm-body .adm-mobile-toggle {
+        min-height: 44px;
+    }
+    body.adm-body .bk-filter-btn {
+        width: 44px;
+    }
+    body.adm-body .bk-page-btn {
+        min-width: 44px;
+    }
+    body.adm-body .adm-nav a {
+        min-height: 44px;
+    }
 }

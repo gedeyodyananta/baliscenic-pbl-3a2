@@ -6,6 +6,25 @@
 
 
 @section('styles')
+<script>
+(() => {
+    const navigation = window.performance.getEntriesByType('navigation')[0];
+    const isEligibleFirstPaint = (navigation?.type ?? 'navigate') === 'navigate'
+        && window.scrollY === 0
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (isEligibleFirstPaint) {
+        document.documentElement.classList.add('welcome-intro-pending');
+    }
+
+    const clearPendingIntro = () => {
+        document.documentElement.classList.remove('welcome-intro-pending');
+    };
+
+    window.addEventListener('pagehide', clearPendingIntro, { once: true });
+    window.addEventListener('load', clearPendingIntro, { once: true });
+})();
+</script>
 {{-- R-40: preload the hero image; it is the LCP element --}}
 <link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
 <link rel="preload" as="image" href="{{ asset('assets/branding/baliscenic-dark.svg') }}" fetchpriority="high">
@@ -32,6 +51,14 @@
     data-welcome-intro
     aria-hidden="true"
 >
+    <img
+        class="welcome-intro__logo"
+        src="{{ asset('assets/branding/baliscenic-dark.svg') }}"
+        width="700"
+        height="330"
+        alt=""
+        aria-hidden="true"
+    >
     <canvas
         class="welcome-intro__canvas"
         data-welcome-intro-canvas
@@ -81,16 +108,14 @@
 
     @forelse($destinations->take(3) as $i => $dest)
         @php
-            $photo = $dest->photos->first();
-            $localPhoto = $localDestinationImages[$dest->slug] ?? null;
+            $image = $dest->cardImageUrl();
             $chapter = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
-
         @endphp
         <article class="hp-chapter hp-chapter-{{ $i % 2 === 0 ? 'image-first' : 'image-last' }} hp-reveal" data-featured-destination="{{ $dest->id }}">
             <a class="hp-chapter-image" href="{{ route('destinations.show', $dest->slug) }}"
                aria-label="{{ $dest->localizedName() }}">
-                <img src="{{ $localPhoto ?? ($photo ? $photo->url : asset('images/destinations/home.webp')) }}"
-                     alt="{{ $localPhoto || $photo ? $dest->localizedName() : __('app.hp_fallback_destination_alt') }}"
+                <img src="{{ $image ?? asset('images/destinations/home.webp') }}"
+                     alt="{{ $image ? $dest->localizedName() : __('app.hp_fallback_destination_alt') }}"
                      width="1200" height="900" loading="lazy" decoding="async">
             </a>
             <div class="hp-chapter-copy">
@@ -136,14 +161,11 @@
 
         <div class="hp-more-list">
             @foreach($discoverMore as $destination)
-                @php
-                    $morePhoto = $destination->photos->first();
-                    $localMorePhoto = $localDestinationImages[$destination->slug] ?? null;
-                @endphp
-                <article class="hp-more-item hp-reveal{{ ($localMorePhoto || $morePhoto) ? '' : ' hp-more-item--no-photo' }}" data-discover-destination="{{ $destination->id }}">
-                    @if($localMorePhoto || $morePhoto)
+                @php $image = $destination->cardImageUrl(); @endphp
+                <article class="hp-more-item hp-reveal{{ $image ? '' : ' hp-more-item--no-photo' }}" data-discover-destination="{{ $destination->id }}">
+                    @if($image)
                         <a class="hp-more-image" href="{{ route('destinations.show', $destination->slug) }}" aria-label="{{ $destination->localizedName() }}">
-                            <img src="{{ $localMorePhoto ?? $morePhoto->url }}" alt="{{ $destination->localizedName() }}"
+                            <img src="{{ $image }}" alt="{{ $destination->localizedName() }}"
                                  width="720" height="540" loading="lazy" decoding="async">
                         </a>
                     @endif

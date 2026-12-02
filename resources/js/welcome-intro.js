@@ -12,7 +12,6 @@ if (intro && canvas) {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let player = null;
     let dismissed = false;
-    let pageShowHandled = false;
     let pageWasHidden = false;
     let closingTimer = null;
     let closingAnimationFrame = null;
@@ -28,7 +27,6 @@ if (intro && canvas) {
 
         window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('pagehide', handlePageHide);
-        window.removeEventListener('pageshow', handlePageShow);
         motionPreference.removeEventListener('change', handleMotionPreferenceChange);
         player?.destroy();
         player = null;
@@ -36,7 +34,7 @@ if (intro && canvas) {
         intro.hidden = true;
         intro.style.removeProperty('transition');
         if (!preserveOpacity) intro.style.removeProperty('opacity');
-        root.classList.remove('welcome-intro-active', 'welcome-intro-playing', 'welcome-intro-closing');
+        root.classList.remove('welcome-intro-pending', 'welcome-intro-active', 'welcome-intro-playing', 'welcome-intro-closing');
     }
 
     function dismissIntro(immediate = false) {
@@ -144,6 +142,7 @@ if (intro && canvas) {
 
         intro.hidden = false;
         canvas.hidden = false;
+        root.classList.remove('welcome-intro-pending');
         root.classList.add('welcome-intro-active');
         window.addEventListener('scroll', handleScroll, { passive: true });
         motionPreference.addEventListener('change', handleMotionPreferenceChange);
@@ -160,13 +159,20 @@ if (intro && canvas) {
             }
 
             DotLottie.setWasmUrl(wasmUrl);
+            const devicePixelRatio = window.devicePixelRatio || 1;
+            const renderConfig = { autoResize: true };
+
+            if (window.matchMedia('(max-width: 640px)').matches && devicePixelRatio > 2) {
+                renderConfig.devicePixelRatio = 2;
+            }
+
             player = new DotLottie({
                 canvas,
                 src: canvas.dataset.src,
                 autoplay: true,
                 loop: false,
                 layout: { fit: 'contain', align: [0.5, 0.5] },
-                renderConfig: { autoResize: true },
+                renderConfig,
             });
             player.addEventListener('render', handleFirstFrame);
             player.addEventListener('frame', handleAnimationFrame);
@@ -179,20 +185,6 @@ if (intro && canvas) {
         }
     }
 
-    function handlePageShow(event) {
-        if (pageShowHandled) return;
-
-        pageShowHandled = true;
-        window.removeEventListener('pageshow', handlePageShow);
-        window.requestAnimationFrame(() => {
-            window.requestAnimationFrame(() => startIntro(Boolean(event.persisted)));
-        });
-    }
-
     window.addEventListener('pagehide', handlePageHide);
-    window.addEventListener('pageshow', handlePageShow, { once: true });
-
-    if (document.readyState === 'complete') {
-        handlePageShow({ persisted: false });
-    }
+    startIntro(false);
 }

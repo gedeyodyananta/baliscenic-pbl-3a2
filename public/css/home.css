@@ -48,8 +48,17 @@ body.page-home {
 
 .welcome-intro[hidden] { display: none; }
 
+html.welcome-intro-pending .welcome-intro,
 html.welcome-intro-active .welcome-intro,
 html.welcome-intro-closing .welcome-intro { visibility: visible; }
+
+.welcome-intro__logo {
+    display: block;
+    width: min(70vw, 280px);
+    height: auto;
+}
+
+html.welcome-intro-playing .welcome-intro__logo { visibility: hidden; }
 
 .welcome-intro__canvas {
     position: absolute;
@@ -68,6 +77,8 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
 /* Reveal is progressive enhancement: content remains visible without JS. */
 .hp-reveal-ready .hp-reveal {
     opacity: 0;
+    /* Keep the reveal transform from changing the browser's restored scroll anchor. */
+    overflow-anchor: none;
     transform: translateY(16px);
     transition: opacity var(--motion-chapter) var(--ease-standard),
                 transform var(--motion-chapter) var(--ease-enter);

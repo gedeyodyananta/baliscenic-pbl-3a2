@@ -17,9 +17,8 @@
             <form action="{{ url('/admin/dashboard') }}" method="POST" class="light-form">
                 @csrf
                 <div class="form-group" style="margin-bottom: 25px;">
-                    <label class="form-label" style="color: var(--white); font-weight: 500; font-size: 12px;">Admin Passcode *</label>
-                    <input type="password" name="passcode" class="form-control" placeholder="••••••••" required style="letter-spacing: 3px; font-size: 18px; text-align: center;">
-                    <span style="font-size: 11px; color: rgba(255,255,255,0.6); display: block; margin-top: 8px; text-align: center;">Enter "avondora2026" to login and test dashboard capabilities.</span>
+                    <label for="admin-passcode" class="form-label" style="color: var(--white); font-weight: 500; font-size: 12px;">Admin Passcode *</label>
+                    <input id="admin-passcode" type="password" name="passcode" class="form-control" placeholder="••••••••" required style="letter-spacing: 3px; font-size: 18px; text-align: center;">
                 </div>
 
                 <button type="submit" class="btn btn-gold" style="width: 100%; font-size: 13px;">Sign In <i class="fa-solid fa-right-to-bracket" style="margin-left: 8px;"></i></button>

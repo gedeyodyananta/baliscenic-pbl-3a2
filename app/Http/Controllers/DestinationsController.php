@@ -32,7 +32,7 @@ class DestinationsController extends Controller
             ->sort()
             ->values();
 
-        $localDestinationImages = $this->localDestinationImages();
+        $localDestinationImages = Destination::localImageUrls();
 
         return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages'));
     }
@@ -55,7 +55,7 @@ class DestinationsController extends Controller
         $localDestinationImage = $destination->slug === 'danau-beratan-bedugul'
             ? asset('images/destinations/bedugul-danau-beratan.webp')
             : null;
-        $localDestinationImages = $this->localDestinationImages();
+        $localDestinationImages = Destination::localImageUrls();
 
         $relatedDestinations = Destination::active()
             ->with('photos')
@@ -85,16 +85,4 @@ class DestinationsController extends Controller
         ));
     }
 
-    private function localDestinationImages(): array
-    {
-        return [
-            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
-            'gunung-batur' => asset('images/destinations/batur.webp'),
-            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
-            'danau-beratan-bedugul' => asset('images/destinations/pura.webp')
-                            . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
-            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
-            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
-        ];
-    }
 }

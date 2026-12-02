@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+ @extends('layouts.admin')
 
 @section('title', 'Destinations')
 @section('page_title', 'Destinations')
@@ -27,7 +27,12 @@
 .d2-loc-zone { font-size:12px; color:#6b7c72; }
 .d2-pin { color:#d4a853; margin-right:4px; }
 .d2-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; background:#f3f4f6; color:#374151; }
-.d2-status { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; border:none; cursor:pointer; }
+.d2-status { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; border:none; }
+.d2-status-toggle { cursor:pointer; transition:background-color .15s ease,color .15s ease,transform .15s ease; }
+.d2-status-toggle.d2-status-active:hover { background:#166534; color:#fff; }
+.d2-status-toggle.d2-status-draft:hover { background:#991b1b; color:#fff; }
+.d2-status-toggle:active { transform:translateY(1px); }
+.d2-status-toggle:focus-visible { outline:3px solid var(--adm-primary); outline-offset:3px; }
 .d2-status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
 .d2-status-active { background:#dcfce7; color:#15803d; }
 .d2-status-draft { background:#fee2e2; color:#991b1b; }
@@ -105,7 +110,8 @@
                         <td>
                             <form method="POST" action="{{ route('admin.destinations.toggle', $item) }}" style="display:inline;">
                                 @csrf
-                                <button type="submit" class="d2-status {{ $item->is_active ? 'd2-status-active' : 'd2-status-draft' }}">
+                                <button type="submit" class="d2-status d2-status-toggle {{ $item->is_active ? 'd2-status-active' : 'd2-status-draft' }}"
+                                        aria-label="{{ $item->is_active ? 'Deactivate' : 'Activate' }} {{ $item->name }}">
                                     {{ $item->is_active ? 'Active' : 'Inactive' }}
                                 </button>
                             </form>

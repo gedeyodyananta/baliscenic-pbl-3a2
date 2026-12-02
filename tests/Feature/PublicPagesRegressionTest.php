@@ -170,6 +170,59 @@ class PublicPagesRegressionTest extends TestCase
         $response->assertSee(__('app.contact_hero_title'));
     }
 
+    public function test_destination_cards_format_location_and_localized_category_with_a_hyphen(): void
+    {
+        $destination = Destination::active()
+            ->whereNotNull('location')
+            ->whereNotNull('category')
+            ->orderBy('sort_order')
+            ->firstOrFail();
+
+        foreach (['en', 'id'] as $locale) {
+            app()->setLocale($locale);
+            $context = trim((string) $destination->location) . ' - ' . $destination->localizedCategory();
+
+            $this->withSession(['locale' => $locale])
+                ->get('/destinations')
+                ->assertOk()
+                ->assertSeeText($context);
+        }
+    }
+
+    public function test_destination_card_context_omits_separator_for_blank_fields(): void
+    {
+        $destinations = Destination::active()
+            ->whereNotNull('location')
+            ->whereNotNull('category')
+            ->orderBy('sort_order')
+            ->take(2)
+            ->get();
+
+        $this->assertCount(2, $destinations);
+        $destinations[0]->update(['location' => '   ']);
+        $destinations[1]->update(['category' => null]);
+        app()->setLocale('en');
+
+        foreach ($destinations as $destination) {
+            $expectedContext = implode(' - ', array_filter([
+                trim((string) $destination->location),
+                trim((string) $destination->localizedCategory()),
+            ], fn (string $value): bool => $value !== ''));
+            $response = $this->withSession(['locale' => 'en'])
+                ->get(route('destinations.index', ['search' => $destination->name]))
+                ->assertOk();
+
+            $this->assertSame(
+                1,
+                preg_match('/<p class="dest-explore-context">\s*(.*?)\s*<\/p>/s', $response->getContent(), $matches)
+            );
+            $this->assertSame(
+                $expectedContext,
+                html_entity_decode(strip_tags($matches[1]), ENT_QUOTES | ENT_HTML5)
+            );
+        }
+    }
+
     public function test_destinations_page_renders_with_translation_content(): void
     {
         $response = $this->get('/destinations');

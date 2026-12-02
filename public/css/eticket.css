@@ -39,19 +39,23 @@ body.page-eticket .booking-flow__ticket {
 
 body.page-eticket .bk-eticket-header {
     display: flex;
-    min-height: 82px;
+    min-height: 0;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 18px 32px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 32px 28px;
     background: var(--flow-deep-forest);
     color: var(--flow-ivory);
+    text-align: center;
 }
 
 body.page-eticket .bk-eticket-header > div {
     display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+    flex-direction: column;
+    flex-wrap: nowrap;
     gap: 8px;
 }
 
@@ -61,20 +65,20 @@ body.page-eticket .bk-eticket-header > .bk-eticket-branding {
 
 body.page-eticket .bk-eticket-brand {
     display: block;
-    width: min(6.75rem, 34vw);
+    width: min(100%, clamp(16rem, 28vw, 22rem));
     height: auto;
+    /* The SVG includes transparent space below the wordmark. */
+    margin-bottom: clamp(-3.3rem, -4.2vw, -2.4rem);
     flex: 0 0 auto;
 }
 
-body.page-eticket .bk-eticket-brand-sep {
-    color: var(--flow-ivory);
-    opacity: 0.72;
-}
-
 body.page-eticket .bk-eticket-brand-sub {
+    margin-top: 0;
     color: var(--flow-ivory);
     font-size: 13px;
     letter-spacing: 0.02em;
+    line-height: 1.4;
+    text-align: center;
 }
 
 body.page-eticket .bk-eticket-confirmed-badge {
@@ -302,8 +306,10 @@ body.page-eticket .eticket-action:focus-visible {
 }
 
 body.page-eticket .eticket-action:disabled {
+    border-color: #747b75;
+    background: #e7e5df;
+    color: #414943;
     cursor: not-allowed;
-    opacity: 0.65;
 }
 
 body.page-eticket .eticket-actions__note,
@@ -334,10 +340,10 @@ body.page-eticket .eticket-action-feedback[data-state='error'] {
     }
 
     body.page-eticket .bk-eticket-header {
-        align-items: flex-start;
+        align-items: center;
         flex-direction: column;
-        gap: 12px;
-        padding: 20px 24px;
+        gap: 14px;
+        padding: 24px 20px;
     }
 
     body.page-eticket .bk-eticket-grid {
@@ -368,7 +374,7 @@ body.page-eticket .eticket-action-feedback[data-state='error'] {
     }
 
     body.page-eticket .bk-eticket-header {
-        padding: 18px 20px;
+        padding: 20px 16px 22px;
     }
 
     body.page-eticket .bk-eticket-body {
@@ -419,10 +425,6 @@ body.page-eticket .eticket-action-feedback[data-state='error'] {
 }
 
 @media (max-width: 360px) {
-    body.page-eticket .bk-eticket-header > div {
-        gap: 5px;
-    }
-
     body.page-eticket .bk-eticket-grid {
         grid-template-columns: minmax(0, 1fr);
     }

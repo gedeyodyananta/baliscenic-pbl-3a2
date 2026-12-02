@@ -550,6 +550,9 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
 }
 
 .home-navigation-languages .nav-lang-option:disabled {
+    border-color: rgba(255, 255, 255, .62);
+    background: rgba(255, 255, 255, .1);
+    color: #ffffff;
     cursor: not-allowed;
 }
 

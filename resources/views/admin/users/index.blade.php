@@ -17,23 +17,24 @@
             <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
             <input type="text" name="search" class="bk-search-input"
                    placeholder="Search name, username, or email..."
+                   aria-label="Search users"
                    value="{{ request('search') }}">
         </div>
 
         <div class="bk-filter-select-wrap">
             <i class="fa-solid fa-user-shield" style="color:var(--adm-muted);font-size:12px;"></i>
-            <select name="role" class="bk-filter-select" onchange="this.form.submit()">
+            <select name="role" class="bk-filter-select" aria-label="Filter users by role" onchange="this.form.submit()">
                 <option value="">All Roles</option>
                 <option value="admin" @selected(request('role') === 'admin')>Admin</option>
                 <option value="customer" @selected(request('role') === 'customer')>Customer</option>
             </select>
         </div>
 
-        <button type="submit" class="bk-filter-btn" title="Search">
+        <button type="submit" class="bk-filter-btn" title="Search" aria-label="Apply user filters">
             <i class="fa-solid fa-magnifying-glass"></i>
         </button>
         @if(request()->hasAny(['search', 'role']))
-            <a href="{{ route('admin.users.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Clear filters">
+            <a href="{{ route('admin.users.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Clear filters" aria-label="Clear user filters">
                 <i class="fa-solid fa-xmark"></i>
             </a>
         @endif

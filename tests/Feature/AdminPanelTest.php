@@ -68,6 +68,44 @@ class AdminPanelTest extends TestCase
         }
     }
 
+    public function test_admin_filter_controls_have_accessible_names(): void
+    {
+        $this->actingAs($this->admin);
+
+        $this->get('/admin/pemesanan')
+            ->assertOk()
+            ->assertSee('aria-label="Search bookings"', false)
+            ->assertSee('aria-label="Filter bookings by status"', false)
+            ->assertSee('aria-label="Apply booking filters"', false);
+
+        $this->get('/admin/articles')
+            ->assertOk()
+            ->assertSee('aria-label="Search articles"', false)
+            ->assertSee('aria-label="Filter articles by status"', false)
+            ->assertSee('aria-label="Apply article filters"', false);
+
+        $this->get('/admin/users')
+            ->assertOk()
+            ->assertSee('aria-label="Search users"', false)
+            ->assertSee('aria-label="Filter users by role"', false)
+            ->assertSee('aria-label="Apply user filters"', false);
+    }
+
+    public function test_destination_upload_and_status_controls_have_accessible_names(): void
+    {
+        $destination = Destination::active()->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get('/admin/destinasi/tambah')
+            ->assertOk()
+            ->assertSee('for="new_photos"', false)
+            ->assertSee('id="new_photos" class="adm-visually-hidden-input"', false);
+
+        $this->get('/admin/destinasi')
+            ->assertOk()
+            ->assertSee('aria-label="Deactivate ' . e($destination->name) . '"', false);
+    }
+
     public function test_dashboard_shows_destination_ticket_booking_metrics(): void
     {
         $customer = User::create([

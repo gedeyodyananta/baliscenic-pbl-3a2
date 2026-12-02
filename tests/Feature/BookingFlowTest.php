@@ -52,12 +52,175 @@ class BookingFlowTest extends TestCase
         $this->get('/notifikasi')->assertRedirect('/notifications')->assertStatus(301);
     }
 
+    public function test_account_navigation_marks_only_the_current_section_active(): void
+    {
+        $currentLinks = [
+            '/profile' => route('profile.index'),
+            '/profile/edit' => route('profile.index'),
+            '/profile/bookings' => route('profile.bookings'),
+            '/profile/change-password' => route('profile.password'),
+            '/notifications' => route('notifications.index'),
+        ];
+
+        foreach ($currentLinks as $path => $currentLink) {
+            $response = $this->actingAs($this->customer)
+                ->get($path)
+                ->assertOk();
+            preg_match_all(
+                '/<a\\b(?=[^>]*class="[^"]*\\busr-nav-active\\b")(?=[^>]*aria-current="page")[^>]*>/s',
+                $response->getContent(),
+                $activeLinks
+            );
+
+            $this->assertCount(1, $activeLinks[0], "Expected one active account link on {$path}");
+            $this->assertStringContainsString('href="' . $currentLink . '"', $activeLinks[0][0]);
+        }
+    }
+
     public function test_booking_form_loads_with_destination(): void
     {
         $this->actingAs($this->customer)
             ->get('/pesan?destination_id='.$this->destination->id)
             ->assertOk()
             ->assertSee($this->destination->name);
+    }
+
+    public function test_booking_destination_card_uses_the_shared_card_image_resolver(): void
+    {
+        Storage::fake('public');
+        $coverPath = 'destination-covers/booking-card-cover.webp';
+        Storage::disk('public')->put($coverPath, 'image');
+        $this->destination->update(['cover_image' => $coverPath]);
+
+        $imageUrl = asset('storage/' . $coverPath);
+        $response = $this->actingAs($this->customer)
+            ->get(route('bookings.create', ['destination_id' => $this->destination->id]))
+            ->assertOk();
+
+        $this->assertMatchesRegularExpression(
+            '/<img\\b(?=[^>]*class="[^"]*\\bbooking-flow__destination-image\\b")(?=[^>]*src="' . preg_quote($imageUrl, '/') . '")[^>]*>/s',
+            $response->getContent()
+        );
+    }
+
+    public function test_booking_visit_date_keeps_its_native_type_and_validation_constraints(): void
+    {
+        $response = $this->actingAs($this->customer)
+            ->get(route('bookings.create', ['destination_id' => $this->destination->id]))
+            ->assertOk();
+
+        $response->assertSee(
+            'type="date" id="visit_date" name="visit_date" class="bk-input" value="" min="'
+                . date('Y-m-d', strtotime('+1 day')) . '" required onchange=',
+            false
+        );
+    }
+
+    public function test_booking_keeps_the_destination_card_cover_without_a_summary_thumbnail(): void
+    {
+        Storage::fake('public');
+        $coverPath = 'destination-covers/order-summary-cover.webp';
+        Storage::disk('public')->put($coverPath, 'image');
+        $this->destination->update(['cover_image' => $coverPath]);
+        $this->destination->photos()->delete();
+
+        $response = $this->actingAs($this->customer)
+            ->get(route('bookings.create', ['destination_id' => $this->destination->id]))
+            ->assertOk()
+            ->assertDontSee('booking-flow__summary-thumb', false);
+
+        $imageUrl = asset('storage/' . $coverPath);
+        $this->assertMatchesRegularExpression(
+            '/<img\b(?=[^>]*class="[^"]*\bbooking-flow__destination-image\b")(?=[^>]*src="' . preg_quote($imageUrl, '/') . '")[^>]*>/s',
+            $response->getContent()
+        );
+    }
+
+    public function test_booking_order_summary_has_no_thumbnail_slot_without_an_image(): void
+    {
+        $this->destination->update([
+            'cover_image' => null,
+            'slug' => 'booking-summary-no-image',
+        ]);
+        $this->destination->photos()->delete();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.create', ['destination_id' => $this->destination->id]))
+            ->assertOk()
+            ->assertDontSee('booking-flow__summary-thumb', false);
+    }
+
+    public function test_booking_quantity_controls_reflect_the_minimum_and_maximum(): void
+    {
+        $response = $this->actingAs($this->customer)
+            ->get('/pesan?destination_id='.$this->destination->id)
+            ->assertOk();
+
+        $this->assertMatchesRegularExpression(
+            '/<button\\b(?=[^>]*id="decreaseTicketQuantity")(?=[^>]*disabled)[^>]*>/',
+            $response->getContent()
+        );
+        $this->assertMatchesRegularExpression(
+            '/<input\\b(?=[^>]*id="ticket_quantity")(?=[^>]*min="1")(?=[^>]*max="20")[^>]*>/',
+            $response->getContent()
+        );
+        $this->assertMatchesRegularExpression(
+            '/<button\\b(?=[^>]*id="increaseTicketQuantity")[^>]*>/',
+            $response->getContent()
+        );
+
+        $response = $this->withSession(['_old_input' => ['ticket_quantity' => 1]])
+            ->get('/pesan?destination_id='.$this->destination->id)
+            ->assertOk();
+
+        $this->assertMatchesRegularExpression(
+            '/<button\\b(?=[^>]*id="decreaseTicketQuantity")(?=[^>]*disabled)[^>]*>/',
+            $response->getContent()
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<button\\b(?=[^>]*id="increaseTicketQuantity")(?=[^>]*disabled)[^>]*>/',
+            $response->getContent()
+        );
+
+        $response = $this->withSession(['_old_input' => ['ticket_quantity' => 20]])
+            ->get('/pesan?destination_id='.$this->destination->id)
+            ->assertOk();
+
+        $this->assertMatchesRegularExpression(
+            '/<button\\b(?=[^>]*id="increaseTicketQuantity")(?=[^>]*disabled)[^>]*>/',
+            $response->getContent()
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<button\\b(?=[^>]*id="decreaseTicketQuantity")(?=[^>]*disabled)[^>]*>/',
+            $response->getContent()
+        );
+    }
+
+    public function test_booking_quantity_validation_matches_the_control_boundaries(): void
+    {
+        $this->actingAs($this->customer);
+        $bookingDetails = [
+            'destination_id' => $this->destination->id,
+            'customer_name' => $this->customer->name,
+            'address' => 'Denpasar',
+            'phone' => '081234567890',
+            'email' => $this->customer->email,
+            'visit_date' => now()->addDays(3)->toDateString(),
+        ];
+
+        foreach ([1, 20] as $quantity) {
+            $this->post('/pesan', $bookingDetails + ['ticket_quantity' => $quantity])
+                ->assertSessionHasNoErrors();
+        }
+
+        foreach ([0, 21] as $quantity) {
+            $this->post('/pesan', $bookingDetails + ['ticket_quantity' => $quantity])
+                ->assertSessionHasErrors('ticket_quantity');
+        }
+
+        $this->assertDatabaseCount('bookings', 2);
+        $this->assertDatabaseHas('bookings', ['ticket_quantity' => 1]);
+        $this->assertDatabaseHas('bookings', ['ticket_quantity' => 20]);
     }
 
     public function test_booking_form_shows_progress_and_pricing_without_platform_fees(): void
@@ -149,6 +312,71 @@ class BookingFlowTest extends TestCase
             ->assertSee('id="payment-feedback"', false);
     }
 
+    public function test_payment_summary_uses_destination_cover_when_gallery_is_empty(): void
+    {
+        Storage::fake('public');
+        $coverPath = 'destination-covers/payment-cover.webp';
+        Storage::disk('public')->put($coverPath, 'image');
+        $this->destination->update(['cover_image' => $coverPath]);
+        $this->destination->photos()->delete();
+
+        $booking = $this->makeBooking();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('src="' . asset('storage/' . $coverPath) . '"', false);
+    }
+
+    public function test_payment_summary_uses_local_destination_image_when_cover_and_gallery_are_missing(): void
+    {
+        $this->destination->update(['cover_image' => null]);
+        $this->destination->photos()->delete();
+
+        $booking = $this->makeBooking();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('src="' . asset('images/destinations/jatiluwih.webp') . '"', false);
+    }
+
+    public function test_payment_summary_uses_gallery_image_after_cover_and_local_image_are_missing(): void
+    {
+        $this->destination->update([
+            'cover_image' => null,
+            'slug' => 'payment-summary-gallery-fallback',
+        ]);
+        $this->destination->photos()->delete();
+        $this->destination->photos()->create([
+            'image_path' => 'images/destinations/sekumpul.webp',
+            'sort_order' => 0,
+        ]);
+
+        $booking = $this->makeBooking();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('src="' . asset('images/destinations/sekumpul.webp') . '"', false);
+    }
+
+    public function test_payment_summary_renders_a_neutral_thumbnail_when_destination_has_no_image(): void
+    {
+        $this->destination->update([
+            'cover_image' => null,
+            'slug' => 'payment-summary-no-image',
+        ]);
+        $this->destination->photos()->delete();
+
+        $booking = $this->makeBooking();
+
+        $this->actingAs($this->customer)
+            ->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('booking-flow__summary-thumb--fallback', false);
+    }
+
     public function test_payment_page_shows_server_reported_pending_status_without_claiming_success(): void
     {
         $booking = $this->makeBooking();
@@ -191,9 +419,54 @@ class BookingFlowTest extends TestCase
         $this->assertSame(2, $booking->ticket_quantity);
         $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->status);
 
+        $paymentPage = $this->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee($booking->booking_code)
+            ->assertSee('booking-flow__intro-code', false)
+            ->assertSee('booking-flow__intro-created', false)
+            ->assertSee('data-logout-toast', false)
+            ->assertSee('Booking created successfully!')
+            ->assertSee('Complete your payment to confirm your reservation and receive your e-ticket.')
+            ->assertSee('aria-label="Dismiss booking notification"', false)
+            ->assertDontSee('class="alert alert-success"', false);
+
+        $this->assertSame(1, substr_count($paymentPage->getContent(), 'data-logout-toast'));
+        $this->assertSame(1, substr_count($paymentPage->getContent(), 'Booking created successfully!'));
+
         $this->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertSee($booking->booking_code);
+            ->assertDontSee('data-logout-toast', false);
+    }
+
+    public function test_booking_creation_toast_uses_indonesian_copy(): void
+    {
+        $this->actingAs($this->customer)
+            ->withSession(['locale' => 'id']);
+
+        $response = $this->post('/pesan', [
+            'destination_id' => $this->destination->id,
+            'customer_name' => 'Flow Tester',
+            'address' => 'Denpasar',
+            'phone' => '081234567890',
+            'email' => 'flow@example.com',
+            'visit_date' => now()->addDays(3)->toDateString(),
+            'ticket_quantity' => 1,
+        ]);
+
+        $booking = Booking::firstOrFail();
+        $response->assertRedirect(route('bookings.show', $booking->booking_code));
+
+        $this->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('booking-flow__intro-code', false)
+            ->assertSee('booking-flow__intro-created', false)
+            ->assertSee('Pemesanan:')
+            ->assertSee('Dibuat')
+            ->assertSee('WITA')
+            ->assertSee('Pemesanan berhasil dibuat!')
+            ->assertSee('Selesaikan pembayaran untuk mengonfirmasi reservasi dan menerima e-tiket.')
+            ->assertSee('aria-label="Tutup notifikasi pemesanan"', false)
+            ->assertDontSee('class="alert alert-success"', false);
     }
 
 

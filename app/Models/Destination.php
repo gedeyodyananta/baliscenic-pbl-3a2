@@ -107,8 +107,22 @@ class Destination extends Model
         return static::translateCategory($this->category);
     }
 
-    public function cardImageUrl(array $localDestinationImages): ?string
+    public static function localImageUrls(): array
     {
+        return [
+            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
+            'gunung-batur' => asset('images/destinations/batur.webp'),
+            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
+            'danau-beratan-bedugul' => asset('images/destinations/pura.webp')
+                . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
+            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
+            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
+        ];
+    }
+
+    public function cardImageUrl(?array $localDestinationImages = null): ?string
+    {
+        $localDestinationImages ??= static::localImageUrls();
         $coverImage = $this->cover_image
             ? asset('storage/' . $this->cover_image)
             : null;

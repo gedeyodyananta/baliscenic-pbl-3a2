@@ -63,16 +63,6 @@ class HomeController extends Controller
             ->limit(6)
             ->get();
 
-        $localDestinationImages = [
-            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
-            'gunung-batur' => asset('images/destinations/batur.webp'),
-            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
-            'danau-beratan-bedugul' => asset('images/destinations/bedugul-danau-beratan.webp')
-                            . '?v=' . filemtime(public_path('images/destinations/bedugul-danau-beratan.webp')),
-            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
-            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
-        ];
-
-        return view('home', compact('destinations', 'discoverMore', 'latestReviews', 'localDestinationImages'));
+        return view('home', compact('destinations', 'discoverMore', 'latestReviews'));
     }
 }

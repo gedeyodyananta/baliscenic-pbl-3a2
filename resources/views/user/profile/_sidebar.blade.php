@@ -39,7 +39,7 @@
             <span class="usr-nav-label">{{ __('app.nav_my_bookings') }}</span>
         </a>
         <a href="{{ route('notifications.index') }}"
-           class="usr-nav-link {{ $active === 'user_notifications' ? 'usr-nav-active' : '' }}"
+           class="usr-nav-link usr-nav-link-notifications {{ $active === 'user_notifications' ? 'usr-nav-active' : '' }}"
            @if($active === 'user_notifications') aria-current="page" @endif>
             <i class="fa-solid fa-bell" aria-hidden="true"></i>
             <span class="usr-nav-label">{{ __('app.nav_notifications') }}</span>

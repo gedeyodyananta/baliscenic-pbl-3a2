@@ -52,12 +52,14 @@
                     <nav class="dest-explore-filters" aria-label="{{ __('app.dest_filter_label') }}">
                         <a href="{{ route('destinations.index', array_filter(['search' => request('search')], fn ($value) => $value !== null && $value !== '')) }}"
                            class="dest-explore-filter @if(!request()->filled('category')) is-active @endif"
+                           data-destination-filter data-category=""
                            @if(!request()->filled('category')) aria-current="page" @endif>
                             {{ __('app.dest_filter_all') }}
                         </a>
                         @foreach($categories as $category)
                             <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category], fn ($value) => $value !== null && $value !== '')) }}"
                                class="dest-explore-filter @if(request('category') === $category) is-active @endif"
+                               data-destination-filter data-category="{{ $category }}"
                                @if(request('category') === $category) aria-current="page" @endif>
                                 {{ \App\Models\Destination::translateCategory($category) }}
                             </a>
@@ -67,7 +69,7 @@
 
                 <div class="dest-explore-controls__meta">
                     @if(request()->hasAny(['search', 'category']))
-                        <a href="{{ route('destinations.index') }}" class="dest-explore-reset">
+                        <a href="{{ route('destinations.index') }}" class="dest-explore-reset" data-destination-reset>
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             {{ __('app.dest_reset') }}
                         </a>
@@ -86,7 +88,7 @@
         @if($destinations->isEmpty())
             <div class="dest-explore-empty" role="status">
                 <p>{{ __('app.dest_not_found') }}</p>
-                <a href="{{ route('destinations.index') }}">{{ __('app.dest_reset') }}</a>
+                <a href="{{ route('destinations.index') }}" data-destination-reset>{{ __('app.dest_reset') }}</a>
             </div>
         @else
             <div class="dest-explore-list">
@@ -94,6 +96,8 @@
                     @php
                         $image = $dest->cardImageUrl($localDestinationImages);
                         $closed = $dest->isTemporarilyClosed();
+                        $location = trim((string) $dest->location);
+                        $category = trim((string) $dest->localizedCategory());
                     @endphp
                     <article class="dest-explore-item{{ $loop->first ? ' dest-explore-item--lead' : '' }}">
                         @if($image)
@@ -107,7 +111,7 @@
 
                         <div class="dest-explore-copy">
                             <p class="dest-explore-context">
-                                {{ $dest->location }}@if($dest->location && $dest->localizedCategory()), @endif{{ $dest->localizedCategory() }}
+                                {{ $location }}@if($location !== '' && $category !== '') - @endif{{ $category }}
                             </p>
                             <h3>
                                 <a href="{{ route('destinations.show', $dest->slug) }}">
@@ -145,4 +149,8 @@
         @endif
     </div>
 </section>
+@endsection
+
+@section('scripts')
+    <script type="module" src="{{ asset('js/destination-filters.js') }}?v={{ filemtime(public_path('js/destination-filters.js')) }}"></script>
 @endsection

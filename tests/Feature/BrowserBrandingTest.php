@@ -221,13 +221,19 @@ class BrowserBrandingTest extends TestCase
         $this->assertStringContainsString('--bs-intro-surface: #17452F;', $homeCss);
         $this->assertStringContainsString('background: var(--bs-intro-surface);', $homeCss);
         $this->assertStringNotContainsString('welcome-intro__static', $introMarkup);
-        $this->assertStringNotContainsString('baliscenic-dark.svg', $introMarkup);
+        $this->assertStringContainsString('class="welcome-intro__logo"', $introMarkup);
+        $this->assertStringContainsString('src="' . asset('assets/branding/baliscenic-dark.svg') . '"', $introMarkup);
+        $this->assertStringContainsString('html.welcome-intro-playing .welcome-intro__logo { visibility: hidden; }', $homeCss);
         $this->assertStringNotContainsString('data-homepage-brand', $heroMarkup);
         $this->assertStringNotContainsString('baliscenic-dark.svg', $heroMarkup);
         $this->assertStringContainsString(asset('images/home-hero-coastal-landscape.webp'), $heroMarkup);
         $this->assertStringContainsString('id="home-title"', $heroMarkup);
         $this->assertStringContainsString('class="hp-hero-content"', $heroMarkup);
-        $response->assertDontSee('welcome-intro-pending', false);
+        $pendingBootstrap = strpos($content, "classList.add('welcome-intro-pending')");
+        $homeStylesheet = strpos($content, asset('css/home.css'));
+        $this->assertNotFalse($pendingBootstrap);
+        $this->assertNotFalse($homeStylesheet);
+        $this->assertLessThan($homeStylesheet, $pendingBootstrap);
 
         $this->get('/about')
             ->assertOk()
