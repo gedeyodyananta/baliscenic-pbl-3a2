@@ -97,9 +97,6 @@
                 @auth
                     @if(auth()->user()->isCustomer())
                         <a class="home-navigation-signin" href="{{ route('profile.index') }}">{{ __('app.nav_profile') }}</a>
-                        <a class="home-navigation-signin" href="{{ route('profile.bookings') }}">{{ __('app.nav_my_bookings') }}</a>
-                        <a class="home-navigation-signin" href="{{ route('saved-destinations.index') }}">{{ __('app.saved_destinations_title') }}</a>
-                        <a class="home-navigation-signin" href="{{ route('vouchers.index') }}">{{ __('app.vouchers_title') }}</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -185,21 +182,6 @@
                             <li class="dropdown-item">
                                 <a href="{{ route('profile.index') }}">
                                     <i class="fa-solid fa-user" aria-hidden="true"></i> {{ __('app.nav_profile') }}
-                                </a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('profile.bookings') }}">
-                                    <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> {{ __('app.nav_my_bookings') }}
-                                </a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('saved-destinations.index') }}">
-                                    <i class="fa-solid fa-heart" aria-hidden="true"></i> {{ __('app.saved_destinations_title') }}
-                                </a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('vouchers.index') }}">
-                                    <i class="fa-solid fa-ticket" aria-hidden="true"></i> {{ __('app.vouchers_title') }}
                                 </a>
                             </li>
                             <li class="dropdown-item">

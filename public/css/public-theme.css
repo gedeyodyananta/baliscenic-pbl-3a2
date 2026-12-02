@@ -185,6 +185,13 @@ body.page-home #siteHeader.header-transparent .nav-link::after,
 body.page-destinations #siteHeader.header-transparent .nav-link::after {
     background: rgba(255, 255, 255, 0.9) !important;
 }
+/* Active-page underline stays white across every transparent-nav page. */
+#siteHeader.header-transparent .nav-link.nav-active::after {
+    background: rgba(255, 255, 255, 0.95) !important;
+}
+#siteHeader.header-transparent .nav-link.nav-active {
+    color: #ffffff !important;
+}
 body.page-home #siteHeader.header-transparent .logo-text .brand,
 body.page-destinations #siteHeader.header-transparent .logo-text .brand {
     color: #ffffff;
