@@ -25,15 +25,15 @@
     </div>
     <div class="rv-stats">
         <div class="rv-stat">
-            <span class="rv-stat-val">{{ $reviews->total() }}</span>
+            <span class="rv-stat-val">{{ \App\Models\Review::count() }}</span>
             <span class="rv-stat-label">Total</span>
         </div>
         <div class="rv-stat rv-stat--warn">
-            <span class="rv-stat-val">{{ \App\Models\Review::where('status','pending')->count() }}</span>
+            <span class="rv-stat-val">{{ \App\Models\Review::where('status', \App\Models\Review::STATUS_PENDING)->count() }}</span>
             <span class="rv-stat-label">Pending</span>
         </div>
         <div class="rv-stat rv-stat--ok">
-            <span class="rv-stat-val">{{ \App\Models\Review::where('status','approved')->count() }}</span>
+            <span class="rv-stat-val">{{ \App\Models\Review::where('status', \App\Models\Review::STATUS_APPROVED)->count() }}</span>
             <span class="rv-stat-label">Approved</span>
         </div>
     </div>
