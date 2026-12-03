@@ -111,13 +111,15 @@ class Destination extends Model
     public static function localImageUrls(): array
     {
         return [
-            'sawah-terasering-jatiluwih' => asset('images/destinations/jatiluwih.webp'),
-            'gunung-batur' => asset('images/destinations/batur.webp'),
-            'air-terjun-sekumpul' => asset('images/destinations/sekumpul.webp'),
-            'danau-beratan-bedugul' => asset('images/destinations/pura.webp')
+            'pantai-kelingking'           => asset('images/destinations/candidasa.webp'),
+            'sawah-terasering-jatiluwih'  => asset('images/destinations/jatiluwih.webp'),
+            'gunung-batur'                => asset('images/destinations/batur.webp'),
+            'air-terjun-sekumpul'         => asset('images/destinations/sekumpul.webp'),
+            'danau-beratan-bedugul'       => asset('images/destinations/pura.webp')
                 . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
-            'air-terjun-nungnung' => asset('images/destinations/nungnung.webp'),
-            'pantai-pasir-putih-candidasa' => asset('images/destinations/candidasa.webp'),
+            'air-terjun-nungnung'         => asset('images/destinations/nungnung.webp'),
+            'pantai-pasir-putih-candidasa'=> asset('images/destinations/candidasa.webp'),
+            'hutan-mangrove-ngurah-rai'   => asset('images/destinations/forest-waterfall.webp'),
         ];
     }
 
