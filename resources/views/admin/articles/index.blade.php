@@ -102,7 +102,7 @@
 
     @if($articles->hasPages())
         <div style="padding:16px 20px;border-top:1px solid var(--adm-border);">
-            {{ $articles->links() }}
+            @include('admin.partials.pagination', ['paginator' => $articles])
         </div>
     @endif
 </div>

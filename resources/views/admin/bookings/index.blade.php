@@ -101,8 +101,33 @@
         </div>
 
         @if($bookings->hasPages())
-            <div style="padding:16px 20px;border-top:1px solid var(--adm-border);">
-                {{ $bookings->links() }}
+            <div class="adm-pagination-wrap">
+                {{-- Previous --}}
+                @if($bookings->onFirstPage())
+                    <span class="adm-page-btn adm-page-btn--disabled">&laquo; Prev</span>
+                @else
+                    <a href="{{ $bookings->previousPageUrl() }}" class="adm-page-btn">&laquo; Prev</a>
+                @endif
+
+                {{-- Page numbers --}}
+                @foreach($bookings->getUrlRange(max(1, $bookings->currentPage()-2), min($bookings->lastPage(), $bookings->currentPage()+2)) as $page => $url)
+                    @if($page == $bookings->currentPage())
+                        <span class="adm-page-btn adm-page-btn--active">{{ $page }}</span>
+                    @else
+                        <a href="{{ $url }}" class="adm-page-btn">{{ $page }}</a>
+                    @endif
+                @endforeach
+
+                {{-- Next --}}
+                @if($bookings->hasMorePages())
+                    <a href="{{ $bookings->nextPageUrl() }}" class="adm-page-btn">Next &raquo;</a>
+                @else
+                    <span class="adm-page-btn adm-page-btn--disabled">Next &raquo;</span>
+                @endif
+
+                <span class="adm-page-info">
+                    {{ $bookings->firstItem() }}–{{ $bookings->lastItem() }} of {{ $bookings->total() }}
+                </span>
             </div>
         @endif
     </div>

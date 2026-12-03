@@ -151,7 +151,7 @@
 
     @if($destinations->hasPages())
         <div class="d2-table-footer">
-            {{ $destinations->links() }}
+            @include('admin.partials.pagination', ['paginator' => $destinations])
         </div>
     @endif
 </div>

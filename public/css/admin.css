@@ -4170,3 +4170,46 @@ body.adm-body [contenteditable="true"]:focus-visible {
         min-height: 44px;
     }
 }
+
+/* ── Admin pagination ─────────────────────────────────────────────────── */
+.adm-pagination-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--adm-border);
+    flex-wrap: wrap;
+}
+.adm-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--adm-border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--adm-primary);
+    background: var(--adm-white);
+    text-decoration: none;
+    transition: background .15s;
+}
+.adm-page-btn:hover { background: #f0f9f4; }
+.adm-page-btn--active {
+    background: var(--adm-primary);
+    color: white;
+    border-color: var(--adm-primary);
+    font-weight: 700;
+}
+.adm-page-btn--disabled {
+    opacity: .4;
+    pointer-events: none;
+    cursor: default;
+}
+.adm-page-info {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--adm-muted);
+}
