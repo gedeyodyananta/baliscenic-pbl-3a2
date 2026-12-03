@@ -126,9 +126,15 @@ class Destination extends Model
     public function cardImageUrl(?array $localDestinationImages = null): ?string
     {
         $localDestinationImages ??= static::localImageUrls();
-        $coverImage = $this->cover_image
-            ? asset('storage/' . $this->cover_image)
-            : null;
+
+        // Only use cover_image if the file actually exists in storage
+        $coverImage = null;
+        if ($this->cover_image) {
+            $storagePath = storage_path('app/public/' . $this->cover_image);
+            if (file_exists($storagePath)) {
+                $coverImage = asset('storage/' . $this->cover_image);
+            }
+        }
 
         return $coverImage
             ?? $localDestinationImages[$this->slug]
