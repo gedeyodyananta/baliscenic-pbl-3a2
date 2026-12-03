@@ -205,7 +205,16 @@ class DashboardController extends Controller
             ? $today->endOfDay()
             : $monthEnd;
 
-        for ($weekStart = $monthStart; $weekStart->lessThanOrEqualTo($weeklyEnd); $weekStart = $weekStart->addDays(7)) {
+        // Always show at least 4 weekly data points.
+        // If the selected month is current and has fewer than 4 weeks elapsed,
+        // extend the chart start back enough to fill 4 buckets.
+        $chartStart = $monthStart;
+        $weeksElapsed = (int) ceil($monthStart->diffInDays($weeklyEnd) / 7);
+        if ($weeksElapsed < 4) {
+            $chartStart = $weeklyEnd->subDays(27)->startOfDay(); // 4 weeks × 7 days - 1
+        }
+
+        for ($weekStart = $chartStart; $weekStart->lessThanOrEqualTo($weeklyEnd); $weekStart = $weekStart->addDays(7)) {
             $weekEnd = $weekStart->addDays(6)->endOfDay();
             if ($weekEnd->greaterThan($weeklyEnd)) {
                 $weekEnd = $weeklyEnd;
