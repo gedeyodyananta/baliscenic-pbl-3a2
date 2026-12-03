@@ -38,6 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index');
         Route::post('/ulasan/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
         Route::post('/ulasan/{review}/reject', [ReviewController::class, 'reject'])->name('reviews.reject');
+        Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
         Route::resource('articles', ArticleController::class)->except(['show']);
 

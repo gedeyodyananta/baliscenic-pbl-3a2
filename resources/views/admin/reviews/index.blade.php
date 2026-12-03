@@ -86,10 +86,23 @@
                     </td>
                     <td>{{ $review->created_at->format('d M Y') }}</td>
                     <td>
-                        <form method="POST" action="{{ route($isPending ? 'admin.reviews.approve' : 'admin.reviews.reject', $review) }}">
-                            @csrf
-                            <button type="submit" @class(['adm-btn', 'adm-btn-sm', 'adm-btn-primary' => $isPending, 'adm-btn-outline' => ! $isPending])>{{ $isPending ? 'Approve' : 'Unpublish' }}</button>
-                        </form>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            <form method="POST" action="{{ route($isPending ? 'admin.reviews.approve' : 'admin.reviews.reject', $review) }}">
+                                @csrf
+                                <button type="submit" @class(['adm-btn', 'adm-btn-sm', 'adm-btn-primary' => $isPending, 'adm-btn-outline' => ! $isPending])>
+                                    {{ $isPending ? 'Approve' : 'Unpublish' }}
+                                </button>
+                            </form>
+                            <form method="POST"
+                                  action="{{ route('admin.reviews.destroy', $review) }}"
+                                  onsubmit="return confirm('Delete this review permanently? This cannot be undone.')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="adm-btn adm-btn-sm adm-btn-danger">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 @empty

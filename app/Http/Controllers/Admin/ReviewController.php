@@ -39,4 +39,11 @@ class ReviewController extends Controller
 
         return back()->with('success', 'Review returned to pending.');
     }
+
+    public function destroy(Review $review)
+    {
+        $review->delete();
+
+        return back()->with('success', 'Review deleted permanently.');
+    }
 }
