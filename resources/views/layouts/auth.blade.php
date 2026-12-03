@@ -16,8 +16,10 @@
 
     {{-- Design system tokens (needed for --bs-* variables) --}}
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="{{ asset('css/public-theme.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <x-stylesheet file="task-controls.css" />
+    <x-stylesheet file="public-theme.css" />
+    <x-stylesheet file="auth.css" />
+    <script src="{{ asset('js/password-visibility.js') }}?v={{ hash_file('sha256', public_path('js/password-visibility.js')) }}" defer></script>
 
     <style>
         /* Overflow guard scoped to auth pages only */
@@ -26,6 +28,8 @@
     </style>
 </head>
 <body>
-    @yield('content')
+    <main id="main-content">
+        @yield('content')
+    </main>
 </body>
 </html>

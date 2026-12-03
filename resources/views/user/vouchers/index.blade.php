@@ -2,14 +2,14 @@
 
 @section('title', __('app.vouchers_title') . ' - Bali Scenic')
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/customer-area.css') }}?v={{ filemtime(public_path('css/customer-area.css')) }}">
+    <x-stylesheet file="customer-area.css" />
 @endsection
 
 @section('content')
 <section class="usr-section usr-account-page">
     <div class="container usr-wrap">
         @include('user.profile._sidebar', ['active' => 'vouchers'])
-        <main class="usr-main">
+        <div class="usr-main">
             @include('user.profile._page-heading', [
                 'title' => __('app.vouchers_title'),
                 'description' => __('app.vouchers_intro'),
@@ -50,7 +50,7 @@
                     {{ $vouchers->links() }}
                 @endif
             </div>
-        </main>
+        </div>
     </div>
 </section>
 @endsection

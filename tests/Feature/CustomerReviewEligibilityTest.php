@@ -300,7 +300,7 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertSee(__('app.review_already_submitted'))
             ->assertSee(__('app.booking_view_ticket'))
             ->assertSee(__('app.booking_view_details'))
-            ->assertSee('Rp' . number_format($eligibleBooking->total_amount, 0, ',', '.'), false)
+            ->assertSee('Rp ' . number_format($eligibleBooking->total_amount, 0, ',', '.'), false)
             ->assertSee(route('reviews.create', ['booking_code' => $eligibleBooking->booking_code]), false)
             ->assertDontSee(route('reviews.create', ['booking_code' => $upcomingBooking->booking_code]), false)
             ->assertDontSee(route('reviews.create', ['booking_code' => $submittedBooking->booking_code]), false);
@@ -354,6 +354,8 @@ class CustomerReviewEligibilityTest extends TestCase
             route('profile.edit'),
             route('profile.bookings'),
             route('profile.password'),
+            route('saved-destinations.index'),
+            route('vouchers.index'),
             route('reviews.create', ['booking_code' => $booking->booking_code]),
             route('notifications.index'),
         ];
@@ -503,7 +505,7 @@ class CustomerReviewEligibilityTest extends TestCase
         $css = file_get_contents(public_path('css/booking-flow.css'));
         $this->assertIsString($css);
         $this->assertMatchesRegularExpression(
-            '/@media \(max-width: 760px\) \{\s*\.booking-progress \{\s*margin-top:\s*calc\(max\(16px,\s*env\(safe-area-inset-top,\s*0px\)\)\s*\+\s*24px\);\s*\}\s*\}/',
+            '/@media \(max-width: 760px\) \{\s*\.booking-flow \{\s*padding:\s*calc\(max\(16px,\s*env\(safe-area-inset-top,\s*0px\)\)\s*\+\s*64px\)\s+0\s+52px;/',
             $css
         );
     }
@@ -531,6 +533,8 @@ class CustomerReviewEligibilityTest extends TestCase
         foreach ($pages as $page) {
             $response = $this->get($page)
                 ->assertOk()
+                ->assertSee('href="#main-content"', false)
+                ->assertSee('id="main-content"', false)
                 ->assertSee('id="homeNavigationTrigger"', false)
                 ->assertDontSee('class="container navbar"', false)
                 ->assertDontSee('id="navMenu"', false)

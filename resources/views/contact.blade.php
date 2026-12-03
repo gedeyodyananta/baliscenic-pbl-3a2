@@ -7,7 +7,7 @@
 
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/contact.css') }}">
+<x-stylesheet file="contact.css" />
 @endsection
 
 @section('content')
@@ -153,10 +153,10 @@
                         <label for="booking_ref" class="contact-label">
                             {{ __('app.contact_label_ref') }} <span class="contact-label__optional">{{ __('app.contact_optional') }}</span>
                         </label>
-                        <p class="contact-field__hint" id="booking-ref-hint">{{ __('app.contact_ref_hint') }}</p>
                         <input type="text" id="booking_ref" name="booking_ref" value="{{ old('booking_ref') }}" maxlength="40"
-                               autocomplete="off" placeholder="{{ __('app.contact_placeholder_ref') }}"
-                               class="contact-input" aria-describedby="booking-ref-hint{{ $errors->has('booking_ref') ? ' booking-ref-error' : '' }}"
+                               autocomplete="off"
+                               class="contact-input"
+                               @if($errors->has('booking_ref')) aria-describedby="booking-ref-error" @endif
                                aria-invalid="{{ $errors->has('booking_ref') ? 'true' : 'false' }}"
                                @if($firstError === 'booking_ref') autofocus @endif>
                         @error('booking_ref')<p class="contact-field__error" id="booking-ref-error">{{ $message }}</p>@enderror
@@ -218,21 +218,11 @@
                             @include('information.partials.article-cover', [
                                 'article' => $article,
                                 'imageClass' => 'contact-explore-story__cover',
-                                'fallbackPhotoOverride' => $article->slug === 'destinasi-air-terjun-bali'
-                                    ? 'destinations/sekumpul.webp'
-                                    : null,
                             ])
                         </a>
 
                         <div class="contact-explore-story__body">
-                            <div class="contact-explore-story__meta">
-                                @if($article->localizedCategory())
-                                    <span>{{ $article->localizedCategory() }}</span>
-                                @endif
-                                <time datetime="{{ $article->published_at->toDateString() }}">
-                                    {{ $article->published_at->locale(app()->getLocale())->translatedFormat('d F Y') }}
-                                </time>
-                            </div>
+                            @include('information.partials.article-meta', ['variant' => 'contact'])
                             <h3>
                                 <a href="{{ route('information.show', $article->slug) }}">{{ $article->localizedTitle() }}</a>
                             </h3>

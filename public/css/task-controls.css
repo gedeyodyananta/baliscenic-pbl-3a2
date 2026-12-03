@@ -1,0 +1,33 @@
+:root {
+    --task-input-min-height: 48px;
+    --task-action-min-height: 48px;
+    --task-checkout-action-min-height: 52px;
+    --task-control-radius: 8px;
+    --task-input-border: #717972;
+    --task-input-font: 400 15px/22px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    --task-label-font: 600 14px/20px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    --task-action-font: 700 14px/20px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    --task-primary: #17452f;
+    --task-on-primary: #fbfbf9;
+}
+
+.review-disclosure {
+    margin: 8px 0 0;
+    color: #414943;
+    font: 400 13px/20px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.booking-status-badge {
+    display: inline-flex;
+    box-sizing: border-box;
+    min-height: 30px;
+    max-width: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--task-control-radius);
+    background: var(--status-bg);
+    color: var(--status-color);
+    font: 700 12px/18px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}

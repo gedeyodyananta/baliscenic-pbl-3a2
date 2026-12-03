@@ -315,7 +315,7 @@
     gap: 6px;
     margin-bottom: 8px;
     color: var(--contact-charcoal);
-    font: 600 14px/1.5 var(--font-sans);
+    font: var(--task-label-font);
 }
 
 .contact-label > span[aria-hidden="true"] {
@@ -328,23 +328,17 @@
     font-weight: 400;
 }
 
-.contact-field__hint {
-    margin: -2px 0 8px;
-    color: var(--contact-muted);
-    font-size: 13px;
-    line-height: 1.5;
-}
 
 .contact-input {
     display: block;
     width: 100%;
-    min-height: 52px;
-    padding: 13px 14px;
-    border: 1px solid var(--contact-line);
-    border-radius: 4px;
+    min-height: var(--task-input-min-height);
+    padding: 12px 14px;
+    border: 1px solid var(--task-input-border);
+    border-radius: var(--task-control-radius);
     background: var(--contact-input-surface);
     color: var(--contact-charcoal);
-    font: 400 15px/1.5 var(--font-sans);
+    font: var(--task-input-font);
     transition: border-color 160ms ease, background-color 160ms ease;
 }
 
@@ -440,19 +434,19 @@ select.contact-input {
 }
 
 .contact-submit {
+    position: relative;
     display: inline-flex;
     min-width: 180px;
-    min-height: 52px;
+    min-height: var(--task-action-min-height);
     align-items: center;
     justify-content: center;
-    gap: 10px;
     margin-top: 20px;
     padding: 12px 24px;
     border: 1px solid var(--contact-forest);
-    border-radius: 3px;
+    border-radius: var(--task-control-radius);
     background: var(--contact-forest);
     color: var(--contact-on-action);
-    font: 700 14px/1.4 var(--font-sans);
+    font: var(--task-action-font);
     cursor: pointer;
     transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -473,8 +467,12 @@ select.contact-input {
 }
 
 .contact-submit__spinner {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 6px;
     width: 16px;
     height: 16px;
+    margin-block: auto;
     border: 2px solid rgba(255, 255, 255, .4);
     border-top-color: var(--contact-on-action);
     border-radius: 50%;
@@ -874,6 +872,12 @@ select.contact-input {
     .contact-explore__grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 28px;
+    }
+
+    .contact-explore-story__meta {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
     }
 
     .contact-explore-story--1 {

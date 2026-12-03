@@ -2,7 +2,7 @@
 @section('title', __('app.nav_notifications') . ' | Bali Scenic')
 @section('tab_title', __('app.nav_notifications'))
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
+<x-stylesheet file="customer-area.css" />
 @endsection
 
 @section('content')

@@ -44,8 +44,8 @@
 }
 
 .booking-progress {
-    max-width: 690px;
-    margin: 0 auto 42px;
+    max-width: 620px;
+    margin: 0 auto 36px;
 }
 
 .booking-progress__list {
@@ -102,11 +102,16 @@
     color: #fff;
 }
 
+.booking-progress__item--ended .booking-progress__mark {
+    border-color: var(--flow-muted);
+    background: var(--flow-beige);
+}
+
 .booking-progress__label {
     color: var(--flow-muted);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 18px;
 }
 
 .booking-progress__item--current .booking-progress__label {
@@ -120,7 +125,7 @@
     justify-content: space-between;
     gap: 28px;
     margin-bottom: 34px;
-    padding-bottom: 26px;
+    padding-bottom: 20px;
     border-bottom: 1px solid var(--flow-border);
 }
 
@@ -128,20 +133,13 @@
     max-width: 720px;
 }
 
-.booking-flow__kicker {
-    margin: 0 0 8px;
-    color: var(--flow-forest);
-    font-size: 13px;
-    font-weight: 700;
-}
-
 .booking-flow__heading h1 {
     margin: 0;
     color: var(--flow-deep-forest);
     font-family: var(--flow-display);
-    font-size: clamp(30px, 3.4vw, 42px);
+    font-size: 40px;
     font-weight: 600;
-    line-height: 1.14;
+    line-height: 46px;
     letter-spacing: -0.025em;
 }
 
@@ -212,8 +210,7 @@
 
 .booking-flow .bk-label {
     color: var(--flow-ink);
-    font-size: 14px;
-    font-weight: 600;
+    font: var(--task-label-font);
     letter-spacing: 0;
 }
 
@@ -226,14 +223,13 @@
 }
 
 .booking-flow .bk-input {
-    min-height: 50px;
+    min-height: var(--task-input-min-height);
     padding: 11px 14px;
-    border: 1px solid #777b75;
-    border-radius: 9px;
+    border: 1px solid var(--task-input-border);
+    border-radius: var(--task-control-radius);
     background: #fff;
     color: var(--flow-ink);
-    font-family: var(--flow-body);
-    font-size: 15px;
+    font: var(--task-input-font);
     transition: border-color 140ms ease-out, background-color 140ms ease-out;
 }
 
@@ -461,18 +457,15 @@
 .booking-flow .bk-submit-btn,
 .booking-flow__secondary-action {
     display: inline-flex;
-    min-height: 52px;
+    min-height: var(--task-checkout-action-min-height);
     align-items: center;
     justify-content: center;
     gap: 10px;
     border: 1px solid var(--flow-forest);
-    border-radius: 9px;
+    border-radius: var(--task-control-radius);
     background: var(--flow-forest);
     color: #fff;
-    font-family: var(--flow-body);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
+    font: var(--task-action-font);
     text-align: center;
     text-decoration: none;
     transition: background-color 140ms ease-out, border-color 140ms ease-out;
@@ -523,30 +516,6 @@
 
 .booking-flow__show-heading {
     align-items: center;
-}
-
-.booking-flow__show-heading h1 {
-    max-width: 760px;
-}
-
-.booking-flow__status {
-    display: inline-flex;
-    min-height: 44px;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 9px;
-    padding: 9px 14px;
-    border: 1px solid #947748;
-    border-radius: 8px;
-    background: #f4ecdc;
-    color: #3f321d;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.4;
-}
-
-.booking-flow__status i {
-    color: var(--flow-forest);
 }
 
 .booking-flow__deadline {
@@ -738,6 +707,26 @@
     font-size: 12px;
 }
 
+.bk-payment-status--success {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.bk-payment-status--pending {
+    background: #fef3cd;
+    color: #92400e;
+}
+
+.bk-payment-status--error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.bk-payment-status--neutral {
+    background: #f3f4f6;
+    color: var(--flow-muted);
+}
+
 .booking-flow__review .booking-flow__review-copy {
     margin: 0 0 16px;
     color: var(--flow-muted);
@@ -927,11 +916,15 @@
 
 @media (max-width: 760px) {
     .booking-flow {
-        padding: 28px 0 52px;
+        padding: calc(max(16px, env(safe-area-inset-top, 0px)) + 64px) 0 52px;
     }
 
     .booking-flow__container {
         padding-inline: 20px;
+    }
+
+    .booking-progress {
+        margin-bottom: 28px;
     }
 
     .booking-flow__heading {
@@ -939,7 +932,11 @@
         flex-direction: column;
         gap: 16px;
         margin-bottom: 26px;
-        padding-bottom: 22px;
+    }
+
+    .booking-flow__heading h1 {
+        font-size: 32px;
+        line-height: 37px;
     }
 
     .booking-flow__layout {
@@ -964,24 +961,6 @@
 @media (max-width: 520px) {
     .booking-flow__container {
         padding-inline: 16px;
-    }
-
-    .booking-progress {
-        margin-bottom: 32px;
-    }
-
-    .booking-progress__label {
-        max-width: 96px;
-        font-size: 12px;
-    }
-
-    .booking-progress__item:not(:last-child)::after {
-        left: calc(50% + 19px);
-        right: calc(-50% + 19px);
-    }
-
-    .booking-flow__heading h1 {
-        font-size: clamp(29px, 9vw, 36px);
     }
 
     .booking-flow__intro {
@@ -1100,11 +1079,6 @@
 }
 
 @media (max-width: 360px) {
-    .booking-progress__label {
-        max-width: 82px;
-        font-size: 11px;
-    }
-
     .booking-flow .bk-eticket-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1162,48 +1136,8 @@
     }
 }
 
-/* Booking entry page: task-first hierarchy within Bali Scenic's existing palette. */
-.booking-flow--create .booking-progress {
-    max-width: 620px;
-    margin-bottom: 36px;
-}
-
-.booking-flow--create .booking-progress__item {
-    gap: 7px;
-}
-
-.booking-flow--create .booking-progress__item:not(:last-child)::after {
-    top: 15px;
-    left: calc(50% + 18px);
-    right: calc(-50% + 18px);
-}
-
-.booking-flow--create .booking-progress__mark {
-    width: 32px;
-    height: 32px;
-    font-size: 12px;
-}
-
-.booking-flow--create .booking-progress__label {
-    font-size: 12px;
-    line-height: 1.4;
-}
-
 .booking-flow--create .booking-flow__heading {
     margin-bottom: 32px;
-    padding-bottom: 24px;
-}
-
-.booking-flow--create .booking-flow__kicker {
-    margin-bottom: 10px;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.booking-flow--create .booking-flow__heading h1 {
-    font-size: clamp(34px, 3.2vw, 40px);
-    letter-spacing: -0.02em;
 }
 
 .booking-flow--create .booking-flow__section-heading {
@@ -1269,17 +1203,6 @@
     margin-bottom: 0;
 }
 
-.booking-flow--create .bk-label {
-    font-size: 14px;
-    line-height: 1.45;
-}
-
-.booking-flow--create .bk-input {
-    min-height: 52px;
-    border-color: #777b75;
-    border-radius: 8px;
-    background: #fff;
-}
 
 .booking-flow--create .bk-qty-wrap {
     min-height: 52px;
@@ -1405,22 +1328,8 @@
 }
 
 @media (max-width: 520px) {
-    .booking-flow--create .booking-progress {
-        margin-bottom: 28px;
-    }
-
-    .booking-flow--create .booking-progress__item:not(:last-child)::after {
-        left: calc(50% + 17px);
-        right: calc(-50% + 17px);
-    }
-
     .booking-flow--create .booking-flow__heading {
         margin-bottom: 24px;
-        padding-bottom: 20px;
-    }
-
-    .booking-flow--create .booking-flow__heading h1 {
-        font-size: clamp(29px, 9vw, 36px);
     }
 
     .booking-flow--create .booking-flow__summary-title {
@@ -1459,19 +1368,8 @@
 }
 
 @media (max-width: 360px) {
-    .booking-flow--create .booking-progress__label {
-        max-width: 82px;
-        font-size: 11px;
-    }
-
     .booking-flow--create .booking-flow__destination-image {
         width: 88px;
         height: 88px;
-    }
-}
-
-@media (max-width: 760px) {
-    .booking-progress {
-        margin-top: calc(max(16px, env(safe-area-inset-top, 0px)) + 24px);
     }
 }

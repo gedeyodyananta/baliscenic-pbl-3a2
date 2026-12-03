@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('app.nav_profile') . ' | Bali Scenic')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
+<x-stylesheet file="customer-area.css" />
 @endsection
 
 @section('content')
@@ -15,7 +15,6 @@
         <div class="usr-main">
             <header class="usr-account-intro">
                 <div class="usr-account-intro-copy">
-                    <p class="usr-profile-eyebrow">{{ __('app.account_section') }}</p>
                     <h1 id="usr-account-page-title">{{ $user->name }}</h1>
                     <p>{{ __('app.account_intro') }}</p>
                 </div>

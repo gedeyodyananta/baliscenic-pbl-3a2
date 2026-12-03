@@ -2,20 +2,20 @@
 
 @section('title', __('app.saved_destinations_title') . ' - Bali Scenic')
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/customer-area.css') }}?v={{ filemtime(public_path('css/customer-area.css')) }}">
+    <x-stylesheet file="customer-area.css" />
 @endsection
 
 @section('content')
 <section class="usr-section usr-account-page">
     <div class="container usr-wrap">
         @include('user.profile._sidebar', ['active' => 'saved_destinations'])
-        <main class="usr-main">
+        <div class="usr-main">
             @include('user.profile._page-heading', [
                 'title' => __('app.saved_destinations_title'),
                 'description' => __('app.saved_destinations_intro'),
             ])
 
-            <div class="usr-card">
+            <div class="usr-card{{ $destinations->isNotEmpty() ? ' usr-card--saved-destinations' : '' }}">
                 @if($destinations->isEmpty())
                     <div class="usr-empty">
                         <i class="fa-regular fa-heart" aria-hidden="true"></i>
@@ -34,10 +34,10 @@
                                     @endif
                                 </a>
                                 <div class="usr-saved-copy">
-                                    <div>
-                                        <p>{{ $destination->location ?? 'Bali' }}</p>
+                                    <div class="usr-saved-details">
+                                        <p class="destination-card-location">{{ $destination->location ?? 'Bali' }}</p>
                                         <h2><a href="{{ route('destinations.show', $destination->slug) }}">{{ $destination->localizedName() }}</a></h2>
-                                        <strong>{{ $destination->formatted_ticket_price }} / {{ __('app.per_person') }}</strong>
+                                        <strong>{{ $destination->formatted_ticket_price }} {{ __('app.per_person') }}</strong>
                                     </div>
                                     <x-save-destination-button :destination="$destination" :saved="true" />
                                 </div>
@@ -53,7 +53,7 @@
                     <div data-saved-destinations-pagination>{{ $destinations->links() }}</div>
                 @endif
             </div>
-        </main>
+        </div>
     </div>
 </section>
 @endsection

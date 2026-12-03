@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('app.my_bookings_title') . ' | Bali Scenic')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
+<x-stylesheet file="customer-area.css" />
 @endsection
 
 @section('content')
@@ -43,10 +43,7 @@
                                             {{ $booking->destination?->name ?? __('app.booking_destination_unavailable') }}
                                         </h3>
                                     </div>
-                                    <span class="usr-booking-status"
-                                          style="--status-color:{{ \App\Models\Booking::statusColor($booking->status) }};--status-bg:{{ \App\Models\Booking::statusBg($booking->status) }};">
-                                        {{ \App\Models\Booking::statusLabel($booking->status) }}
-                                    </span>
+                                    <x-booking-status-badge :status="$booking->status" />
                                 </div>
 
                                 <dl class="usr-booking-meta">
@@ -66,7 +63,7 @@
                                     </div>
                                     <div>
                                         <dt>{{ __('app.booking_total') }}</dt>
-                                        <dd>Rp{{ number_format($booking->total_amount, 0, ',', '.') }}</dd>
+                                        <dd>{{ \App\Support\Rupiah::format($booking->total_amount) }}</dd>
                                     </div>
                                 </dl>
 

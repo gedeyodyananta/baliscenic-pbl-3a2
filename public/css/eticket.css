@@ -1,30 +1,16 @@
 body.page-eticket .booking-flow {
     min-height: 70vh;
-    padding: 44px 0 72px;
 }
 
 body.page-eticket .booking-flow__container {
     max-width: 1080px;
 }
 
-body.page-eticket .booking-progress {
-    max-width: 560px;
-    margin-bottom: 36px;
-}
-
 body.page-eticket .booking-flow__heading {
     justify-content: center;
     margin-bottom: 28px;
-    padding-bottom: 0;
+    padding-bottom: 12px;
     text-align: center;
-}
-
-body.page-eticket .booking-flow__heading h1 {
-    color: var(--flow-deep-forest);
-    font-family: var(--flow-display);
-    font-size: clamp(30px, 4vw, 42px);
-    font-weight: 600;
-    line-height: 1.15;
 }
 
 body.page-eticket .booking-flow__ticket {
@@ -266,20 +252,17 @@ body.page-eticket .eticket-actions {
 
 body.page-eticket .eticket-action {
     display: inline-flex;
-    min-height: 48px;
+    min-height: var(--task-action-min-height);
     align-items: center;
     justify-content: center;
     gap: 9px;
     padding: 11px 16px;
     border: 1px solid var(--flow-forest);
-    border-radius: 8px;
+    border-radius: var(--task-control-radius);
     background: transparent;
     color: var(--flow-forest);
     cursor: pointer;
-    font-family: var(--flow-body);
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
+    font: var(--task-action-font);
     text-align: center;
     transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
 }
@@ -331,12 +314,13 @@ body.page-eticket .eticket-action-feedback[data-state='error'] {
 }
 
 @media (max-width: 760px) {
-    body.page-eticket .booking-flow {
-        padding-top: 34px;
-    }
-
     body.page-eticket .booking-flow__container {
         padding-inline: 20px;
+    }
+
+    body.page-eticket .booking-flow__heading {
+        align-items: flex-start;
+        text-align: left;
     }
 
     body.page-eticket .bk-eticket-header {
@@ -357,20 +341,12 @@ body.page-eticket .eticket-action-feedback[data-state='error'] {
 }
 
 @media (max-width: 520px) {
-    body.page-eticket .booking-flow {
-        padding-top: 84px;
-    }
-
     body.page-eticket .booking-flow__container {
         padding-inline: 16px;
     }
 
     body.page-eticket .booking-flow__heading {
-        margin-bottom: 22px;
-    }
-
-    body.page-eticket .booking-progress {
-        margin-bottom: 28px;
+        margin-bottom: 20px;
     }
 
     body.page-eticket .bk-eticket-header {

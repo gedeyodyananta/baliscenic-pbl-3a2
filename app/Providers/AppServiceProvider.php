@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -13,6 +14,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        ResetPassword::createUrlUsing(static function ($notifiable, string $token): string {
+            return rtrim((string) config('app.url'), '/')
+                .route('password.reset', [
+                    'token' => $token,
+                    'email' => $notifiable->getEmailForPasswordReset(),
+                ], false);
+        });
+
         RateLimiter::for('contact-submissions', static fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));
 

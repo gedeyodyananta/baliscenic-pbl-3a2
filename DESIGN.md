@@ -1,100 +1,33 @@
 ---
 name: Bali SCENIC
 colors:
-  surface: '#fbf9f8'
-  surface-dim: '#dcd9d9'
-  surface-bright: '#fbf9f8'
-  surface-container-lowest: '#ffffff'
-  surface-container-low: '#f6f3f2'
-  surface-container: '#f0eded'
-  surface-container-high: '#eae7e7'
-  surface-container-highest: '#e4e2e1'
-  on-surface: '#1b1c1c'
+  primary: '#17452F'
+  primary-dark: '#002E1B'
+  primary-pressed: '#001D12'
+  on-primary: '#FBFBF9'
+  background: '#FBFBF9'
+  surface: '#FBFBF9'
+  surface-raised: '#FFFFFF'
+  surface-warm: '#E9E1D3'
+  secondary: '#C59B27'
+  on-surface: '#1B1C1C'
   on-surface-variant: '#414943'
-  inverse-surface: '#303030'
-  inverse-on-surface: '#f3f0f0'
+  muted: '#5A625C'
   outline: '#717972'
-  outline-variant: '#c1c9c1'
-  surface-tint: '#3a674f'
-  primary: '#002e1b'
-  on-primary: '#ffffff'
-  primary-container: '#17452f'
-  on-primary-container: '#83b296'
-  inverse-primary: '#a1d1b4'
-  secondary: '#775a00'
-  on-secondary: '#ffffff'
-  secondary-container: '#fece57'
-  on-secondary-container: '#735700'
-  tertiary: '#3d1c31'
-  on-tertiary: '#ffffff'
-  tertiary-container: '#553247'
-  on-tertiary-container: '#c99ab4'
-  error: '#ba1a1a'
-  on-error: '#ffffff'
-  error-container: '#ffdad6'
-  on-error-container: '#93000a'
-  primary-fixed: '#bceecf'
-  primary-fixed-dim: '#a1d1b4'
-  on-primary-fixed: '#002112'
-  on-primary-fixed-variant: '#224f38'
-  secondary-fixed: '#ffdf98'
-  secondary-fixed-dim: '#eec14b'
-  on-secondary-fixed: '#251a00'
-  on-secondary-fixed-variant: '#5a4300'
-  tertiary-fixed: '#ffd8ec'
-  tertiary-fixed-dim: '#eab8d3'
-  on-tertiary-fixed: '#2f1125'
-  on-tertiary-fixed-variant: '#603b51'
-  background: '#fbf9f8'
-  on-background: '#1b1c1c'
-  surface-variant: '#e4e2e1'
+  outline-variant: '#C1C9C1'
+  error: '#BA1A1A'
 typography:
-  display-hero:
-    fontFamily: Playfair Display
-    fontSize: 56px
-    fontWeight: '700'
-    lineHeight: 68px
-    letterSpacing: -0.02em
-  display-hero-mobile:
-    fontFamily: Playfair Display
-    fontSize: 36px
-    fontWeight: '700'
-    lineHeight: 44px
-    letterSpacing: -0.01em
-  headline-lg:
+  editorial-display-family: Playfair Display
+  checkout-heading:
     fontFamily: Playfair Display
     fontSize: 40px
     fontWeight: '600'
-    lineHeight: 48px
-    letterSpacing: -0.015em
-  headline-lg-mobile:
+    lineHeight: 46px
+  checkout-heading-mobile:
     fontFamily: Playfair Display
-    fontSize: 28px
+    fontSize: 32px
     fontWeight: '600'
-    lineHeight: 36px
-    letterSpacing: -0.01em
-  headline-md:
-    fontFamily: Playfair Display
-    fontSize: 26px
-    fontWeight: '600'
-    lineHeight: 34px
-  headline-sm:
-    fontFamily: Playfair Display
-    fontSize: 20px
-    fontWeight: '600'
-    lineHeight: 28px
-  subheading-italic:
-    fontFamily: Playfair Display
-    fontSize: 22px
-    fontWeight: '400'
-    lineHeight: 32px
-    letterSpacing: 0.01em
-  eyebrow:
-    fontFamily: Plus Jakarta Sans
-    fontSize: 11px
-    fontWeight: '700'
-    lineHeight: 16px
-    letterSpacing: 0.15em
+    lineHeight: 37px
   body-lg:
     fontFamily: Plus Jakarta Sans
     fontSize: 17px
@@ -122,7 +55,14 @@ typography:
     fontWeight: '600'
     lineHeight: 16px
     letterSpacing: 0.04em
+  button-label:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 14px
+    fontWeight: '700'
+    lineHeight: 20px
 rounded:
+  control: 8px
+  status: 6px to 8px
   sm: 0.25rem
   DEFAULT: 0.5rem
   md: 0.75rem
@@ -133,12 +73,19 @@ spacing:
   gutter: 1.5rem
   gutter-mobile: 1rem
   margin: 3rem
-  margin-mobile: 1.25rem
+  editorial-inset-mobile: 20px
+  content-max: 1280px
   space-xs: 0.375rem
   space-sm: 0.75rem
   space-md: 1.25rem
   space-lg: 2rem
   space-xl: 3.5rem
+control-size:
+  input-min: 48px
+  primary-min: 48px
+  checkout-primary-min: 52px
+  mobile-hit-area-min: 44px
+  ordinary-status: 28px to 32px
 ---
 
 ## Atmosphere
@@ -189,43 +136,11 @@ These principles are approved direction, not research claims:
 - **One brand, different densities:** public discovery can be expressive; forms and transactional pages use the same brand with a calmer task-first hierarchy; admin remains operational.
 - **English and Indonesian are equal layouts:** neither language is an afterthought; content wraps and compositions adapt without clipping or shrinking meaningful text.
 
-## Evidence and token status
+## Design authority and implementation status
 
-### Observed in the repository
+The owner-approved consistency roadmap and both measured audits establish this contract. The frontmatter and component rules are the target for the affected public surfaces. Phase 1 records the target and baseline; the application still renders its current styles. See [implementation progress](anti-slop/implementation-progress.md), [audit 001](anti-slop/audit-001-2026-12-03.md), and [audit 002](anti-slop/audit-002-visual-consistency.md).
 
-These are values found in the current files, not a declaration that there is already one consistent public token source:
-
-| Role or value | Observed value | Source and note |
-|---|---|---|
-| Display font | Playfair Display | `DESIGN.md` typography and `resources/css/app.css`; loaded in `resources/views/layouts/app.blade.php` |
-| UI/body font | Plus Jakarta Sans | `DESIGN.md`, `resources/css/app.css`, and public layout |
-| Green | `#17452F` | `DESIGN.md` prose and `resources/css/app.css` as `--color-primary`; homepage CSS also uses `--bs-primary` |
-| Deep green | `#002E1B` | `DESIGN.md` token frontmatter and `resources/css/app.css` as `--color-primary-dark` |
-| Gold | `#C59B27` | `DESIGN.md` prose and `resources/css/app.css`; homepage CSS defines `--bs-secondary` |
-| Plum | `#4A283D` / `#3D1C31` | Existing tertiary values in `DESIGN.md` and `resources/css/app.css`; no new public use is implied |
-| Warm surfaces | `#FBF9F8`, `#F6F3F2`, `#F0EDED` | `DESIGN.md` frontmatter and `resources/css/app.css` surface tokens |
-| Text roles | `#1B1C1C`, `#414943`, `#303030` | Existing frontmatter and `resources/css/app.css`; exact role mapping differs by file |
-| Content width | `1280px` | `DESIGN.md`, `resources/css/app.css`, and public CSS conventions |
-| Spacing | `24px` gutter, `16px` mobile gutter, `48px` outer desktop margin, `20px` mobile margin | Existing `DESIGN.md` / `resources/css/app.css` values; individual pages may differ |
-| Card radius | `16px` | Existing `DESIGN.md` and `resources/css/app.css` token |
-| Hero imagery | Full-viewport homepage image with dark overlay | `resources/views/home.blade.php` and `public/css/home.css` |
-| Scroll reveal | `opacity`, `translateY(32px)`, `750ms`, with `80ms` stagger increments | `public/css/home.css`; this is an existing value, not the proposed target |
-| Hero image scaling | `scale(1.04)` to `scale(1)` over `8s` on hover | `public/css/home.css` |
-| Page transition | View-transition rules of `400ms` / `420ms` | `public/css/public-theme.css`; browser support and user experience require runtime verification |
-| Intro curtain | First-visit curtain with a `600ms` hold and `1100ms` exit | `resources/views/layouts/app.blade.php`, `public/js/site.js`, and `public/css/public-theme.css`; it skips for reduced motion and after recorded visit |
-| Navbar | Homepage header begins transparent and changes after scroll | `resources/views/layouts/app.blade.php`, `public/js/site.js`, and `public/css/public-base.css` |
-| Reduced motion | Existing handling for page intro, view transitions, and homepage reveal | Found across `public/js/site.js`, `public/css/public-theme.css`, and `resources/views/home.blade.php`; coverage across all pages is not verified |
-
-### Existing conflicts to resolve during implementation
-
-There is no single, fully consistent public token layer yet. For example:
-
-- `DESIGN.md` frontmatter identifies `#002E1B` as `primary`, while its prose and `resources/css/app.css` use `#17452F` for the primary brand role and `#002E1B` as the darker green.
-- `public/css/public-base.css` has separate root values including `#123C24`, `#C5A85A`, and a violet secondary. These differ from the forest/gold values in `resources/css/app.css` and homepage CSS.
-- `public/css/public-theme.css` contains additional transition, hero, and motion declarations.
-- Per-page CSS can add further values and effects.
-
-The Field Notes prototype defines page-scoped semantic values in `public/css/field-notes.css` for the homepage and destination-detail view only. It does not rename or replace global token definitions. A site-wide migration remains open until each stylesheet's usage and intentional exceptions are reviewed.
+Existing aliases such as `#123C24`, `#C5A85A`, the violet secondary in `public-base.css`, and `#FBF9F8` are migration evidence. Preserve the intentional Home palette and admin token family. Bind affected components to semantic roles as they are migrated and remove old declarations only after equivalent or explicitly approved rendering is verified.
 
 ## Visual and motion language
 
@@ -254,10 +169,10 @@ direction:
   type:
     display: Playfair Display
     interface: Plus Jakarta Sans
-    status: existing families; scale remains the documented system unless implementation verifies otherwise
+    status: approved task sizes are defined in frontmatter; retain the editorial display variants
   color:
     status: homepage content uses Forest Green #123C24 and Warm Ivory #F0EBE3; the Welcome intro uses a separate solid Forest Green #17452F surface per the motion inventory
-    roles: forest green #123C24, Welcome intro green #17452F, deep forest, warm ivory #F0EBE3, charcoal; gold remains only on existing non-home surfaces
+    roles: public forest #17452F, default ivory #FBFBF9, restrained gold #C59B27; the existing Home composition is a scoped exception
   layout:
     status: existing 1280px max width and responsive grid documented; chapter compositions proposed
     patterns: full-bleed scene, editorial split, layered landscape, horizontal image sequence, task layout
@@ -322,35 +237,9 @@ Avoid `transition: all`, layout animation, long delays, and large movement. Keep
 
 ### Color roles
 
-Use the existing forest green, ivory/warm beige, charcoal, and restrained gold identity. Forest green carries primary identity and actions; deep green is for dark emphasis; warm light surfaces support reading; charcoal carries body text; gold is a selective accent, not the primary text color on pale surfaces. The Welcome/Homepage uses Forest Green `#123C24` and Warm Ivory `#F0EBE3` without gold; shared gold tokens remain for other existing pages only. Image overlays exist to maintain legibility and must be measured against the rendered image. Preserve red/green-independent status cues.
+Primary forest `#17452F` carries public actions and identity. Ivory `#FBFBF9` is the default public background. Deep forest `#002E1B` supports inverse panels, charcoal carries body text, and gold `#C59B27` is a restrained accent. Use white for raised form surfaces and warm beige for quieter reading bands. Home retains its approved forest `#123C24` and warm ivory `#F0EBE3` editorial composition without gold, and its intro retains `#17452F`. Admin retains Inter and its own `--adm-*` palette.
 
-Do not use plum as a new dominant public color without a named product reason. The repository currently defines plum/tertiary values; their public role is not consistently evidenced. Keep them as observed legacy tokens pending a deliberate component-level decision.
-
-#### Field Notes prototype palette and audit
-
-The values below are semantic roles for the prototype, not approval to recolor other public pages. Existing values remain unchanged in global CSS. `#FBF9F6` and `#E9E1D3` are new proposed surface values, used only by the homepage and destination-detail prototype. The remaining values are already present in project CSS or tokens.
-
-| Semantic role | Prototype value | Status and use |
-|---|---|---|
-| Primary brand | `#17452F` | Existing, verified in `resources/css/app.css`, `public/css/public-theme.css`, and `public/css/home.css`; forest identity, links, and actions |
-| Primary hover | `#002E1B` | Existing, verified; deeper green for hover and dark emphasis |
-| Primary active | `#001D12` | Existing in homepage CSS; darkest pressed state |
-| Deep background | `#002E1B` | Existing; use for dark editorial bands |
-| Main background | `#FBF9F6` | Proposed; scoped warm ivory replacing `#FBF9F8` only on prototype pages |
-| Secondary background | `#E9E1D3` | Proposed; warm beige for quieter reading sections |
-| Main text | `#303030` | Existing in app tokens and inverse surface; charcoal text |
-| Secondary text | `#414943` | Existing; supporting copy |
-| Muted text | `#5A625C` | Existing; subdued metadata where contrast remains sufficient |
-| Accent | `#C59B27` | Existing; restrained gold, never small text over pale surfaces |
-| Border | `#C1C9C1` | Existing; quiet structural border only, not a sole control boundary |
-| Divider | `#717972` | Existing; fine-line ornament on light surfaces |
-| Focus | `#17452F` | Existing; paired with an ivory ring on prototype links and buttons |
-
-**Observed color audit:** `#17452F` and `#002E1B` recur across public theme, home, authentication, customer-area, and destination styles. `#C59B27` is the repeated gold in the active design tokens and newer public styles. Older `public/css/public-base.css` still defines and uses `#123C24`, `#C5A85A`, and `#6B2D5C`, as well as `#FDFBF7`, `#1A1E1B`, `#4A504B`, `#F4F2EE`, and `#E2DFD8`. These are conflicting legacy values, not consolidated by this prototype. Admin colors remain outside this public palette. `#1B1C1C` is also an existing text value; the prototype uses `#303030` for its scoped body text. Repeated definitions of the same HEX across files are intentional duplicate values, while the similar gold and green values above are actual conflicts.
-
-**Documented but not referenced in the scanned public CSS or Blade utility classes:** `--color-plum`, `--color-primary-container`, `--color-on-primary-container`, `--color-primary-fixed-dim`, `--color-on-primary-fixed-variant`, `--color-inverse-primary`, `--color-secondary-fixed`, `--color-secondary-fixed-dim`, `--color-on-secondary-fixed`, `--color-on-secondary-fixed-variant`, the `--color-tertiary*` ramp, `--color-error-container`, `--color-on-error-container`, `--color-surface-dim`, `--color-surface-bright`, `--color-surface-container*`, `--color-on-surface`, `--color-on-surface-variant`, `--color-surface-variant`, `--color-inverse-surface`, `--color-inverse-on-surface`, `--color-surface-tint`, and `--color-whatsapp`. This is a code-reference audit, not proof that each value is unused at runtime through generated utilities or external content. They remain available tokens, not evidence that those colors are in active page use. `#4A283D` and `#3D1C31` remain legacy tertiary values with no new public role.
-
-**Contrast rules:** WCAG AA normal text requires 4.5:1; large text and meaningful non-text boundaries require 3:1. Computed prototype pairings: primary on ivory 10.36:1, deep forest on ivory 14.21:1, charcoal on ivory 12.56:1, secondary text on ivory 8.85:1, muted text on ivory 5.99:1, charcoal on beige 10.17:1, gold on deep forest 5.75:1, and gold on ivory 2.47:1. Do not use gold for text or meaningful symbols on pale surfaces. Use forest on light surfaces and ivory or gold marks on dark surfaces. Photo overlays require a rendered worst-area contrast check before claiming a pass. The double focus ring uses ivory and forest so the indicator remains visible across light and dark areas.
+Normal text requires 4.5:1 contrast, large text and meaningful control boundaries 3:1. Forest on default ivory is 10.51:1. Gold on default ivory is approximately 2.45:1 and is decorative there. Verify text and focus over the actual photographic crop. Information about status must remain readable without relying on color.
 
 #### Field Notes signature symbols
 
@@ -364,32 +253,36 @@ Playfair Display carries destination titles and chapter numerals; Plus Jakarta S
 
 ### Typography
 
-- Use Playfair Display for hero, chapter, and destination display headings. Dramatic scale and line breaks are editorial tools, but must not compromise localization or reading order.
-- Use Plus Jakarta Sans for navigation, body copy, metadata, forms, prices, and transactional instructions.
-- Keep the existing documented type ramp as the starting point. Scale display type responsively; do not reduce meaningful text to preserve a desktop composition.
-- Use italics or letter-spaced overlines sparingly and only when they clarify hierarchy. Avoid long all-caps labels and tiny meaningful metadata.
-- English and Indonesian copy retain the same hierarchy, but not necessarily identical line breaks. Allow the layout to adapt rather than clipping or shrinking.
+- Use Playfair Display for editorial, reading, and task headings. Preserve expressive hero scale, chapter hierarchy, and natural EN/ID line wrapping.
+- Use Plus Jakarta Sans for the public interface: body 15px / 24px, supporting text 13px / 20px, form labels 14px / 20px at 600, button labels 14px / 20px at 700.
+- Checkout H1s use Playfair Display 600 at 32px / 37px on mobile and 40px / 46px on wider layouts. Use the mobile checkout scale through 760px and verify the transition at 768px and 820px.
+- Keep functional prices, states, errors and disclosures upright. Review disclosures use 13px / 20px with 8px separation. Preserve meaningful block quotations and semantic article emphasis. Omit decorative auth quotations and redundant overlines.
 
 ### Grid, spacing, and composition
 
-- Retain the existing 1280px content maximum and documented desktop/tablet/mobile grid as the baseline, subject to rendered-page verification.
-- Use full-bleed scenes, asymmetric image/text pairings, layered landscape compositions, and horizontal image sequences as intentional chapter patterns—not as a repeated template on every page.
-- Alternate cinematic scale with quieter reading and utility sections so that each visual peak has space around it.
-- Keep destination cards at the existing radius unless their use changes; avoid rounding every image, field, and panel alike.
-- On narrow layouts, reflow composition deliberately: reduce image tracks, stack content, reposition chapter labels, and preserve useful text and actions. Never solve mobile layout by hiding essential destination or booking information.
+- Standard content maximum is 1280px. Use a 16px mobile grid gutter and 20px mobile editorial inset. Desktop starts from a 24px grid gap and a 48px editorial margin, with scoped exceptions for tighter listings, account columns, and checkout shells.
+- Preserve full-bleed imagery, asymmetric editorial layouts, and galleries. Reduce parallel columns on tablets and stack on mobile. Allow natural wrapping for long names and bilingual labels.
+- Preserve the compact account grid, Saved Destinations desktop layout, mobile heart beside the title, and unobstructed 4:3 imagery.
+- Align checkout progress across stages while retaining the existing dot clearance. Preserve the mobile E-ticket heading-to-card alignment and the centered, narrower desktop ticket. Heading metadata can take a larger spacing tier than a heading alone.
 
-### Buttons and links
+### Component recipes
 
-- One primary action per task, visually distinct from secondary links.
-- Primary actions use a semantic link for navigation and a button for an in-place action.
-- Preserve existing forest-green and ivory contrast roles; avoid assuming the gold fill is suitable for small white text.
-- Provide default, hover, focus-visible, active, disabled, loading, and error states where relevant. Interactive elements keep a visible focus indicator and adequate touch target.
-- Avoid excessive pill buttons, decorative arrows, or hover-only functionality.
+| Role | Standard | Intentional variants |
+| --- | --- | --- |
+| Form control | Single-line minimum 48px, 8px radius, 1px boundary, upright text, persistent label and associated feedback | Preserve select, date, currency and textarea behavior. Password visibility has one localized, keyboard-operable state contract. |
+| Primary action | Minimum 48px, 8px radius, forest fill, ivory label, no resting shadow | Checkout primary is 52px high with 8px radius. Inverse checkout actions use a light surface and deep forest text. Retain secondary outlined, text-link and ticket document variants with meaningful icons. |
+| Ordinary status | 28–32px height, 6–8px radius, 12–13px upright text, semantic colors | Keep the document-specific verified E-ticket badge intact. Active, completed, upcoming and ended progress are distinct. Ended bookings do not present Payment as active. |
+| Destination card | 4:3 square imagery, Playfair title, shared 13px / 20px location style at 600 and one currency formatter | Discovery and compact account variants retain different widths and title sizes. Unit copy owns one slash. |
+| Article card | One cover resolver and one category/date formatter | Preserve Contact's compact story and Information's feature, listing and reading variants. Keep stacked mobile metadata and purpose-specific crops. |
+| Standalone mobile control | Minimum 44px hit area in both dimensions | Preserve the 40px visible Saved heart and extend its hit area without obscuring the image or title. Keep the existing dot control untouched. |
+
+Use links for navigation and buttons for in-place actions. Define hover, focus-visible, pressed, disabled, loading and error treatments where relevant. Keep geometry stable across states and provide meaningful text for errors and status. Form errors must stay associated with the field.
 
 ### Navigation
 
 - Public pages retain the functional desktop and mobile navigation for Destinations, About, Information, Contact, and language controls; the BALI SCENIC wordmark links to `/`.
-- The homepage replaces the conventional header row with an upper-left Field Notes dot trigger. Its expanded Forest Green panel contains Destinations, About, Information, Contact, language controls, and sign-in/account access; it intentionally has no Home item because the wordmark returns home.
+- Home replaces the conventional header row with the existing upper-left Field Notes dot trigger. Preserve all drawer links, guest navigation, language controls and account access.
+- The compact signed-in name trigger appears on eligible public pages. Home, customer account pages, and all booking stages omit it and its wrapper. Preserve its text, chevron, behavior and mobile touch area.
 - The homepage trigger is an unframed 3×3 dot mark directly over the hero. Ivory dots with a fine Deep Forest edge retain definition across light and dark photography without adding a button background, border, or shadow.
 - The expanded menu stays near the trigger as a compact Deep Forest surface with restrained translucency and blur. Warm Ivory carries navigation text, warm beige marks hover, and antique gold is limited to selected/focus states. Prefer a solid Deep Forest fallback when reduced transparency or increased contrast is requested.
 - Menu motion is short, reversible opacity and transform feedback that originates at the dot mark; the dots resolve into a small dotted close cross while links enter with a restrained stagger. Reduced motion removes travel. Focus enters the panel, remains contained while open, Escape and outside click close it, and focus returns to the trigger when appropriate.
@@ -447,7 +340,7 @@ Responsive design is a composition change, not just a smaller desktop layout:
 - **Wide desktop:** use broad image fields, editorial asymmetry, chapter numbers, and limited scroll-linked movement where supported.
 - **Tablet/small laptop:** preserve chapter identity while reducing parallel columns and image-track length; prevent awkward single-column stretches or dense desktop grids.
 - **Mobile:** move the story into a vertical sequence or a user-operated, contained gallery. Keep the primary action reachable; avoid hover assumptions, scroll-jacking, and full-screen overlays that hide task content.
-- Check at `320px`, `390px`, tablet, and desktop widths. Verify image crop, English and Indonesian line wrapping, no horizontal page overflow, focus order, and touch targets.
+- Final review widths in CSS pixels: mobile 320, 375, 390, 393, 430; tablet 768, 820; desktop 1024, 1280, 1440. Verify imagery, EN/ID reflow, overflow, focus order and touch targets.
 - At browser zoom, text resizing, and reduced-motion settings, content remains available and does not clip.
 
 ## Accessibility and motion safety
@@ -502,7 +395,7 @@ For each implementation slice:
 - Which pages currently have complete English and Indonesian content, and who owns translation review?
 - Which gallery, category-navigation, map, or itinerary features are implemented and approved beyond the routes and behavior already observed? Do not imply absent features until confirmed.
 - What local browser/device set is available for ongoing visual QA?
-- Which existing public CSS token source should become canonical after an implementation inventory? This document deliberately records conflicts without silently resolving them.
+- Which legacy CSS declarations can be retired after equivalent rendering is demonstrated? See the ownership inventory and migration sequence in [implementation progress](anti-slop/implementation-progress.md).
 
 <!-- ryux-context:start -->
 ## RYUX project context

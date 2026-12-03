@@ -6,9 +6,8 @@
 @section('body_class', 'page-destination-detail')
 
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/destination-pages.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/destination-detail.css') }}?v={{ filemtime(public_path('css/destination-detail.css')) }}">
+    <x-stylesheet file="destination-pages.css" />
+    <x-stylesheet file="destination-detail.css" />
 @endsection
 
 @section('content')
@@ -215,7 +214,7 @@
                             <p>{{ $u->comment }}</p>
                         @endif
                         @if($u->rewardVoucher)
-                            <p class="dest-detail-review__incentive">{{ __('app.review_incentive_disclosure') }}</p>
+                            <p class="review-disclosure">{{ __('app.review_incentive_disclosure') }}</p>
                         @endif
                         <time datetime="{{ $u->created_at->toDateString() }}">{{ $u->created_at->diffForHumans() }}</time>
                     </article>

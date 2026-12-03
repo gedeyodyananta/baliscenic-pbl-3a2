@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'skip_to_content' => 'Skip to content',
+    'not_found_title' => 'Page not found',
+    'not_found_description' => 'This page may have moved or been removed.',
+    'not_found_browse' => 'Browse destinations',
 
     // ── Navbar ────────────────────────────────────────────────────────────────
     'nav_home'         => 'Home',
@@ -99,6 +103,7 @@ return [
     'dest_filter_label'  => 'Filter by destination type',
     'dest_starting_from' => 'From',
     'dest_view_details'  => 'View details for :name',
+    'dest_view_details_short' => 'View details',
     'dest_result_count'  => '{1} :count destination|[2,*] :count destinations',
     'dest_pagination_label' => 'Page navigation',
 
@@ -352,8 +357,6 @@ return [
     'contact_subject_destination' => 'Destination information',
     'contact_subject_other' => 'Other',
     'contact_label_ref'     => 'Booking reference',
-    'contact_ref_hint'      => 'Optional, if you have one',
-    'contact_placeholder_ref' => 'Enter your booking reference',
     'contact_label_message' => 'Your message',
     'contact_placeholder_message' => 'Tell us how we can help',
     'contact_consent'       => 'I agree that Bali Scenic may use these details to respond to my inquiry.',
@@ -400,7 +403,8 @@ return [
     'password_reset_success' => 'Your password has been updated. Sign in with your new password.',
     'password_reset_invalid_link' => 'This reset link is invalid or has expired. Request a new one.',
     'password_reset_back_to_login' => 'Back to sign in',
-    'password_toggle_label' => 'Show or hide password',
+    'password_toggle_label' => 'Show password',
+    'password_toggle_confirmation_label' => 'Show password confirmation',
 
     'register_title'   => 'Create New Account',
     'register_name'    => 'Full Name',
@@ -415,7 +419,14 @@ return [
     'booking_title'           => 'Booking',
     'booking_created'         => 'Created',
     'booking_detail'          => 'Booking Details',
-    'booking_code'            => 'Booking Code',
+    'booking_code'            => 'Booking code',
+    'booking_code_copy'       => 'Copy booking code',
+    'payment_attempt_paid'    => 'Paid',
+    'payment_attempt_pending' => 'Pending',
+    'payment_attempt_failed'  => 'Failed',
+    'payment_attempt_expired' => 'Expired',
+    'payment_attempt_cancelled' => 'Cancelled',
+    'payment_attempt_unknown' => 'Status unavailable',
     'booking_booker_name'     => 'Booker Name',
     'booking_email'           => 'Email',
     'booking_phone'           => 'Phone Number',
@@ -458,6 +469,17 @@ return [
     'booking_status_expired'            => 'Expired',
     'booking_status_waiting_verify'     => 'Waiting Verification',
     'booking_status_paid'               => 'Paid',
+    'booking_badge_awaiting_payment'      => 'Awaiting payment',
+    'booking_badge_pending_confirmation' => 'Payment pending confirmation',
+    'booking_badge_expired'              => 'Expired',
+    'booking_progress_label'            => 'Booking steps',
+    'booking_progress_booking'          => 'Booking',
+    'booking_progress_payment'          => 'Payment',
+    'booking_progress_ticket'           => 'E-ticket',
+    'booking_progress_complete'         => 'Completed',
+    'booking_progress_current'          => 'In progress',
+    'booking_progress_upcoming'         => 'Upcoming',
+    'booking_progress_ended'            => 'Ended',
 
     // Create booking
     'booking_create_title'    => 'Create Booking',
@@ -564,7 +586,6 @@ return [
 
    'nav_account_menu_label' => 'Account menu for :name',
    'account_navigation' => 'Account navigation',
-   'account_section' => 'YOUR ACCOUNT',
    'account_intro' => 'Manage your personal information, password and reservations.',
    'account_personal_information' => 'Personal information',
    'account_member_since' => 'Member since',

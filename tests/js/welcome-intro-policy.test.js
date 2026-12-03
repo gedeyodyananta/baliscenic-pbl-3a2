@@ -18,7 +18,7 @@ test('marks eligible first paints before the homepage stylesheet', () => {
     const styles = template.slice(template.indexOf("@section('styles')"), template.indexOf('@endsection'));
     const introCss = readFileSync(new URL('../../public/css/home.css', import.meta.url), 'utf8');
     const bootstrapIndex = styles.indexOf('welcome-intro-pending');
-    const stylesheetIndex = styles.indexOf("asset('css/home.css')");
+    const stylesheetIndex = styles.indexOf('<x-stylesheet file="home.css"');
 
     assert.ok(bootstrapIndex !== -1 && bootstrapIndex < stylesheetIndex);
     assert.match(styles, /navigation\?\.type/);

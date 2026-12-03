@@ -587,11 +587,6 @@ header.header-transparent.scrolled .logo-text .tagline {
         display: block;
     }
 
-    .nav-mobile-controls .nav-user-btn {
-        justify-content: center;
-        min-height: 44px;
-        width: 100%;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1509,72 +1504,6 @@ details.bs-faq-item summary:focus-visible {
     box-shadow: 0 0 0 3px var(--bs-primary);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   USER PROFILE BUTTON & DROPDOWN — visibility + spec fixes
-   Spec: "rounded-full bg-white border border-[#E8ECE9] px-3
-         py-1.5 flex items-center gap-2 [Avatar NP] Name ▾"
-   These rules load after luxury.css and override it.
-═══════════════════════════════════════════════════════════ */
-
-/* ── Base button: white pill, visible on every header state ── */
-.nav-user-btn {
-    background: #ffffff;
-    border: 1.5px solid #E8ECE9;
-    border-radius: 9999px;
-    padding: 5px 12px 5px 6px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--bs-on-surface, #1b1c1c);
-    transition: border-color 0.2s, box-shadow 0.2s;
-    white-space: nowrap;
-}
-.nav-user-btn:hover {
-    border-color: var(--bs-primary, #17452F);
-    box-shadow: 0 0 0 3px rgba(23, 69, 47, 0.08);
-    background: #ffffff;
-}
-
-/* Avatar image */
-.nav-user-avatar {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-}
-
-/* Initials circle */
-.nav-user-initials {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--bs-primary, #17452F);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 700;
-    flex-shrink: 0;
-}
-
-/* Name text */
-.nav-user-name {
-    max-width: 88px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--bs-on-surface, #1b1c1c);
-    font-size: 13px;
-    font-weight: 600;
-}
-
 /* Chevron */
 .nav-chevron {
     font-size: 12px;
@@ -1583,67 +1512,10 @@ details.bs-faq-item summary:focus-visible {
     flex-shrink: 0;
 }
 
-/* Chevron rotates when dropdown is JS-open (aria-expanded) */
-.nav-user-btn[aria-expanded="true"] .nav-chevron {
-    transform: rotate(180deg);
-}
-
-/* Keep the account control legible without creating a white block over the hero. */
-body.page-home header.header-transparent .nav-user-btn,
-body.page-destinations header.header-transparent .nav-user-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.58);
-    color: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-body.page-home header.header-transparent .nav-user-btn:hover,
-body.page-destinations header.header-transparent .nav-user-btn:hover {
-    border-color: #ffffff;
-    box-shadow: none;
-    background: rgba(255, 255, 255, 0.16);
-}
-body.page-home header.header-transparent .nav-user-name,
-body.page-destinations header.header-transparent .nav-user-name {
-    color: #ffffff;
-}
-body.page-home header.header-transparent .nav-user-btn .nav-chevron,
-body.page-destinations header.header-transparent .nav-user-btn .nav-chevron {
-    color: #ffffff;
-}
-body.page-home header.header-transparent .nav-user-initials {
-    background: var(--bs-primary, #17452F);
-    border: none;
-    color: #ffffff;
-}
-
-/* ── Scrolled state: solid white header, restore dark pill ── */
-/* When header gets .scrolled, header-transparent overrides no longer
-   apply (luxury.css removes header-transparent via JS). The base
-   .nav-user-btn rules above (white bg, dark text) take over cleanly. */
-header.scrolled .nav-user-btn,
-header.header-transparent.scrolled .nav-user-btn {
-    background: #ffffff;
-    border-color: #E8ECE9;
-    color: var(--bs-on-surface, #1b1c1c);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-}
-header.scrolled .nav-user-name,
-header.header-transparent.scrolled .nav-user-name {
-    color: var(--bs-on-surface, #1b1c1c);
-}
 header.scrolled .nav-chevron,
 header.header-transparent.scrolled .nav-chevron {
     color: var(--bs-charcoal-muted, #5a625c);
 }
-header.scrolled .nav-user-initials,
-header.header-transparent.scrolled .nav-user-initials {
-    background: var(--bs-primary, #17452F);
-    border: none;
-    color: #ffffff;
-}
-
 /* ── User dropdown menu ── */
 .nav-user-menu {
     position: absolute;
@@ -1833,11 +1705,6 @@ header.header-transparent.scrolled .nav-user-initials {
         padding: 10px 12px 9px;
     }
 
-    .nav-user-btn {
-        min-height: 44px;
-    }
-
-    .nav-user-btn:focus-visible,
     .nav-user-menu a:focus-visible,
     .nav-user-menu button:focus-visible {
         outline-color: var(--bs-primary, #123C24);

@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\PendingMail;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Mockery;
 use RuntimeException;
 use Tests\TestCase;
@@ -131,7 +132,8 @@ class ContactExperienceTest extends TestCase
 
     public function test_contact_waterfall_article_uses_existing_waterfall_photography_without_a_cover(): void
     {
-        Article::create([
+        Storage::fake('public');
+        $article = Article::create([
             'slug' => 'destinasi-air-terjun-bali',
             'title_en' => '5 Hidden Waterfalls in Bali You Must Visit',
             'title_id' => '5 Air Terjun Tersembunyi di Bali',
@@ -141,9 +143,21 @@ class ContactExperienceTest extends TestCase
             'published_at' => now()->subDay(),
         ]);
 
-        $this->get(route('contact'))
+        $urls = [route('contact'), route('information.index'), route('information.show', $article->slug)];
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertSee('src="' . asset('images/destinations/sekumpul.webp') . '"', false);
+        }
+
+        $article->update(['cover_image' => 'articles/waterfalls.webp']);
+        $this->get(route('information.show', $article->slug))
             ->assertOk()
             ->assertSee('src="' . asset('images/destinations/sekumpul.webp') . '"', false);
+
+        Storage::disk('public')->put($article->cover_image, file_get_contents(public_path('images/destinations/sekumpul.webp')));
+        $uploadedUrl = Storage::disk('public')->url($article->cover_image);
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertSee('src="' . $uploadedUrl . '"', false);
+        }
     }
 
     public function test_contact_form_can_preselect_supported_subjects_from_query(): void

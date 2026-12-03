@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @php
-    $locale     = app()->getLocale();
     $pageTitle  = $article->localizedTitle() . ' | Bali Scenic';
     $pageDesc   = $article->localizedExcerpt() ?: '';
     $canonical  = url('/information/' . $article->slug);
@@ -19,7 +18,7 @@
 @endif
 
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/information.css') }}?v={{ filemtime(public_path('css/information.css')) }}">
+    <x-stylesheet file="information.css" />
 @endsection
 
 @section('content')
@@ -36,21 +35,12 @@
         ])
 
         <header class="journal-reading__header">
-            <div class="information-article-labels">
-                @if($article->is_important)
-                    <span class="information-priority-badge">{{ __('app.info_important_badge') }}</span>
-                @endif
-                @if($article->localizedCategory())
-                    <span class="info-status-pill">{{ $article->localizedCategory() }}</span>
-                @endif
-            </div>
+            @include('information.partials.article-meta', ['variant' => 'detail', 'highlighted' => $article->is_important])
             <h1>{{ $article->localizedTitle() }}</h1>
             @if($article->localizedExcerpt())
                 <p class="journal-reading__dek">{{ $article->localizedExcerpt() }}</p>
             @endif
-            <time class="journal-reading__date" datetime="{{ $article->published_at->toDateString() }}">
-                {{ $article->published_at->locale($locale)->translatedFormat('d F Y') }}
-            </time>
+            @include('information.partials.article-date', ['dateClass' => 'journal-reading__date'])
         </header>
 
         <hr class="journal-reading__rule">

@@ -214,7 +214,7 @@ class PublicPagesRegressionTest extends TestCase
 
             $this->assertSame(
                 1,
-                preg_match('/<p class="dest-explore-context">\s*(.*?)\s*<\/p>/s', $response->getContent(), $matches)
+                preg_match('/<p class="(?:[^"]* )?dest-explore-context(?: [^"]*)?">\s*(.*?)\s*<\/p>/s', $response->getContent(), $matches)
             );
             $this->assertSame(
                 $expectedContext,

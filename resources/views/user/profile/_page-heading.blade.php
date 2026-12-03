@@ -1,5 +1,4 @@
 <header class="usr-account-page-heading">
-    <p class="usr-profile-eyebrow">{{ __('app.account_section') }}</p>
     <h1 id="usr-account-page-title">{{ $title }}</h1>
     @if(!empty($description))
         <p>{{ $description }}</p>

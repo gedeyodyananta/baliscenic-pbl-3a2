@@ -52,10 +52,19 @@ class ETicketExperienceTest extends TestCase
             'order_id' => 'BS-' . $booking->booking_code . '-TICKET01',
             'gross_amount' => $booking->total_amount,
             'transaction_id' => 'verified-ticket-transaction',
+            'transaction_status' => 'settlement',
             'status' => 'paid',
         ]);
+        foreach (['pending', 'failed'] as $status) {
+            PaymentAttempt::create([
+                'booking_id' => $booking->id,
+                'order_id' => 'BS-' . $booking->booking_code . '-' . $status,
+                'gross_amount' => $booking->total_amount,
+                'status' => $status,
+            ]);
+        }
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
             ->assertSee('assets/branding/baliscenic-dark.svg', false)
@@ -76,5 +85,18 @@ class ETicketExperienceTest extends TestCase
             ->assertDontSee('bs-footer__brand-statement', false)
             ->assertDontSee('class="container navbar"', false)
             ->assertDontSee('id="navMenu"', false);
+
+        $this->assertSame(3, substr_count($response->getContent(), 'booking-progress__item--complete'));
+        $response->assertDontSee('aria-current="step"', false);
+
+        $this->withSession(['locale' => 'id'])->get(route('bookings.show', $booking->booking_code))
+            ->assertOk()
+            ->assertSee('Kode pemesanan')
+            ->assertSee('Salin kode pemesanan')
+            ->assertSee('bk-payment-status--success">Dibayar</span>', false)
+            ->assertSee('bk-payment-status--pending">Menunggu</span>', false)
+            ->assertSee('bk-payment-status--error">Gagal</span>', false)
+            ->assertSee('Midtrans Snap')
+            ->assertDontSee('>Settlement</span>', false);
     }
 }

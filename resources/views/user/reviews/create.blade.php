@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', __('app.review_form_title') . ' | Bali Scenic')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
+<x-stylesheet file="customer-area.css" />
 @endsection
 
 @section('content')

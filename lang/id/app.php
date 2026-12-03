@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'skip_to_content' => 'Lewati ke konten',
+    'not_found_title' => 'Halaman tidak ditemukan',
+    'not_found_description' => 'Halaman ini mungkin telah dipindahkan atau dihapus.',
+    'not_found_browse' => 'Lihat destinasi',
 
     // ── Navbar ────────────────────────────────────────────────────────────────
     'nav_home'         => 'Beranda',
@@ -27,12 +31,12 @@ return [
     // ── Auth ──────────────────────────────────────────────────────────────────
     'login_title'      => 'Masuk ke Akun Anda',
     'login_subtitle'   => 'Masuk untuk mengelola pemesanan & wishlist Anda',
-    'login_email'      => 'Alamat Email',
-    'login_password'   => 'Kata Sandi',
+    'login_email'      => 'Email',
+    'login_password'   => 'Kata sandi',
     'login_remember'   => 'Ingat saya',
     'login_btn'        => 'Masuk',
     'login_no_account' => 'Belum punya akun?',
-    'login_register'   => 'Buat sekarang',
+    'login_register'   => 'Daftar di sini',
     'login_forgot_password' => 'Lupa kata sandi?',
 
     'password_reset_request_title' => 'Atur ulang kata sandi',
@@ -50,13 +54,14 @@ return [
     'password_reset_success' => 'Kata sandi Anda telah diperbarui. Masuk dengan kata sandi baru.',
     'password_reset_invalid_link' => 'Tautan reset ini tidak valid atau sudah kedaluwarsa. Minta tautan baru.',
     'password_reset_back_to_login' => 'Kembali ke halaman masuk',
-    'password_toggle_label' => 'Tampilkan atau sembunyikan kata sandi',
+    'password_toggle_label' => 'Tampilkan kata sandi',
+    'password_toggle_confirmation_label' => 'Tampilkan konfirmasi kata sandi',
 
     'register_title'   => 'Buat Akun Baru',
     'register_name'    => 'Nama Lengkap',
     'register_email'   => 'Email',
-    'register_password'=> 'Kata Sandi',
-    'register_confirm' => 'Konfirmasi Kata Sandi',
+    'register_password'=> 'Kata sandi',
+    'register_confirm' => 'Konfirmasi kata sandi',
     'register_btn'     => 'Daftar',
     'register_has_account' => 'Sudah punya akun?',
     'register_login'   => 'Masuk di sini',
@@ -136,6 +141,7 @@ return [
     'dest_filter_label'  => 'Filter berdasarkan jenis destinasi',
     'dest_starting_from' => 'Mulai',
     'dest_view_details'  => 'Lihat detail untuk :name',
+    'dest_view_details_short' => 'Lihat detail',
     'dest_result_count'  => ':count destinasi',
     'dest_pagination_label' => 'Navigasi halaman',
 
@@ -389,8 +395,6 @@ return [
     'contact_subject_destination' => 'Informasi destinasi',
     'contact_subject_other' => 'Lainnya',
     'contact_label_ref'     => 'Referensi pemesanan',
-    'contact_ref_hint'      => 'Opsional, jika tersedia',
-    'contact_placeholder_ref' => 'Masukkan referensi pemesanan',
     'contact_label_message' => 'Pesan Anda',
     'contact_placeholder_message' => 'Ceritakan bagaimana kami dapat membantu',
     'contact_consent'       => 'Saya setuju jika Bali Scenic menggunakan detail ini untuk menanggapi pertanyaan saya.',
@@ -415,7 +419,14 @@ return [
     'booking_title'           => 'Pemesanan',
     'booking_created'         => 'Dibuat',
     'booking_detail'          => 'Detail Pemesanan',
-    'booking_code'            => 'Kode Booking',
+    'booking_code'            => 'Kode pemesanan',
+    'booking_code_copy'       => 'Salin kode pemesanan',
+    'payment_attempt_paid'    => 'Dibayar',
+    'payment_attempt_pending' => 'Menunggu',
+    'payment_attempt_failed'  => 'Gagal',
+    'payment_attempt_expired' => 'Kedaluwarsa',
+    'payment_attempt_cancelled' => 'Dibatalkan',
+    'payment_attempt_unknown' => 'Status tidak tersedia',
     'booking_booker_name'     => 'Nama Pemesan',
     'booking_email'           => 'Email',
     'booking_phone'           => 'No. Telepon',
@@ -458,6 +469,17 @@ return [
     'booking_status_expired'            => 'Kadaluarsa',
     'booking_status_waiting_verify'     => 'Menunggu Verifikasi',
     'booking_status_paid'               => 'Dibayar',
+    'booking_badge_awaiting_payment'      => 'Menunggu pembayaran',
+    'booking_badge_pending_confirmation' => 'Menunggu konfirmasi pembayaran',
+    'booking_badge_expired'              => 'Kedaluwarsa',
+    'booking_progress_label'            => 'Tahapan pemesanan',
+    'booking_progress_booking'          => 'Pemesanan',
+    'booking_progress_payment'          => 'Pembayaran',
+    'booking_progress_ticket'           => 'E-ticket',
+    'booking_progress_complete'         => 'Selesai',
+    'booking_progress_current'          => 'Sedang berlangsung',
+    'booking_progress_upcoming'         => 'Belum dimulai',
+    'booking_progress_ended'            => 'Berakhir',
 
     // Buat pemesanan
     'booking_create_title'    => 'Buat Pemesanan',
@@ -469,24 +491,6 @@ return [
     'booking_waiting_note'    => 'Pemesanan akan menunggu konfirmasi admin. Setelah dikonfirmasi, kamu akan mendapat notifikasi dan instruksi pembayaran.',
     'booking_submit'          => 'Kirim Pemesanan',
     'booking_cancel_btn'      => 'Batal',
-
-    // ── Auth ──────────────────────────────────────────────────────────────────
-    'login_title'      => 'Masuk ke Akun Anda',
-    'login_email'      => 'Email',
-    'login_password'   => 'Password',
-    'login_remember'   => 'Ingat saya',
-    'login_btn'        => 'Masuk',
-    'login_no_account' => 'Belum punya akun?',
-    'login_register'   => 'Daftar di sini',
-
-    'register_title'   => 'Buat Akun Baru',
-    'register_name'    => 'Nama Lengkap',
-    'register_email'   => 'Email',
-    'register_password'=> 'Password',
-    'register_confirm' => 'Konfirmasi Password',
-    'register_btn'     => 'Daftar',
-    'register_has_account' => 'Sudah punya akun?',
-    'register_login'   => 'Masuk di sini',
 
     // ── General ───────────────────────────────────────────────────────────────
     'lang_switch'      => 'English',
@@ -559,7 +563,7 @@ return [
     'notifications_view_booking'      => 'Lihat pemesanan #:code',
     'auth_required'                   => 'Silakan masuk untuk mengakses halaman ini.',
     'auth_account_disabled'           => 'Akun Anda dinonaktifkan.',
-    'auth_invalid_credentials'        => 'Email atau password salah.',
+    'auth_invalid_credentials'        => 'Email atau kata sandi salah.',
     'auth_logged_out'                 => 'Anda telah keluar.',
     'logout_toast_close'              => 'Tutup pesan keluar',
     'auth_register_success'           => 'Registrasi berhasil! Selamat datang, :name.',
@@ -584,7 +588,6 @@ return [
 
    'nav_account_menu_label' => 'Menu akun :name',
    'account_navigation' => 'Navigasi akun',
-   'account_section' => 'AKUN ANDA',
    'account_intro' => 'Kelola informasi pribadi, kata sandi, dan pemesanan Anda.',
    'account_personal_information' => 'Informasi pribadi',
    'account_member_since' => 'Bergabung sejak',

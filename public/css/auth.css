@@ -177,10 +177,6 @@
         margin-top: 14px;
     }
 
-    /* Quote: hidden on mobile — saves vertical space */
-    .auth-quote {
-        display: none;
-    }
 }
 
 /* ── Brand block (top center of card) ── */
@@ -273,11 +269,8 @@
 }
 
 .auth-field label {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 700;
+    font: var(--task-label-font);
     color: var(--bs-on-surface, #1b1c1c);
-    letter-spacing: 0.03em;
 }
 
 /* Input wrapper */
@@ -302,11 +295,11 @@
 
 .auth-input-wrap input {
     width: 100%;
+    min-height: var(--task-input-min-height);
     padding: 11px 14px 11px 38px;
-    border: 1.5px solid #8B897F;
-    border-radius: 10px;
-    font-family: var(--font-sans);
-    font-size: 14px;
+    border: 1px solid var(--task-input-border);
+    border-radius: var(--task-control-radius);
+    font: var(--task-input-font);
     color: var(--bs-on-surface, #1b1c1c);
     background: #f8f7f4;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
@@ -321,15 +314,14 @@
 }
 
 /* Password fields: room for the eye toggle */
-.auth-input-wrap input[type="password"],
-.auth-input-wrap input[type="text"].auth-pw-visible {
-    padding-right: 40px;
+.auth-input-wrap--password input {
+    padding-right: 52px;
 }
 
 /* Eye toggle button */
 .auth-pw-toggle {
     position: absolute;
-    right: 11px;
+    right: 1px;
     top: 50%;
     transform: translateY(-50%);
     background: none;
@@ -337,8 +329,8 @@
     cursor: pointer;
     color: var(--bs-charcoal-muted, #5a625c);
     font-size: 13px;
-    width: 24px;
-    height: 24px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     display: flex;
     align-items: center;
@@ -414,32 +406,50 @@
 .auth-btn {
     width: 100%;
     padding: 13px;
-    border-radius: 9999px;
-    background: var(--bs-primary, #17452F);
-    color: #ffffff;
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    min-height: var(--task-action-min-height);
+    border-radius: var(--task-control-radius);
+    background: var(--task-primary);
+    color: var(--task-on-primary);
+    font: var(--task-action-font);
     border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    transition: background-color 0.2s;
     margin-top: 6px;
 }
 
 .auth-btn:hover {
     background: var(--bs-primary-dark, #002e1b);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(23, 69, 47, 0.25);
 }
 
 .auth-btn:active {
-    transform: translateY(0);
+    background: #001d12;
+}
+
+.auth-page--recovery {
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: var(--bs-surface-ivory, #fbfbf9);
+}
+
+.auth-page--recovery::before {
+    display: none;
+}
+
+.auth-page--recovery .auth-card {
+    flex: none;
+    border: 1px solid var(--bs-outline-strong, #c1c9c1);
+    border-radius: 12px;
     box-shadow: none;
+}
+
+.auth-page--recovery .auth-btn {
+    justify-content: center;
+    text-decoration: none;
 }
 
 /* ── Switch link (login ↔ register) ── */
@@ -467,22 +477,4 @@
 
 .auth-page :focus-visible {
     outline-color: var(--bs-primary, #17452F);
-}
-
-/* ── Quote footer (below card) ── */
-.auth-quote {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-    margin-top: 20px;
-    padding: 0 8px;
-}
-
-.auth-quote p {
-    font-family: var(--font-serif);
-    font-size: 13px;
-    font-style: italic;
-    color: rgba(255, 255, 255, 0.72);
-    line-height: 1.6;
-    margin: 0;
 }

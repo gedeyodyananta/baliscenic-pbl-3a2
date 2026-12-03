@@ -34,7 +34,7 @@ class MidtransPaymentTest extends TestCase
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
-        config(['app.url' => 'https://tunnel.example']);
+        config(['app.url' => 'https://baliscenic.web.id']);
 
         Http::fake([
             '*' => Http::response([
@@ -57,7 +57,7 @@ class MidtransPaymentTest extends TestCase
         Http::assertSent(function (ClientRequest $request) use ($booking): bool {
             return $request->url() === 'https://app.sandbox.midtrans.com/snap/v1/transactions'
                 && ($request->data()['callbacks']['finish'] ?? null)
-                    === 'https://tunnel.example/pesan/' . $booking->booking_code;
+                    === 'https://baliscenic.web.id/pesan/' . $booking->booking_code;
         });
 
         $this->get(route('bookings.show', $booking->booking_code))

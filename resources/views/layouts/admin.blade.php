@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
+    <x-stylesheet file="admin.css" />
     @yield('styles')
 </head>
 <body class="adm-body">
@@ -23,7 +23,7 @@
                 <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Open admin menu" aria-expanded="false" aria-controls="adm-sidebar">
                     <i class="fa-solid fa-bars" aria-hidden="true"></i>
                 </button>
-                <h2>@yield('page_title', 'Dashboard')</h2>
+                <h1 class="adm-topbar-title">@yield('page_title', 'Dashboard')</h1>
             </div>
             <div style="display:flex;gap:10px;align-items:center;">
                 <a href="{{ url('/') }}" class="adm-btn adm-btn-outline adm-btn-sm" target="_blank" rel="noopener">

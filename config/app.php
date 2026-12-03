@@ -56,6 +56,14 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    'trusted_hosts' => [
+        '^baliscenic\.web\.id$',
+        '^localhost$',
+        '^127\.0\.0\.1$',
+        '^\[::1\]$',
+        '^baliscenic\.test$',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -12,11 +12,7 @@
 }
 .rv-tab:hover { background:#f0f2ee; }
 .rv-tab.rv-tab-active { background:#123C24; color:#fff; border-color:#123C24; }
-.rv-toolbar { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
-.rv-toolbar-select {
-    padding:8px 14px; border-radius:9px; border:1.5px solid #e0e7dc;
-    background:#fff; font-size:13px; color:#374151; outline:none; cursor:pointer;
-}
+.rv-toolbar { --adm-filter-border:var(--adm-muted); display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
 </style>
 @endsection
 
@@ -36,16 +32,19 @@
        class="rv-tab {{ request('status') === \App\Models\Review::STATUS_APPROVED ? 'rv-tab-active' : '' }}">Approved</a>
 </div>
 
-<form method="GET" class="rv-toolbar">
+<form method="GET" action="{{ route('admin.reviews.index') }}" class="rv-toolbar">
     @if(request('status'))
         <input type="hidden" name="status" value="{{ request('status') }}">
     @endif
-    <select name="destination_id" class="rv-toolbar-select" onchange="this.form.submit()">
-        <option value="">All Destinations</option>
-        @foreach($destinations as $dest)
-            <option value="{{ $dest->id }}" @selected((string) request('destination_id') === (string) $dest->id)>{{ $dest->name }}</option>
-        @endforeach
-    </select>
+    <label class="dash-filter-control" for="reviewDestination">
+        <span>Destination</span>
+        <select id="reviewDestination" name="destination_id" class="dash-filter-select" onchange="this.form.submit()">
+            <option value="">All Destinations</option>
+            @foreach($destinations as $dest)
+                <option value="{{ $dest->id }}" @selected((string) request('destination_id') === (string) $dest->id)>{{ $dest->name }}</option>
+            @endforeach
+        </select>
+    </label>
     @if(request()->hasAny(['status', 'destination_id']))
         <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Reset</a>
     @endif
@@ -67,6 +66,7 @@
             </thead>
             <tbody>
                 @forelse($reviews as $review)
+                @php $isPending = $review->status === \App\Models\Review::STATUS_PENDING; @endphp
                 <tr class="bk-row">
                     <td>
                         <div class="bk-visitor-name">{{ $review->booking?->booking_code ?? '-' }}</div>
@@ -82,25 +82,14 @@
                     </td>
                     <td style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $review->comment ?? '-' }}</td>
                     <td>
-                        <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
-                            background:{{ $review->status === \App\Models\Review::STATUS_APPROVED ? '#d1fae5' : '#fef3cd' }};
-                            color:{{ $review->status === \App\Models\Review::STATUS_APPROVED ? '#065f46' : '#92400e' }};">
-                            {{ ucfirst($review->status) }}
-                        </span>
+                        <span @class(['adm-badge', 'adm-badge-pending' => $isPending, 'adm-badge-approved' => ! $isPending])>{{ $isPending ? 'Pending' : 'Approved' }}</span>
                     </td>
                     <td>{{ $review->created_at->format('d M Y') }}</td>
                     <td>
-                        @if($review->status === \App\Models\Review::STATUS_PENDING)
-                            <form method="POST" action="{{ route('admin.reviews.approve', $review->id) }}" style="margin:0;">
-                                @csrf
-                                <button type="submit" class="adm-btn adm-btn-sm" style="background:#059669;color:white;border:none;">Approve</button>
-                            </form>
-                        @else
-                            <form method="POST" action="{{ route('admin.reviews.reject', $review->id) }}" style="margin:0;">
-                                @csrf
-                                <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline">Unpublish</button>
-                            </form>
-                        @endif
+                        <form method="POST" action="{{ route($isPending ? 'admin.reviews.approve' : 'admin.reviews.reject', $review) }}">
+                            @csrf
+                            <button type="submit" @class(['adm-btn', 'adm-btn-sm', 'adm-btn-primary' => $isPending, 'adm-btn-outline' => ! $isPending])>{{ $isPending ? 'Approve' : 'Unpublish' }}</button>
+                        </form>
                     </td>
                 </tr>
                 @empty

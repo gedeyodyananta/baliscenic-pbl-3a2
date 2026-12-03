@@ -28,8 +28,7 @@
 {{-- R-40: preload the hero image; it is the LCP element --}}
 <link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
 <link rel="preload" as="image" href="{{ asset('assets/branding/baliscenic-dark.svg') }}" fetchpriority="high">
-<link rel="stylesheet" href="{{ asset('css/home.css') }}">
-<link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
+<x-stylesheet file="home.css" />
 
 
 <noscript><style>.hp-reveal { opacity: 1; transform: none; }</style></noscript>
@@ -293,7 +292,7 @@
                 <p class="hp-review-author">{{ $review->booking?->user?->name ?? __('app.dest_visitor') }}</p>
                 <p class="hp-review-dest">{{ $review->destination?->localizedName() ?? '' }}</p>
                 @if($review->rewardVoucher)
-                    <p class="hp-review-incentive">{{ __('app.review_incentive_disclosure') }}</p>
+                    <p class="review-disclosure">{{ __('app.review_incentive_disclosure') }}</p>
                 @endif
             </div>
             @endforeach

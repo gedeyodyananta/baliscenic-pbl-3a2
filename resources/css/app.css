@@ -391,24 +391,6 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
         box-shadow: var(--shadow-ambient);
     }
 
-    .info-status-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 12px;
-        border-radius: var(--radius-pill);
-        background: var(--color-primary-fixed);
-        color: var(--color-on-primary-fixed);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-    }
-
-    .info-status-pill--inactive {
-        background: rgba(48, 48, 48, 0.07);
-        color: var(--color-charcoal-muted);
-    }
-
     .info-step-number {
         font-family: var(--font-serif);
         font-size: 48px;
@@ -529,9 +511,6 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 /* Badges / pills on images */
 .about-region-tag  { padding: 6px 14px; }
 .about-pill-badge  { padding: 6px 14px; }
-
-/* Inline status pill */
-.info-status-pill  { padding: 4px 12px; }
 
 /* Filter chips */
 .chip { padding: 0.5rem 0.875rem; }
@@ -742,17 +721,6 @@ details[open] > summary i.fa-chevron-down {
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
-}
-.page-informations .information-priority-badge {
-    display: inline-flex;
-    min-height: 28px;
-    align-items: center;
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-secondary-container);
-    color: var(--color-on-secondary-container);
-    font-size: 0.75rem;
-    font-weight: 700;
 }
 .page-informations .information-article-title {
     margin: 0 0 0.5rem;

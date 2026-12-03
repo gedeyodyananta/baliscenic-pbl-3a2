@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Middleware\SetLocale;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
-use Illuminate\Http\Request;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Pipeline\Pipeline;
+use Illuminate\Session\Middleware\StartSession;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,7 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PORT
                 | Request::HEADER_X_FORWARDED_PROTO
         );
-        $middleware->trustHosts();
+        $middleware->trustHosts(
+            at: static fn (): array => config('app.trusted_hosts'),
+            subdomains: false,
+        );
 
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
@@ -33,7 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             \App\Http\Middleware\SetPublicCacheHeaders::class,
-            \App\Http\Middleware\SetLocale::class,
+            SetLocale::class,
         ]);
 
         // Admin → dashboard, regular user → profile
@@ -45,5 +53,22 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            if ($request->expectsJson() || $request->is('admin', 'admin/*') || ! in_array($request->method(), ['GET', 'HEAD'], true)) {
+                return null;
+            }
+
+            $renderPage = static fn () => response()->view('errors.public-not-found', [], 404, [
+                'Cache-Control' => 'private, no-store',
+            ] + $exception->getHeaders());
+
+            if ($request->hasSession()) {
+                return $renderPage();
+            }
+
+            // Unmatched URLs bypass the web route middleware that resolves locale.
+            return app(Pipeline::class)->send($request)
+                ->through([EncryptCookies::class, StartSession::class, SetLocale::class])
+                ->then($renderPage);
+        });
     })->create();

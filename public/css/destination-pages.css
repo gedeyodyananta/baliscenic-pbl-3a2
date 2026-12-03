@@ -1491,7 +1491,6 @@ body.page-destinations {
 .dest-explore-context {
     margin: 0 0 .75rem;
     color: var(--dest-muted);
-    font: 600 13px/1.5 var(--font-sans, 'Plus Jakarta Sans', sans-serif);
 }
 
 /* Title row: name left, wishlist button right */

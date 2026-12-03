@@ -1,6 +1,8 @@
 <aside class="adm-sidebar" id="adm-sidebar">
     <div class="adm-brand">
-        <h1 class="adm-brand-heading"><x-brand-logo variant="dark" class="adm-brand-logo" width="132" height="62" /></h1>
+        <a href="{{ route('admin.dashboard') }}" class="adm-brand-link" aria-label="Bali Scenic admin dashboard">
+            <x-brand-logo variant="dark" class="adm-brand-logo" width="132" height="62" alt="" />
+        </a>
         <span>Admin Panel</span>
     </div>
 

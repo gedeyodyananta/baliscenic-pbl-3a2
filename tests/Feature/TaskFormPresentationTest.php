@@ -1,0 +1,63 @@
+<?php
+
+namespace Tests\Feature;
+
+use DOMDocument;
+use DOMXPath;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
+use Tests\TestCase;
+
+class TaskFormPresentationTest extends TestCase
+{
+    public function test_auth_forms_share_field_feedback_and_password_visibility_markup(): void
+    {
+        $errors = new ViewErrorBag;
+        $errors->put('default', new MessageBag([
+            'name' => ['Name error'],
+            'email' => ['Email error'],
+            'password' => ['Password error'],
+            'password_confirmation' => ['Confirmation error'],
+        ]));
+
+        foreach (['en', 'id'] as $locale) {
+            foreach ([['login', ['email', 'password']], ['register', ['name', 'email', 'password', 'password_confirmation']]] as [$route, $fields]) {
+                $page = $this->withSession(['locale' => $locale, 'errors' => $errors])->get(route($route))->assertOk();
+                $dom = $this->parse($page->getContent());
+                foreach ($fields as $field) {
+                    $input = $dom->query("//*[@id='$field']")->item(0);
+                    $this->assertSame('true', $input->getAttribute('aria-invalid'));
+                    $errorId = $input->getAttribute('aria-describedby');
+                    $this->assertSame(1, $dom->query("//*[@id='$errorId']")->length);
+                }
+                $this->assertSame(1, $dom->query("//button[@aria-controls='password' and @aria-pressed='false']")->length);
+                $page->assertDontSee('auth-quote', false);
+
+                $clean = $this->withSession(['locale' => $locale, 'errors' => new ViewErrorBag])
+                    ->get(route($route))->assertOk();
+                $this->assertSame(count($fields), $this->parse($clean->getContent())
+                    ->query("//input[@aria-invalid='false' and not(@aria-describedby)]")->length);
+            }
+        }
+    }
+
+    public function test_recovery_forms_keep_one_return_link_without_decorative_copy(): void
+    {
+        foreach (['en', 'id'] as $locale) {
+            foreach ([route('password.request'), route('password.reset', ['token' => 'sample'])] as $url) {
+                $page = $this->withSession(['locale' => $locale])->get($url)->assertOk();
+                $dom = $this->parse($page->getContent());
+                $this->assertSame(1, $dom->query("//a[@href='".route('login')."']")->length);
+                $page->assertDontSee('auth-quote', false);
+            }
+        }
+    }
+
+    private function parse(string $html): DOMXPath
+    {
+        $document = new DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        return new DOMXPath($document);
+    }
+}

@@ -200,7 +200,6 @@ body:is(.page-destinations, .page-informations):not(.page-information-detail) #s
 #siteHeader.public-site-header[data-tone="ivory"] .nav-link,
 #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-trigger,
 #siteHeader.public-site-header[data-tone="ivory"] .nav-utility-signin,
-#siteHeader.public-site-header[data-tone="ivory"] .nav-user-btn,
 #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-chevron,
 #siteHeader.public-site-header[data-tone="ivory"] .nav-chevron {
     color: var(--bs-on-primary);
@@ -210,7 +209,6 @@ body:is(.page-destinations, .page-informations):not(.page-information-detail) #s
 #siteHeader.public-site-header[data-tone="forest"] .nav-link,
 #siteHeader.public-site-header[data-tone="forest"] .nav-lang-trigger,
 #siteHeader.public-site-header[data-tone="forest"] .nav-utility-signin,
-#siteHeader.public-site-header[data-tone="forest"] .nav-user-btn,
 #siteHeader.public-site-header[data-tone="forest"] .nav-lang-chevron,
 #siteHeader.public-site-header[data-tone="forest"] .nav-chevron {
     color: var(--bs-primary-dark);
@@ -220,8 +218,6 @@ body:is(.page-destinations, .page-informations):not(.page-information-detail) #s
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-link,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-trigger,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-utility-signin,
-body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-user-btn,
-body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-user-name,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-lang-chevron,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="ivory"] .nav-chevron {
     color: var(--bs-surface-ivory) !important;
@@ -231,8 +227,6 @@ body:is(.page-destinations, .page-destination-detail, .page-informations, .page-
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-link,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-lang-trigger,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-utility-signin,
-body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-user-btn,
-body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-user-name,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-lang-chevron,
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header[data-tone="forest"] .nav-chevron {
     color: var(--bs-primary-dark) !important;
@@ -244,8 +238,7 @@ body:is(.page-destinations, .page-destination-detail, .page-informations, .page-
 }
 
 body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-lang-trigger:hover,
-body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-utility-signin:hover,
-body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-user-btn:hover {
+body:is(.page-destinations, .page-destination-detail, .page-informations, .page-contact) #siteHeader.public-site-header .nav-utility-signin:hover {
     opacity: 1;
 }
 
@@ -253,9 +246,56 @@ body:is(.page-destinations, .page-destination-detail, .page-informations, .page-
     display: none;
 }
 
+.nav-account-trigger {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #17452F;
+    cursor: pointer;
+    font: 500 14px/1.4 var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+body:is(.page-destinations, .page-destination-detail, .page-about, .page-contact, .page-informations:not(.page-information-detail))
+    #siteHeader.header-transparent:not(.scrolled) .nav-account-trigger {
+    color: #FBFBF9;
+}
+
+.nav-account-trigger:hover,
+.nav-account-trigger[aria-expanded="true"] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+#siteHeader .nav-account-trigger:focus-visible {
+    outline: 2px solid var(--bs-secondary);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.nav-account-name {
+    max-width: clamp(96px, 24vw, 144px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-account-chevron {
+    flex: none;
+    font-size: 11px;
+}
+
+.nav-account-trigger[aria-expanded="true"] .nav-account-chevron {
+    transform: rotate(180deg);
+}
+
 #siteHeader.public-site-header .nav-lang-trigger,
-#siteHeader.public-site-header .nav-utility-signin,
-#siteHeader.public-site-header .nav-user-btn {
+#siteHeader.public-site-header .nav-utility-signin {
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -263,8 +303,7 @@ body:is(.page-destinations, .page-destination-detail, .page-informations, .page-
 }
 
 #siteHeader.public-site-header .nav-lang-trigger:hover,
-#siteHeader.public-site-header .nav-utility-signin:hover,
-#siteHeader.public-site-header .nav-user-btn:hover {
+#siteHeader.public-site-header .nav-utility-signin:hover {
     background: transparent;
     opacity: .82;
 }
@@ -652,17 +691,6 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
         padding-bottom: max(24px, env(safe-area-inset-bottom));
     }
 
-    #siteHeader .nav-user-name {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-    }
 
     .home-navigation-wordmark {
         top: 22px;

@@ -11,14 +11,7 @@
     ])
 
     <div class="information-article-body">
-        <div class="information-article-labels">
-            @if($highlighted)
-                <span class="information-priority-badge">{{ __('app.info_important_badge') }}</span>
-            @endif
-            @if($article->localizedCategory())
-                <span class="info-status-pill">{{ $article->localizedCategory() }}</span>
-            @endif
-        </div>
+        @include('information.partials.article-meta', ['variant' => 'listing'])
 
         <h3 class="information-article-title">
             <a href="{{ route('information.show', $article->slug) }}">{{ $article->localizedTitle() }}</a>
@@ -31,9 +24,7 @@
         <footer class="information-article-footer">
             <div class="information-article-meta">
                 <div class="information-article-meta__details">
-                    <time datetime="{{ $article->published_at->toDateString() }}">
-                        {{ $article->published_at->locale(app()->getLocale())->translatedFormat('d F Y') }}
-                    </time>
+                    @include('information.partials.article-date')
                     <span>{{ __('app.info_read_time', ['minutes' => $readingMinutes]) }}</span>
                 </div>
             </div>

@@ -9,7 +9,7 @@
 
 @section('styles')
     <link rel="preload" as="image" href="{{ asset('images/destinations/home.webp') }}" fetchpriority="high">
-    <link rel="stylesheet" href="{{ asset('css/about.css') }}?v={{ filemtime(public_path('css/about.css')) }}">
+    <x-stylesheet file="about.css" />
 @endsection
 
 @section('content')

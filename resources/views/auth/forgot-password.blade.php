@@ -58,14 +58,6 @@
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
         </form>
-
-        <p class="auth-switch">
-            <a href="{{ route('login') }}">{{ __('app.password_reset_back_to_login') }}</a>
-        </p>
-    </div>
-
-    <div class="auth-quote">
-        <p>"Bali always holds a story for you. Begin with one mindful step."</p>
     </div>
 </div>
 @endsection

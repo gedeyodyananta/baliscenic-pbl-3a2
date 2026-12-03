@@ -2,12 +2,16 @@
 @section('title', __('app.booking_create_title') . ' | Bali Scenic')
 @section('body_class', 'page-booking page-booking--create')
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
-<link rel="stylesheet" href="{{ asset('css/booking-flow.css') }}?v={{ filemtime(public_path('css/booking-flow.css')) }}">
+<x-stylesheet file="customer-area.css" />
+<x-stylesheet file="booking-flow.css" />
 @endsection
 
 @section('content')
-@php $destinationImage = $destination?->cardImageUrl(); @endphp
+@php
+    use App\Support\Rupiah;
+
+    $destinationImage = $destination?->cardImageUrl();
+@endphp
 
 <section class="usr-section booking-flow booking-flow--create">
     <div class="container-page booking-flow__container">
@@ -15,7 +19,6 @@
 
         <header class="booking-flow__heading">
             <div class="booking-flow__heading-copy">
-                <p class="booking-flow__kicker">{{ app()->getLocale() === 'id' ? 'Pemesanan tiket' : 'Ticket booking' }}</p>
                 <h1>{{ __('app.booking_create_title') }}</h1>
                 <p class="booking-flow__intro">
                     {{ app()->getLocale() === 'id'
@@ -47,8 +50,7 @@
                                         {{ $destination->location ?? 'Bali' }}, Indonesia
                                     </p>
                                     <p class="booking-flow__destination-price">
-                                        Rp{{ number_format($destination->ticket_price, 0, ',', '.') }}
-                                        / {{ app()->getLocale() === 'id' ? 'tiket' : 'ticket' }}
+                                        {{ $destination->formatted_ticket_price }} {{ __('app.per_person') }}
                                     </p>
                                 </div>
                             </div>
@@ -62,7 +64,7 @@
                                     <option value="">{{ app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination' }}</option>
                                     @foreach($destinations as $d)
                                         <option value="{{ $d->id }}" data-price="{{ $d->ticket_price }}" data-name="{{ $d->localizedName() }}" {{ old('destination_id') == $d->id ? 'selected' : '' }}>
-                                            {{ $d->localizedName() }} | Rp{{ number_format($d->ticket_price, 0, ',', '.') }}
+                                            {{ $d->localizedName() }} | {{ $d->formatted_ticket_price }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -113,7 +115,7 @@
                         </div>
                         <div class="bk-field">
                             <label for="voucher_id" class="bk-label">{{ __('app.checkout_voucher_label') }}</label>
-                            <select id="voucher_id" name="voucher_id" class="bk-input" onchange="updateVoucher(this)" aria-describedby="voucher-help" aria-invalid="{{ $errors->has('voucher_id') ? 'true' : 'false' }}">
+                            <select id="voucher_id" name="voucher_id" class="bk-input" onchange="updateVoucher(this)" aria-describedby="voucher-help{{ $errors->has('voucher_id') ? ' voucher-error' : '' }}" aria-invalid="{{ $errors->has('voucher_id') ? 'true' : 'false' }}">
                                 <option value="">{{ __('app.checkout_voucher_none') }}</option>
                                 @foreach($availableVouchers as $voucher)
                                     <option value="{{ $voucher->id }}" data-discount-basis-points="{{ $voucher->discount_basis_points }}" @selected((string) old('voucher_id') === (string) $voucher->id)>
@@ -122,7 +124,7 @@
                                 @endforeach
                             </select>
                             <span class="bk-optional" id="voucher-help">{{ __('app.checkout_voucher_help') }}</span>
-                            @error('voucher_id')<span class="bk-error">{{ $message }}</span>@enderror
+                            @error('voucher_id')<span class="bk-error" id="voucher-error">{{ $message }}</span>@enderror
                         </div>
                     </section>
 
@@ -189,19 +191,19 @@
                     <div class="bk-summary-rows">
                         <div class="bk-summary-row">
                             <span id="summaryQtyLabel">
-                                1 × {{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Harga tiket' : 'Ticket price') }}
+                                1 × {{ $destination?->formatted_ticket_price ?? (app()->getLocale() === 'id' ? 'Harga tiket' : 'Ticket price') }}
                             </span>
-                            <span id="summarySubtotal">{{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
+                            <span id="summarySubtotal">{{ $destination?->formatted_ticket_price ?? (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
                         </div>
                         <div class="bk-summary-row" id="summaryDiscountRow" hidden>
                             <span>{{ __('app.voucher_discount') }} (3%)</span>
-                            <span id="summaryDiscount">-Rp0</span>
+                            <span id="summaryDiscount">-{{ Rupiah::format(0) }}</span>
                         </div>
                     </div>
                     <div class="bk-summary-divider"></div>
                     <div class="bk-summary-total">
                         <span>Total</span>
-                        <span id="summaryTotal">{{ $destination ? 'Rp' . number_format($destination->ticket_price, 0, ',', '.') : (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
+                        <span id="summaryTotal">{{ $destination?->formatted_ticket_price ?? (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
                     </div>
 
                     <div class="bk-summary-divider"></div>
@@ -236,7 +238,7 @@
     var discountBasisPoints = 0;
 
     function formatRp(n) {
-        return 'Rp' + Math.round(n).toLocaleString('id-ID');
+        return @json(Rupiah::PREFIX) + Math.round(n).toLocaleString('id-ID');
     }
 
     function refresh() {

@@ -2,31 +2,36 @@
 @section('title', __('app.booking_title') . ' | Bali Scenic')
 @section('body_class', 'page-booking page-booking--show' . ($booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT ? ' page-payment' : '') . (in_array($booking->status, [\App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_COMPLETED], true) && $booking->hasVerifiedPayment() ? ' page-eticket' : ''))
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/customer-area.css') }}">
-<link rel="stylesheet" href="{{ asset('css/booking-flow.css') }}?v={{ filemtime(public_path('css/booking-flow.css')) }}">
-<link rel="stylesheet" href="{{ asset('css/eticket.css') }}?v={{ filemtime(public_path('css/eticket.css')) }}">
+<x-stylesheet file="customer-area.css" />
+<x-stylesheet file="booking-flow.css" />
+<x-stylesheet file="eticket.css" />
 @if($booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT)
-    <link rel="stylesheet" href="{{ asset('css/payment-page.css') }}?v={{ filemtime(public_path('css/payment-page.css')) }}">
+    <x-stylesheet file="payment-page.css" />
 @endif
 @endsection
 
 @section('content')
 @php
     use App\Models\Booking;
+    use App\Support\Rupiah;
     $isPaid = in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED])
         && $booking->hasVerifiedPayment();
     $isAwaitingPayment = $booking->status === Booking::STATUS_AWAITING_PAYMENT;
+    $hasEnded = in_array($booking->status, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true);
     $hasPendingPayment = $isAwaitingPayment && $booking->paymentAttempts->contains(
         fn ($attempt) => $attempt->status === 'pending' && $attempt->transaction_status === 'pending'
     );
 @endphp
 <section class="usr-section booking-flow booking-flow--show">
     <div class="container-page booking-flow__container">
-        @include('bookings.partials.progress', ['currentStep' => $isPaid ? 3 : 2])
+        @include('bookings.partials.progress', [
+            'currentStep' => $isPaid || $hasEnded ? null : 2,
+            'allStepsComplete' => $isPaid,
+            'ended' => $hasEnded,
+        ])
 
         <header class="booking-flow__heading booking-flow__show-heading">
             <div class="booking-flow__heading-copy">
-                <p class="booking-flow__kicker">{{ __('app.booking_title') }}</p>
                 <h1>
                     @if($isPaid)
                         {{ app()->getLocale() === 'id' ? 'Tiket masuk' : 'Entry ticket' }}
@@ -39,7 +44,7 @@
                 @unless($isPaid)
                     <p class="booking-flow__intro">
                         <span class="booking-flow__intro-booking">
-                            {{ __('app.booking_title') }}: <strong class="booking-flow__intro-code">{{ $booking->booking_code }}</strong>
+                            {{ __('app.booking_code') }}: <strong class="booking-flow__intro-code">{{ $booking->booking_code }}</strong>
                         </span>
                         <span class="booking-flow__intro-separator" aria-hidden="true">·</span>
                         <span class="booking-flow__intro-created">
@@ -49,12 +54,8 @@
                 @endunless
             </div>
             @unless($isPaid)
-                <div class="booking-flow__status" id="payment-status" role="status">
-                    <i class="fa-regular {{ $isAwaitingPayment ? 'fa-clock' : 'fa-circle-check' }}" aria-hidden="true"></i>
-                    <span>{{ $hasPendingPayment
-                        ? (app()->getLocale() === 'id' ? 'Menunggu konfirmasi pembayaran' : 'Payment pending confirmation')
-                        : Booking::statusLabel($booking->status) }}</span>
-                </div>
+                <x-booking-status-badge :status="$booking->status" :pending-confirmation="$hasPendingPayment"
+                                        id="payment-status" role="status" />
             @endunless
         </header>
 
@@ -113,14 +114,14 @@
                         </div>
                         <div class="bk-eticket-cell">
                             <span class="bk-eticket-cell-label">{{ app()->getLocale() === 'id' ? 'Total dibayar' : 'Total paid' }}</span>
-                            <span class="bk-eticket-cell-value">Rp{{ number_format($booking->total_amount, 0, ',', '.') }}</span>
+                            <span class="bk-eticket-cell-value">{{ Rupiah::format($booking->total_amount) }}</span>
                         </div>
                     </div>
 
                     <div class="bk-eticket-perf" aria-hidden="true"></div>
                     <div class="bk-eticket-code-row">
                         <div>
-                            <span class="bk-eticket-cell-label">{{ app()->getLocale() === 'id' ? 'Kode booking' : 'Booking code' }}</span>
+                            <span class="bk-eticket-cell-label">{{ __('app.booking_code') }}</span>
                             <span class="bk-eticket-code" id="booking-code">{{ $booking->booking_code }}</span>
                         </div>
                         <div class="bk-eticket-verify-note">
@@ -149,7 +150,7 @@
                         data-copy-success="{{ app()->getLocale() === 'id' ? 'Kode pemesanan berhasil disalin.' : 'Booking code copied.' }}"
                         data-copy-error="{{ app()->getLocale() === 'id' ? 'Kode tidak dapat disalin. Pilih kode pemesanan lalu salin secara manual.' : 'Could not copy the booking code. Select the code and copy it manually.' }}">
                     <i class="fa-regular fa-copy" aria-hidden="true"></i>
-                    <span>{{ app()->getLocale() === 'id' ? 'Salin kode pemesanan' : 'Copy booking code' }}</span>
+                    <span>{{ __('app.booking_code_copy') }}</span>
                 </button>
             </div>
             <p class="eticket-actions__note">
@@ -192,17 +193,17 @@
                         @if($booking->destination)
                             <div class="bk-summary-row">
                                 <span>{{ app()->getLocale() === 'id' ? 'Harga per tiket' : 'Price per ticket' }}</span>
-                                <span>Rp{{ number_format($booking->destination->ticket_price, 0, ',', '.') }}</span>
+                                <span>{{ $booking->destination->formatted_ticket_price }}</span>
                             </div>
                         @endif
                         <div class="bk-summary-row">
                             <span>{{ __('app.booking_subtotal') }}</span>
-                            <span>Rp{{ number_format($booking->subtotal_amount, 0, ',', '.') }}</span>
+                            <span>{{ Rupiah::format($booking->subtotal_amount) }}</span>
                         </div>
                         @if((float) $booking->discount_amount > 0)
                             <div class="bk-summary-row">
                                 <span>{{ __('app.voucher_discount') }}</span>
-                                <span>-Rp{{ number_format($booking->discount_amount, 0, ',', '.') }}</span>
+                                <span>-{{ Rupiah::format($booking->discount_amount) }}</span>
                             </div>
                             <div class="bk-summary-row">
                                 <span>{{ __('app.voucher_code') }}</span>
@@ -211,7 +212,7 @@
                         @endif
                         <div class="bk-summary-row">
                             <strong>{{ __('app.booking_total') }}</strong>
-                            <strong>Rp{{ number_format($booking->total_amount, 0, ',', '.') }}</strong>
+                            <strong>{{ Rupiah::format($booking->total_amount) }}</strong>
                         </div>
                     </div>
                 </aside>
@@ -228,7 +229,7 @@
                         <section class="booking-flow__payment-panel payment-panel" aria-labelledby="payment-panel-title">
                             <div class="payment-amount">
                                 <span class="payment-amount__label">{{ app()->getLocale() === 'id' ? 'Jumlah yang dibayar' : 'Amount to pay' }}</span>
-                                <p class="payment-amount__value">Rp{{ number_format($booking->total_amount, 0, ',', '.') }}</p>
+                                <p class="payment-amount__value">{{ Rupiah::format($booking->total_amount) }}</p>
                             </div>
                             <h2 class="booking-flow__panel-title" id="payment-panel-title">
                                 {{ app()->getLocale() === 'id' ? 'Pembayaran melalui Midtrans Snap' : 'Pay with Midtrans Snap' }}
@@ -307,9 +308,7 @@
                                 <p class="bk-payment-reason">{{ app()->getLocale() === 'id' ? 'Transaksi' : 'Transaction' }}: {{ $attempt->transaction_id }}</p>
                             @endif
                         </div>
-                        <span class="bk-payment-status" style="background:{{ $attempt->status === 'paid' ? '#d1fae5' : '#fef3cd' }}; color:{{ $attempt->status === 'paid' ? '#065f46' : '#92400e' }};">
-                            {{ ucfirst($attempt->transaction_status ?? $attempt->status) }}
-                        </span>
+                        @include('bookings.partials.payment-attempt-status')
                     </div>
                 @endforeach
             </section>

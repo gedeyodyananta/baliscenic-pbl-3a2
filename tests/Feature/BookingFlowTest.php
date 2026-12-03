@@ -249,6 +249,53 @@ class BookingFlowTest extends TestCase
             ->assertSee('id="booking-visitor-title">Visitor details</h2>', false);
     }
 
+    public function test_booking_and_payment_progress_expose_localized_step_states(): void
+    {
+        $booking = $this->makeBooking();
+        $this->actingAs($this->customer);
+
+        foreach ([
+            'en' => ['Booking', 'Payment', 'E-ticket', 'In progress', 'Upcoming', 'Completed'],
+            'id' => ['Pemesanan', 'Pembayaran', 'E-ticket', 'Sedang berlangsung', 'Belum dimulai', 'Selesai'],
+        ] as $locale => [$bookingStep, $paymentStep, $ticketStep, $current, $upcoming, $complete]) {
+            $this->withSession(['locale' => $locale])->get(route('bookings.create'))
+                ->assertOk()
+                ->assertSeeTextInOrder([$bookingStep, $current, $paymentStep, $upcoming, $ticketStep, $upcoming]);
+
+            $response = $this->get(route('bookings.show', $booking->booking_code))->assertOk();
+            $response->assertSeeTextInOrder([$bookingStep, $complete, $paymentStep, $current, $ticketStep, $upcoming]);
+            $this->assertSame(1, substr_count($response->getContent(), 'aria-current="step"'));
+        }
+    }
+
+    public function test_closed_bookings_have_terminal_status_and_no_current_or_payable_step(): void
+    {
+        $this->actingAs($this->customer);
+
+        foreach ([
+            Booking::STATUS_CANCELLED => ['Cancelled', 'Dibatalkan', 'fa-circle-xmark'],
+            Booking::STATUS_EXPIRED => ['Expired', 'Kedaluwarsa', 'fa-hourglass-end'],
+        ] as $status => [$english, $indonesian, $icon]) {
+            $booking = $this->makeBooking();
+            $booking->update(['status' => $status]);
+
+            foreach (['en' => [$english, 'Ended'], 'id' => [$indonesian, 'Berakhir']] as $locale => [$label, $ended]) {
+                $response = $this->withSession(['locale' => $locale])
+                    ->get(route('bookings.show', $booking->booking_code))
+                    ->assertOk()
+                    ->assertSee('id="payment-status"', false)
+                    ->assertSee($icon, false)
+                    ->assertSeeText($label)
+                    ->assertSeeText($ended)
+                    ->assertDontSee('aria-current="step"', false)
+                    ->assertDontSee('id="payWithMidtrans"', false)
+                    ->assertDontSee('id="download-ticket"', false);
+
+                $this->assertSame(2, substr_count($response->getContent(), 'booking-progress__item--ended'));
+            }
+        }
+    }
+
     public function test_booking_page_uses_only_the_shared_floating_navigation(): void
     {
         $this->actingAs($this->customer)
@@ -282,11 +329,18 @@ class BookingFlowTest extends TestCase
             ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
             ->assertSee('id="payment-status"', false)
+            ->assertSee('class="booking-status-badge"', false)
+            ->assertSeeText('Awaiting payment')
             ->assertSee('id="payWithMidtrans"', false)
             ->assertDontSee('id="print-ticket"', false)
             ->assertDontSee('OFFICIAL ENTRY PASS')
             ->assertDontSee('Platform fee')
             ->assertDontSee('Biaya platform');
+
+        $this->get(route('profile.bookings'))
+            ->assertOk()
+            ->assertSee('class="booking-status-badge"', false)
+            ->assertSeeText('Awaiting payment');
     }
 
     public function test_payment_page_uses_the_dot_navigation_and_shows_payment_instructions(): void
@@ -460,7 +514,7 @@ class BookingFlowTest extends TestCase
             ->assertOk()
             ->assertSee('booking-flow__intro-code', false)
             ->assertSee('booking-flow__intro-created', false)
-            ->assertSee('Pemesanan:')
+            ->assertSee('Kode pemesanan:')
             ->assertSee('Dibuat')
             ->assertSee('WITA')
             ->assertSee('Pemesanan berhasil dibuat!')

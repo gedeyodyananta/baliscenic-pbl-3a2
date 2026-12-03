@@ -49,7 +49,7 @@
 
             <div class="auth-field">
                 <label for="password">{{ __('app.password_reset_new_password') }}</label>
-                <div class="auth-input-wrap">
+                <div class="auth-input-wrap auth-input-wrap--password">
                     <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
                     <input type="password"
                            id="password"
@@ -59,12 +59,7 @@
                            @if ($errors->has('password')) aria-describedby="password-error" @endif
                            @unless ($errors->has('email') || $errors->has('password_confirmation')) autofocus @endunless
                            required>
-                    <button type="button"
-                            class="auth-pw-toggle"
-                            data-target="password"
-                            aria-label="{{ __('app.password_toggle_label') }}">
-                        <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                    </button>
+                    <x-password-visibility target="password" />
                 </div>
                 @error('password')
                     <span id="password-error" class="auth-error" role="alert">{{ $message }}</span>
@@ -73,7 +68,7 @@
 
             <div class="auth-field">
                 <label for="password_confirmation">{{ __('app.password_reset_confirm_password') }}</label>
-                <div class="auth-input-wrap">
+                <div class="auth-input-wrap auth-input-wrap--password">
                     <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
                     <input type="password"
                            id="password_confirmation"
@@ -82,12 +77,7 @@
                            aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
                            @if ($errors->has('password_confirmation')) aria-describedby="password-confirmation-error" autofocus @endif
                            required>
-                    <button type="button"
-                            class="auth-pw-toggle"
-                            data-target="password_confirmation"
-                            aria-label="{{ __('app.password_toggle_label') }}">
-                        <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                    </button>
+                    <x-password-visibility target="password_confirmation" />
                 </div>
                 @error('password_confirmation')
                     <span id="password-confirmation-error" class="auth-error" role="alert">{{ $message }}</span>
@@ -99,33 +89,6 @@
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
         </form>
-
-        <p class="auth-switch">
-            <a href="{{ route('login') }}">{{ __('app.password_reset_back_to_login') }}</a>
-        </p>
-    </div>
-
-    <div class="auth-quote">
-        <p>"Bali always holds a story for you. Begin with one mindful step."</p>
     </div>
 </div>
-
-<script>
-(function () {
-    document.querySelectorAll('.auth-pw-toggle').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var input = document.getElementById(this.dataset.target);
-            var icon = this.querySelector('i');
-            if (!input) return;
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        });
-    });
-})();
-</script>
 @endsection

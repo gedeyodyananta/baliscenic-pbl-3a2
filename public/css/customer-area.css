@@ -251,16 +251,6 @@
     box-shadow: none;
     transition: none;
 }
-.usr-account-page .usr-profile-eyebrow {
-    margin: 0 0 8px;
-    color: var(--bs-primary);
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    line-height: 1.4;
-    text-transform: uppercase;
-}
 .usr-profile-page .usr-profile-heading h1 {
     margin: 0;
     color: var(--bs-primary);
@@ -482,7 +472,7 @@
 .usr-account-page .usr-form-group input:not(.sr-only),
 .usr-account-page .usr-form-group textarea,
 .usr-account-page .usr-select {
-    min-height: 44px;
+    min-height: var(--task-input-min-height);
     background: #FBFBF9;
 }
 .usr-account-page .usr-form-group input:not(.sr-only):focus,
@@ -506,20 +496,16 @@
 .usr-form { display: flex; flex-direction: column; gap: 18px; }
 .usr-form-group { display: flex; flex-direction: column; gap: 6px; }
 .usr-form-group label {
-    font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 700;
+    font: var(--task-label-font);
     color: var(--bs-on-surface);
-    letter-spacing: 0.03em;
 }
 .usr-form-group input,
 .usr-form-group textarea,
 .usr-select {
     padding: 10px 14px;
-    border: 1.5px solid var(--bs-outline);
-    border-radius: 10px;
-    font-family: var(--font-sans);
-    font-size: 14px;
+    border: 1px solid var(--task-input-border);
+    border-radius: var(--task-control-radius);
+    font: var(--task-input-font);
     color: var(--bs-on-surface);
     background: var(--bs-surface-low);
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
@@ -595,7 +581,7 @@
 
 .usr-saved-image img { width: 100%; height: 100%; object-fit: cover; }
 .usr-saved-copy { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-top: 1rem; }
-.usr-saved-copy p { margin: 0 0 0.35rem; color: var(--bs-on-surface-var); font-size: 0.78rem; }
+.usr-saved-copy p { margin: 0 0 0.35rem; color: var(--bs-on-surface-var); }
 .usr-saved-copy h2 { margin: 0 0 0.5rem; font: 600 1.35rem/1.2 var(--font-serif); }
 .usr-saved-copy h2 a { color: inherit; text-decoration: none; }
 .usr-saved-copy strong { font-size: 0.82rem; }
@@ -614,6 +600,33 @@
 
 @media (max-width: 760px) {
     .usr-saved-grid { grid-template-columns: minmax(0, 1fr); }
+    .usr-account-page .usr-card.usr-card--saved-destinations { padding: 12px; }
+    .usr-saved-card {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+    .usr-saved-image { border-radius: inherit; }
+    .usr-saved-copy {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 40px;
+        gap: 4px 12px;
+        align-items: center;
+        padding-top: 0.75rem;
+    }
+    .usr-saved-details { display: contents; }
+    .usr-saved-details > p,
+    .usr-saved-details > strong { grid-column: 1 / -1; }
+    .usr-saved-details > p,
+    .usr-saved-details > h2 { margin: 0; }
+    .usr-saved-details > h2 {
+        grid-area: 2 / 1;
+        overflow-wrap: anywhere;
+    }
+    .usr-saved-copy > .save-destination-button {
+        grid-area: 2 / 2;
+        width: 40px;
+        height: 40px;
+    }
     .usr-voucher { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
 .usr-form-group input.sr-only {
@@ -663,16 +676,6 @@
     color: var(--bs-charcoal-muted);
 }
 .usr-booking-meta span { display: flex; align-items: center; gap: 4px; }
-.usr-booking-status {
-    font-family: var(--font-sans);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 4px 12px;
-    border-radius: var(--bs-radius-pill);
-    white-space: nowrap;
-}
 .usr-status-pending   { background: #fef9c3; color: #854d0e; }
 .usr-status-confirmed { background: rgba(23,69,47,0.1); color: var(--bs-primary); }
 .usr-status-cancelled { background: #fee2e2; color: #991b1b; }
@@ -1585,9 +1588,6 @@
 .usr-account-intro-copy {
     min-width: 0;
 }
-.usr-account-intro .usr-profile-eyebrow {
-    color: #F0EBE3;
-}
 .usr-account-intro h1 {
     margin: 0;
     color: #F0EBE3;
@@ -1716,9 +1716,6 @@
 .usr-account-page-heading {
     min-width: 0;
 }
-.usr-account-page-heading .usr-profile-eyebrow {
-    margin-bottom: 6px;
-}
 .usr-account-page-heading h1 {
     margin: 0;
     color: #123C24;
@@ -1781,14 +1778,6 @@
     font-weight: 600;
     line-height: 1.3;
     overflow-wrap: anywhere;
-}
-.usr-bookings-page .usr-booking-status {
-    flex: 0 0 auto;
-    padding: 5px 10px;
-    background: var(--status-bg);
-    color: var(--status-color);
-    font-size: 12px;
-    letter-spacing: 0.04em;
 }
 .usr-booking-meta {
     display: grid;
@@ -1975,16 +1964,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
+    min-height: var(--task-action-min-height);
     padding: 0 20px;
-    border: 1px solid #123C24;
-    border-radius: 999px;
-    background: #123C24;
-    color: #F0EBE3;
-    font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.3;
+    border: 1px solid var(--task-primary);
+    border-radius: var(--task-control-radius);
+    background: var(--task-primary);
+    color: var(--task-on-primary);
+    font: var(--task-action-font);
     text-align: center;
     text-decoration: none;
     text-transform: none;

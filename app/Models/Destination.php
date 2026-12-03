@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Rupiah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -47,7 +48,7 @@ class Destination extends Model
 
     public function getFormattedTicketPriceAttribute(): string
     {
-        return 'Rp ' . number_format((float) $this->ticket_price, 0, ',', '.');
+        return Rupiah::format((float) $this->ticket_price);
     }
 
     public function getAverageRatingAttribute(): float

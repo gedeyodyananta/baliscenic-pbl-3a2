@@ -55,17 +55,20 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin);
 
         $paths = [
-            '/admin/dashboard',
-            '/admin/destinasi',
-            '/admin/destinasi/tambah',
-            '/admin/pemesanan',
-            '/admin/ulasan',
-            '/admin/users',
-            '/admin/users/tambah',
+            '/admin/dashboard' => 'Dashboard Overview',
+            '/admin/destinasi' => 'Destinations',
+            '/admin/destinasi/tambah' => 'Add Destination',
+            '/admin/pemesanan' => 'Bookings Management',
+            '/admin/ulasan' => 'Review Moderation',
+            '/admin/articles' => 'Article Management',
+            '/admin/users' => 'User Management',
+            '/admin/users/tambah' => 'Add User',
         ];
 
-        foreach ($paths as $path) {
-            $this->get($path)->assertOk("Failed to load {$path}");
+        foreach ($paths as $path => $title) {
+            $response = $this->get($path)->assertOk("Failed to load {$path}");
+            $response->assertSee('<h1 class="adm-topbar-title">'.$title.'</h1>', false);
+            $this->assertSame(1, substr_count($response->getContent(), '<h1'), $path);
         }
     }
 
@@ -90,6 +93,12 @@ class AdminPanelTest extends TestCase
             ->assertSee('aria-label="Search users"', false)
             ->assertSee('aria-label="Filter users by role"', false)
             ->assertSee('aria-label="Apply user filters"', false);
+
+        $this->get(route('admin.reviews.index'))
+            ->assertOk()
+            ->assertSee('for="reviewDestination"', false)
+            ->assertSee('id="reviewDestination"', false)
+            ->assertSeeTextInOrder(['Destination', 'All Destinations', 'No reviews yet.']);
     }
 
     public function test_destination_upload_and_status_controls_have_accessible_names(): void
@@ -484,7 +493,7 @@ class AdminPanelTest extends TestCase
             ->assertSee('Issued');
     }
 
-    public function test_admin_can_approve_review(): void
+    public function test_admin_can_approve_and_unpublish_review(): void
     {
         $customer = User::create([
             'name' => 'Reviewer',
@@ -517,10 +526,28 @@ class AdminPanelTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->post('/admin/ulasan/'.$review->id.'/approve')
-            ->assertRedirect();
+            ->get(route('admin.reviews.index', ['destination_id' => $destination->id, 'status' => Review::STATUS_PENDING]))
+            ->assertOk()
+            ->assertSee('for="reviewDestination"', false)
+            ->assertSee('value="'.$destination->id.'" selected', false)
+            ->assertSee('adm-badge-pending">Pending</span>', false)
+            ->assertSee('adm-btn-primary">Approve</button>', false)
+            ->assertSee(route('admin.reviews.approve', $review), false)
+            ->assertDontSee(route('admin.reviews.reject', $review), false);
+
+        $this->post(route('admin.reviews.approve', $review))->assertRedirect();
 
         $this->assertSame(Review::STATUS_APPROVED, $review->fresh()->status);
+
+        $this->get(route('admin.reviews.index', ['status' => Review::STATUS_APPROVED]))
+            ->assertOk()
+            ->assertSee('adm-badge-approved">Approved</span>', false)
+            ->assertSee('adm-btn-outline">Unpublish</button>', false)
+            ->assertSee(route('admin.reviews.reject', $review), false)
+            ->assertDontSee(route('admin.reviews.approve', $review), false);
+
+        $this->post(route('admin.reviews.reject', $review))->assertRedirect();
+        $this->assertSame(Review::STATUS_PENDING, $review->fresh()->status);
     }
 
     public function test_admin_cannot_delete_review(): void

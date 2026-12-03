@@ -10,7 +10,7 @@
 @section('canonical', url('/information'))
 
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/information.css') }}?v={{ filemtime(public_path('css/information.css')) }}">
+    <x-stylesheet file="information.css" />
 @endsection
 
 @section('content')

@@ -61,34 +61,33 @@
                            value="{{ old('email') }}"
                            placeholder="email@example.com"
                            autocomplete="email"
+                           aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                           @if($errors->has('email')) aria-describedby="email-error" @endif
                            required
                            autofocus>
                 </div>
                 @error('email')
-                    <span class="auth-error" role="alert">{{ $message }}</span>
+                    <span id="email-error" class="auth-error" role="alert">{{ $message }}</span>
                 @enderror
             </div>
 
             {{-- Password --}}
             <div class="auth-field">
                 <label for="password">{{ __('app.login_password') }}</label>
-                <div class="auth-input-wrap">
+                <div class="auth-input-wrap auth-input-wrap--password">
                     <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
                     <input type="password"
                            id="password"
                            name="password"
                            placeholder="••••••••"
                            autocomplete="current-password"
+                           aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                           @if($errors->has('password')) aria-describedby="password-error" @endif
                            required>
-                    <button type="button"
-                            class="auth-pw-toggle"
-                            data-target="password"
-                            aria-label="{{ app()->getLocale() === 'id' ? 'Tampilkan/sembunyikan password' : 'Toggle password visibility' }}">
-                        <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                    </button>
+                    <x-password-visibility target="password" />
                 </div>
                 @error('password')
-                    <span class="auth-error" role="alert">{{ $message }}</span>
+                    <span id="password-error" class="auth-error" role="alert">{{ $message }}</span>
                 @enderror
             </div>
 
@@ -119,30 +118,5 @@
         </p>
 
     </div>{{-- /.auth-card --}}
-
-    {{-- Quote below card --}}
-    <div class="auth-quote">
-        <p>"Bali always holds a story for you. Begin with one mindful step."</p>
-    </div>
-
 </div>{{-- /.auth-page --}}
-
-<script>
-(function () {
-    document.querySelectorAll('.auth-pw-toggle').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var input = document.getElementById(this.dataset.target);
-            var icon  = this.querySelector('i');
-            if (!input) return;
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        });
-    });
-})();
-</script>
 @endsection

@@ -25,13 +25,14 @@
 
     {{-- Design system (DESIGN.md) via Tailwind v4, sumber token tunggal --}}
     @vite(['resources/css/app.css'])
+    <x-stylesheet file="task-controls.css" />
 
     {{-- CSS tulisan tangan (TRANSISI, dilepas bertahap saat halaman dimigrasi ke utility) --}}
-    <link rel="stylesheet" href="{{ asset('css/public-base.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/public-theme.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
+    <x-stylesheet file="public-base.css" />
+    <x-stylesheet file="public-theme.css" />
+    <x-stylesheet file="field-notes.css" />
     @yield('styles')
-    <link rel="stylesheet" href="{{ asset('css/home-navigation.css') }}?v={{ filemtime(public_path('css/home-navigation.css')) }}">
+    <x-stylesheet file="home-navigation.css" />
 </head>
 @php
     $uri = request()->path();
@@ -50,6 +51,7 @@
     $isPublicHomepage = request()->routeIs('home');
     $usesIvoryNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'contact');
     $navigationTone = $usesIvoryNavigation ? 'ivory' : 'forest';
+    $hasNavbar = !$isPublicHomepage && !$isTransactionalPage && !$isCustomerAccountPage;
 @endphp
 <body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}{{ $isCustomerAccountPage ? 'customer-account-page ' : '' }}@yield('body_class')"
       data-toast-close-label="{{ __('app.toast_close') }}"
@@ -108,7 +110,7 @@
             </div>
         </div>
     </div>
-    @if((!$isPublicNavigation || !$isPublicHomepage) && !$isTransactionalPage && !$isCustomerAccountPage)
+    @if($hasNavbar)
     <div class="container navbar">
 
         @unless($isPublicNavigation)
@@ -152,26 +154,16 @@
             </li>
 
         </ul>
-
-        {{-- Desktop controls move into the mobile menu at narrow widths. --}}
         <div class="nav-signin-wrap">
             <div class="nav-utility-group">
                 @auth
                     @if(auth()->user()->isCustomer())
                     <div class="nav-item-dropdown" style="position:relative;">
-                        <button type="button" class="nav-user-btn" id="userMenuBtn"
+                        <button type="button" class="nav-account-trigger" id="userMenuBtn"
                                 aria-label="{{ __('app.nav_account_menu_label', ['name' => auth()->user()->name]) }}"
                                 aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
-                            @if(auth()->user()->photo)
-                                <img src="{{ asset('storage/' . auth()->user()->photo) }}"
-                                     class="nav-user-avatar" alt="">
-                            @else
-                                <span class="nav-user-initials" aria-hidden="true">
-                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                                </span>
-                            @endif
-                            <span class="nav-user-name">{{ explode(' ', auth()->user()->name)[0] }}</span>
-                            <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                            <span class="nav-account-name">{{ \Illuminate\Support\Str::of(auth()->user()->name)->squish()->before(' ') }}</span>
+                            <i class="fa-solid fa-chevron-down nav-account-chevron" aria-hidden="true"></i>
                         </button>
                         <ul class="dropdown-menu nav-user-menu" id="userDropdown"
                             aria-labelledby="userMenuBtn" aria-hidden="true">
@@ -227,7 +219,7 @@
 @include('layouts.partials.logout-toast', ['isBookingCreatedToast' => $isBookingCreatedToast])
 
 {{-- ═══ MAIN ═══ --}}
-<main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;">
+<main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;" tabindex="-1">
     @if(session('success') && !session('logout_notice') && !$isBookingCreatedToast && !request()->routeIs('contact'))
         <div class="container" style="margin-top:20px;">
             <div class="alert alert-success">

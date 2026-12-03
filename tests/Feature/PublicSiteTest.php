@@ -314,14 +314,38 @@ class PublicSiteTest extends TestCase
             ->assertSee('Bali, lebih dari yang biasa dikenal')
             ->assertSee('Temukan tempat untuk dikunjungi di Bali')
             ->assertSee('Air Terjun')
-            ->assertSee('Rp20.000');
+            ->assertSee('Rp 20.000');
     }
 
     public function test_public_pages_load(): void
     {
-        foreach (['/', '/destinations', '/about', '/information', '/contact', '/login', '/daftar'] as $path) {
-            $this->get($path)->assertOk("Failed to load {$path}");
+        foreach (['/', '/destinations', '/about', '/information', '/contact', '/login', '/daftar', '/forgot-password', '/reset-password/presentation-fixture'] as $path) {
+            $response = $this->get($path)->assertOk("Failed to load {$path}");
+            $this->assertSame(1, substr_count($response->getContent(), '<main'), $path);
         }
+    }
+
+    public function test_missing_public_pages_have_localized_recovery_and_keep_their_status(): void
+    {
+        $this->get('/missing-bali-scenic-page')
+            ->assertNotFound()
+            ->assertSee('lang="en"', false)
+            ->assertSeeText('Page not found')
+            ->assertSee('href="'.route('destinations.index').'"', false);
+
+        $this->withCookie('app_locale', 'id');
+        foreach (['/missing-bali-scenic-page', '/destinations/missing-destination', '/information/missing-article'] as $path) {
+            $response = $this->get($path)
+                ->assertNotFound()
+                ->assertSee('lang="id"', false)
+                ->assertSeeText('Halaman tidak ditemukan')
+                ->assertSee('href="'.route('destinations.index').'"', false);
+            $this->assertSame(1, substr_count($response->getContent(), '<main'), $path);
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        }
+
+        $this->getJson('/missing-bali-scenic-page')->assertNotFound()->assertJsonStructure(['message']);
+        $this->put('/contact')->assertStatus(405);
     }
 
     public function test_destination_detail_loads(): void

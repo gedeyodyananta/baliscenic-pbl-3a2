@@ -8,9 +8,8 @@
 
 @section('styles')
     <link rel="preload" as="image" href="{{ asset('images/destinations/batur.webp') }}" fetchpriority="high">
-    <link rel="stylesheet" href="{{ asset('css/field-notes.css') }}">
 
-    <link rel="stylesheet" href="{{ asset('css/destination-pages.css') }}">
+    <x-stylesheet file="destination-pages.css" />
 @endsection
 
 @section('content')
@@ -110,7 +109,7 @@
                         @endif
 
                         <div class="dest-explore-copy">
-                            <p class="dest-explore-context">
+                            <p class="dest-explore-context destination-card-location">
                                 {{ $location }}@if($location !== '' && $category !== '') - @endif{{ $category }}
                             </p>
                             <div class="dest-explore-title-row">
@@ -127,15 +126,16 @@
                             <div class="dest-explore-details">
                                 <p class="dest-explore-price">
                                     <span>{{ __('app.dest_starting_from') }}</span>
-                                    <strong>Rp{{ number_format((float) $dest->ticket_price, 0, ',', '.') }}</strong>
+                                    <strong>{{ $dest->formatted_ticket_price }}</strong>
                                     <span>{{ __('app.per_person') }}</span>
                                 </p>
                                 <div class="dest-explore-action">
                                     <span class="dest-explore-availability{{ $closed ? ' is-closed' : '' }}">
                                         {{ $closed ? __('app.availability_temporarily_closed') : __('app.availability_available') }}
                                     </span>
-                                    <a class="dest-explore-details-link" href="{{ route('destinations.show', $dest->slug) }}">
-                                        {{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}
+                                    <a class="dest-explore-details-link" href="{{ route('destinations.show', $dest->slug) }}"
+                                       aria-label="{{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}">
+                                        {{ __('app.dest_view_details_short') }}
                                     </a>
                                 </div>
                             </div>

@@ -61,6 +61,24 @@ class PasswordResetTest extends TestCase
         $this->assertDatabaseHas('password_reset_tokens', ['email' => $user->email]);
     }
 
+    public function test_reset_email_uses_the_configured_https_application_url(): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://baliscenic.web.id']);
+        $user = $this->createUser();
+
+        $this->from('http://localhost/forgot-password')
+            ->post('http://localhost/forgot-password', ['email' => $user->email])
+            ->assertRedirect('http://localhost/forgot-password');
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            $url = $notification->toMail($user)->actionUrl;
+
+            return str_starts_with($url, 'https://baliscenic.web.id/reset-password/')
+                && str_contains($url, 'email='.urlencode($user->email));
+        });
+    }
+
     public function test_reset_email_and_status_are_localized_for_indonesian_users(): void
     {
         Notification::fake();
