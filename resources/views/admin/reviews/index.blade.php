@@ -4,15 +4,6 @@
 
 @section('content')
 
-{{-- Flash --}}
-@if(session('success'))
-<div class="rv-flash rv-flash--success">
-    <i class="fa-solid fa-circle-check"></i>
-    {{ session('success') }}
-    <button onclick="this.parentElement.remove()" class="rv-flash-close">&times;</button>
-</div>
-@endif
-
 {{-- Page header --}}
 <div class="rv-page-header">
     <div>
