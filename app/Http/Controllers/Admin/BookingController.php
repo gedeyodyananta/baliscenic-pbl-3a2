@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\CompleteEligibleBookings;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\UserNotification;
@@ -28,6 +29,12 @@ class BookingController extends Controller
     public function show(Booking $booking)
     {
         $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
+
+        // Auto-complete: if paid and visit_date has arrived, mark as completed.
+        if ($booking->status === Booking::STATUS_PAID) {
+            $booking = app(CompleteEligibleBookings::class)->completeIfEligible($booking);
+            $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
+        }
 
         return view('admin.bookings.show', compact('booking'));
     }

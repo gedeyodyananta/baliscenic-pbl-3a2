@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CompleteEligibleBookings;
 use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\PaymentAttempt;
@@ -144,6 +145,11 @@ class BookingController extends Controller
 
         if ($booking->isExpired()) {
             $booking = $this->expireBookingIfNeeded($booking->id);
+        }
+
+        // Auto-complete: if paid and visit_date has arrived, mark as completed.
+        if ($booking->status === Booking::STATUS_PAID) {
+            $booking = app(CompleteEligibleBookings::class)->completeIfEligible($booking);
         }
 
         $booking->load(['destination.photos', 'paymentAttempts', 'payments.paymentAccount', 'review', 'voucher']);
