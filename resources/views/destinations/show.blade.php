@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="dest-detail-booking__action">
-                    <x-save-destination-button :destination="$destination" :saved="in_array($destination->id, $savedDestinationIds, true)" />
+                    <x-save-destination-button class="save-destination-button--inverse" :destination="$destination" :saved="in_array($destination->id, $savedDestinationIds, true)" />
                     @if(!$destination->isTemporarilyClosed())
                         @auth
                             <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}" class="dest-detail-booking__cta">
@@ -246,7 +246,7 @@
                                     <span>{{ $terkait->formatted_ticket_price }}</span>
                                 </span>
                             </a>
-                            <x-save-destination-button :destination="$terkait" :saved="in_array($terkait->id, $savedDestinationIds, true)" />
+                            <x-save-destination-button class="save-destination-button--inverse" :destination="$terkait" :saved="in_array($terkait->id, $savedDestinationIds, true)" />
                         </article>
                     @endforeach
                 </div>
