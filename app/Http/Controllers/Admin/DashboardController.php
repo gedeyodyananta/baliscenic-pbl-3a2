@@ -197,38 +197,42 @@ class DashboardController extends Controller
             ->groupBy(fn ($booking) => $booking->destination?->name ?? 'Other')
             ->map(fn ($group) => (float) $group->sum('commission_amount'));
 
-        $weeklyLabels = [];
+        // ── Monthly-to-Date (MTD) daily chart ──────────────────────────────
+        // Always start from day 1 of the selected month.
+        // End at today if the selected month is current, or at the last day of
+        // the month if it is a past month. Each data point = one calendar day.
+        $weeklyLabels  = [];
         $weeklyRevenue = [];
-        $weeklyVolume = [];
-        $today = CarbonImmutable::now();
-        $weeklyEnd = $monthStart->format('Y-m') === $today->format('Y-m')
-            ? $today->endOfDay()
-            : $monthEnd;
+        $weeklyVolume  = [];
+        $today        = CarbonImmutable::now();
+        $mtdEnd       = $monthStart->format('Y-m') === $today->format('Y-m')
+            ? $today->startOfDay()       // current month: up to today
+            : $monthEnd->startOfDay();   // past month: full month
 
-        // Always show at least 4 weekly data points.
-        // If the selected month is current and has fewer than 4 weeks elapsed,
-        // extend the chart start back enough to fill 4 buckets.
-        $chartStart = $monthStart;
-        $weeksElapsed = (int) ceil($monthStart->diffInDays($weeklyEnd) / 7);
-        if ($weeksElapsed < 4) {
-            $chartStart = $weeklyEnd->subDays(27)->startOfDay(); // 4 weeks × 7 days - 1
+        // Build one entry per day from the 1st to $mtdEnd (inclusive)
+        // We collect all paid bookings for the month once, then bucket by day.
+        $mtdBookings = Booking::with([])
+            ->whereBetween('created_at', [$monthStart, $mtdEnd->endOfDay()])
+            ->when($destinationId !== null, fn ($q) => $q->where('destination_id', $destinationId))
+            ->when($status !== null, fn ($q) => $q->where('status', $status))
+            ->get(['created_at', 'status', 'total_amount']);
+
+        // Index by date string for O(1) lookup
+        $revenueByDay = [];
+        $volumeByDay  = [];
+        foreach ($mtdBookings as $b) {
+            $day = $b->created_at->format('Y-m-d');
+            if (in_array($b->status, $paidStatuses, true)) {
+                $revenueByDay[$day] = ($revenueByDay[$day] ?? 0.0) + (float) $b->total_amount;
+            }
+            $volumeByDay[$day] = ($volumeByDay[$day] ?? 0) + 1;
         }
 
-        for ($weekStart = $chartStart; $weekStart->lessThanOrEqualTo($weeklyEnd); $weekStart = $weekStart->addDays(7)) {
-            $weekEnd = $weekStart->addDays(6)->endOfDay();
-            if ($weekEnd->greaterThan($weeklyEnd)) {
-                $weekEnd = $weeklyEnd;
-            }
-
-            $weeklyLabels[] = $weekStart->format('d M').' - '.$weekEnd->format('d M');
-            $weekBookingQuery = $bookingQueryForPeriod($weekStart, $weekEnd);
-            $weekRevenueQuery = (clone $weekBookingQuery)->whereIn('status', $paidStatuses);
-            $weekVolumeQuery = $status === null
-                ? (clone $weekBookingQuery)->whereIn('status', $paidStatuses)
-                : clone $weekBookingQuery;
-
-            $weeklyRevenue[] = (float) $weekRevenueQuery->sum('total_amount');
-            $weeklyVolume[] = $weekVolumeQuery->count();
+        for ($day = $monthStart; $day->lessThanOrEqualTo($mtdEnd); $day = $day->addDay()) {
+            $key              = $day->format('Y-m-d');
+            $weeklyLabels[]   = $day->format('d M');
+            $weeklyRevenue[]  = $revenueByDay[$key] ?? 0.0;
+            $weeklyVolume[]   = $volumeByDay[$key]  ?? 0;
         }
 
         $recentBookings = $bookingQueryForPeriod($monthStart, $monthEnd)

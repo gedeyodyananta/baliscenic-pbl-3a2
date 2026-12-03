@@ -129,7 +129,7 @@
 
     {{-- Right: Weekly Revenue & Volume Trend --}}
     <div class="dash-chart-card">
-        <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Weekly Bookings &amp; Revenue</p>
+        <p class="dash-chart-title"><i class="fa-solid fa-chart-line" style="color:var(--adm-accent);margin-right:6px;"></i>Daily Bookings &amp; Revenue (MTD)</p>
         <div class="dash-chart-wrap">
             <canvas id="velocityChart"></canvas>
         </div>
