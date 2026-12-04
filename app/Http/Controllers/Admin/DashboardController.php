@@ -26,7 +26,6 @@ class DashboardController extends Controller
         );
 
         $latestReviews = Review::with(['booking.user', 'destination'])
-            ->pending()
             ->latest()
             ->limit(5)
             ->get();

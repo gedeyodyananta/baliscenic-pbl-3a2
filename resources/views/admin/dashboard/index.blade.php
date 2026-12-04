@@ -193,27 +193,37 @@
     <div class="dash-section-card" style="display:flex;flex-direction:column;">
         <div class="dash-section-head">
             <h3><i class="fa-solid fa-star" style="color:var(--adm-accent);margin-right:6px;"></i>Latest Reviews</h3>
-            <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Moderate All</a>
+            <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">View All</a>
         </div>
 
         @if($latestReviews->isEmpty())
             <div class="dash-empty">
                 <i class="fa-solid fa-star-half-stroke" style="font-size:24px;color:var(--adm-accent);margin-bottom:8px;display:block;"></i>
-                No reviews awaiting moderation.
+                No reviews yet.
             </div>
         @else
         <div class="dash-reviews-list" style="flex:1;overflow-y:auto;">
             @foreach($latestReviews as $review)
+            @php $isPending = $review->status === \App\Models\Review::STATUS_PENDING; @endphp
             <div class="dash-review-item">
                 <div class="dash-review-meta">
-                    <span class="dash-review-name">{{ $review->booking?->customer_name ?? ($review->booking?->user?->name ?? 'Guest') }}</span>
+                    <span class="dash-review-name">{{ $review->booking?->user?->name ?? 'Guest' }}</span>
                     <span class="dash-review-stars">
                         @for($s = 1; $s <= 5; $s++)
                             {{ $s <= ($review->rating ?? 0) ? '★' : '☆' }}
                         @endfor
                     </span>
                 </div>
-                <p class="dash-review-excerpt">{{ Str::limit($review->comment ?? '', 120) }}</p>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:11px;color:var(--adm-muted);">{{ $review->destination?->name ?? '—' }}</span>
+                    <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;
+                        background:{{ $isPending ? '#fef9c3' : '#dcfce7' }};
+                        color:{{ $isPending ? '#854d0e' : '#15803d' }};">
+                        {{ $isPending ? 'Pending' : 'Approved' }}
+                    </span>
+                </div>
+                <p class="dash-review-excerpt">{{ Str::limit($review->comment ?? '—', 100) }}</p>
+                @if($isPending)
                 <div class="dash-review-actions">
                     <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" style="margin:0;">
                         @csrf
@@ -222,6 +232,7 @@
                         </button>
                     </form>
                 </div>
+                @endif
             </div>
             @endforeach
         </div>
@@ -379,8 +390,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         ticks: {
                             color: '#7a887f',
                             font: { family: 'Inter', size: 11 },
+                            maxTicksLimit: 6,
                             callback: function(v) {
-                                return 'Rp ' + (v / 1000000).toFixed(1) + 'M';
+                                if (v === 0) return 'Rp 0';
+                                if (v >= 1000000) return 'Rp ' + (v / 1000000).toFixed(1) + 'M';
+                                if (v >= 1000) return 'Rp ' + (v / 1000).toFixed(0) + 'K';
+                                return 'Rp ' + v;
                             }
                         }
                     },
@@ -390,7 +405,23 @@ document.addEventListener('DOMContentLoaded', function () {
                         beginAtZero: true,
                         border: { display: false },
                         grid: { drawOnChartArea: false },
-                        ticks: { color: '#7a887f', font: { family: 'Inter', size: 11 }, stepSize: 1 }
+                        ticks: {
+                            color: '#7a887f',
+                            font: { family: 'Inter', size: 11 },
+                            stepSize: 1,
+                            maxTicksLimit: 6
+                        }
+                    },
+                    x: {
+                        border: { display: false },
+                        grid: { color: '#edf1ea' },
+                        ticks: {
+                            color: '#7a887f',
+                            font: { family: 'Inter', size: 11 },
+                            maxTicksLimit: 8,
+                            autoSkip: true,
+                            maxRotation: 0
+                        }
                     }
                 }
             }
