@@ -8,15 +8,15 @@
 
 
 @section('styles')
-    <link rel="preload" as="image" href="{{ asset('images/destinations/home.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('images/destinations/kelingking-bay.webp') }}" fetchpriority="high">
     <x-stylesheet file="about.css" />
 @endsection
 
 @section('content')
 <article class="about-page">
     <section class="about-hero" aria-labelledby="about-title">
-        <img class="about-hero__image" src="{{ asset('images/destinations/home.webp') }}"
-             alt="Bali coast at sunset" width="1536" height="1024" fetchpriority="high" decoding="async">
+        <img class="about-hero__image" src="{{ asset('images/destinations/kelingking-bay.webp') }}"
+             alt="" width="1920" height="1281" fetchpriority="high" decoding="async">
         <div class="about-hero__shade" aria-hidden="true"></div>
         <div class="container-page about-hero__content">
 
@@ -41,9 +41,9 @@
                 </div>
             </div>
             <figure class="about-purpose__figure">
-                <img src="{{ asset('images/destinations/jatiluwih.webp') }}" alt="{{ __('app.about_image_alt') }}"
-                     width="1600" height="1065" loading="lazy" decoding="async">
-                <figcaption>{{ __('app.about_image_caption') }} · {{ __('app.about_image_location') }}</figcaption>
+                <img src="{{ asset('images/destinations/jatiluwih-valley.webp') }}" alt="{{ __('app.about_image_alt') }}"
+                     width="1920" height="1081" loading="lazy" decoding="async">
+                <figcaption>{{ __('app.about_image_alt') }}</figcaption>
             </figure>
         </div>
     </section>
@@ -57,7 +57,7 @@
                 <p class="about-perspective__body">{{ __('app.about_perspective_body') }}</p>
             </div>
             <figure class="about-perspective__figure">
-                <img src="{{ asset('images/destinations/sekumpul.webp') }}" alt="{{ __('app.about_enclave_1_name') }}"
+                <img src="{{ asset('images/destinations/twin-waterfalls.webp') }}" alt="{{ __('app.about_enclave_1_name') }}"
                      width="1000" height="667" loading="lazy" decoding="async">
                 <figcaption>{{ __('app.about_enclave_1_name') }} · {{ __('app.about_enclave_1_region') }}</figcaption>
             </figure>
@@ -77,9 +77,9 @@
             </div>
             <p class="about-destinations__intro">{{ __('app.about_enclaves_desc') }}</p>
             <div class="about-destinations__grid">
-                @foreach ([1 => 'sekumpul.webp', 2 => 'jatiluwih.webp', 3 => 'batur.webp'] as $number => $image)
+                @foreach ([1 => 'twin-waterfalls.webp', 2 => 'jatiluwih-valley.webp', 3 => 'mount-batur-sunrise.webp'] as $number => $photo)
                     <article class="about-destination">
-                        <img src="{{ asset('images/destinations/' . $image) }}"
+                        <img src="{{ asset('images/destinations/' . $photo) }}"
                              alt="{{ __('app.about_enclave_' . $number . '_name') }}" loading="lazy" decoding="async">
                         <div class="about-destination__copy">
                             <p class="about-destination__region">{{ __('app.about_enclave_' . $number . '_region') }}</p>
@@ -93,8 +93,8 @@
     </section>
 
     <section class="about-closing" aria-labelledby="about-closing-title">
-        <img class="about-closing__image" src="{{ asset('images/destinations/bedugul-danau-beratan.webp') }}"
-             alt="" width="4624" height="3468" loading="lazy" decoding="async">
+        <img class="about-closing__image" src="{{ asset('images/destinations/beratan-lakeside.webp') }}"
+             alt="" width="1920" height="1062" loading="lazy" decoding="async">
         <div class="about-closing__shade" aria-hidden="true"></div>
         <div class="container-page about-closing__inner">
             <p class="about-eyebrow about-eyebrow--light">{{ __('app.about_title') }}</p>

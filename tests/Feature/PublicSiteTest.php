@@ -24,7 +24,8 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('Bali Scenic')
             ->assertSee('images/home-hero-coastal-landscape.webp', false)
-            ->assertSee('images/destinations/misty-mountain-landscape.webp', false);
+            ->assertSee('images/destinations/bali-terraces-golden-light.webp', false)
+            ->assertSee('images/destinations/button.webp', false);
     }
 
     public function test_home_navigation_and_hero_alt_follow_the_selected_locale(): void
@@ -103,6 +104,7 @@ class PublicSiteTest extends TestCase
     {
         $informationResponse = $this->get(route('information.index'))
             ->assertOk()
+            ->assertSee('images/destinations/bali-mountain-mist.webp', false)
             ->assertSee('id="siteHeader" class="public-site-header header-transparent" data-tone="forest"', false)
             ->assertSee('js/site.js?v=', false);
         preg_match(

@@ -48,16 +48,14 @@ class DestinationsController extends Controller
             ->firstOrFail();
 
         $reviews = $destination->approvedReviews()
-            ->with(['booking.user', 'rewardVoucher'])
+            ->with(['booking.user', 'booking.paymentAttempts', 'booking.payments', 'rewardVoucher'])
             ->latest()
             ->get();
 
         $averageRating = $reviews->avg('rating') ?? 0;
         $reviewCount = $reviews->count();
+        $demoReviews = $destination->demoReviews()->orderBy('locale')->get();
 
-        $localDestinationImage = $destination->slug === 'danau-beratan-bedugul'
-            ? asset('images/destinations/bedugul-danau-beratan.webp')
-            : null;
         $localDestinationImages = Destination::localImageUrls();
 
         $relatedDestinations = Destination::active()
@@ -84,10 +82,10 @@ class DestinationsController extends Controller
         return view('destinations.show', compact(
             'destination',
             'reviews',
+            'demoReviews',
             'averageRating',
             'reviewCount',
             'relatedDestinations',
-            'localDestinationImage',
             'localDestinationImages',
             'savedDestinationIds'
         ));

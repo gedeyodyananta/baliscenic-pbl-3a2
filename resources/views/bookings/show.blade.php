@@ -16,7 +16,10 @@
     use App\Support\Rupiah;
     $isPaid = in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED])
         && $booking->hasVerifiedPayment();
-    $isAwaitingPayment = $booking->status === Booking::STATUS_AWAITING_PAYMENT;
+    $paymentUnderReview = !$isPaid && $booking->paymentAttempts->contains(
+        fn ($attempt) => $attempt->status === 'paid' && $attempt->reconciliation_issue !== null
+    );
+    $isAwaitingPayment = !$paymentUnderReview && $booking->status === Booking::STATUS_AWAITING_PAYMENT;
     $hasEnded = in_array($booking->status, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true);
     $hasPendingPayment = $isAwaitingPayment && $booking->paymentAttempts->contains(
         fn ($attempt) => $attempt->status === 'pending' && $attempt->transaction_status === 'pending'
@@ -48,7 +51,7 @@
                         </span>
                         <span class="booking-flow__intro-separator" aria-hidden="true">·</span>
                         <span class="booking-flow__intro-created">
-                            {{ __('app.booking_created') }} {{ $booking->created_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                            {{ __('app.booking_created') }} {{ $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y, H:i') }} WITA
                         </span>
                     </p>
                 @endunless
@@ -205,10 +208,6 @@
                                 <span>{{ __('app.voucher_discount') }}</span>
                                 <span>-{{ Rupiah::format($booking->discount_amount) }}</span>
                             </div>
-                            <div class="bk-summary-row">
-                                <span>{{ __('app.voucher_code') }}</span>
-                                <span>{{ $booking->voucher?->code }}</span>
-                            </div>
                         @endif
                         <div class="bk-summary-row">
                             <strong>{{ __('app.booking_total') }}</strong>
@@ -218,10 +217,13 @@
                 </aside>
 
                 <div class="booking-flow__main">
+                    @if($paymentUnderReview)
+                        <p class="payment-pending-note" role="status">{{ __('app.booking_payment_review_pending') }}</p>
+                    @endif
                     @if($isAwaitingPayment && $booking->payment_deadline)
                         <p class="booking-flow__deadline">
                             <strong>{{ __('app.booking_payment_deadline') }}:</strong>
-                            {{ $booking->payment_deadline->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                            {{ $booking->payment_deadline->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y, H:i') }} WITA
                         </p>
                     @endif
 
@@ -302,7 +304,7 @@
                             <p class="bk-payment-method">{{ $attempt->payment_type ?? 'Midtrans Snap' }}</p>
                             <p class="bk-payment-date">
                                 {{ app()->getLocale() === 'id' ? 'Dibuat' : 'Created' }}:
-                                {{ $attempt->created_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                                {{ $attempt->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y, H:i') }} WITA
                             </p>
                             @if($attempt->transaction_id)
                                 <p class="bk-payment-reason">{{ app()->getLocale() === 'id' ? 'Transaksi' : 'Transaction' }}: {{ $attempt->transaction_id }}</p>
@@ -320,7 +322,7 @@
                     <h2 class="booking-flow__subheading" id="review-title">{{ __('app.booking_share_experience') }}</h2>
                     <p class="booking-flow__review-copy">{{ __('app.booking_completed_text') }}</p>
                     <a href="{{ route('reviews.create', ['booking_code' => $booking->booking_code]) }}" class="bk-submit-btn">
-                        {{ __('app.booking_write_review') }}
+                        {{ $booking->review ? __('review.edit_resubmit') : __('app.booking_write_review') }}
                     </a>
                 @else
                     <h2 class="booking-flow__subheading" id="review-title">{{ __('app.booking_your_review') }}</h2>
@@ -332,9 +334,8 @@
                     <p class="booking-flow__review-copy">{{ $booking->review->comment ?? '' }}</p>
                     <p class="booking-flow__review-copy">
                         {{ __('app.booking_review_status') }}:
-                        {{ $booking->review->status === \App\Models\Review::STATUS_APPROVED
-                            ? __('app.booking_review_approved')
-                            : __('app.booking_review_waiting') }}
+                        {{ __('review.'.($booking->review->moderationState() === 'unpublished'
+                            ? 'unpublished_status' : $booking->review->moderationState())) }}
                     </p>
                 @endif
             </section>

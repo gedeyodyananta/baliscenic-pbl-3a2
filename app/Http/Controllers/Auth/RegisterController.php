@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AccountSession;
 use App\Support\CustomerAuthenticationRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,7 @@ class RegisterController extends Controller
         ]);
 
         Auth::login($user);
+        AccountSession::refresh($request);
 
         return $redirect->redirectAfterAuthentication($request, 'profile.index')
             ->with('success', __('app.auth_register_success', ['name' => $user->name]));

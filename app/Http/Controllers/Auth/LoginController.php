@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\AccountSession;
 use App\Support\CustomerAuthenticationRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,16 +29,17 @@ class LoginController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
+        if (Auth::attempt($credentials)) {
             $user = auth()->user();
 
             if (! $user->is_active) {
                 Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
                 return back()->with('error', __('app.auth_account_disabled'));
             }
 
+            AccountSession::refresh($request, $request->boolean('remember'));
             if ($user->isAdmin()) {
                 return redirect()->route('admin.dashboard');
             }

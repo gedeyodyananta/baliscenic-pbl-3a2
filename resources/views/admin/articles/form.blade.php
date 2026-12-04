@@ -103,7 +103,7 @@
             </div>
 
             <div class="adm-form-group">
-                <label for="published_at">Published At (optional)</label>
+                <label for="published_at">Published At (UTC, optional)</label>
                 <input type="datetime-local" id="published_at" name="published_at" class="adm-form-control"
                        value="{{ old('published_at', $article->published_at?->format('Y-m-d\TH:i')) }}"
                        aria-invalid="{{ $errors->has('published_at') ? 'true' : 'false' }}" @error('published_at') aria-describedby="published_at-error" @enderror>

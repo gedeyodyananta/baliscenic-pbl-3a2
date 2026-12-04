@@ -1,5 +1,9 @@
 <?php
 
+use App\Services\MidtransPaymentStatus;
+use App\Services\Moderation\ReviewNotifications;
+use App\Services\ReconcileMidtransPayment;
+use App\Support\BaliTime;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -8,14 +12,14 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-/*
- * Auto-complete bookings whose visit_date has arrived and payment is verified.
- * Runs daily at 00:05 Asia/Jakarta time so it fires shortly after midnight
- * on the visit date.
- */
 Schedule::command('bookings:auto-complete')
-    ->dailyAt('00:05')
-    ->timezone('Asia/Jakarta')
-    ->withoutOverlapping()
-    ->runInBackground()
+    ->everyMinute()
+    ->timezone(BaliTime::TIMEZONE)
+    ->withoutOverlapping(10)
     ->appendOutputTo(storage_path('logs/auto-complete-bookings.log'));
+
+Schedule::call(fn () => app(ReviewNotifications::class)->deliverPending())
+    ->name('review-notifications')->everyFiveMinutes()->withoutOverlapping();
+
+Schedule::call(fn () => app(ReconcileMidtransPayment::class)->retryReleasedReservations(app(MidtransPaymentStatus::class)))
+    ->name('midtrans-reconcile-released-vouchers')->everyFiveMinutes()->withoutOverlapping();

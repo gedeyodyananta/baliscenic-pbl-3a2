@@ -30,6 +30,9 @@
                 <i class="fa-solid fa-filter" style="color:var(--adm-muted);font-size:12px;"></i>
                 <select name="status" class="bk-filter-select" aria-label="Filter bookings by status" onchange="this.form.submit()">
                     <option value="">All Statuses</option>
+                    <option value="payment_reconciliation" @selected(request('status') === 'payment_reconciliation')>
+                        {{ __('app.booking_payment_reconciliation.label') }}
+                    </option>
                     @foreach($statuses as $s)
                         <option value="{{ $s }}" @selected(request('status') === $s)>{{ \App\Models\Booking::statusLabel($s) }}</option>
                     @endforeach
@@ -82,11 +85,14 @@
                                 color:{{ \App\Models\Booking::statusColor($booking->status) }};">
                                 {{ \App\Models\Booking::statusLabel($booking->status) }}
                             </span>
+                            @if($booking->needs_reconciliation)
+                                <div>{{ __('app.booking_payment_reconciliation.label') }}</div>
+                            @endif
                             @if($booking->status === \App\Models\Booking::STATUS_CANCELLED && $booking->refund_issued)
                                 <div style="font-size:11px;font-weight:600;color:#065f46;margin-top:4px;">Refunded</div>
                             @endif
                         </td>
-                        <td>{{ $booking->created_at->format('d M Y') }}</td>
+                        <td>{{ $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y') }}</td>
                         <td>
                             <a href="{{ route('admin.bookings.show', $booking->id) }}" class="adm-btn adm-btn-sm adm-btn-outline">Detail</a>
                         </td>

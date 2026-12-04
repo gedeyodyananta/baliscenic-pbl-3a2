@@ -14,13 +14,7 @@ class AdminMiddleware
             return redirect()->guest(route('admin.login'));
         }
 
-        $user = auth()->user();
-
-        if (! $user->is_active || $user->role !== 'admin') {
-            auth()->logout();
-            return redirect()->route('admin.login')
-                ->with('error', 'Anda tidak memiliki akses admin.');
-        }
+        abort_unless(auth()->user()->isAdmin(), Response::HTTP_FORBIDDEN);
 
         return $next($request);
     }

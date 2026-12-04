@@ -7,7 +7,7 @@
 
 
 @section('styles')
-    <link rel="preload" as="image" href="{{ asset('images/destinations/batur.webp') }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('images/destinations/mount-batur-sunrise.webp') }}" fetchpriority="high">
 
     <x-stylesheet file="destination-pages.css" />
 @endsection
@@ -15,8 +15,8 @@
 @section('content')
 <section class="dest-explore-hero" aria-labelledby="dest-hero-title">
     <div class="dest-explore-hero__image" aria-hidden="true">
-        <img src="{{ asset('images/destinations/batur.webp') }}"
-             alt="" width="2048" height="1365"
+        <img src="{{ asset('images/destinations/mount-batur-sunrise.webp') }}"
+             alt="" width="1920" height="1440"
              fetchpriority="high" decoding="async">
     </div>
     <div class="dest-explore-hero__scrim" aria-hidden="true"></div>
@@ -99,14 +99,14 @@
                         $category = trim((string) $dest->localizedCategory());
                     @endphp
                     <article class="dest-explore-item{{ $loop->first ? ' dest-explore-item--lead' : '' }}">
-                        @if($image)
-                            <a href="{{ route('destinations.show', $dest->slug) }}"
-                               class="dest-explore-media"
-                               aria-label="{{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}">
+                        <a href="{{ route('destinations.show', $dest->slug) }}"
+                           class="dest-explore-media"
+                           aria-label="{{ __('app.dest_view_details', ['name' => $dest->localizedName()]) }}">
+                            @if($image)
                                 <img src="{{ $image }}" alt="{{ $dest->localizedName() }}"
                                      width="1200" height="900" loading="lazy" decoding="async">
-                            </a>
-                        @endif
+                            @endif
+                        </a>
 
                         <div class="dest-explore-copy">
                             <p class="dest-explore-context destination-card-location">

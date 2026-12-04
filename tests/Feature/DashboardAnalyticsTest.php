@@ -99,9 +99,9 @@ class DashboardAnalyticsTest extends TestCase
 
         $response->assertViewHas('destLabels', []);
         $response->assertViewHas('destRevenue', []);
-        $weekCount = (int) ceil(now()->day / 7);
-        $response->assertViewHas('weeklyRevenue', array_fill(0, $weekCount, 0.0));
-        $response->assertViewHas('weeklyVolume', array_fill(0, $weekCount, 0));
+        $dayCount = now('Asia/Makassar')->day;
+        $response->assertViewHas('weeklyRevenue', array_fill(0, $dayCount, 0.0));
+        $response->assertViewHas('weeklyVolume', array_fill(0, $dayCount, 0));
         $response->assertSee('Paid &amp; completed bookings', false);
     }
 
@@ -194,15 +194,11 @@ class DashboardAnalyticsTest extends TestCase
         $weeklyVolume = $response->viewData('weeklyVolume');
         $weeklyLabels = $response->viewData('weeklyLabels');
 
-        $weekCount = (int) ceil(now()->day / 7);
-        $this->assertCount($weekCount, $weeklyRevenue);
-        $this->assertCount($weekCount, $weeklyVolume);
-        $this->assertCount($weekCount, $weeklyLabels);
-        $this->assertStringEndsWith(now()->format('d M'), end($weeklyLabels));
-        $this->assertSame(300000.0, $weeklyRevenue[0]);
-        $this->assertSame(1, $weeklyVolume[0]);
-        $this->assertSame(200000.0, $weeklyRevenue[1]);
-        $this->assertSame(1, $weeklyVolume[1]);
+        $dayCount = now('Asia/Makassar')->day;
+        $this->assertSame(array_replace(array_fill(0, $dayCount, 0.0), [2 => 300000.0, 9 => 200000.0]), $weeklyRevenue);
+        $this->assertSame(array_replace(array_fill(0, $dayCount, 0), [2 => 1, 3 => 1, 9 => 1]), $weeklyVolume);
+        $this->assertCount($dayCount, $weeklyLabels);
+        $this->assertSame(now('Asia/Makassar')->format('d M'), end($weeklyLabels));
         $this->assertSame(3, $response->viewData('stats')['total_bookings']);
         $this->assertSame(3, $response->viewData('stats')['paid_ticket_count']);
         $this->assertSame(50000.0, $response->viewData('stats')['website_net_income']);
@@ -280,10 +276,10 @@ class DashboardAnalyticsTest extends TestCase
             ->get(route('admin.dashboard', ['month' => $monthStart->format('Y-m')]))
             ->assertOk();
 
-        $this->assertSame([100000.0, 200000.0, 0.0, 0.0, 300000.0], $response->viewData('weeklyRevenue'));
-        $this->assertSame([1, 1, 0, 0, 1], $response->viewData('weeklyVolume'));
+        $this->assertSame(array_replace(array_fill(0, 30, 0.0), [2 => 100000.0, 9 => 200000.0, 28 => 300000.0]), $response->viewData('weeklyRevenue'));
+        $this->assertSame(array_replace(array_fill(0, 30, 0), [2 => 1, 9 => 1, 28 => 2]), $response->viewData('weeklyVolume'));
         $labels = $response->viewData('weeklyLabels');
-        $this->assertSame('29 Nov - 30 Nov', $labels[array_key_last($labels)]);
+        $this->assertSame('30 Nov', $labels[array_key_last($labels)]);
     }
 
     public function test_current_month_weekly_analytics_exclude_future_created_bookings(): void
@@ -303,10 +299,10 @@ class DashboardAnalyticsTest extends TestCase
             ->get(route('admin.dashboard', ['month' => $monthStart->format('Y-m')]))
             ->assertOk();
 
-        $this->assertSame([100000.0, 200000.0, 300000.0], $response->viewData('weeklyRevenue'));
-        $this->assertSame([1, 1, 1], $response->viewData('weeklyVolume'));
+        $this->assertSame(array_replace(array_fill(0, 15, 0.0), [2 => 100000.0, 9 => 200000.0, 14 => 300000.0]), $response->viewData('weeklyRevenue'));
+        $this->assertSame(array_replace(array_fill(0, 15, 0), [2 => 1, 9 => 1, 13 => 1, 14 => 1]), $response->viewData('weeklyVolume'));
         $labels = $response->viewData('weeklyLabels');
-        $this->assertSame(3, count($labels));
+        $this->assertSame(15, count($labels));
         $this->assertStringEndsWith('15 Dec', $labels[array_key_last($labels)]);
     }
 

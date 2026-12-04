@@ -75,6 +75,7 @@ return [
     |
     */
 
+    // Keep persisted timestamps in UTC. BaliTime owns local business dates.
     'timezone' => 'UTC',
 
     /*

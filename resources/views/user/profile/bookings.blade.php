@@ -67,43 +67,49 @@
                                     </div>
                                 </dl>
 
+                                @if($booking->payment_deadline && $booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT)
+                                    <p class="usr-booking-deadline">
+                                        {{ __('app.booking_payment_due', [
+                                            'date' => $booking->payment_deadline->timezone(\App\Support\BaliTime::TIMEZONE)->locale(app()->getLocale())->translatedFormat('d M Y, H:i'),
+                                        ]) }} WITA
+                                    </p>
+                                @endif
+
                                 <div class="usr-booking-actions">
                                     <a href="{{ route('bookings.show', $booking->booking_code) }}"
                                        class="usr-bookings-detail">
-                                        {{ $hasEticket ? __('app.booking_view_ticket') : __('app.booking_view_details') }}
+                                        <span>{{ $hasEticket ? __('app.booking_view_ticket') : __('app.booking_view_details') }}</span>
                                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                     </a>
                                 </div>
 
-                                @if($booking->payment_deadline && $booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT)
-                                    <p class="usr-booking-deadline">
-                                        {{ __('app.booking_payment_due', [
-                                            'date' => $booking->payment_deadline->locale(app()->getLocale())->translatedFormat('d M Y H:i'),
-                                        ]) }}
-                                    </p>
-                                @endif
-
+                                @if($hasEticket || $booking->status === \App\Models\Booking::STATUS_COMPLETED)
                                 <div class="usr-booking-review">
+                                    @if($booking->review?->rejection_reason)
+                                        <span class="usr-review-moderation">{{ __('review.rejected') }}</span>
+                                        <p class="usr-review-state">{{ __('review.rejection_reason') }}: {{ $booking->review->rejection_reason }}</p>
+                                    @endif
                                     @if($reviewState === \App\Models\Booking::REVIEW_STATE_SUBMITTED)
                                         <p class="usr-review-state usr-review-state--submitted">
                                             {{ __('app.review_already_submitted') }}
                                         </p>
                                         <span class="usr-review-moderation">
-                                            {{ $booking->review->status === \App\Models\Review::STATUS_APPROVED
-                                                ? __('app.review_moderation_approved')
-                                                : __('app.review_moderation_pending') }}
+                                            {{ __('review.'.($booking->review->moderationState() === 'unpublished'
+                                                ? 'unpublished_status' : $booking->review->moderationState())) }}
                                         </span>
                                     @elseif($reviewState === \App\Models\Booking::REVIEW_STATE_ELIGIBLE)
                                         <a href="{{ route('reviews.create', ['booking_code' => $booking->booking_code]) }}"
                                            class="usr-review-action">
-                                            {{ __('app.booking_write_review') }}
+                                            {{ $booking->review ? __('review.edit_resubmit') : __('app.booking_write_review') }}
                                         </a>
                                     @elseif($reviewState === \App\Models\Booking::REVIEW_STATE_UPCOMING)
                                         <p class="usr-review-state">{{ __('app.review_unavailable_until_visit') }}</p>
-                                    @else
-                                        <p class="usr-review-state">{{ __('app.review_unavailable_error') }}</p>
+                                    @endif
+                                    @if($booking->earnedVoucher)
+                                        <a href="{{ route('vouchers.index') }}" class="usr-review-action">{{ __('review.view_vouchers') }}</a>
                                     @endif
                                 </div>
+                                @endif
                             </article>
                         @endforeach
                     </div>

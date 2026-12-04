@@ -122,10 +122,11 @@ class PublicPagesRegressionTest extends TestCase
         $response->assertSee(__('app.about_perspective_body'));
         $response->assertSee(__('app.about_enclaves_title'));
         $response->assertSee(__('app.about_cta_h'));
-        $response->assertSee('images/destinations/batur.webp', false);
-        $response->assertSee('images/destinations/jatiluwih.webp', false);
-        $response->assertSee('images/destinations/sekumpul.webp', false);
-        $response->assertSee('images/destinations/bedugul-danau-beratan.webp', false);
+        $response->assertSee('images/destinations/kelingking-bay.webp', false);
+        $response->assertSee('images/destinations/jatiluwih-valley.webp', false);
+        $response->assertSee('images/destinations/twin-waterfalls.webp', false);
+        $response->assertSee('images/destinations/mount-batur-sunrise.webp', false);
+        $response->assertSee('images/destinations/beratan-lakeside.webp', false);
         $response->assertSee('about-closing__shade', false);
         $response->assertSee('css/about.css', false);
         $response->assertSee('data-tone="ivory"', false);

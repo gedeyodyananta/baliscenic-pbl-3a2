@@ -26,6 +26,7 @@ class Voucher extends Model
     {
         return $query->whereNull('current_booking_id')
             ->whereNull('redeemed_at')
+            ->withoutRevocation()
             ->where('expires_at', '>', now());
     }
 
@@ -33,7 +34,24 @@ class Voucher extends Model
     {
         return $this->current_booking_id === null
             && $this->redeemed_at === null
+            && ! $this->isRevoked()
             && $this->expires_at->isFuture();
+    }
+
+    public function scopeAvailableForCheckout(Builder $query): Builder
+    {
+        return $query->available()->where('discount_basis_points', self::DISCOUNT_BASIS_POINTS);
+    }
+
+    public function scopeWithoutRevocation(Builder $query): Builder
+    {
+        return $query->whereNotExists(fn ($ledger) => $ledger->selectRaw('1')->from('review_reward_issuances')
+            ->whereColumn('review_reward_issuances.voucher_id', 'vouchers.id')->whereNotNull('revoked_at'));
+    }
+
+    public function isRevoked(): bool
+    {
+        return $this->getAttribute('reward_revoked') ?? ! self::whereKey($this->id)->withoutRevocation()->exists();
     }
 
     public static function generateCode(): string

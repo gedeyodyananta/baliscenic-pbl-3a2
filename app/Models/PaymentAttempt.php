@@ -28,7 +28,7 @@ class PaymentAttempt extends Model
         'discount_amount', 'destination_revenue_amount', 'commission_amount', 'snap_token',
         'snap_redirect_url', 'transaction_id', 'transaction_status',
         'payment_type', 'fraud_status', 'status', 'settlement_time',
-        'notified_at', 'notification_payload',
+        'notified_at', 'notification_payload', 'reconciliation_issue',
     ];
 
     protected $casts = [
@@ -41,6 +41,11 @@ class PaymentAttempt extends Model
         'notified_at' => 'datetime',
         'notification_payload' => 'array',
     ];
+
+    public function scopeNeedsReconciliation($query)
+    {
+        return $query->where('status', 'paid')->whereNotNull('reconciliation_issue');
+    }
 
     public function booking()
     {

@@ -11,6 +11,8 @@
     use App\Support\Rupiah;
 
     $destinationImage = $destination?->cardImageUrl();
+    $voucherRequested = in_array(old('use_voucher'), [true, 1, '1'], true) || old('voucher_id') !== null;
+    $voucherError = $errors->first('use_voucher') ?: $errors->first('voucher_id');
 @endphp
 
 <section class="usr-section booking-flow booking-flow--create">
@@ -52,22 +54,30 @@
                                     <p class="booking-flow__destination-price">
                                         {{ $destination->formatted_ticket_price }} {{ __('app.per_person') }}
                                     </p>
+                                    @if($ticketDescription = $destination->localizedTicketDescription())
+                                        <p class="booking-flow__ticket-description">{{ $ticketDescription }}</p>
+                                    @endif
                                 </div>
                             </div>
                         @else
+                            @php
+                                $selectedDestination = $destinations->firstWhere('id', old('destination_id'));
+                                $ticketDescription = $selectedDestination?->localizedTicketDescription();
+                            @endphp
                             <div class="bk-field">
                                 <label for="destination_id" class="bk-label">
                                     {{ app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Select a destination' }}
                                     <span class="bk-required">*</span>
                                 </label>
-                                <select id="destination_id" name="destination_id" class="bk-input" required onchange="updateSummaryFromSelect(this)" aria-invalid="{{ $errors->has('destination_id') ? 'true' : 'false' }}" @if($errors->has('destination_id')) aria-describedby="destination_id-error" @endif>
+                                <select id="destination_id" name="destination_id" class="bk-input" required onchange="updateSummaryFromSelect(this)" aria-invalid="{{ $errors->has('destination_id') ? 'true' : 'false' }}" aria-describedby="booking-ticket-description{{ $errors->has('destination_id') ? ' destination_id-error' : '' }}">
                                     <option value="">{{ app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination' }}</option>
                                     @foreach($destinations as $d)
-                                        <option value="{{ $d->id }}" data-price="{{ $d->ticket_price }}" data-name="{{ $d->localizedName() }}" {{ old('destination_id') == $d->id ? 'selected' : '' }}>
+                                        <option value="{{ $d->id }}" data-price="{{ $d->ticket_price }}" data-name="{{ $d->localizedName() }}" data-ticket-description="{{ $d->localizedTicketDescription() }}" {{ old('destination_id') == $d->id ? 'selected' : '' }}>
                                             {{ $d->localizedName() }} | {{ $d->formatted_ticket_price }}
                                         </option>
                                     @endforeach
                                 </select>
+                                <p id="booking-ticket-description" class="booking-flow__ticket-description" role="status" @if(!$ticketDescription) hidden @endif>{{ $ticketDescription }}</p>
                                 @error('destination_id')
                                     <span class="bk-error" id="destination_id-error">{{ $message }}</span>
                                 @enderror
@@ -84,7 +94,7 @@
                             <label for="visit_date" class="bk-label">
                                 {{ __('app.booking_visit_date') }} <span class="bk-required">*</span>
                             </label>
-                            <input type="date" id="visit_date" name="visit_date" class="bk-input" value="{{ old('visit_date') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required onchange="updateSummaryDate(this.value)" aria-invalid="{{ $errors->has('visit_date') ? 'true' : 'false' }}" @if($errors->has('visit_date')) aria-describedby="visit_date-error" @endif>
+                            <input type="date" id="visit_date" name="visit_date" class="bk-input" value="{{ old('visit_date') }}" min="{{ \App\Support\BaliTime::today() }}" required onchange="updateSummaryDate(this.value)" aria-invalid="{{ $errors->has('visit_date') ? 'true' : 'false' }}" @if($errors->has('visit_date')) aria-describedby="visit_date-error" @endif>
                             @error('visit_date')
                                 <span class="bk-error" id="visit_date-error">{{ $message }}</span>
                             @enderror
@@ -109,23 +119,24 @@
                         </div>
                     </section>
 
-                    <section class="booking-flow__section" aria-labelledby="booking-voucher-title">
-                        <div class="booking-flow__section-heading">
-                            <h2 id="booking-voucher-title">{{ __('app.checkout_voucher_title') }}</h2>
-                        </div>
-                        <div class="bk-field">
-                            <label for="voucher_id" class="bk-label">{{ __('app.checkout_voucher_label') }}</label>
-                            <select id="voucher_id" name="voucher_id" class="bk-input" onchange="updateVoucher(this)" aria-describedby="voucher-help{{ $errors->has('voucher_id') ? ' voucher-error' : '' }}" aria-invalid="{{ $errors->has('voucher_id') ? 'true' : 'false' }}">
-                                <option value="">{{ __('app.checkout_voucher_none') }}</option>
-                                @foreach($availableVouchers as $voucher)
-                                    <option value="{{ $voucher->id }}" data-discount-basis-points="{{ $voucher->discount_basis_points }}" @selected((string) old('voucher_id') === (string) $voucher->id)>
-                                        {{ $voucher->code }} - 3% - {{ __('app.voucher_expires') }} {{ $voucher->expires_at->translatedFormat('d M Y') }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <span class="bk-optional" id="voucher-help">{{ __('app.checkout_voucher_help') }}</span>
-                            @error('voucher_id')<span class="bk-error" id="voucher-error">{{ $message }}</span>@enderror
-                        </div>
+                    <section class="booking-flow__section" aria-label="{{ __('app.checkout_voucher_title') }}">
+                        <label class="booking-flow__voucher">
+                            <input type="checkbox" id="use_voucher" name="use_voucher" value="1"
+                                   data-available-count="{{ $availableVoucherCount }}"
+                                   aria-labelledby="checkout-voucher-discount"
+                                   aria-describedby="checkout-voucher-count{{ $voucherError ? ' voucher-error' : '' }}"
+                                   @if($voucherError) aria-invalid="true" @endif
+                                   @checked($voucherRequested) @disabled($availableVoucherCount === 0 && !$voucherRequested)>
+                            <span class="booking-flow__voucher-copy">
+                                <strong id="checkout-voucher-discount">{{ __('app.checkout_voucher_discount') }}</strong>
+                                <span id="checkout-voucher-count">{{ trans_choice('app.checkout_voucher_available', $availableVoucherCount) }}</span>
+                            </span>
+                            <span class="booking-flow__voucher-status" id="checkout-voucher-status" role="status"
+                                  @if(!$voucherRequested || $availableVoucherCount === 0) hidden @endif>{{ __('app.checkout_voucher_applied') }}</span>
+                        </label>
+                        @if($voucherError)
+                            <p class="bk-error" id="voucher-error" role="alert">{{ $voucherError }}</p>
+                        @endif
                     </section>
 
                     <section class="booking-flow__section booking-flow__section--visitor" aria-labelledby="booking-visitor-title">
@@ -143,16 +154,15 @@
                             @enderror
                         </div>
 
+                        <dl class="booking-flow__account-email">
+                            <dt>{{ __('app.booking_account_email') }}</dt>
+                            <dd>{{ auth()->user()->email ?? '—' }}</dd>
+                        </dl>
+                        @error('account_email')
+                            <p class="bk-error" role="alert">{{ $message }}</p>
+                        @enderror
+
                         <div class="bk-row">
-                            <div class="bk-field">
-                                <label for="email" class="bk-label">
-                                    {{ __('app.booking_email') }} <span class="bk-required">*</span>
-                                </label>
-                                <input type="email" id="email" name="email" class="bk-input" value="{{ old('email', auth()->user()->email) }}" maxlength="100" autocomplete="email" required aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" @if($errors->has('email')) aria-describedby="email-error" @endif>
-                                @error('email')
-                                    <span class="bk-error" id="email-error">{{ $message }}</span>
-                                @enderror
-                            </div>
                             <div class="bk-field">
                                 <label for="phone" class="bk-label">
                                     {{ __('app.booking_phone') }} <span class="bk-required">*</span>
@@ -162,17 +172,16 @@
                                     <span class="bk-error" id="phone-error">{{ $message }}</span>
                                 @enderror
                             </div>
-                        </div>
-
-                        <div class="bk-field">
-                            <label for="address" class="bk-label">
-                                {{ __('app.booking_address') }}
-                                <span class="bk-optional">({{ __('app.booking_optional') }})</span>
-                            </label>
-                            <input type="text" id="address" name="address" class="bk-input" value="{{ old('address') }}" maxlength="255" autocomplete="street-address" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @if($errors->has('address')) aria-describedby="address-error" @endif>
-                            @error('address')
-                                <span class="bk-error" id="address-error">{{ $message }}</span>
-                            @enderror
+                            <div class="bk-field">
+                                <label for="address" class="bk-label">
+                                    {{ __('app.booking_address') }}
+                                    <span class="bk-optional">({{ __('app.booking_optional') }})</span>
+                                </label>
+                                <input type="text" id="address" name="address" class="bk-input" value="{{ old('address') }}" maxlength="255" autocomplete="street-address" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @if($errors->has('address')) aria-describedby="address-error" @endif>
+                                @error('address')
+                                    <span class="bk-error" id="address-error">{{ $message }}</span>
+                                @enderror
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -203,7 +212,7 @@
                     <div class="bk-summary-divider"></div>
                     <div class="bk-summary-total">
                         <span>Total</span>
-                        <span id="summaryTotal">{{ $destination?->formatted_ticket_price ?? (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
+                        <span id="summaryTotal" aria-live="polite">{{ $destination?->formatted_ticket_price ?? (app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination') }}</span>
                     </div>
 
                     <div class="bk-summary-divider"></div>
@@ -231,11 +240,13 @@
 <script>
 (function () {
     @if($destination)
-    var unitPrice = {{ (float) $destination->ticket_price }};
+    var unitPrice = Math.round({{ (float) $destination->ticket_price }});
     @else
     var unitPrice = 0;
     @endif
-    var discountBasisPoints = 0;
+    var voucherInput = document.getElementById('use_voucher');
+    var voucherStatus = document.getElementById('checkout-voucher-status');
+    var voucherBasisPoints = {{ \App\Models\Voucher::DISCOUNT_BASIS_POINTS }};
 
     function formatRp(n) {
         return @json(Rupiah::PREFIX) + Math.round(n).toLocaleString('id-ID');
@@ -250,20 +261,25 @@
         document.getElementById('increaseTicketQuantity').disabled = qty >= 20;
 
         var subtotal = unitPrice * qty;
-        var discount = Math.round(subtotal * discountBasisPoints / 10000);
+        var voucherApplied = voucherInput.checked && Number(voucherInput.dataset.availableCount) > 0;
+        voucherStatus.hidden = !voucherApplied;
+        var discount = voucherApplied ? Math.round(subtotal * voucherBasisPoints / 10000) : 0;
 
         var label = document.getElementById('summaryQtyLabel');
         var sub   = document.getElementById('summarySubtotal');
         var tot   = document.getElementById('summaryTotal');
-
-        if (unitPrice > 0) {
+        var discountRow = document.getElementById('summaryDiscountRow');
+        var discountValue = document.getElementById('summaryDiscount');
+        if (document.querySelector('[name="destination_id"]').value) {
             label.textContent = qty + ' × ' + formatRp(unitPrice);
             sub.textContent   = formatRp(subtotal);
             tot.textContent   = formatRp(subtotal - discount);
-            var discountRow = document.getElementById('summaryDiscountRow');
-            var discountValue = document.getElementById('summaryDiscount');
             discountRow.hidden = discount <= 0;
             discountValue.textContent = '-' + formatRp(discount);
+        } else {
+            label.textContent = @json(app()->getLocale() === 'id' ? 'Harga tiket' : 'Ticket price');
+            sub.textContent = tot.textContent = @json(app()->getLocale() === 'id' ? 'Pilih destinasi' : 'Choose a destination');
+            discountRow.hidden = true;
         }
     }
 
@@ -290,22 +306,18 @@
 
     window.updateSummaryFromSelect = function (sel) {
         var opt = sel.options[sel.selectedIndex];
-        unitPrice = parseFloat(opt.dataset.price) || 0;
+        unitPrice = Math.round(parseFloat(opt.dataset.price) || 0);
         var nameEl = document.getElementById('summaryDestName');
         if (nameEl) nameEl.textContent = opt.dataset.name || "{{ app()->getLocale() === 'id' ? 'Belum dipilih' : 'Not selected' }}";
-        refresh();
-    };
-
-    window.updateVoucher = function (select) {
-        var option = select.options[select.selectedIndex];
-        discountBasisPoints = parseInt(option.dataset.discountBasisPoints, 10) || 0;
+        var description = document.getElementById('booking-ticket-description');
+        description.textContent = opt.dataset.ticketDescription || '';
+        description.hidden = !description.textContent;
         refresh();
     };
 
     // Restore the calculated summary after Laravel redirects back with old form values.
+    voucherInput.addEventListener('change', refresh);
     refresh();
-    var voucherInput = document.getElementById('voucher_id');
-    if (voucherInput) updateVoucher(voucherInput);
     var dateInput = document.getElementById('visit_date');
     if (dateInput && dateInput.value) updateSummaryDate(dateInput.value);
 })();

@@ -19,6 +19,9 @@
         <a href="{{ route('admin.reviews.index') }}" class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
             <i class="fa-solid fa-star"></i> Reviews
         </a>
+        <a href="{{ route('admin.review-reports.index') }}" class="{{ request()->routeIs('admin.review-reports.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-flag"></i> {{ __('review.reports') }}
+        </a>
         <a href="{{ route('admin.articles.index') }}" class="{{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
             <i class="fa-solid fa-newspaper"></i> Articles
         </a>
@@ -28,8 +31,17 @@
         </a>
 
         <div class="adm-nav-section">System</div>
+        <a href="{{ route('admin.moderation.index') }}" class="{{ request()->routeIs('admin.moderation.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-sliders"></i> {{ __('review.settings') }}
+        </a>
+        <a href="{{ route('admin.review-audit.index') }}" class="{{ request()->routeIs('admin.review-audit.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-list"></i> {{ __('review.audit') }}
+        </a>
+        <a href="{{ route('admin.system-feedback.index') }}" class="{{ request()->routeIs('admin.system-feedback.*') ? 'active' : '' }}">
+            <i class="fa-solid fa-comment-dots"></i> {{ __('review.feedback_title') }}
+        </a>
         <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-users"></i> Users
+            <i class="fa-solid fa-users"></i> {{ __('customer_management.list') }}
         </a>
     </nav>
 

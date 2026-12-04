@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@yield('document_lang', 'en')">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,11 +43,11 @@
 <dialog class="adm-confirm-overlay" id="admConfirmModal" aria-labelledby="admConfirmTitle" aria-describedby="admConfirmMessage">
     <div class="adm-confirm-modal">
         <div class="adm-confirm-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
-        <h3 id="admConfirmTitle">Confirm action</h3>
-        <p id="admConfirmMessage">Are you sure you want to continue?</p>
+        <h3 id="admConfirmTitle">{{ __('review.confirm_action') }}</h3>
+        <p id="admConfirmMessage">{{ __('review.confirm_help') }}</p>
         <div class="adm-confirm-actions">
-            <button type="button" class="adm-btn adm-btn-outline" id="admConfirmCancel">Cancel</button>
-            <button type="button" class="adm-btn adm-btn-danger" id="admConfirmContinue">Continue</button>
+            <button type="button" class="adm-btn adm-btn-outline" id="admConfirmCancel">{{ __('review.cancel') }}</button>
+            <button type="button" class="adm-btn adm-btn-danger" id="admConfirmContinue" data-default-label="{{ __('review.continue') }}">{{ __('review.continue') }}</button>
         </div>
     </div>
 </dialog>
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmContinue = document.getElementById('admConfirmContinue');
     let confirmForm = null;
 
-    window.admConfirmSubmit = function (event, message, continueLabel = 'Continue') {
+    window.admConfirmSubmit = function (event, message, continueLabel = confirmContinue.dataset.defaultLabel) {
         event.preventDefault();
         confirmForm = event.currentTarget.form || event.currentTarget;
         confirmMessage.textContent = message;

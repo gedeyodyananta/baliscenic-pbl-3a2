@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +25,19 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('contact-submissions', static fn (Request $request) => Limit::perMinute(5)
             ->by($request->ip()));
+
+        RateLimiter::for('review-submissions', static fn (Request $request) => Limit::perMinute(5)
+            ->by($request->user()?->id ?? $request->ip()));
+        RateLimiter::for('review-reports', static fn (Request $request) => Limit::perMinute(5)
+            ->by($request->user()?->id ?? $request->ip()));
+        foreach (['customer-sign-in' => 'email', 'admin-sign-in' => 'username'] as $name => $field) {
+            RateLimiter::for($name, static fn (Request $request) => [
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+                Limit::perMinute(5)->by(hash('sha256', Str::lower($request->string($field)->toString()).'|'.$request->ip())),
+            ]);
+        }
+        RateLimiter::for('account-password-change', static fn (Request $request) => Limit::perMinute(5)
+            ->by($request->user()?->id ?? $request->ip()));
 
         // Semua model kini pakai PK 'id' standar Laravel.
         // Route model binding otomatis bekerja tanpa konfigurasi tambahan.

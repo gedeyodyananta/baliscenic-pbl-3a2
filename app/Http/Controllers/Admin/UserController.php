@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AccountSession;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -12,13 +14,13 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::latest('id');
-
-        if ($request->filled('role')) {
-            $query->where('role', $request->role);
+        $administrators = $request->routeIs('admin.users.administrators');
+        if (! $administrators && $request->query('role') === User::ROLE_ADMIN) {
+            return redirect()->route('admin.users.administrators', $request->only('search'));
         }
+        $query = User::where('role', $administrators ? User::ROLE_ADMIN : User::ROLE_CUSTOMER)->latest('id');
         if ($request->filled('search')) {
-            $q = $request->search;
+            $q = $request->validate(['search' => 'string|max:100'])['search'];
             $query->where(function ($sq) use ($q) {
                 $sq->where('name', 'like', "%$q%")
                    ->orWhere('email', 'like', "%$q%")
@@ -28,7 +30,49 @@ class UserController extends Controller
 
         $users = $query->paginate(20)->withQueryString();
 
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', compact('users', 'administrators'));
+    }
+
+    public function showCustomer(User $user)
+    {
+        abort_unless($user->isCustomer(), 404);
+        $events = DB::table('customer_access_events')->where('customer_id', $user->id)->latest('id')->paginate(10);
+
+        return view('admin.users.customer', compact('user', 'events'))->with('bookingCount', $user->bookings()->count());
+    }
+
+    public function updateCustomerAccess(Request $request, User $user)
+    {
+        abort_unless($user->isCustomer(), 404);
+        abort_if(array_diff(array_keys($request->all()), ['_token', '_method', 'action', 'reason', 'confirm']), 422);
+        $data = $request->validate([
+            'action' => 'required|in:suspend,reactivate',
+            'reason' => 'required|string|max:1000',
+            'confirm' => 'required|accepted',
+        ], attributes: ['reason' => __('customer_management.reason'), 'confirm' => __('customer_management.confirmation')]);
+        $active = $data['action'] === 'reactivate';
+
+        $changed = $this->changeAccount($user, function (User $locked) use ($request, $data, $active): bool {
+            abort_unless($locked->isCustomer(), 404);
+            if ($locked->is_active === $active) {
+                return false;
+            }
+
+            $locked->update(['is_active' => $active]);
+            DB::table('customer_access_events')->insert([
+                'customer_id' => $locked->id,
+                'actor_id' => $request->user()->id,
+                'is_active' => $active,
+                'reason' => $data['reason'],
+                'created_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        return redirect()->route('admin.users.details', $user)->with('success', __('customer_management.'.(
+            ! $changed ? 'unchanged' : ($active ? 'reactivated' : 'suspended')
+        )));
     }
 
     public function create()
@@ -49,22 +93,27 @@ class UserController extends Controller
             'is_active' => $data['is_active'],
         ]);
 
-        return redirect()->route('admin.users.index')->with('success', 'User berhasil ditambahkan.');
+        return redirect()->route('admin.users.administrators')->with('success', 'User berhasil ditambahkan.');
     }
 
     public function edit(User $user)
     {
+        if ($user->isCustomer()) {
+            return redirect()->route('admin.users.details', $user);
+        }
+
         return view('admin.users.form', compact('user'));
     }
 
     public function update(Request $request, User $user)
     {
-        $data = $this->validated($request, creating: false, user: $user);
+        abort_unless($user->isAdmin(), 403);
 
         if ($user->id === auth()->id()
-            && ($data['role'] !== User::ROLE_ADMIN || $data['is_active'] === false)) {
+            && ($request->input('role', User::ROLE_ADMIN) !== User::ROLE_ADMIN || ! $request->boolean('is_active', true))) {
             return back()->with('error', 'Tidak bisa mengubah role atau menonaktifkan akun sendiri.');
         }
+        $data = $this->validated($request, creating: false, user: $user);
 
         $update = [
             'name'      => $data['name'],
@@ -78,38 +127,76 @@ class UserController extends Controller
             $update['password'] = Hash::make($data['password']);
         }
 
-        $user->update($update);
+        $updated = $this->changeAccount($user, function (User $locked) use ($update): User {
+            abort_unless($locked->isAdmin(), 403);
+            $locked->update($update);
 
-        return redirect()->route('admin.users.index')->with('success', 'User berhasil diperbarui.');
+            return $locked;
+        });
+        if ($updated->id === $request->user()->id) {
+            auth()->setUser($updated);
+            AccountSession::refresh($request);
+        }
+
+        return redirect()->route('admin.users.administrators')->with('success', 'User berhasil diperbarui.');
     }
 
     public function destroy(User $user)
     {
+        abort_unless($user->isAdmin(), 403);
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
         }
 
-        $user->delete();
+        $removed = $this->changeAccount($user, function (User $locked): bool {
+            abort_unless($locked->isAdmin(), 403);
+            if ($locked->bookings()->exists() || $locked->vouchers()->exists()) {
+                return false;
+            }
 
-        return redirect()->route('admin.users.index')->with('success', 'User dihapus.');
+            return (bool) $locked->delete();
+        });
+
+        if (! $removed) {
+            return back()->with('error', __('review.account_history_preserved'));
+        }
+
+        return redirect()->route('admin.users.administrators')->with('success', 'User dihapus.');
     }
 
     public function toggleActive(User $user)
     {
+        abort_unless($user->isAdmin(), 403);
         if ($user->id === auth()->id()) {
             return back()->with('error', 'Tidak bisa menonaktifkan akun sendiri.');
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $this->changeAccount($user, function (User $locked): void {
+            abort_unless($locked->isAdmin(), 403);
+            $locked->update(['is_active' => ! $locked->is_active]);
+        });
 
         return back()->with('success', 'Status user diperbarui.');
+    }
+
+    private function changeAccount(User $target, callable $change): mixed
+    {
+        $actor = auth()->id();
+
+        return DB::transaction(function () use ($target, $change, $actor): mixed {
+            $active = User::where('role', User::ROLE_ADMIN)->where('is_active', true)->orderBy('id')
+                ->lockForUpdate()->get(['id']);
+            abort_unless($active->contains('id', $actor), 403);
+
+            return $change(User::whereKey($target->id)->lockForUpdate()->firstOrFail());
+        }, 3);
     }
 
     private function validated(Request $request, bool $creating, ?User $user = null): array
     {
         $rules = [
             'name'     => 'required|string|max:100',
-            'role'     => ['required', Rule::in(User::ROLES)],
+            'role'     => ['required', Rule::in([User::ROLE_ADMIN])],
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user?->id)],
             'email'    => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id)],
             'is_active'=> 'nullable|boolean',

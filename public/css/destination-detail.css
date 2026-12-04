@@ -548,12 +548,14 @@
     text-decoration: none;
 }
 
-.page-destination-detail .dest-detail-related__link img {
+.page-destination-detail .dest-detail-related__link :is(img, .dest-detail-related__placeholder) {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
 }
+
+.page-destination-detail .dest-detail-related__placeholder { background: var(--bs-surface-container-highest); }
 
 .page-destination-detail .dest-detail-related__copy {
     display: grid;
@@ -597,7 +599,7 @@
     grid-template: subgrid / subgrid;
 }
 
-.page-destination-detail .dest-detail-related__link img {
+.page-destination-detail .dest-detail-related__link :is(img, .dest-detail-related__placeholder) {
     grid-area: image;
     margin-bottom: 0.85rem;
 }

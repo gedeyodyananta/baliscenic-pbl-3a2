@@ -20,7 +20,7 @@ class DestinationCoverImageTest extends TestCase
     {
         parent::setUp();
         $this->seed();
-        $this->admin = User::where('username', 'admin')->firstOrFail();
+        $this->admin = $this->createAdmin();
     }
 
     public function test_admin_can_upload_replace_and_remove_a_separate_destination_cover(): void
@@ -50,6 +50,7 @@ class DestinationCoverImageTest extends TestCase
                 'name' => $destination->name,
                 'ticket_price' => $destination->ticket_price,
                 'cover_image' => $firstCover,
+                'new_photos' => [UploadedFile::fake()->image('new-gallery.png')],
             ])
             ->assertRedirect(route('admin.destinations.index'));
 
@@ -57,8 +58,14 @@ class DestinationCoverImageTest extends TestCase
         $firstPath = $destination->cover_image;
         $this->assertNotNull($firstPath);
         $this->assertStringStartsWith('destination-covers/', $firstPath);
+        $this->assertStringEndsWith('.webp', $firstPath);
         Storage::disk('public')->assertExists($firstPath);
         $this->assertSame($gallery->id, $destination->photos()->first()->id);
+        $this->assertCount(2, $destination->photos);
+        $galleryPath = $destination->photos->last()->image_path;
+        Storage::disk('public')->assertExists($galleryPath);
+        $this->assertStringEndsWith('.webp', $galleryPath);
+        $this->assertSame(IMAGETYPE_WEBP, getimagesize(Storage::disk('public')->path($galleryPath))[2]);
         $this->actingAs($this->admin)
             ->get(route('admin.destinations.edit', $destination))
             ->assertOk()
@@ -114,6 +121,34 @@ class DestinationCoverImageTest extends TestCase
         $this->assertDatabaseMissing('destination_photos', ['id' => $gallery->id]);
     }
 
+    public function test_failed_gallery_conversion_preserves_the_existing_destination_cover(): void
+    {
+        $disk = Storage::fake('public');
+        $destination = Destination::where('slug', 'pantai-kelingking')->firstOrFail();
+        $existingCover = 'destination-covers/existing.webp';
+        $destination->update(['cover_image' => $existingCover]);
+        $disk->put($existingCover, 'existing cover');
+        $existingGallery = $destination->photos()->pluck('id')->all();
+        $validPhoto = UploadedFile::fake()->image('valid.jpg', 400, 300);
+        $truncatedPhoto = UploadedFile::fake()->createWithContent(
+            'truncated.jpg',
+            substr(file_get_contents($validPhoto->getPathname()), 0, 250),
+        );
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.destinations.update', $destination), [
+                'name' => $destination->name,
+                'ticket_price' => $destination->ticket_price,
+                'cover_image' => UploadedFile::fake()->image('replacement.jpg'),
+                'new_photos' => [$validPhoto, $truncatedPhoto],
+            ])
+            ->assertSessionHasErrors('new_photos');
+
+        $this->assertSame($existingCover, $destination->refresh()->cover_image);
+        $this->assertSame($existingGallery, $destination->photos()->pluck('id')->all());
+        $this->assertSame([$existingCover], $disk->allFiles());
+    }
+
     public function test_admin_can_create_a_destination_with_a_dedicated_cover(): void
     {
         Storage::fake('public');
@@ -158,13 +193,21 @@ class DestinationCoverImageTest extends TestCase
 
     public function test_destination_hero_uses_gallery_when_no_cover_exists(): void
     {
-        Storage::fake('public');
+        $disk = Storage::fake('public');
+        foreach (['gallery-first.webp', 'gallery-second.webp'] as $image) {
+            $disk->putFileAs('destinasi', UploadedFile::fake()->image($image), $image);
+        }
         $destination = Destination::create([
             'name' => 'Gallery Fallback Test',
             'name_en' => 'Gallery Fallback Test',
             'slug' => 'gallery-fallback-test',
             'ticket_price' => 50000,
             'is_active' => true,
+            'cover_image' => 'destination-covers/missing.webp',
+        ]);
+        $destination->photos()->create([
+            'image_path' => 'destinasi/missing-gallery.webp',
+            'sort_order' => 0,
         ]);
         $destination->photos()->create([
             'image_path' => 'destinasi/gallery-first.webp',
@@ -184,6 +227,8 @@ class DestinationCoverImageTest extends TestCase
 
     public function test_related_destination_cards_use_the_listing_cover_image_priority(): void
     {
+        Storage::fake('public')->put('destination-covers/related-cover.webp', 'image');
+
         Destination::whereNotIn('slug', ['gunung-batur', 'air-terjun-sekumpul'])
             ->update(['is_active' => false]);
 
@@ -221,7 +266,15 @@ class DestinationCoverImageTest extends TestCase
             $relatedSection
         );
         $this->assertStringNotContainsString('storage/destinasi/related-gallery.webp', $relatedSection);
-        $this->assertStringContainsString(asset('images/destinations/sekumpul.webp'), $relatedSection);
+        $this->assertStringContainsString(asset('images/destinations/twin-waterfalls.webp'), $relatedSection);
         $this->assertStringNotContainsString('storage/destinasi/air-terjun-sekumpul.jpg', $relatedSection);
+
+        Storage::disk('public')->delete('destination-covers/related-cover.webp');
+
+        $this->assertNull($coveredDestination->cardImageUrl());
+        $this->get(route('destinations.show', $coveredDestination->slug))->assertOk()
+            ->assertSee($coveredDestination->name)
+            ->assertDontSee('dest-detail-hero__image', false)
+            ->assertDontSee('related-gallery.webp', false);
     }
 }

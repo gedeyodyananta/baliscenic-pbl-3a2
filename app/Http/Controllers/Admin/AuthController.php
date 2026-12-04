@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AccountSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -21,29 +22,22 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'username' => 'required|string',
+            'username' => 'required|string|max:50',
             'password' => 'required|string',
         ]);
 
-        // Admin login pakai username, bukan email
-        $user = User::where('username', $request->username)
-                    ->where('role', 'admin')
-                    ->first();
-
-        if (! $user) {
-            return back()->with('error', 'Username atau password salah.');
-        }
-
-        if (! Auth::attempt(['username' => $request->username, 'password' => $request->password], $request->boolean('remember'))) {
+        if (! Auth::attempt(['username' => $request->username, 'password' => $request->password, 'role' => User::ROLE_ADMIN])) {
             return back()->with('error', 'Username atau password salah.');
         }
 
         if (! auth()->user()->is_active) {
             Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             return back()->with('error', 'Akun admin Anda dinonaktifkan.');
         }
 
-        $request->session()->regenerate();
+        AccountSession::refresh($request, $request->boolean('remember'));
 
         return redirect()->route('admin.dashboard');
     }

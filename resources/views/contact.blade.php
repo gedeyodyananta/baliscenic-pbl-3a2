@@ -19,8 +19,8 @@
 
 <section class="contact-hero" aria-labelledby="contact-hero-title">
     <img class="contact-hero__image"
-         src="{{ asset('images/destinations/misty-mountain-landscape.webp') }}"
-         alt="" width="1000" height="667" fetchpriority="high" decoding="async">
+         src="{{ asset('images/destinations/mount-batur-clouds.webp') }}"
+         alt="" width="1920" height="1280" fetchpriority="high" decoding="async">
     <div class="contact-hero__scrim" aria-hidden="true"></div>
     <div class="contact-shell contact-hero__content">
 

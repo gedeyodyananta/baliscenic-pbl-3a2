@@ -58,7 +58,7 @@ class HomeController extends Controller
         $discoverMore = $discoverMore->values();
 
         $latestReviews = Review::approved()
-            ->with(['booking.user', 'destination', 'rewardVoucher'])
+            ->with(['booking.user', 'booking.paymentAttempts', 'booking.payments', 'destination', 'rewardVoucher'])
             ->latest()
             ->limit(6)
             ->get();

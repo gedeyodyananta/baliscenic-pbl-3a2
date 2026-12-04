@@ -50,7 +50,7 @@ class HomeDestinationImageTest extends TestCase
 
         $featuredFallback = $this->destination(
             'Featured local fallback',
-            'sawah-terasering-jatiluwih',
+            'air-terjun-sekumpul',
             3
         );
 
@@ -101,7 +101,7 @@ class HomeDestinationImageTest extends TestCase
             $featuredMarkup
         );
         $this->assertStringContainsString(
-            'src="' . asset('images/destinations/jatiluwih.webp') . '"',
+            'src="' . asset('images/destinations/twin-waterfalls.webp') . '"',
             $featuredMarkup
         );
 
@@ -115,7 +115,7 @@ class HomeDestinationImageTest extends TestCase
             $discoverMarkup
         );
         $this->assertStringContainsString(
-            'src="' . asset('images/destinations/batur.webp') . '"',
+            'hp-more-item--no-photo',
             $discoverMarkup
         );
 

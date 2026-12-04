@@ -602,13 +602,20 @@
 .usr-voucher { display: grid; grid-template-columns: minmax(170px, 0.75fr) minmax(0, 1.25fr); gap: 1.5rem; padding: 1.25rem 0; border-bottom: 1px solid var(--bs-outline, #dedbd2); }
 .usr-voucher:first-child { padding-top: 0; }
 .usr-voucher-label { margin: 0 0 0.35rem; color: var(--bs-on-surface-var); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.usr-voucher h2 { margin: 0 0 0.65rem; font: 600 1.5rem/1.2 var(--font-serif); }
-.usr-voucher code { color: var(--bs-primary); font: 700 0.85rem/1.4 var(--font-sans); letter-spacing: 0.06em; }
+.usr-voucher h2 { margin: 0; font: 600 1.5rem/1.2 var(--font-serif); }
 .usr-voucher dl { display: grid; gap: 0.65rem; margin: 0; }
 .usr-voucher dl div { display: grid; grid-template-columns: minmax(110px, 0.45fr) 1fr; gap: 0.75rem; }
 .usr-voucher dt { color: var(--bs-on-surface-var); font-size: 0.78rem; }
 .usr-voucher dd { margin: 0; font-size: 0.84rem; font-weight: 600; }
-.usr-review-reward-note { margin: 1rem 0 1.25rem; padding-left: 0.85rem; border-left: 2px solid var(--bs-secondary); color: var(--bs-on-surface-var); font-size: 0.82rem; line-height: 1.65; }
+.usr-review-reward-note {
+    margin: 0;
+    padding-left: 0.85rem;
+    border-left: 2px solid var(--bs-secondary);
+    color: var(--bs-on-surface-var);
+    font-size: 13px;
+    line-height: 20px;
+}
+.usr-review-reward-note strong { display: block; }
 
 @media (max-width: 760px) {
     .usr-saved-grid { grid-template-columns: minmax(0, 1fr); }
@@ -634,48 +641,8 @@
     border: 0;
 }
 
-/* ── Bookings list ──────────────────────────────── */
+/* ── Bookings list (legacy, overridden by refined styles below) ──────────────────────────────── */
 .usr-bookings-list { display: flex; flex-direction: column; gap: 14px; }
-.usr-booking-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 18px 20px;
-    border: 1px solid var(--bs-outline);
-    border-radius: 12px;
-    background: var(--bs-surface-low);
-    gap: 16px;
-    flex-wrap: wrap;
-}
-.usr-booking-type {
-    font-family: var(--font-sans);
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--bs-charcoal-muted);
-    display: block;
-    margin-bottom: 4px;
-}
-.usr-booking-info h4 {
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--bs-primary);
-    margin: 0 0 6px;
-}
-.usr-booking-meta {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-    font-family: var(--font-sans);
-    font-size: 12px;
-    color: var(--bs-charcoal-muted);
-}
-.usr-booking-meta span { display: flex; align-items: center; gap: 4px; }
-.usr-status-pending   { background: #fef9c3; color: #854d0e; }
-.usr-status-confirmed { background: rgba(23,69,47,0.1); color: var(--bs-primary); }
-.usr-status-cancelled { background: #fee2e2; color: #991b1b; }
 
 /* My Bookings palette */
 .usr-bookings-page {
@@ -685,9 +652,6 @@
 .usr-bookings-page .usr-sidebar,
 .usr-bookings-page .usr-card {
     background: #F7F4ED;
-}
-.usr-bookings-page .usr-booking-item {
-    background: #FBFBF9;
 }
 .usr-bookings-page .usr-booking-meta-icon {
     color: #17452F;
@@ -758,6 +722,199 @@
     justify-content: center;
     gap: 8px;
     padding-top: 16px;
+}
+
+/* ── My Bookings refined layout ──────────────────── */
+.usr-bookings-page .usr-main {
+    min-width: 0;
+}
+.usr-bookings-page .usr-booking-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 0;
+    border: 0;
+    border-top: 1px solid rgba(18, 60, 36, 0.14);
+    border-radius: 0;
+    background: transparent;
+}
+.usr-bookings-page .usr-booking-item:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+.usr-booking-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.usr-booking-title {
+    min-width: 0;
+}
+.usr-booking-code {
+    margin: 0 0 4px;
+    color: #5A625C;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+.usr-booking-title h3 {
+    margin: 0;
+    color: #123C24;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.usr-booking-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+.usr-booking-meta > div {
+    min-width: 0;
+}
+.usr-booking-meta dt {
+    margin-bottom: 4px;
+    color: #5A625C;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+.usr-booking-meta dd {
+    margin: 0;
+    color: #303030;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.usr-booking-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.usr-booking-deadline {
+    margin: 0;
+    color: #735700;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.usr-booking-review {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(18, 60, 36, 0.1);
+}
+.usr-review-state {
+    margin: 0;
+    color: #5A625C;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.usr-review-state--submitted {
+    color: #123C24;
+    font-weight: 700;
+}
+.usr-review-moderation {
+    flex: 0 0 auto;
+    color: #5A625C;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.usr-review-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #17452F;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.usr-review-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.usr-bookings-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid #17452F;
+    border-radius: var(--bs-radius-pill);
+    background: transparent;
+    color: #17452F;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.usr-bookings-detail i {
+    font-size: 12px;
+}
+
+@media (max-width: 560px) {
+    .usr-bookings-page .usr-booking-item {
+        gap: 12px;
+        padding: 16px 0;
+    }
+    .usr-booking-code {
+        font-size: 10px;
+        letter-spacing: 0.05em;
+        margin-bottom: 3px;
+    }
+    .usr-booking-title h3 {
+        font-size: 18px;
+    }
+    .usr-booking-meta {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    .usr-booking-meta dt {
+        font-size: 10px;
+        margin-bottom: 3px;
+    }
+    .usr-booking-meta dd {
+        font-size: 12px;
+    }
+    .usr-booking-review {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .usr-booking-deadline {
+        font-size: 11px;
+    }
+}
+
+.usr-account-page .usr-empty {
+    padding: 12px 0 4px;
+    text-align: left;
+}
+.usr-bookings-pagination {
+    padding-top: 20px;
 }
 
 
@@ -1576,7 +1733,7 @@
     background-color: #123C24;
     background-image:
         linear-gradient(90deg, rgba(18, 60, 36, 0.9) 0%, rgba(18, 60, 36, 0.88) 55%, rgba(18, 60, 36, 0.68) 100%),
-        url('/images/destinations/batur.webp');
+        url('/images/destinations/mount-batur-clouds.webp');
     background-position: center, center 34%;
     background-size: cover;
     background-repeat: no-repeat;
@@ -1873,13 +2030,30 @@
     padding-top: 20px;
 }
 
-.usr-review-intro {
+.usr-review-destination {
+    margin: 0 0 4px;
+    font-size: 20px;
+    line-height: 1.35;
+}
+.usr-review-disclosure {
     margin: 0;
     color: #5A625C;
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
 }
+.usr-review-disclosure + .usr-review-form { margin-top: 16px; }
+.usr-review-terms summary {
+    padding-block: 12px;
+    min-height: 44px;
+    cursor: pointer;
+    color: var(--bs-primary);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+}
+.usr-review-terms .usr-review-disclosure + .usr-review-disclosure { margin-top: 8px; }
 .usr-review-unavailable {
     padding: 18px 20px;
     border-left: 3px solid #C5A85A;
@@ -1953,6 +2127,14 @@
 }
 .usr-review-form .usr-form-group textarea {
     min-height: 140px;
+}
+
+.usr-review-form .bk-terms {
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    font: var(--task-label-font);
+    color: var(--bs-on-surface);
 }
 
 .usr-account-page .btn-gold,

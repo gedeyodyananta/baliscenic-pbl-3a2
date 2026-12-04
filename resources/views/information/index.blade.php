@@ -17,8 +17,8 @@
 <header class="journal-hero">
     <div class="journal-hero__image-wrap" aria-hidden="true">
         <img class="journal-hero__image"
-             src="{{ asset('images/home-hero-coastal-landscape.webp') }}"
-             alt="" width="2048" height="1536" fetchpriority="high" decoding="async">
+             src="{{ asset('images/destinations/bali-mountain-mist.webp') }}"
+             alt="" width="1920" height="1280" fetchpriority="high" decoding="async">
     </div>
     <div class="container-page journal-hero__content">
         <h1>{{ __('app.info_page_heading') }}</h1>

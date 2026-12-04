@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 @section('body_class', 'page-home')
 @section('main_class', 'main-home')
@@ -113,9 +114,10 @@
         <article class="hp-chapter hp-chapter-{{ $i % 2 === 0 ? 'image-first' : 'image-last' }} hp-reveal" data-featured-destination="{{ $dest->id }}">
             <a class="hp-chapter-image" href="{{ route('destinations.show', $dest->slug) }}"
                aria-label="{{ $dest->localizedName() }}">
-                <img src="{{ $image ?? asset('images/destinations/home.webp') }}"
-                     alt="{{ $image ? $dest->localizedName() : __('app.hp_fallback_destination_alt') }}"
-                     width="1200" height="900" loading="lazy" decoding="async">
+                @if($image)
+                    <img src="{{ $image }}" alt="{{ $dest->localizedName() }}"
+                         width="1200" height="900" loading="lazy" decoding="async">
+                @endif
             </a>
             <div class="hp-chapter-copy">
                 <x-field-notes.chapter :number="$chapter" tone="forest" class="hp-chapter-signature" />
@@ -224,8 +226,8 @@
         <div class="hp-story-grid">
 
             <div class="hp-story-media hp-reveal">
-                <img src="{{ asset('images/destinations/misty-mountain-landscape.webp') }}"
-                     alt="{{ __('app.hp_fallback_story_alt') }}" width="1536" height="1024"
+                <img src="{{ asset('images/destinations/bali-terraces-golden-light.webp') }}"
+                     alt="{{ __('app.hp_fallback_story_alt') }}" width="1200" height="1800"
                      loading="lazy" decoding="async">
             </div>
 
@@ -291,9 +293,13 @@
                 <p class="hp-review-text">"{{ Str::limit($review->comment, 120) }}"</p>
                 <p class="hp-review-author">{{ $review->booking?->user?->name ?? __('app.dest_visitor') }}</p>
                 <p class="hp-review-dest">{{ $review->destination?->localizedName() ?? '' }}</p>
+                @if($review->booking?->hasReviewPaymentEvidence())
+                    <p class="review-disclosure">{{ __('review.verified_booking') }}</p>
+                @endif
                 @if($review->rewardVoucher)
                     <p class="review-disclosure">{{ __('app.review_incentive_disclosure') }}</p>
                 @endif
+                <x-review-report :review="$review" />
             </div>
             @endforeach
         </div>

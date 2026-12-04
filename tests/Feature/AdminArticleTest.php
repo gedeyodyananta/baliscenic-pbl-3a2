@@ -42,7 +42,7 @@ class AdminArticleTest extends TestCase
     public function test_guest_and_customer_cannot_access_admin_articles(): void
     {
         $this->get('/admin/articles')->assertRedirect('/admin/login');
-        $this->actingAs($this->customer)->get('/admin/articles')->assertRedirect('/admin/login');
+        $this->actingAs($this->customer)->get('/admin/articles')->assertForbidden();
     }
 
     public function test_admin_can_view_and_filter_articles(): void
@@ -104,7 +104,7 @@ class AdminArticleTest extends TestCase
     {
         Storage::fake('public');
 
-        $cover = UploadedFile::fake()->image('cover.jpg', 800, 600);
+        $cover = UploadedFile::fake()->image('cover.jpg', 2400, 1800);
 
         $this->actingAs($this->admin)
             ->post('/admin/articles', [
@@ -122,6 +122,9 @@ class AdminArticleTest extends TestCase
         $this->assertTrue($article->is_important);
         $this->assertNotNull($article->cover_image);
         Storage::disk('public')->assertExists($article->cover_image);
+        $this->assertStringEndsWith('.webp', $article->cover_image);
+        [$width, $height, $type] = getimagesize(Storage::disk('public')->path($article->cover_image));
+        $this->assertSame([1920, 1440, IMAGETYPE_WEBP], [$width, $height, $type]);
         $originalPath = $article->cover_image;
 
         $this->actingAs($this->admin)

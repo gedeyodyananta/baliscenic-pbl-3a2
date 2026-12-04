@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthUserMiddleware
@@ -14,16 +13,7 @@ class AuthUserMiddleware
         $user = $request->user();
         if (! $user) {
             return redirect()->route('login')
-                ->with('error', __('app.auth_required'));
-        }
-
-        if (! $user->is_active) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('login')
-                ->with('error', __('app.auth_account_disabled'));
+                ->with('error', $request->session()->get('error', __('app.auth_required')));
         }
 
         abort_unless($user->isCustomer(), Response::HTTP_FORBIDDEN);

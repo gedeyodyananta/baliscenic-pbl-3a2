@@ -41,9 +41,9 @@
                 <p><strong>Destination Revenue (90% of subtotal):</strong> Rp {{ number_format($booking->destination_revenue_amount, 0, ',', '.') }}</p>
                 <p><strong>Bali Scenic Commission:</strong> Rp {{ number_format($booking->commission_amount, 0, ',', '.') }}</p>
                 <p><strong>Total Amount:</strong> <strong style="color:var(--adm-primary);font-size:16px;">Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></p>
-                <p><strong>Payment Deadline:</strong> {{ $booking->payment_deadline?->format('d M Y H:i') ?? '-' }}</p>
+                <p><strong>Payment Deadline:</strong> {{ $booking->payment_deadline?->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y H:i') ?? '-' }}</p>
                 @if($booking->refund_issued)
-                    <p><strong>Refund Status:</strong> <span style="color:#065f46;font-weight:600;">Issued</span>@if($booking->refunded_at) ({{ $booking->refunded_at->format('d M Y H:i') }})@endif</p>
+                    <p><strong>Refund Status:</strong> <span style="color:#065f46;font-weight:600;">Issued</span>@if($booking->refunded_at) ({{ $booking->refunded_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y H:i') }})@endif</p>
                 @endif
                 @if($booking->reason)
                     <p style="margin-bottom:0;"><strong>Reason / Notes:</strong> {{ $booking->reason }}</p>
@@ -67,6 +67,9 @@
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Destination Revenue:</strong> Rp {{ number_format($attempt->destination_revenue_amount, 0, ',', '.') }}</p>
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Commission:</strong> Rp {{ number_format($attempt->commission_amount, 0, ',', '.') }}</p>
                     <p style="margin:0 0 4px;font-size:13px;"><strong>Status:</strong> {{ $attempt->transaction_status ?? $attempt->status }}</p>
+                    @if($attempt->reconciliation_issue)
+                        <p><strong>{{ __('app.booking_payment_reconciliation.label') }}</strong> {{ __('app.booking_payment_reconciliation.'.$attempt->reconciliation_issue) }}</p>
+                    @endif
                     <p style="margin:0;font-size:13px;"><strong>Paid At:</strong> {{ $attempt->settlement_time?->format('d M Y H:i') ?? '-' }}</p>
                 </div>
                 @endforeach
@@ -101,7 +104,7 @@
                 <strong style="font-size:14px;">{{ \App\Models\Booking::statusLabel($booking->status) }}</strong>
                 @if($booking->refund_issued)
                     <small style="display:block;margin-top:4px;color:#065f46;font-weight:600;">
-                        Refund issued{{ $booking->refunded_at ? ' (' . $booking->refunded_at->format('d M Y H:i') . ')' : '' }}
+                        Refund issued{{ $booking->refunded_at ? ' (' . $booking->refunded_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y H:i') . ')' : '' }}
                     </small>
                 @endif
             </div>
@@ -134,7 +137,7 @@
                     </label>
                     <small class="adm-field-help">
                         @if($booking->refund_issued)
-                            Refund recorded{{ $booking->refunded_at ? ' on ' . $booking->refunded_at->format('d M Y H:i') : '' }}.
+                            Refund recorded{{ $booking->refunded_at ? ' on ' . $booking->refunded_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y H:i') : '' }}.
                         @else
                             Check this only after issuing the refund in Midtrans Dashboard.
                         @endif

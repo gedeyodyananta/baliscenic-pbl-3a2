@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -26,7 +27,17 @@ class User extends Authenticatable
         'photo',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'auth_version'];
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $user): void {
+            if ($user->isDirty(['email', 'username', 'password', 'role', 'is_active'])) {
+                $user->auth_version = (string) Str::uuid();
+                $user->setRememberToken(Str::random(60));
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -61,6 +72,6 @@ class User extends Authenticatable
 
     public function unreadUserNotifications()
     {
-        return $this->userNotifications()->where('is_read', false);
+        return $this->userNotifications()->visible()->unread();
     }
 }

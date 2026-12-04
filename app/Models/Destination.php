@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\ExcludeDemoRecords;
 use App\Support\Rupiah;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Destination extends Model
@@ -21,6 +23,8 @@ class Destination extends Model
         'additional_information',
         'additional_information_en',
         'ticket_price',
+        'ticket_description_id',
+        'ticket_description_en',
         'slug',
         'is_active',
         'availability_status',
@@ -49,6 +53,15 @@ class Destination extends Model
     public function getFormattedTicketPriceAttribute(): string
     {
         return Rupiah::format((float) $this->ticket_price);
+    }
+
+    public function localizedTicketDescription(): ?string
+    {
+        $description = app()->getLocale() === 'id'
+            ? $this->ticket_description_id
+            : $this->ticket_description_en;
+
+        return filled($description) ? $description : null;
     }
 
     public function getAverageRatingAttribute(): float
@@ -111,15 +124,7 @@ class Destination extends Model
     public static function localImageUrls(): array
     {
         return [
-            'pantai-kelingking'           => asset('images/destinations/candidasa.webp'),
-            'sawah-terasering-jatiluwih'  => asset('images/destinations/jatiluwih.webp'),
-            'gunung-batur'                => asset('images/destinations/batur.webp'),
-            'air-terjun-sekumpul'         => asset('images/destinations/sekumpul.webp'),
-            'danau-beratan-bedugul'       => asset('images/destinations/pura.webp')
-                . '?v=' . filemtime(public_path('images/destinations/pura.webp')),
-            'air-terjun-nungnung'         => asset('images/destinations/nungnung.webp'),
-            'pantai-pasir-putih-candidasa'=> asset('images/destinations/candidasa.webp'),
-            'hutan-mangrove-ngurah-rai'   => asset('images/destinations/forest-waterfall.webp'),
+            'air-terjun-sekumpul' => asset('images/destinations/twin-waterfalls.webp'),
         ];
     }
 
@@ -127,18 +132,13 @@ class Destination extends Model
     {
         $localDestinationImages ??= static::localImageUrls();
 
-        // Only use cover_image if the file actually exists in storage
-        $coverImage = null;
-        if ($this->cover_image) {
-            $storagePath = storage_path('app/public/' . $this->cover_image);
-            if (file_exists($storagePath)) {
-                $coverImage = asset('storage/' . $this->cover_image);
-            }
-        }
+        $coverImage = $this->cover_image && Storage::disk('public')->exists($this->cover_image)
+            ? asset('storage/' . $this->cover_image)
+            : null;
 
         return $coverImage
             ?? $localDestinationImages[$this->slug]
-            ?? $this->photos->first()?->url;
+            ?? $this->photos->first(fn (DestinationPhoto $photo) => $photo->fileExists())?->url;
     }
 
     public static function translateCategory(?string $category): ?string
@@ -176,5 +176,15 @@ class Destination extends Model
     public function approvedReviews()
     {
         return $this->reviews()->where('status', Review::STATUS_APPROVED);
+    }
+
+    public function demoReviews()
+    {
+        return $this->reviews()->withoutGlobalScope(ExcludeDemoRecords::class)
+            ->where('reviews.is_demo', true)
+            ->approved()
+            ->whereHas('booking', fn ($booking) => $booking->withoutGlobalScope(ExcludeDemoRecords::class)
+                ->where('bookings.is_demo', true)
+                ->whereColumn('bookings.destination_id', 'reviews.destination_id'));
     }
 }

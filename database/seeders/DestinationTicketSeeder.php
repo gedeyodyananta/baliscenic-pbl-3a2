@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Destination;
-use App\Models\DestinationPhoto;
 use Illuminate\Database\Seeder;
 
 class DestinationTicketSeeder extends Seeder
@@ -21,7 +20,6 @@ class DestinationTicketSeeder extends Seeder
                 'slug'              => 'pantai-kelingking',
                 'is_active'         => false,
                 'sort_order'            => 1,
-                'photos'              => 'pantai-kelingking.jpg',
             ],
             [
                 'name'    => 'Sawah Terasering Jatiluwih',
@@ -32,7 +30,6 @@ class DestinationTicketSeeder extends Seeder
                 'ticket_price'       => 20000,
                 'slug'              => 'sawah-terasering-jatiluwih',
                 'sort_order'            => 2,
-                'photos'              => 'jatiluwih.jpg',
             ],
             [
                 'name'    => 'Gunung Batur',
@@ -43,7 +40,6 @@ class DestinationTicketSeeder extends Seeder
                 'ticket_price'       => 50000,
                 'slug'              => 'gunung-batur',
                 'sort_order'            => 3,
-                'photos'              => 'gunung-batur.jpg',
             ],
             [
                 'name'    => 'Air Terjun Sekumpul',
@@ -54,7 +50,6 @@ class DestinationTicketSeeder extends Seeder
                 'ticket_price'       => 20000,
                 'slug'              => 'air-terjun-sekumpul',
                 'sort_order'            => 4,
-                'photos'              => 'air-terjun-sekumpul.jpg',
             ],
             [
                 'name'    => 'Danau Beratan Bedugul',
@@ -66,7 +61,6 @@ class DestinationTicketSeeder extends Seeder
                 'slug'              => 'danau-beratan-bedugul',
                 'is_active'         => false,
                 'sort_order'            => 5,
-                'photos'              => 'danau-beratan.jpg',
             ],
             [
                 'name'    => 'Air Terjun Nungnung',
@@ -78,7 +72,6 @@ class DestinationTicketSeeder extends Seeder
                 'slug'              => 'air-terjun-nungnung',
                 'is_active'         => false,
                 'sort_order'            => 6,
-                'photos'              => null,
             ],
             [
                 'name'    => 'Pantai Pasir Putih',
@@ -90,7 +83,6 @@ class DestinationTicketSeeder extends Seeder
                 'slug'              => 'pantai-pasir-putih-candidasa',
                 'is_active'         => false,
                 'sort_order'            => 7,
-                'photos'              => null,
             ],
             [
                 'name'    => 'Hutan Mangrove Ngurah Rai',
@@ -102,28 +94,15 @@ class DestinationTicketSeeder extends Seeder
                 'slug'              => 'hutan-mangrove-ngurah-rai',
                 'is_active'         => false,
                 'sort_order'            => 8,
-                'photos'              => null,
             ],
         ];
 
         foreach ($data as $item) {
-            $photoFile = $item['photos'];
-            unset($item['photos']);
-
             if (Destination::where('slug', $item['slug'])->exists()) {
                 continue;
             }
 
-            $destination = Destination::create($item);
-
-            if ($photoFile) {
-                $publicPath = "destinasi/{$photoFile}";
-                DestinationPhoto::create([
-                    'destination_id' => $destination->id,
-                    'image_path' => $publicPath,
-                    'sort_order' => 1,
-                ]);
-            }
+            Destination::create($item);
         }
 
         $this->command?->info(Destination::count() . ' destinations seeded.');

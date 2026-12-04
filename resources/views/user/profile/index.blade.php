@@ -43,7 +43,7 @@
                     </div>
                     <div class="usr-profile-item">
                         <dt class="usr-label">{{ __('app.account_member_since') }}</dt>
-                        <dd class="usr-value">{{ $user->created_at->locale(app()->getLocale())->translatedFormat('F Y') }}</dd>
+                        <dd class="usr-value">{{ $user->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale(app()->getLocale())->translatedFormat('F Y') }}</dd>
                     </div>
                 </dl>
             </section>

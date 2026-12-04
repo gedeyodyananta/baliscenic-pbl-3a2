@@ -47,7 +47,7 @@
 
             <div>
                 <div class="about-origin-image">
-                    <img src="{{ asset('images/destinations/jatiluwih.webp') }}" alt="{{ __('app.about_image_alt') }}" loading="lazy">
+                    <img src="{{ asset('images/destinations/rice-terraces-landscape.webp') }}" alt="{{ __('app.about_image_alt') }}" loading="lazy">
                     <span class="about-pill-badge">{{ __('app.about_image_zone') }}</span>
                     <div style="position:absolute;left:14px;bottom:14px;color:#ffffff;font-size:11px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,0.45);line-height:1.4;">
                         {{ __('app.about_image_caption') }}<br>
@@ -127,7 +127,7 @@
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
             <article class="about-sanctuary-card">
                 <div class="about-sanctuary-image">
-                    <img src="{{ asset('images/destinations/sekumpul.webp') }}" alt="{{ __('app.about_enclave_1_name') }}" loading="lazy">
+                    <img src="{{ asset('images/destinations/twin-waterfalls.webp') }}" alt="{{ __('app.about_enclave_1_name') }}" loading="lazy">
                     <span class="about-region-tag">{{ __('app.about_enclave_1_region') }}</span>
                     <span class="about-pill-badge">{{ __('app.about_enclave_1_type') }}</span>
                 </div>
@@ -142,7 +142,6 @@
 
             <article class="about-sanctuary-card">
                 <div class="about-sanctuary-image">
-                    <img src="{{ asset('images/destinations/jatiluwih.webp') }}" alt="{{ __('app.about_enclave_2_name') }}" loading="lazy">
                     <span class="about-region-tag">{{ __('app.about_enclave_2_region') }}</span>
                     <span class="about-pill-badge">{{ __('app.about_enclave_2_type') }}</span>
                 </div>
@@ -157,7 +156,6 @@
 
             <article class="about-sanctuary-card">
                 <div class="about-sanctuary-image">
-                    <img src="{{ asset('images/destinations/batur.webp') }}" alt="{{ __('app.about_enclave_3_name') }}" loading="lazy">
                     <span class="about-region-tag">{{ __('app.about_enclave_3_region') }}</span>
                     <span class="about-pill-badge">{{ __('app.about_enclave_3_type') }}</span>
                 </div>

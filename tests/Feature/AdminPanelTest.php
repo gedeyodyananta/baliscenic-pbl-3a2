@@ -9,20 +9,24 @@ use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminPanelTest extends TestCase
 {
+    use \Tests\Concerns\RecordsReviewPayment;
     use RefreshDatabase;
 
     private User $admin;
+    private string $adminPassword;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
 
-        $this->admin = User::where('username', 'admin')->firstOrFail();
+        $this->adminPassword = Str::random(32);
+        $this->admin = $this->createAdmin(['username' => 'admin', 'password' => $this->adminPassword]);
     }
 
     public function test_guest_is_redirected_from_admin_panel(): void
@@ -44,7 +48,7 @@ class AdminPanelTest extends TestCase
     {
         $this->post('/admin/login', [
             'username' => 'admin',
-            'password' => 'BaliScenic@2026',
+            'password' => $this->adminPassword,
         ])->assertRedirect('/admin/dashboard');
 
         $this->assertAuthenticatedAs($this->admin);
@@ -61,8 +65,8 @@ class AdminPanelTest extends TestCase
             '/admin/pemesanan' => 'Bookings Management',
             '/admin/ulasan' => 'Review Moderation',
             '/admin/articles' => 'Article Management',
-            '/admin/users' => 'User Management',
-            '/admin/users/tambah' => 'Add User',
+            '/admin/users' => 'Customer Management',
+            '/admin/users/tambah' => 'Add administrator',
         ];
 
         foreach ($paths as $path => $title) {
@@ -90,15 +94,14 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/users')
             ->assertOk()
-            ->assertSee('aria-label="Search users"', false)
-            ->assertSee('aria-label="Filter users by role"', false)
-            ->assertSee('aria-label="Apply user filters"', false);
+            ->assertSee('aria-label="Search by name, username, or email"', false)
+            ->assertSee('aria-label="Search accounts"', false);
 
         $this->get(route('admin.reviews.index'))
             ->assertOk()
             ->assertSee('for="reviewDestination"', false)
             ->assertSee('id="reviewDestination"', false)
-            ->assertSeeTextInOrder(['Destination', 'All Destinations', 'No reviews yet.']);
+            ->assertSeeTextInOrder(['Destination', 'All Destinations', 'No reviews found.']);
     }
 
     public function test_destination_upload_and_status_controls_have_accessible_names(): void
@@ -118,6 +121,7 @@ class AdminPanelTest extends TestCase
 
     public function test_dashboard_shows_destination_ticket_booking_metrics(): void
     {
+        $this->travelTo(\Carbon\Carbon::parse('2026-03-31 16:00:00', 'UTC'));
         $customer = User::create([
             'name' => 'Dashboard Customer',
             'email' => 'dashboard-customer@example.com',
@@ -142,6 +146,8 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/dashboard')
             ->assertOk()
+            ->assertViewHas('selectedMonth', '2026-04')
+            ->assertViewHas('weeklyVolume', [1])
             ->assertSee($booking->booking_code)
             ->assertSee($destination->name)
             ->assertSee('Rp ' . number_format($destination->ticket_price, 0, ',', '.'))
@@ -240,12 +246,12 @@ class AdminPanelTest extends TestCase
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
             ])
-            ->assertRedirect(route('admin.users.index'));
+            ->assertRedirect(route('admin.users.administrators'));
 
         $this->assertDatabaseHas('users', ['username' => 'second-admin', 'role' => 'admin']);
     }
 
-    public function test_user_form_only_offers_supported_roles_and_keeps_customer_role(): void
+    public function test_customer_details_are_read_only_and_separate_from_administrator_management(): void
     {
         $customer = User::create([
             'name' => 'Existing Customer',
@@ -258,21 +264,25 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.users.create'))
             ->assertOk()
-            ->assertSee('value="customer" selected', false);
+            ->assertSee('name="role" value="admin"', false);
 
         $this->actingAs($this->admin)
             ->get(route('admin.users.edit', $customer))
+            ->assertRedirect(route('admin.users.details', $customer));
+        $this->get(route('admin.users.index'))->assertOk()->assertSeeText('View Details')
+            ->assertDontSee(route('admin.users.edit', $customer), false);
+        $this->get(route('admin.users.administrators'))->assertOk()->assertDontSeeText($customer->email);
+        $this->withSession(['locale' => 'id'])->get(route('admin.users.details', $customer))
             ->assertOk()
-            ->assertSee('value="customer" selected', false)
-            ->assertDontSee('value="editor"', false)
-            ->assertDontSee('value="super_admin"', false);
+            ->assertSeeText('Detail Pelanggan')->assertSeeText($customer->email)
+            ->assertDontSee('name="email"', false)->assertDontSee('name="password"', false)->assertDontSee('name="role"', false);
 
         $this->put(route('admin.users.update', $customer), [
             'name' => $customer->name,
             'email' => $customer->email,
             'role' => User::ROLE_CUSTOMER,
             'is_active' => 1,
-        ])->assertRedirect(route('admin.users.index'));
+        ])->assertForbidden();
 
         $this->assertDatabaseHas('users', [
             'id' => $customer->id,
@@ -338,6 +348,11 @@ class AdminPanelTest extends TestCase
         $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
 
         $booking->update(['status' => Booking::STATUS_PAID]);
+        $this->post('/admin/pemesanan/'.$booking->id.'/status', [
+            'status' => Booking::STATUS_COMPLETED,
+        ])->assertRedirect()->assertSessionHas('error');
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+        $this->recordReviewPayment($booking);
         $this->post('/admin/pemesanan/'.$booking->id.'/status', [
             'status' => Booking::STATUS_COMPLETED,
         ])->assertRedirect()
@@ -517,6 +532,7 @@ class AdminPanelTest extends TestCase
             'status' => Booking::STATUS_COMPLETED,
         ]);
 
+        $this->recordReviewPayment($booking);
         $review = Review::create([
             'booking_id' => $booking->id,
             'destination_id' => $destination->id,
@@ -530,10 +546,11 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('for="reviewDestination"', false)
             ->assertSee('value="'.$destination->id.'" selected', false)
-            ->assertSee('adm-badge-pending">Pending</span>', false)
-            ->assertSee('adm-btn-primary">Approve</button>', false)
+            ->assertSee('class="rv-badge rv-badge--pending"', false)
+            ->assertSee('class="rv-btn rv-btn--approve"', false)
             ->assertSee(route('admin.reviews.approve', $review), false)
-            ->assertDontSee(route('admin.reviews.reject', $review), false);
+            ->assertSee(route('admin.reviews.reject', $review), false)
+            ->assertDontSee(route('admin.reviews.unpublish', $review), false);
 
         $this->post(route('admin.reviews.approve', $review))->assertRedirect();
 
@@ -541,16 +558,16 @@ class AdminPanelTest extends TestCase
 
         $this->get(route('admin.reviews.index', ['status' => Review::STATUS_APPROVED]))
             ->assertOk()
-            ->assertSee('adm-badge-approved">Approved</span>', false)
-            ->assertSee('adm-btn-outline">Unpublish</button>', false)
-            ->assertSee(route('admin.reviews.reject', $review), false)
+            ->assertSee('class="rv-badge rv-badge--approved"', false)
+            ->assertSee('class="rv-btn rv-btn--unpublish"', false)
+            ->assertSee(route('admin.reviews.unpublish', $review), false)
             ->assertDontSee(route('admin.reviews.approve', $review), false);
 
-        $this->post(route('admin.reviews.reject', $review))->assertRedirect();
+        $this->post(route('admin.reviews.unpublish', $review))->assertRedirect();
         $this->assertSame(Review::STATUS_PENDING, $review->fresh()->status);
     }
 
-    public function test_admin_cannot_delete_review(): void
+    public function test_only_admin_can_delete_review(): void
     {
         $customer = User::create([
             'name' => 'Protected Reviewer',
@@ -582,10 +599,16 @@ class AdminPanelTest extends TestCase
             'status' => Review::STATUS_APPROVED,
         ]);
 
-        $this->actingAs($this->admin)
-            ->delete('/admin/ulasan/'.$review->id)
-            ->assertNotFound();
+        $url = route('admin.reviews.destroy', $review);
+        $this->actingAs($customer)->delete($url)->assertForbidden();
 
         $this->assertDatabaseHas('reviews', ['id' => $review->id]);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.reviews.index'))
+            ->delete($url)
+            ->assertRedirect(route('admin.reviews.index'));
+
+        $this->assertSoftDeleted($review);
     }
 }

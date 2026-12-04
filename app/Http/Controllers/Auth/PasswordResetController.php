@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PasswordResetController extends Controller
@@ -74,10 +73,7 @@ class PasswordResetController extends Controller
         );
 
         $status = Password::reset($credentials, function (Authenticatable $user, string $password): void {
-            $user->forceFill([
-                'password' => Hash::make($password),
-                'remember_token' => Str::random(60),
-            ])->save();
+            $user->forceFill(['password' => Hash::make($password)])->save();
         });
 
         if ($status === Password::PASSWORD_RESET) {

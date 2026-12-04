@@ -15,7 +15,14 @@
 @if($errors->any())
     <div class="adm-alert adm-alert-error" role="alert">
         <i class="fa-solid fa-circle-exclamation"></i>
-        Please fix the form errors below.
+        <div>
+            <p>{{ __('review.correct_form') }}</p>
+            <ul>
+                @foreach($errors->all() as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+        </div>
     </div>
 @endif
 

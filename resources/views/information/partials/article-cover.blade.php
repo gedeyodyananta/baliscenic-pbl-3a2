@@ -1,14 +1,8 @@
 @php
-    $editorialPhotos = [
-        'destinations/batur.webp',
-        'destinations/jatiluwih.webp',
-        'destinations/sekumpul.webp',
-        'bedugul-danau-beratan.webp',
-        'destinations/candidasa.webp',
-    ];
     $fallbackPhoto = match ($article->slug) {
-        'destinasi-air-terjun-bali' => 'destinations/sekumpul.webp',
-        default => $editorialPhotos[abs(crc32($article->slug)) % count($editorialPhotos)],
+        'destinasi-air-terjun-bali' => 'destinations/twin-waterfalls.webp',
+        'tips-wisata-alam-bali' => 'destinations/rice-terraces-landscape.webp',
+        default => 'home-hero-coastal-landscape.webp',
     };
     $disk = Storage::disk('public');
     $hasCover = $article->cover_image && $disk->exists($article->cover_image);

@@ -17,6 +17,39 @@
     font: 400 13px/20px var(--font-sans, 'Plus Jakarta Sans', sans-serif);
 }
 
+.review-report {
+    margin-top: 8px;
+    color: var(--task-primary);
+    font: var(--task-label-font);
+    text-align: start;
+}
+
+.review-report summary {
+    display: list-item;
+    min-height: 44px;
+    padding-block: 12px;
+    cursor: pointer;
+}
+
+.review-report form, .review-report label { display: grid; gap: 8px; }
+.review-report select, .review-report textarea, .review-report button {
+    min-width: 0;
+    min-height: var(--task-input-min-height);
+    padding: 8px 12px;
+    border: 1px solid var(--task-input-border);
+    border-radius: var(--task-control-radius);
+    background: var(--task-on-primary);
+    color: var(--task-primary);
+    font: var(--task-input-font);
+}
+
+.review-report button {
+    justify-self: start;
+    background: var(--task-primary);
+    color: var(--task-on-primary);
+    font: var(--task-action-font);
+}
+
 .booking-status-badge {
     display: inline-flex;
     box-sizing: border-box;

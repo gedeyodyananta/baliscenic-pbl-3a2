@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Support\AccountSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +56,8 @@ class ProfileController extends Controller
             ->with([
                 'destination',
                 'review',
+                'earnedVoucher',
+                'payments',
                 'paymentAttempts' => fn ($query) => $query
                     ->where('status', 'paid')
                     ->whereNotNull('transaction_id'),
@@ -82,7 +85,8 @@ class ProfileController extends Controller
             return back()->with('error', __('app.account_current_password_incorrect'));
         }
 
-        $user->update(['password' => Hash::make($request->password)]);
+        $user->forceFill(['password' => Hash::make($request->password)])->save();
+        AccountSession::refresh($request);
 
         return redirect()->route('profile.index')
             ->with('success', __('app.account_password_updated'));

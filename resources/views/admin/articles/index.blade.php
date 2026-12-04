@@ -81,7 +81,7 @@
                             {{ ucfirst($article->status) }}
                         </span>
                     </td>
-                    <td>{{ $article->published_at?->format('d M Y H:i') ?? '-' }}</td>
+                    <td>{{ $article->published_at?->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y H:i') ?? '-' }}</td>
                     <td>{{ $article->author?->name ?? '-' }}</td>
                     <td>
                         <div class="adm-actions">

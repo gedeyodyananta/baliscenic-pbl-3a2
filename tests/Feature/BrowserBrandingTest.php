@@ -128,7 +128,7 @@ class BrowserBrandingTest extends TestCase
         $login = $this->get('/admin/login')->assertOk();
         $this->assertBranding($login, 'Admin Sign In | Bali Scenic');
 
-        $admin = User::where('username', 'admin')->firstOrFail();
+        $admin = $this->createAdmin();
         $dashboard = $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
         $this->assertBranding($dashboard, 'Dashboard | Bali Scenic');
     }
@@ -278,7 +278,7 @@ class BrowserBrandingTest extends TestCase
             ->assertOk()
             ->assertSee('assets/branding/baliscenic-dark.svg', false);
 
-        $admin = User::where('username', 'admin')->firstOrFail();
+        $admin = $this->createAdmin();
         $this->actingAs($admin)
             ->get('/admin/dashboard')
             ->assertOk()

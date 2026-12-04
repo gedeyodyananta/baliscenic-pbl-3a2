@@ -145,15 +145,15 @@ class ContactExperienceTest extends TestCase
 
         $urls = [route('contact'), route('information.index'), route('information.show', $article->slug)];
         foreach ($urls as $url) {
-            $this->get($url)->assertOk()->assertSee('src="' . asset('images/destinations/sekumpul.webp') . '"', false);
+            $this->get($url)->assertOk()->assertSee('src="' . asset('images/destinations/twin-waterfalls.webp') . '"', false);
         }
 
         $article->update(['cover_image' => 'articles/waterfalls.webp']);
         $this->get(route('information.show', $article->slug))
             ->assertOk()
-            ->assertSee('src="' . asset('images/destinations/sekumpul.webp') . '"', false);
+            ->assertSee('src="' . asset('images/destinations/twin-waterfalls.webp') . '"', false);
 
-        Storage::disk('public')->put($article->cover_image, file_get_contents(public_path('images/destinations/sekumpul.webp')));
+        Storage::disk('public')->put($article->cover_image, file_get_contents(public_path('images/destinations/twin-waterfalls.webp')));
         $uploadedUrl = Storage::disk('public')->url($article->cover_image);
         foreach ($urls as $url) {
             $this->get($url)->assertOk()->assertSee('src="' . $uploadedUrl . '"', false);

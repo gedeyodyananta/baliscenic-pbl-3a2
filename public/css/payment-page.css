@@ -101,17 +101,6 @@ html body.page-payment button:focus-visible {
     color: var(--flow-ivory);
 }
 
-.page-payment .payment-pending-note {
-    padding: 13px 15px;
-    margin: 0 0 18px;
-    border: 1px solid var(--flow-forest);
-    border-radius: 8px;
-    background: var(--flow-beige);
-    color: var(--flow-deep-forest);
-    font-size: 14px;
-    line-height: 1.55;
-}
-
 .page-payment .booking-flow__payment-panel .bk-submit-btn {
     display: flex;
     width: 100%;

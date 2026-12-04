@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Support\HtmlSanitizer;
+use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Throwable;
 
 class ArticleController extends Controller
 {
+    public function __construct(private PhotoUpload $photos) {}
+
     public function index(Request $request)
     {
         $query = Article::with('author')->latest();
@@ -59,15 +63,23 @@ class ArticleController extends Controller
         $data['content_id'] = HtmlSanitizer::clean($data['content_id'] ?? null);
         $data['user_id'] = auth()->id();
 
-        if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $request->file('cover_image')->store('articles', 'public');
+        if ($file = $request->file('cover_image')) {
+            $data['cover_image'] = $this->photos->store($file, 'articles');
         }
 
         if ($data['status'] === Article::STATUS_PUBLISHED && empty($data['published_at'])) {
             $data['published_at'] = now();
         }
 
-        Article::create($data);
+        try {
+            Article::create($data);
+        } catch (Throwable $exception) {
+            if (! empty($data['cover_image'])) {
+                Storage::disk('public')->delete($data['cover_image']);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('admin.articles.index')->with('success', 'Article created.');
     }
@@ -91,11 +103,9 @@ class ArticleController extends Controller
         $data['content_en'] = HtmlSanitizer::clean($data['content_en'] ?? null);
         $data['content_id'] = HtmlSanitizer::clean($data['content_id'] ?? null);
 
-        if ($request->hasFile('cover_image')) {
-            if ($article->cover_image) {
-                Storage::disk('public')->delete($article->cover_image);
-            }
-            $data['cover_image'] = $request->file('cover_image')->store('articles', 'public');
+        $previousCover = $article->cover_image;
+        if ($file = $request->file('cover_image')) {
+            $data['cover_image'] = $this->photos->store($file, 'articles');
         } else {
             unset($data['cover_image']);
         }
@@ -104,7 +114,19 @@ class ArticleController extends Controller
             $data['published_at'] = now();
         }
 
-        $article->update($data);
+        try {
+            $article->update($data);
+        } catch (Throwable $exception) {
+            if (! empty($data['cover_image'])) {
+                Storage::disk('public')->delete($data['cover_image']);
+            }
+
+            throw $exception;
+        }
+
+        if ($previousCover && $previousCover !== $article->cover_image) {
+            Storage::disk('public')->delete($previousCover);
+        }
 
         return redirect()->route('admin.articles.index')->with('success', 'Article updated.');
     }

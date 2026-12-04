@@ -4282,6 +4282,50 @@ body.adm-body [contenteditable="true"]:focus-visible {
 
 /* Action buttons */
 .rv-actions { display:flex; gap:6px; align-items:center; }
+.rv-tabs,
+.rv-actions { flex-wrap:wrap; }
+.rv-rejection,
+.rv-rejection-reason { overflow-wrap:anywhere; }
+.rv-rejection form { display:grid; gap:8px; margin-top:8px; }
+.rv-rejection textarea { min-width:10rem; }
+
+.sf-panel { display:grid; gap:12px; padding:clamp(12px, 3vw, 24px); margin-bottom:16px; }
+.sf-panel .bk-filter-bar { padding:0; border:0; }
+.sf-panel h2 { margin:0; font-size:16px; }
+.customer-details { overflow-wrap: anywhere; }
+.customer-details dt { color: var(--adm-text-muted); font-size: 13px; }
+.customer-details dd { margin: 4px 0 0; }
+.customer-directory .customer-email-inline { display: none; }
+@media (max-width: 640px) {
+    .customer-directory .customer-email-column { display: none; }
+    .customer-directory .customer-email-inline { display: block; overflow-wrap: anywhere; }
+    .customer-directory .bk-table :is(th, td) { padding-inline: 8px; }
+    .customer-directory .adm-actions .adm-btn { min-height: 44px; }
+}
+.sf-distribution { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; margin:0; text-align:center; }
+.sf-distribution div { padding:8px 2px; border:1px solid var(--adm-border); border-radius:8px; overflow-wrap:anywhere; }
+.sf-distribution dd { margin:0; font-weight:700; }
+.sf-entry { display:grid; gap:8px; padding:12px 0; border-top:1px solid var(--adm-border); }
+.sf-entry p { margin:0; overflow-wrap:anywhere; }
+.sf-comment { white-space:pre-wrap; }
+.sf-status { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.sf-panel select { width:auto; max-width:100%; }
+.sf-panel label { min-width: 0; }
+.sf-panel input[type="date"], .sf-panel input[type="search"], .sf-panel input[type="number"] { max-width: 100%; }
+.sf-panel fieldset { min-width: 0; border-inline: 0; border-bottom: 0; margin: 0; padding-inline: 0; }
+.sf-panel legend { font-weight: 700; }
+.sf-panel details p { overflow-wrap: anywhere; }
+.sf-filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap:8px 12px; align-items:end; }
+.sf-filters label { display:grid; gap:4px; }
+.sf-filters select { width:100%; }
+.sf-filter-actions { grid-column:1 / -1; }
+#review-settings-form [data-result]:empty { display:none; }
+@media (max-width: 760px) {
+    .sf-panel .adm-btn, .sf-panel select, .sf-panel input:not([type="checkbox"]):not([type="hidden"]),
+    .rv-actions .rv-btn, .rv-rejection > summary { min-height:44px; }
+    .sf-panel label:has(> input[type="checkbox"]) { display:flex; align-items:center; gap:8px; min-height:44px; }
+    .rv-rejection > summary { align-content:center; cursor:pointer; }
+}
 .rv-btn { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; border:none; transition:all .15s; white-space:nowrap; }
 .rv-btn--approve  { background:var(--adm-primary); color:white; }
 .rv-btn--approve:hover  { background:#0a2515; }
@@ -4291,14 +4335,6 @@ body.adm-body [contenteditable="true"]:focus-visible {
 .rv-btn--delete:hover { background:#dc2626; color:white; }
 
 /* Delete modal */
-.rv-modal-backdrop { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; }
-.rv-modal-box { background:white; border-radius:16px; padding:28px; max-width:400px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.2); }
-.rv-modal-icon { width:52px; height:52px; border-radius:50%; background:#fee2e2; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; }
-.rv-modal-title { font-size:18px; font-weight:700; color:var(--adm-text); margin:0 0 8px; }
-.rv-modal-body { font-size:13px; color:var(--adm-muted); line-height:1.6; margin:0 0 20px; }
-.rv-modal-actions { display:flex; justify-content:center; gap:10px; }
-.rv-btn-del-confirm { display:inline-flex; align-items:center; gap:7px; padding:9px 20px; background:#dc2626; color:white; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; }
-.rv-btn-del-confirm:hover { background:#b91c1c; }
 
 @media (max-width:640px) {
     .rv-page-header { flex-direction:column; }

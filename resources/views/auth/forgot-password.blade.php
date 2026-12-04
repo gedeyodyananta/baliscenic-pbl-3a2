@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="auth-page"
-     style="background-image: url('{{ asset('images/destinations/jatiluwih.webp') }}');">
+     style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
     <div class="auth-card">
         <a href="{{ route('login') }}" class="auth-back">
             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>

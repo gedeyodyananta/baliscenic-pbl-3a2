@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
-use Carbon\CarbonImmutable;
+use App\Models\Scopes\ExcludeDemoRecords;
+use App\Support\BaliTime;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 
+#[ScopedBy(ExcludeDemoRecords::class)]
 class Booking extends Model
 {
     protected static function booted(): void
@@ -42,6 +45,7 @@ class Booking extends Model
         'commission_amount' => 'decimal:2',
         'ticket_quantity' => 'integer',
         'refund_issued' => 'boolean',
+        'is_demo' => 'boolean',
     ];
 
     public const STATUS_AWAITING_PAYMENT = 'awaiting_payment';
@@ -141,31 +145,41 @@ class Booking extends Model
 
     public function reviewEligibilityState(): string
     {
-        if ($this->hasReview()) {
+        if ($this->review && $this->review->moderationState() !== 'rejected') {
             return self::REVIEW_STATE_SUBMITTED;
         }
 
-        if ($this->status !== self::STATUS_COMPLETED
+        return $this->reviewVisitState();
+    }
+
+    public function reviewVisitState(): string
+    {
+        if ($this->is_demo || $this->status !== self::STATUS_COMPLETED
             || $this->refund_issued
             || $this->refunded_at !== null
             || $this->visit_date === null) {
             return self::REVIEW_STATE_UNAVAILABLE;
         }
 
-        if ($this->visit_date->toDateString() > CarbonImmutable::now('Asia/Jakarta')->toDateString()) {
+        if ($this->visit_date->toDateString() > BaliTime::today()) {
             return self::REVIEW_STATE_UPCOMING;
         }
 
-        return self::REVIEW_STATE_ELIGIBLE;
+        return $this->hasReviewPaymentEvidence() ? self::REVIEW_STATE_ELIGIBLE : self::REVIEW_STATE_UNAVAILABLE;
     }
 
-    private function hasReview(): bool
+    public function hasReviewPaymentEvidence(): bool
     {
-        if ($this->relationLoaded('review')) {
-            return $this->getRelation('review') !== null;
+        if ($this->hasVerifiedPayment()) {
+            return true;
         }
 
-        return $this->review()->exists();
+        if ($this->relationLoaded('payments')) {
+            return $this->payments->contains(fn (Payment $payment) => $payment->verification_status === Payment::STATUS_VALID
+                && $payment->verified_at !== null);
+        }
+
+        return $this->payments()->where('verification_status', Payment::STATUS_VALID)->whereNotNull('verified_at')->exists();
     }
 
     public function canBeCancelledByCustomer(): bool
@@ -268,18 +282,30 @@ class Booking extends Model
             return $this->getRelation('paymentAttempts')->contains(
                 fn (PaymentAttempt $attempt): bool => $attempt->status === 'paid'
                     && $attempt->transaction_id !== null
+                    && $attempt->reconciliation_issue === null
             );
         }
 
         return $this->paymentAttempts()
             ->where('status', 'paid')
             ->whereNotNull('transaction_id')
+            ->whereNull('reconciliation_issue')
             ->exists();
     }
 
     public function review()
     {
         return $this->hasOne(Review::class);
+    }
+
+    public function systemFeedback()
+    {
+        return $this->hasOne(SystemFeedback::class);
+    }
+
+    public function earnedVoucher()
+    {
+        return $this->hasOne(Voucher::class, 'source_booking_id');
     }
 
     public function userNotifications()

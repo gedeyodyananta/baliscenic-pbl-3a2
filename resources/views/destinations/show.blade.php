@@ -12,40 +12,20 @@
 
 @section('content')
 @php
-    $coverPhoto = $destination->photos->first();
-    [$fallbackSrc, $fallbackW, $fallbackH, $fallbackAlt] = match ($destination->category) {
-        'Air Terjun'       => ['images/destinations/twin-waterfalls.webp', 1638, 2048, 'Twin waterfalls in a tropical ravine'],
-        'Sawah Terasering' => ['images/destinations/rice-terraces-landscape.webp', 1365, 2048, 'Rice terraces carved into a hillside'],
-        'Gunung'           => ['images/destinations/batur.webp', 1600, 900, 'Volcanic mountain landscape'],
-        'Pantai'           => ['images/home-hero-coastal-landscape.webp', 2048, 1536, 'Coastal landscape with green cliffs'],
-        'Hutan'            => ['images/destinations/forest-waterfall.webp', 1365, 2048, 'Lush tropical forest landscape'],
-        'Danau'            => ['images/destinations/misty-mountain-landscape.webp', 2048, 1365, 'Misty highland lake landscape'],
-        default            => ['images/destinations/home.webp', 1920, 1280, 'Bali nature landscape'],
-    };
+    $photos = $destination->photos->filter(fn ($photo) => $photo->fileExists())->values();
 
-    $dedicatedCoverUrl = $destination->cover_image
+    $dedicatedCoverUrl = $destination->cover_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($destination->cover_image)
         ? asset('storage/' . $destination->cover_image)
         : null;
-    $heroSrc = $dedicatedCoverUrl ?? $coverPhoto?->url ?? $localDestinationImage ?? asset($fallbackSrc);
-    $heroAlt = $dedicatedCoverUrl || $coverPhoto || $localDestinationImage
-        ? $destination->localizedName()
-        : $fallbackAlt;
-    $hasDestinationPhoto = $dedicatedCoverUrl || $coverPhoto || $localDestinationImage;
-    $heroW = $hasDestinationPhoto ? 1600 : $fallbackW;
-    $heroH = $hasDestinationPhoto ? 900 : $fallbackH;
-    $galleryPhotos = $dedicatedCoverUrl ? $destination->photos : $destination->photos->skip(1);
-    $galleryPhotos = $galleryPhotos->filter(function ($photo) {
-        return str_starts_with($photo->image_path, 'images/')
-            ? file_exists(public_path($photo->image_path))
-            : \Illuminate\Support\Facades\Storage::disk('public')->exists($photo->image_path);
-    });
+    $heroSrc = $dedicatedCoverUrl ?? $photos->first()?->url ?? ($localDestinationImages[$destination->slug] ?? null);
+    $galleryPhotos = $dedicatedCoverUrl ? $photos : $photos->skip(1)->values();
 @endphp
 
 <section class="dest-show-hero dest-detail-hero" aria-labelledby="destination-title">
-    <img src="{{ $heroSrc }}"
-         alt="{{ $heroAlt }}"
-         class="dest-detail-hero__image"
-         width="{{ $heroW }}" height="{{ $heroH }}" fetchpriority="high" decoding="async">
+    @if($heroSrc)
+        <img src="{{ $heroSrc }}" alt="{{ $destination->localizedName() }}"
+             class="dest-detail-hero__image" width="1600" height="900" fetchpriority="high" decoding="async">
+    @endif
     <div class="dest-detail-hero__scrim" aria-hidden="true"></div>
 
     <div class="dest-detail-hero__content">
@@ -85,6 +65,9 @@
                             <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                             {{ __('app.availability_available') }}
                         </p>
+                    @endif
+                    @if($ticketDescription = $destination->localizedTicketDescription())
+                        <p class="dest-detail-booking__message">{{ $ticketDescription }}</p>
                     @endif
                 </div>
 
@@ -197,13 +180,16 @@
             </header>
 
             <div class="dest-detail-reviews__list">
-                @forelse($reviews as $u)
-                    <article class="dest-detail-review">
+                @forelse($reviews->concat($demoReviews) as $u)
+                    @php
+                        $reviewer = $u->is_demo ? __('review.demo_review') : ($u->booking?->user?->name ?? __('app.dest_visitor'));
+                    @endphp
+                    <article class="dest-detail-review" @if($u->is_demo) data-demo-review @endif>
                         <div class="dest-detail-review__byline">
                             <span class="dest-detail-review__avatar" aria-hidden="true">
-                                {{ strtoupper(substr($u->booking?->user?->name ?? __('app.dest_visitor'), 0, 1)) }}
+                                {{ strtoupper(substr($reviewer, 0, 1)) }}
                             </span>
-                            <strong>{{ $u->booking?->user?->name ?? __('app.dest_visitor') }}</strong>
+                            <strong>{{ $reviewer }}</strong>
                             <span class="dest-detail-review__stars" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="fa-solid fa-star {{ $i <= $u->rating ? 'is-filled' : '' }}" aria-hidden="true"></i>
@@ -211,12 +197,20 @@
                             </span>
                         </div>
                         @if($u->comment)
-                            <p>{{ $u->comment }}</p>
+                            <p @if($u->is_demo) lang="{{ $u->locale }}" @endif>{{ $u->comment }}</p>
                         @endif
-                        @if($u->rewardVoucher)
-                            <p class="review-disclosure">{{ __('app.review_incentive_disclosure') }}</p>
+                        @if($u->is_demo)
+                            <p class="review-disclosure">{{ __('review.demo_disclosure') }}</p>
+                        @else
+                            @if($u->booking?->hasReviewPaymentEvidence())
+                                <p class="review-disclosure">{{ __('review.verified_booking') }}</p>
+                            @endif
+                            @if($u->rewardVoucher)
+                                <p class="review-disclosure">{{ __('app.review_incentive_disclosure') }}</p>
+                            @endif
+                            <x-review-report :review="$u" />
+                            <time datetime="{{ $u->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->toDateString() }}">{{ $u->created_at->diffForHumans() }}</time>
                         @endif
-                        <time datetime="{{ $u->created_at->toDateString() }}">{{ $u->created_at->diffForHumans() }}</time>
                     </article>
                 @empty
                     <p class="dest-detail-reviews__empty">{{ __('app.dest_no_reviews') }}</p>
@@ -232,14 +226,16 @@
                 <div class="dest-detail-related__list">
                     @foreach($relatedDestinations as $terkait)
                         @php
-                            $relatedImage = $terkait->cardImageUrl($localDestinationImages)
-                                ?? asset('images/destinations/home.webp');
+                            $relatedImage = $terkait->cardImageUrl($localDestinationImages);
                         @endphp
                         <article class="dest-detail-related__item">
                             <a href="{{ route('destinations.show', $terkait->slug) }}" class="dest-detail-related__link">
-                                <img src="{{ $relatedImage }}"
-                                     alt="{{ $terkait->localizedName() }}" width="480" height="360"
-                                     loading="lazy" decoding="async">
+                                @if($relatedImage)
+                                    <img src="{{ $relatedImage }}" alt="{{ $terkait->localizedName() }}"
+                                         width="480" height="360" loading="lazy" decoding="async">
+                                @else
+                                    <span class="dest-detail-related__placeholder" aria-hidden="true"></span>
+                                @endif
                                 <span class="dest-detail-related__copy">
                                     <strong>{{ $terkait->localizedName() }}</strong>
                                     <span>{{ $terkait->location ?? 'Bali' }}</span>

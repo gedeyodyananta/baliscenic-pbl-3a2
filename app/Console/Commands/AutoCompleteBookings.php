@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 class AutoCompleteBookings extends Command
 {
     protected $signature   = 'bookings:auto-complete';
-    protected $description = 'Mark paid bookings as completed when visit_date has arrived or passed.';
+    protected $description = 'Complete verified bookings after their Bali visit date and send review invitations.';
 
     public function handle(CompleteEligibleBookings $action): int
     {

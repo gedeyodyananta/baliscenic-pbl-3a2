@@ -42,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\SetPublicCacheHeaders::class,
             SetLocale::class,
+            \App\Http\Middleware\AuthenticateAccountSession::class,
         ]);
 
         // Admin → dashboard, regular user → profile

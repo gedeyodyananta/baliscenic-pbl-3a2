@@ -25,6 +25,7 @@
                 @else
                     <ul class="usr-notification-list">
                         @foreach($notifications as $notif)
+                            @php($text = $notif->localizedText())
                             <li class="usr-notification-item {{ $notif->is_read ? '' : 'is-unread' }}">
                                 <div class="usr-notification-content">
                                     <p class="usr-notification-title">
@@ -32,13 +33,16 @@
                                             <span class="usr-notification-unread-mark" aria-hidden="true"></span>
                                             <span class="sr-only">{{ __('app.notifications_unread') }}</span>
                                         @endif
-                                        {{ $notif->title }}
+                                        {{ $text['title'] }}
                                     </p>
-                                    <p class="usr-notification-message">{{ $notif->message }}</p>
+                                    <p class="usr-notification-message">{{ $text['message'] }}</p>
                                     @if($notif->booking)
+                                        @php($invitation = $notif->review_invitation_booking_id !== null)
                                         <a class="usr-notification-booking-link"
-                                           href="{{ route('bookings.show', $notif->booking->booking_code) }}">
-                                            {{ __('app.notifications_view_booking', ['code' => $notif->booking->booking_code]) }}
+                                           href="{{ $invitation
+                                               ? route('reviews.create', ['booking_code' => $notif->booking->booking_code])
+                                               : route('bookings.show', $notif->booking->booking_code) }}">
+                                            {{ __('notification.'.($invitation ? 'write_review' : 'view_booking')) }}
                                             <span aria-hidden="true">→</span>
                                         </a>
                                     @endif

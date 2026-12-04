@@ -29,7 +29,6 @@ class LangController extends Controller
         if (config('app.debug')) {
             \Log::info('LangController: Language switched', [
                 'locale' => $locale,
-                'session_id' => Session::getId(),
                 'session_saved' => Session::get('locale'),
             ]);
         }

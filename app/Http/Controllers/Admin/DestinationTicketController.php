@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
-use App\Models\DestinationPhoto;
+use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
 class DestinationTicketController extends Controller
 {
+    public function __construct(private PhotoUpload $photos) {}
+
     public function index(Request $request)
     {
         $query = Destination::withCount(['bookings', 'reviews']);
@@ -38,19 +41,7 @@ class DestinationTicketController extends Controller
     {
         $data = $this->validated($request);
         $data['slug'] = Destination::makeSlug($data['name']);
-        $coverPath = $request->file('cover_image')?->store('destination-covers', 'public');
-        if ($coverPath !== null) {
-            $data['cover_image'] = $coverPath;
-        }
-
-        try {
-            $destination = Destination::create($data);
-        } catch (Throwable $exception) {
-            $this->deleteCoverFile($coverPath);
-            throw $exception;
-        }
-
-        $this->storePhotos($request, $destination);
+        $this->saveDestination($request, new Destination, $data);
 
         return redirect()->route('admin.destinations.index')
             ->with('success', 'Destinasi berhasil ditambahkan.');
@@ -66,15 +57,6 @@ class DestinationTicketController extends Controller
     public function update(Request $request, Destination $destination)
     {
         $data = $this->validated($request);
-        $previousCoverPath = $destination->cover_image;
-        $replacementCoverPath = $request->file('cover_image')?->store('destination-covers', 'public');
-
-        if ($replacementCoverPath !== null) {
-            $data['cover_image'] = $replacementCoverPath;
-        } elseif ($request->boolean('remove_cover_image')) {
-            $data['cover_image'] = null;
-        }
-
         if ($data['name'] !== $destination->name) {
             $base = Str::slug($data['name']);
             $slug = $base;
@@ -86,18 +68,7 @@ class DestinationTicketController extends Controller
             $data['slug'] = $slug;
         }
 
-        try {
-            $destination->update($data);
-        } catch (Throwable $exception) {
-            $this->deleteCoverFile($replacementCoverPath);
-            throw $exception;
-        }
-
-        if ($previousCoverPath !== $destination->cover_image) {
-            $this->deleteCoverFile($previousCoverPath);
-        }
-
-        $this->storePhotos($request, $destination);
+        $this->saveDestination($request, $destination, $data);
 
         foreach ((array) $request->input('delete_photos', []) as $photoId) {
             $photo = $destination->photos()->find($photoId);
@@ -170,15 +141,45 @@ class DestinationTicketController extends Controller
         }
     }
 
-    private function storePhotos(Request $request, Destination $destination): void
+    private function saveDestination(Request $request, Destination $destination, array $data): void
     {
-        $sortOrder = (int) ($destination->photos()->max('sort_order') ?? 0);
+        $coverPath = null;
+        $galleryPaths = [];
+        $previousCover = $destination->cover_image;
+        unset($data['cover_image']);
 
-        foreach ($request->file('new_photos', []) as $file) {
-            $destination->photos()->create([
-                'image_path' => $file->store('destinasi', 'public'),
-                'sort_order' => ++$sortOrder,
-            ]);
+        try {
+            if ($file = $request->file('cover_image')) {
+                $coverPath = $this->photos->store($file, 'destination-covers');
+                $data['cover_image'] = $coverPath;
+            } elseif ($request->boolean('remove_cover_image')) {
+                $data['cover_image'] = null;
+            }
+
+            foreach ($request->file('new_photos', []) as $file) {
+                $galleryPaths[] = $this->photos->store($file, 'destinasi', 'new_photos');
+            }
+
+            DB::transaction(function () use ($destination, $data, $galleryPaths): void {
+                $destination->fill($data)->save();
+                $sortOrder = (int) ($destination->photos()->max('sort_order') ?? 0);
+
+                foreach ($galleryPaths as $path) {
+                    $destination->photos()->create([
+                        'image_path' => $path,
+                        'sort_order' => ++$sortOrder,
+                    ]);
+                }
+            });
+        } catch (Throwable $exception) {
+            $this->deleteCoverFile($coverPath);
+            Storage::disk('public')->delete($galleryPaths);
+
+            throw $exception;
+        }
+
+        if ($previousCover !== $destination->cover_image) {
+            $this->deleteCoverFile($previousCover);
         }
     }
 }

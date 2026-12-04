@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\ReviewController;
+use App\Http\Controllers\User\ReviewReportController;
 use App\Http\Controllers\User\SavedDestinationController;
 use App\Http\Controllers\User\VoucherController;
 use Illuminate\Support\Facades\Route;
@@ -102,7 +103,7 @@ Route::get('/robots.txt', function () {
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:customer-sign-in')->name('login.submit');
     Route::get('/daftar', [RegisterController::class, 'showForm'])->name('register');
     Route::post('/daftar', [RegisterController::class, 'register'])->name('register.submit');
     Route::get('/forgot-password', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request');
@@ -123,7 +124,8 @@ Route::middleware('auth.user')->group(function () use ($redirect301) {
     Route::post('/profile/edit', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/profile/bookings', [ProfileController::class, 'bookings'])->name('profile.bookings');
     Route::get('/profile/change-password', [ProfileController::class, 'changePasswordForm'])->name('profile.password');
-    Route::post('/profile/change-password', [ProfileController::class, 'changePassword'])->name('profile.password.update');
+    Route::post('/profile/change-password', [ProfileController::class, 'changePassword'])
+        ->middleware('throttle:account-password-change')->name('profile.password.update');
 
     Route::get('/profil', $redirect301('/profile'));
     Route::get('/profil/edit', $redirect301('/profile/edit'));
@@ -138,7 +140,10 @@ Route::middleware('auth.user')->group(function () use ($redirect301) {
     Route::post('/pesan/{code}/batalkan', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
     Route::get('/ulasan/tulis', [ReviewController::class, 'create'])->name('reviews.create');
-    Route::post('/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::post('/ulasan', [ReviewController::class, 'store'])
+        ->middleware('throttle:review-submissions')->name('reviews.store');
+    Route::post('/ulasan/{review}/laporan', [ReviewReportController::class, 'store'])
+        ->middleware('throttle:review-reports')->name('reviews.reports.store');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');

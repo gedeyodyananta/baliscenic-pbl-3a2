@@ -19,6 +19,7 @@ use Tests\TestCase;
 class CustomerReviewEligibilityTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Concerns\RecordsReviewPayment;
 
     private User $customer;
 
@@ -114,9 +115,9 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertSee('class="usr-card usr-review-card"', false);
     }
 
-    public function test_review_is_unavailable_the_day_before_the_visit_in_jakarta(): void
+    public function test_review_is_unavailable_one_second_before_the_visit_date_in_bali(): void
     {
-        $this->freezeAt('2026-03-10 16:30:00');
+        $this->travelTo(\Carbon\Carbon::parse('2026-03-10 15:59:59', 'UTC'));
         $booking = $this->makeBooking([
             'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
@@ -129,6 +130,8 @@ class CustomerReviewEligibilityTest extends TestCase
             ->post(route('reviews.store'), [
                 'booking_id' => $booking->id,
                 'rating' => 5,
+                'website_rating' => 4,
+                'comment' => 'A visit review.',
             ])
             ->assertRedirect(route('profile.bookings'))
             ->assertSessionHas('error');
@@ -136,9 +139,9 @@ class CustomerReviewEligibilityTest extends TestCase
         $this->assertDatabaseMissing('reviews', ['booking_id' => $booking->id]);
     }
 
-    public function test_review_becomes_available_on_the_visit_date_in_jakarta(): void
+    public function test_review_becomes_available_at_midnight_on_the_visit_date_in_bali(): void
     {
-        $this->freezeAt('2026-03-10 17:00:00');
+        $this->travelTo(\Carbon\Carbon::parse('2026-03-10 16:00:00', 'UTC'));
         $booking = $this->makeBooking([
             'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
@@ -147,9 +150,15 @@ class CustomerReviewEligibilityTest extends TestCase
         $this->assertTrue($booking->canReview());
 
         $this->actingAs($this->customer)
+            ->get(route('reviews.create'))
+            ->assertViewHas('reviewableBookings', fn ($bookings) => $bookings->contains($booking));
+
+        $this->actingAs($this->customer)
             ->post(route('reviews.store'), [
                 'booking_id' => $booking->id,
                 'rating' => 5,
+                'website_rating' => 4,
+                'comment' => 'A visit review.',
             ])
             ->assertRedirect(route('profile.bookings'))
             ->assertSessionHas('success');
@@ -171,6 +180,8 @@ class CustomerReviewEligibilityTest extends TestCase
             ->post(route('reviews.store'), [
                 'booking_id' => $booking->id,
                 'rating' => 4,
+                'website_rating' => 4,
+                'comment' => 'A visit review.',
             ])
             ->assertRedirect(route('profile.bookings'))
             ->assertSessionHas('success');
@@ -197,6 +208,8 @@ class CustomerReviewEligibilityTest extends TestCase
             ->post(route('reviews.store'), [
                 'booking_id' => $booking->id,
                 'rating' => 5,
+                'website_rating' => 4,
+                'comment' => 'A visit review.',
             ])
             ->assertNotFound();
 
@@ -211,7 +224,7 @@ class CustomerReviewEligibilityTest extends TestCase
             'visit_date' => '2026-03-11',
         ]);
         $this->actingAs($this->customer);
-        $payload = ['booking_id' => $booking->id, 'rating' => 5];
+        $payload = ['booking_id' => $booking->id, 'rating' => 5, 'website_rating' => 4, 'comment' => 'A visit review.'];
 
         $this->post(route('reviews.store'), $payload)
             ->assertSessionHas('success');
@@ -252,6 +265,8 @@ class CustomerReviewEligibilityTest extends TestCase
                 ->post(route('reviews.store'), [
                     'booking_id' => $booking->id,
                     'rating' => 5,
+                    'website_rating' => 4,
+                    'comment' => 'A visit review.',
                 ])
                 ->assertRedirect(route('profile.bookings'))
                 ->assertSessionHas('error');
@@ -284,7 +299,7 @@ class CustomerReviewEligibilityTest extends TestCase
             'booking_code' => 'BALI-SUBMITTED',
             'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-09',
-        ]);
+        ], verified: false);
         $submittedBooking->review()->create([
             'destination_id' => $this->destination->id,
             'rating' => 5,
@@ -344,7 +359,7 @@ class CustomerReviewEligibilityTest extends TestCase
         $booking = $this->makeBooking([
             'booking_code' => 'BALI-ACCOUNT-FOOTER',
             'status' => Booking::STATUS_COMPLETED,
-            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'visit_date' => now('Asia/Makassar')->subDay()->toDateString(),
         ]);
 
         $this->actingAs($this->customer);
@@ -439,7 +454,7 @@ class CustomerReviewEligibilityTest extends TestCase
     {
         $booking = $this->makeBooking([
             'status' => Booking::STATUS_COMPLETED,
-            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'visit_date' => now('Asia/Makassar')->subDay()->toDateString(),
         ]);
 
         $this->actingAs($this->customer)
@@ -471,7 +486,7 @@ class CustomerReviewEligibilityTest extends TestCase
     {
         $booking = $this->makeBooking([
             'status' => Booking::STATUS_COMPLETED,
-            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'visit_date' => now('Asia/Makassar')->subDay()->toDateString(),
         ]);
 
         $this->actingAs($this->customer)
@@ -515,7 +530,7 @@ class CustomerReviewEligibilityTest extends TestCase
         $booking = $this->makeBooking([
             'booking_code' => 'BALI-ACCOUNT-NAV',
             'status' => Booking::STATUS_CANCELLED,
-            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'visit_date' => now('Asia/Makassar')->subDay()->toDateString(),
         ]);
 
         $pages = [
@@ -733,7 +748,7 @@ class CustomerReviewEligibilityTest extends TestCase
             'customer_name' => $admin->name,
             'email' => $admin->email,
             'status' => Booking::STATUS_COMPLETED,
-            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'visit_date' => now('Asia/Makassar')->subDay()->toDateString(),
         ]);
         $cancellableBooking = $this->makeBooking([
             'booking_code' => 'BALI-ADMIN-CANCEL',
@@ -766,6 +781,7 @@ class CustomerReviewEligibilityTest extends TestCase
         $this->post(route('reviews.store'), [
             'booking_id' => $reviewableBooking->id,
             'rating' => 5,
+            'website_rating' => 4,
             'comment' => 'This review must not be submitted by an admin account.',
         ])->assertForbidden();
         $this->post(route('bookings.cancel', $cancellableBooking->booking_code))->assertForbidden();
@@ -876,7 +892,8 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertOk()
             ->assertSee('Notifications')
             ->assertSee('Notification 20')
-            ->assertSee('View booking #BALI-OWN-NOTIFICATION')
+            ->assertSee('View booking')
+            ->assertDontSee('View booking #BALI-OWN-NOTIFICATION')
             ->assertSee(route('bookings.show', $ownBooking->booking_code), false)
             ->assertDontSee('Unread');
 
@@ -929,9 +946,9 @@ class CustomerReviewEligibilityTest extends TestCase
         CarbonImmutable::setTestNow(CarbonImmutable::parse($utcTime, 'UTC'));
     }
 
-    private function makeBooking(array $overrides = []): Booking
+    private function makeBooking(array $overrides = [], bool $verified = true): Booking
     {
-        return Booking::create(array_merge([
+        $booking = Booking::create(array_merge([
             'booking_code' => Booking::generateCode(),
             'user_id' => $this->customer->id,
             'destination_id' => $this->destination->id,
@@ -944,5 +961,10 @@ class CustomerReviewEligibilityTest extends TestCase
             'total_amount' => $this->destination->ticket_price,
             'status' => Booking::STATUS_PAID,
         ], $overrides));
+        if ($verified && $booking->status === Booking::STATUS_COMPLETED) {
+            $this->recordReviewPayment($booking);
+        }
+
+        return $booking;
     }
 }

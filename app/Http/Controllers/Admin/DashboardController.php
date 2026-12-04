@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
+use App\Support\BaliTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -25,7 +26,7 @@ class DashboardController extends Controller
         );
 
         $latestReviews = Review::with(['booking.user', 'destination'])
-            ->where('status', Review::STATUS_PENDING)
+            ->pending()
             ->latest()
             ->limit(5)
             ->get();
@@ -107,14 +108,14 @@ class DashboardController extends Controller
     {
         $value = $request->query('month');
         if ($value === null) {
-            return CarbonImmutable::now()->startOfMonth();
+            return CarbonImmutable::now(BaliTime::TIMEZONE)->startOfMonth();
         }
 
         if (! is_string($value) || preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/D', $value) !== 1) {
             abort(422, 'The month must use the YYYY-MM format.');
         }
 
-        $monthStart = CarbonImmutable::createFromFormat('!Y-m', $value);
+        $monthStart = CarbonImmutable::createFromFormat('!Y-m', $value, BaliTime::TIMEZONE);
         if ($monthStart === false) {
             abort(422, 'The selected month is invalid.');
         }
@@ -152,7 +153,7 @@ class DashboardController extends Controller
             CarbonImmutable $start,
             CarbonImmutable $end
         ) use ($destinationId, $status): Builder {
-            $query = Booking::whereBetween('created_at', [$start, $end]);
+            $query = Booking::whereBetween('created_at', [$start->utc(), $end->utc()]);
 
             if ($destinationId !== null) {
                 $query->where('destination_id', $destinationId);
@@ -204,7 +205,7 @@ class DashboardController extends Controller
         $weeklyLabels  = [];
         $weeklyRevenue = [];
         $weeklyVolume  = [];
-        $today        = CarbonImmutable::now();
+        $today        = CarbonImmutable::now(BaliTime::TIMEZONE);
         $mtdEnd       = $monthStart->format('Y-m') === $today->format('Y-m')
             ? $today->startOfDay()       // current month: up to today
             : $monthEnd->startOfDay();   // past month: full month
@@ -212,7 +213,7 @@ class DashboardController extends Controller
         // Build one entry per day from the 1st to $mtdEnd (inclusive)
         // We collect all paid bookings for the month once, then bucket by day.
         $mtdBookings = Booking::with([])
-            ->whereBetween('created_at', [$monthStart, $mtdEnd->endOfDay()])
+            ->whereBetween('created_at', [$monthStart->utc(), $mtdEnd->endOfDay()->utc()])
             ->when($destinationId !== null, fn ($q) => $q->where('destination_id', $destinationId))
             ->when($status !== null, fn ($q) => $q->where('status', $status))
             ->get(['created_at', 'status', 'total_amount']);
@@ -221,7 +222,7 @@ class DashboardController extends Controller
         $revenueByDay = [];
         $volumeByDay  = [];
         foreach ($mtdBookings as $b) {
-            $day = $b->created_at->format('Y-m-d');
+            $day = $b->created_at->timezone(BaliTime::TIMEZONE)->format('Y-m-d');
             if (in_array($b->status, $paidStatuses, true)) {
                 $revenueByDay[$day] = ($revenueByDay[$day] ?? 0.0) + (float) $b->total_amount;
             }
@@ -245,7 +246,7 @@ class DashboardController extends Controller
             'stats' => [
                 'total_bookings' => $monthlyBookingCount,
                 'active_destinations' => Destination::where('is_active', true)->count(),
-                'pending_reviews' => Review::where('status', Review::STATUS_PENDING)->count(),
+                'pending_reviews' => Review::pending()->count(),
                 'total_customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
                 'total_revenue' => $revenueThisMonth,
                 'website_net_income' => $websiteNetIncomeThisMonth,

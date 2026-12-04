@@ -27,21 +27,22 @@
                     <div class="usr-voucher-list">
                         @foreach($vouchers as $voucher)
                             @php
-                                $status = $voucher->redeemed_at
+                                $status = $voucher->isRevoked()
+                                    ? __('review.reward_revoked')
+                                    : ($voucher->redeemed_at
                                     ? __('app.voucher_status_used')
                                     : ($voucher->current_booking_id
                                         ? __('app.voucher_status_reserved')
-                                        : ($voucher->expires_at->isPast() ? __('app.voucher_status_expired') : __('app.voucher_status_available')));
+                                        : (! $voucher->expires_at->isFuture() ? __('app.voucher_status_expired') : __('app.voucher_status_available'))));
                             @endphp
                             <article class="usr-voucher">
                                 <div>
                                     <p class="usr-voucher-label">{{ __('app.voucher_review_reward') }}</p>
                                     <h2>3% {{ __('app.voucher_discount') }}</h2>
-                                    <code>{{ $voucher->code }}</code>
                                 </div>
                                 <dl>
                                     <div><dt>{{ __('app.voucher_earned_from') }}</dt><dd>{{ $voucher->sourceBooking?->destination?->localizedName() ?? '-' }}</dd></div>
-                                    <div><dt>{{ __('app.voucher_expires') }}</dt><dd>{{ $voucher->expires_at->translatedFormat('d M Y, H:i') }}</dd></div>
+                                    <div><dt>{{ __('app.voucher_expires') }}</dt><dd>{{ $voucher->expires_at->timezone(\App\Support\BaliTime::TIMEZONE)->translatedFormat('d M Y, H:i') }}</dd></div>
                                     <div><dt>{{ __('app.voucher_status') }}</dt><dd>{{ $status }}</dd></div>
                                 </dl>
                             </article>

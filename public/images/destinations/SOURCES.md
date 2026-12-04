@@ -1,19 +1,32 @@
-# Bali Scenic destination photography
+# Bali Scenic photo sources
 
-These six WebP files are local copies of the supplied Pexels photographs. The application loads them from `public/images/destinations/`, never from a remote image URL.
+The photographs below were matched to their original sources. Pexels entries use the [Pexels License](https://www.pexels.com/license/). Other licenses are listed beside their photographs. All permit use without mandatory attribution. The local files are resized WebP copies.
 
-| Local file | Product destination and verified app location | Photographer | Source record | License |
-|---|---|---|---|---|
-| `jatiluwih.webp` | Sawah Terasering Jatiluwih, Tabanan, Bali | Ilya Batorshin | [Pexels photo 11110076](https://www.pexels.com/photo/landscape-photography-of-rice-terraces-in-bali-indonesia-11110076/) | [Pexels License](https://www.pexels.com/license/) |
-| `batur.webp` | Gunung Batur, Kintamani, Bangli, Bali | Andromeda99 / Jeffry Surianto | [Pexels photographer profile](https://www.pexels.com/@andromeda99/) | [Pexels License](https://www.pexels.com/license/) |
-| `sekumpul.webp` | Air Terjun Sekumpul, Singaraja, Buleleng, Bali | Joe Fikar | [Pexels photographer profile](https://www.pexels.com/@joefikar/) | [Pexels License](https://www.pexels.com/license/) |
-| `bedugul.webp` | Danau Beratan Bedugul, Tabanan, Bali | Wictor Sparrow | Legacy supplied asset; replaced in app by `public/images/bedugul-danau-beratan.webp` | Pexels License (legacy asset) |
-| `../bedugul-danau-beratan.webp` | Danau Beratan Bedugul, Tabanan, Bali | Astari28 | [Wikimedia Commons: Danau Beratan Bedugul](https://commons.wikimedia.org/wiki/File:Danau_Beratan_Bedugul.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `nungnung.webp` | Air Terjun Nungnung, Petang, Badung, Bali | Joe Fikar | [Pexels photographer profile](https://www.pexels.com/@joefikar/) | [Pexels License](https://www.pexels.com/license/) |
-| `candidasa.webp` | Pantai Pasir Putih, Candidasa, Karangasem, Bali | Tom Fisk | [Pexels photographer profile](https://www.pexels.com/@tomfisk/) | [Pexels License](https://www.pexels.com/license/) |
+| Local file | Original | Website use |
+|---|---|---|
+| `public/images/home-hero-coastal-landscape.webp` | [Bali beach with a lighthouse, Tom Fisk](https://www.pexels.com/photo/scenic-aerial-view-of-bali-beach-with-lighthouse-36299199/) | Homepage hero, social preview, and generic article fallback |
+| `public/images/destinations/bali-terraces-golden-light.webp` | [Sunlight over Bali's rice terraces, Mikhail Nilov](https://www.pexels.com/photo/beautiful-landscape-with-rays-of-sunlight-6964907/) | Homepage “Find a place, plan a visit”, cropped to fit the existing portrait frame |
+| `public/images/destinations/bali-mountain-mist.webp` | [Tropical mountain landscape in Bali, Wictor Sparrow](https://www.pexels.com/photo/tropical-mountain-landscape-in-bali-indonesia-35182278/) | Information hero |
+| `public/images/destinations/rice-terraces-landscape.webp` | [Rice terraces in Bali, Ilya Batorshin](https://www.pexels.com/photo/landscape-photography-of-rice-terraces-in-bali-indonesia-11110076/) | Account access and listing backgrounds, and nature travel tips fallback |
+| `public/images/destinations/twin-waterfalls.webp` | [Aerial view of Sekumpul, Joe Fikar](https://www.pexels.com/photo/aerial-view-of-sekumpul-waterfall-in-bali-indonesia-19137317/) | Sekumpul cover and fallback, waterfall article fallback, and About |
+| `public/images/destinations/forest-waterfall.webp` | [Leke Leke Waterfall, Joe Fikar](https://www.pexels.com/photo/leke-leke-waterfall-flowing-in-the-jungle-bali-indonesia-19160423/) | Decorative Contact backgrounds |
+| `public/images/destinations/button.webp` | [Mount Batur under blue skies, Jeffry Surianto](https://www.pexels.com/photo/majestic-mount-batur-under-blue-skies-bali-36341630/) | Original homepage closing banner, matched to its source and restored from Git |
+| `public/images/destinations/mount-batur-sunrise.webp` | [Mount Batur in Kintamani, Dana Englich](https://www.pexels.com/photo/landscape-of-a-batur-volcano-in-bali-indonesia-5985994/) | Batur cover, Destinations hero, and About |
+| `public/images/destinations/mount-batur-clouds.webp` | [Mount Batur in clouds, Julia Volk](https://www.pexels.com/photo/clouds-obscuring-mount-batur-in-bali-indonesia-5769316/) | Batur gallery, Contact hero, and editorial and account backgrounds |
+| `public/images/destinations/kelingking-bay.webp` | [Kelingking Beach, Phonsay Phothisomphane](https://www.pexels.com/photo/kelingking-beach-bali-indonesia-16582229/) | Kelingking cover and About hero |
+| `public/images/destinations/kelingking-aerial.webp` | [Kelingking Beach from above, Kai](https://www.pexels.com/photo/stunning-aerial-view-of-kelingking-beach-bali-29215594/) | Kelingking gallery |
+| `public/images/destinations/jatiluwih-valley.webp` | [Jatiluwih rice terraces, Tina P.](https://www.pexels.com/photo/stunning-terraced-rice-fields-in-bali-indonesia-34136175/) | Jatiluwih cover, About, and nature travel tips cover |
+| `public/images/destinations/jatiluwih-path.webp` | [Jatiluwih terraces, Evert jan Hoek](https://www.pexels.com/photo/serene-rice-terraces-in-jatiluwih-bali-36133243/) | Jatiluwih gallery |
+| `public/images/destinations/beratan-temple.webp` | [Ulun Danu Beratan, alleksana](https://www.pexels.com/photo/ulun-danu-beratan-temple-in-indonesia-4239546/) | Beratan cover |
+| `public/images/destinations/beratan-lakeside.webp` | [Ulun Danu Beratan from the lake, Kharl Anthony Paica](https://www.pexels.com/photo/pura-ulun-danu-beratan-temple-on-bali-16482208/) | Beratan gallery, About closing photo, and nature etiquette cover |
+| `public/images/destinations/nungnung-bridge.webp` | [Waterfall bridge, Oliver Sjöström](https://www.pexels.com/photo/two-person-carrying-black-inflatable-pool-float-on-brown-wooden-bridge-near-waterfalls-1020016/). [PhotoSpot identifies this exact photo as Nungnung](https://www.photospot.co/spot.php?id=139). | Nungnung cover |
+| `public/images/destinations/nungnung-waterfall-gallery.webp` | [Nungnung Waterfall, Oliver Sjöström](https://unsplash.com/photos/man-holding-gray-and-black-ring-buoy-0GXUKNeBY80), [Unsplash License](https://unsplash.com/license). The photographer lists Nungnung Waterfall as the location. | Nungnung gallery |
+| `public/images/destinations/virgin-beach-cover.webp` | [Virgin Beach shoreline, Tisa0603](https://commons.wikimedia.org/wiki/File:Tempat_Duduk_bersantai_di_Virgin_Beach_Bali.jpg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [The original is also identified as the beach between Bugbug and Perasi](https://www.balisama.com/beaches/virgin-beach). | Pantai Pasir Putih cover |
+| `public/images/destinations/virgin-beach-gallery.webp` | [Virgin Beach, Tisa0603](https://commons.wikimedia.org/wiki/File:Virgin_Beach_Bali.jpg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [The photograph is also listed under Virgin Beach near Perasi](https://domabali.com/en/bali/candidasa-padangbai/virgin-beach/). | Pantai Pasir Putih gallery |
+| `public/images/destinations/sekumpul-ravine.webp` | [Sekumpul waterfalls, Vladimir Konoplev](https://www.pexels.com/photo/waterfalls-in-the-middle-of-the-jungle-10740706/) | Sekumpul gallery and waterfall article cover |
 
-## Verification notes
+`DestinationPhotographySeeder` fills empty or missing covers and galleries from this inventory and preserves existing files. It stores cover copies under `verified-photos/` with separate paths per record. Hutan Mangrove Ngurah Rai still needs a cover and gallery. The [Benoa mangrove photos](https://commons.wikimedia.org/wiki/File:Benoa_Bali_Indonesia-Mangrove-forest-01.jpg) require attribution, and the [Pexels boardwalk photo](https://www.pexels.com/photo/woman-walking-on-a-wooden-mangrove-boardwalk-in-bali-36473545/) only identifies Bali as the location.
 
-- The destination names and administrative locations in the second column are the application records in `database/seeders/DestinationTicketSeeder.php`; the verified local-image mapping is centralized in `Destination::localImageUrls()` and consumed by `Destination::cardImageUrl()` for destination cards.
-- Pexels source records identify the photographer and license. Only the Jatiluwih source page currently exposes a matching, destination-specific Pexels photo URL in the supplied asset notes; the other supplied files retain their photographer profile as the source record rather than inventing a photo-page URL.
-- The photographs are used as supplied. No remote image hotlink, generated image, or unverified new location claim was added.
+The original Batur banner was restored during the re-audit. The Nungnung gallery uses the photographer's Unsplash version of the same scene as the old Pexels photo now that the exact location is verified.
+
+For new uploads, verify the exact location, original source, and license, then record them here or in the administrator's source records. Use photographs whose terms permit display without attribution. Admin photo uploads are stored as WebP with a 1,920-pixel longest edge and require PHP GD with WebP support. Branding and Field Notes vectors are documented in DESIGN.md.

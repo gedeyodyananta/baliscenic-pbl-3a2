@@ -16,6 +16,7 @@ class BookingController extends Controller
     {
         $bookings = $this->filteredBookings($request)
             ->with(['user', 'destination'])
+            ->withExists(['paymentAttempts as needs_reconciliation' => fn ($attempts) => $attempts->needsReconciliation()])
             ->latest()
             ->paginate(20)
             ->withQueryString();
@@ -30,7 +31,7 @@ class BookingController extends Controller
     {
         $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
 
-        // Auto-complete: if paid and visit_date has arrived, mark as completed.
+        // Close verified visits after the Bali visit date ends.
         if ($booking->status === Booking::STATUS_PAID) {
             $booking = app(CompleteEligibleBookings::class)->completeIfEligible($booking);
             $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
@@ -55,7 +56,9 @@ class BookingController extends Controller
             }
 
             if ($validated['status'] === Booking::STATUS_COMPLETED
-                && in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED], true) === false) {
+                && $booking->status !== Booking::STATUS_COMPLETED
+                && ($booking->status !== Booking::STATUS_PAID || ! $booking->hasReviewPaymentEvidence()
+                    || $booking->refund_issued || $booking->refunded_at !== null)) {
                 return ['error' => 'completed'];
             }
 
@@ -78,6 +81,18 @@ class BookingController extends Controller
             }
             $booking->save();
 
+            if ($booking->wasChanged('status') || ($booking->status === Booking::STATUS_CANCELLED
+                && $booking->wasChanged(['reason', 'refund_issued']))) {
+                match ($booking->status) {
+                    Booking::STATUS_EXPIRED => UserNotification::forBooking($booking, 'expired'),
+                    Booking::STATUS_CANCELLED => UserNotification::forBooking($booking, 'cancelled_admin', [
+                        'details' => $booking->reason ?? '',
+                        'refunded' => $booking->refund_issued,
+                    ]),
+                    default => null,
+                };
+            }
+
             if (in_array($booking->status, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true)) {
                 $booking->releaseVoucherReservation();
             }
@@ -93,29 +108,6 @@ class BookingController extends Controller
             };
 
             return back()->with('error', $message);
-        }
-
-        $booking = $result['booking'];
-
-        $cancelDetails = trim(($booking->reason ?? '').($booking->refund_issued
-            ? ' '.__('app.booking_refund_issued_notif_detail')
-            : ''));
-        $messages = [
-            Booking::STATUS_COMPLETED => __('app.booking_completed_notif_body', ['code' => $booking->booking_code]),
-            Booking::STATUS_CANCELLED => trim(
-                __('app.booking_cancelled_admin_notif_body', ['code' => $booking->booking_code])
-                .' '.$cancelDetails
-            ),
-            Booking::STATUS_EXPIRED => __('app.booking_expired_notif_body', ['code' => $booking->booking_code]),
-        ];
-
-        if (isset($messages[$booking->status])) {
-            UserNotification::send(
-                $booking->user_id,
-                __('app.booking_status_notif_title', ['code' => $booking->booking_code]),
-                $messages[$booking->status],
-                $booking->id
-            );
         }
 
         return back()->with('success', 'Status pemesanan diperbarui.');
@@ -149,7 +141,7 @@ class BookingController extends Controller
                         number_format($booking->commission_amount, 0, ',', '.'),
                         number_format($booking->total_amount, 0, ',', '.'),
                         Booking::statusLabel($booking->status),
-                        $booking->created_at->format('d/m/Y H:i'),
+                        $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d/m/Y H:i'),
                     ]);
                 }
             });
@@ -162,7 +154,9 @@ class BookingController extends Controller
     {
         $query = Booking::query();
 
-        if ($request->filled('status')) {
+        if ($request->input('status') === 'payment_reconciliation') {
+            $query->whereHas('paymentAttempts', fn ($attempts) => $attempts->needsReconciliation());
+        } elseif ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
         if ($request->filled('search')) {

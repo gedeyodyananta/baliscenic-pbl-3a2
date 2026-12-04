@@ -315,11 +315,16 @@
 }
 
 .booking-flow__destination-location,
-.booking-flow__destination-price {
+.booking-flow__destination-price,
+.booking-flow__ticket-description {
     margin: 0;
     color: var(--flow-muted);
     font-size: 14px;
     line-height: 1.55;
+}
+
+.booking-flow__ticket-description {
+    margin-top: 0.375rem;
 }
 
 .booking-flow__destination-location {
@@ -408,6 +413,64 @@
     color: #f4f4ed;
     font-size: 14px;
     line-height: 1.5;
+}
+
+.booking-flow #summaryDiscountRow[hidden],
+.booking-flow__voucher-status[hidden] {
+    display: none;
+}
+
+.booking-flow__voucher {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border: 1px solid var(--flow-border);
+    border-radius: 8px;
+    background: var(--flow-ivory);
+    cursor: pointer;
+}
+
+.booking-flow__voucher:has(input:checked:not([aria-invalid="true"])) {
+    border-color: var(--flow-forest);
+}
+
+.booking-flow__voucher:has(input:disabled) {
+    cursor: default;
+}
+
+.booking-flow__voucher input {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: var(--flow-forest);
+}
+
+.booking-flow__voucher-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.booking-flow__voucher-copy strong {
+    display: block;
+    color: var(--flow-deep-forest);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.booking-flow__voucher-copy > span,
+.booking-flow__voucher-status {
+    color: var(--flow-muted);
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.booking-flow__voucher-status {
+    color: var(--flow-forest);
+    font-weight: 600;
 }
 
 .booking-flow .bk-summary-row span:first-child {
@@ -658,6 +721,17 @@
     font-weight: 600;
     line-height: 1.5;
     overflow-wrap: anywhere;
+}
+
+.booking-flow .payment-pending-note {
+    padding: 13px 15px;
+    margin: 0 0 18px;
+    border: 1px solid var(--flow-forest);
+    border-radius: 8px;
+    background: var(--flow-beige);
+    color: var(--flow-deep-forest);
+    font-size: 14px;
+    line-height: 1.55;
 }
 
 .booking-flow__reason {
@@ -1217,6 +1291,27 @@
 .booking-flow--create .booking-flow__section--visitor .bk-row {
     align-items: start;
     gap: 20px;
+}
+
+.booking-flow__account-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.booking-flow__account-email dt {
+    font-weight: 600;
+}
+
+.booking-flow__account-email dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--flow-muted);
+    overflow-wrap: anywhere;
 }
 
 .booking-flow--create .booking-flow__summary--create {

@@ -7,6 +7,29 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Bali Scenic release setup
+
+For an existing local installation, keep its environment file and database. Enable PHP GD with WebP support, then run:
+
+```sh
+composer install
+npm ci
+php artisan migrate
+php artisan db:seed --class=ContentEnrichmentSeeder
+php artisan db:seed --class=DestinationPhotographySeeder
+npm run build
+```
+
+Run `php artisan storage:link` if the public storage link is missing. Run `php artisan schedule:work` in a separate local terminal. On a deployed host, configure the Laravel scheduler to run every minute. Demo and isolated review fixture seeders are opt-in.
+
+Fresh installations create administrators only through explicit provisioning. Run the command below with your own account details. It prompts twice for a password without echoing it.
+
+```sh
+php artisan admin:provision your-admin-username --name="Your Name" --email="you@example.com"
+```
+
+For an existing administrator previously set up with a default password, use `php artisan admin:provision your-admin-username --rotate-password`. Rotation invalidates prior sessions while preserving the account. Trusted automation can add `--password-stdin` and pipe in a password fetched from its secret store.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

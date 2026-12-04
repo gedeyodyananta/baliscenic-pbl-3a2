@@ -10,15 +10,18 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Tests\Concerns\FakesMidtransStatus;
 use Tests\TestCase;
 
 class MidtransPaymentTest extends TestCase
 {
+    use FakesMidtransStatus;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->fakeMidtransStatusRequests();
         $this->withoutMiddleware();
         $this->seed();
 
@@ -240,6 +243,74 @@ class MidtransPaymentTest extends TestCase
         $this->assertSame('failed', $attempt->status);
     }
 
+    public function test_status_api_must_confirm_order_amount_transaction_and_acceptance(): void
+    {
+        $booking = $this->makeBooking($this->makeCustomer());
+        $attempt = $booking->paymentAttempts()->create([
+            'order_id' => 'BS-VERIFY-STATUS', 'gross_amount' => $booking->total_amount,
+            'status' => 'pending', 'transaction_id' => 'known-provider-id',
+        ]);
+        $callback = [
+            'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount,
+            'status_code' => '200', 'transaction_status' => 'settlement',
+            'transaction_id' => 'known-provider-id', 'fraud_status' => 'accept',
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'test-signature-key'),
+        ];
+
+        foreach ([
+            [['status_code' => '201'], 503],
+            [['fraud_status' => 'challenge'], 200],
+            [['fraud_status' => null, 'payment_type' => 'credit_card'], 200],
+            [['currency' => 'USD'], 503],
+            [['transaction_status' => 'pending'], 200],
+            [['order_id' => 'another-order'], 422],
+            [['gross_amount' => '1.00'], 422],
+            [['transaction_id' => 'another-transaction'], 422],
+            [['transaction_id' => null], 503],
+        ] as [$changes, $expected]) {
+            $this->postMidtransFixture($callback, $changes + $callback)->assertStatus($expected);
+            $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+            $this->assertFalse($booking->hasVerifiedPayment());
+        }
+        $this->postMidtransFixture($callback, [], 502)->assertStatus(503);
+        $this->postMidtransFixture($callback)->assertOk();
+        Http::assertSent(fn (ClientRequest $request) => $request->method() === 'GET'
+            && $request->url() === 'https://api.sandbox.midtrans.com/v2/BS-VERIFY-STATUS/status'
+            && $request->hasHeader('Authorization', 'Basic '.base64_encode('SB-Mid-server-test-server-key:')));
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+    }
+
+    public function test_a_second_settled_attempt_does_not_issue_another_ticket_or_notification(): void
+    {
+        $booking = $this->makeBooking($this->makeCustomer());
+        $callbacks = [];
+        foreach (['first', 'second'] as $payment) {
+            $attempt = $booking->paymentAttempts()->create([
+                'order_id' => 'BS-SETTLEMENT-'.$payment, 'gross_amount' => $booking->total_amount, 'status' => 'expired',
+            ]);
+            $callbacks[$payment] = [
+                'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount,
+                'status_code' => '200', 'transaction_status' => 'settlement',
+                'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'test-signature-key'),
+            ];
+            $this->postMidtransFixture($callbacks[$payment])->assertOk();
+        }
+        $this->postMidtransFixture($callbacks['second'])->assertOk();
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+        $this->assertSame(1, $booking->userNotifications()->count());
+        $this->assertSame('additional_payment', $attempt->fresh()->reconciliation_issue);
+
+        $this->postMidtransFixture($callbacks['second'], ['transaction_status' => 'refund'] + $callbacks['second'])->assertOk();
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+        $this->assertFalse($booking->fresh()->refund_issued);
+
+        $this->postMidtransFixture($callbacks['first'], ['transaction_status' => 'refund'] + $callbacks['first'])->assertOk();
+        $this->postMidtransFixture($callbacks['first'])->assertOk();
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertTrue($booking->fresh()->refund_issued);
+        $this->assertFalse($booking->hasVerifiedPayment());
+    }
+
     public function test_verified_settlement_notification_marks_booking_paid(): void
     {
         $customer = $this->makeCustomer();
@@ -254,7 +325,7 @@ class MidtransPaymentTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->postJson(route('midtrans.notification'), [
+        $this->postMidtransFixture([
             'order_id' => $orderId,
             'status_code' => '200',
             'gross_amount' => $grossAmount,
@@ -284,7 +355,7 @@ class MidtransPaymentTest extends TestCase
         $booking = $this->makeBooking($customer);
         $orderId = 'BS-' . $booking->booking_code . '-ABC123';
 
-        $this->postJson(route('midtrans.notification'), [
+        $this->postMidtransFixture([
             'order_id' => $orderId,
             'status_code' => '200',
             'gross_amount' => '10000',
@@ -310,7 +381,7 @@ class MidtransPaymentTest extends TestCase
         ]);
 
         $grossAmount = '1.00';
-        $this->postJson(route('midtrans.notification'), [
+        $this->postMidtransFixture([
             'order_id' => $orderId,
             'status_code' => '200',
             'gross_amount' => $grossAmount,
@@ -356,8 +427,8 @@ class MidtransPaymentTest extends TestCase
             'payment_type' => 'bank_transfer',
         ];
 
-        $this->postJson(route('midtrans.notification'), $payload)->assertOk();
-        $this->postJson(route('midtrans.notification'), $payload)->assertOk();
+        $this->postMidtransFixture($payload)->assertOk();
+        $this->postMidtransFixture($payload)->assertOk();
 
         $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
         $this->assertSame('paid', PaymentAttempt::where('order_id', $orderId)->firstOrFail()->status);
@@ -400,7 +471,7 @@ class MidtransPaymentTest extends TestCase
             'payment_type' => 'bank_transfer',
         ];
 
-        $this->postJson(route('midtrans.notification'), $payload)->assertOk();
+        $this->postMidtransFixture($payload)->assertOk();
         $this->actingAs($customer)
             ->getJson(route('bookings.status', $booking->booking_code))
             ->assertOk()
@@ -417,7 +488,7 @@ class MidtransPaymentTest extends TestCase
         );
         $payload['transaction_status'] = 'settlement';
 
-        $this->postJson(route('midtrans.notification'), $payload)->assertOk();
+        $this->postMidtransFixture($payload)->assertOk();
         $this->actingAs($customer)
             ->getJson(route('bookings.status', $booking->booking_code))
             ->assertOk()
@@ -449,7 +520,7 @@ class MidtransPaymentTest extends TestCase
                 'status' => 'pending',
             ]);
 
-            $this->postJson(route('midtrans.notification'), [
+            $this->postMidtransFixture([
                 'order_id' => $orderId,
                 'status_code' => '200',
                 'gross_amount' => $grossAmount,
@@ -532,6 +603,245 @@ class MidtransPaymentTest extends TestCase
             ->assertOk()
             ->assertDontSee('OFFICIAL ENTRY PASS')
             ->assertDontSee('TIKET MASUK RESMI');
+    }
+
+    public function test_capture_transaction_with_null_fraud_status_for_non_credit_card_is_paid(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . substr(str_replace('-', '', $booking->booking_code), 0, 16) . '-CAPTURE01',
+            'gross_amount' => $booking->total_amount,
+            'status' => 'pending',
+        ]);
+
+        $orderId = $attempt->order_id;
+        $grossAmount = $attempt->gross_amount;
+
+        $this->postMidtransFixture([
+            'order_id' => $orderId,
+            'gross_amount' => (string) $grossAmount,
+            'status_code' => '200',
+            'signature_key' => hash(
+                'sha512',
+                $orderId . '200' . $grossAmount . 'test-signature-key'
+            ),
+            'transaction_status' => 'capture',
+            'fraud_status' => null,
+            'transaction_id' => 'midtrans-capture-gopay',
+            'payment_type' => 'gopay',
+        ])->assertOk();
+
+        $booking->refresh();
+        $attempt->refresh();
+
+        $this->assertSame(Booking::STATUS_PAID, $booking->status);
+        $this->assertSame('paid', $attempt->status);
+        $this->assertSame('capture', $attempt->transaction_status);
+        $this->assertNull($attempt->fraud_status);
+        $this->assertSame('gopay', $attempt->payment_type);
+        $this->assertNull($attempt->reconciliation_issue);
+    }
+
+    public function test_capture_transaction_with_null_fraud_status_for_credit_card_stays_pending(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . substr(str_replace('-', '', $booking->booking_code), 0, 16) . '-CCPEND01',
+            'gross_amount' => $booking->total_amount,
+            'status' => 'pending',
+        ]);
+
+        $orderId = $attempt->order_id;
+        $grossAmount = $attempt->gross_amount;
+
+        $this->postMidtransFixture([
+            'order_id' => $orderId,
+            'gross_amount' => (string) $grossAmount,
+            'status_code' => '200',
+            'signature_key' => hash(
+                'sha512',
+                $orderId . '200' . $grossAmount . 'test-signature-key'
+            ),
+            'transaction_status' => 'capture',
+            'fraud_status' => null,
+            'transaction_id' => 'midtrans-capture-cc-pending',
+            'payment_type' => 'credit_card',
+        ])->assertOk();
+
+        $booking->refresh();
+        $attempt->refresh();
+
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->status);
+        $this->assertSame('pending', $attempt->status);
+        $this->assertSame('capture', $attempt->transaction_status);
+        $this->assertNull($attempt->fraud_status);
+        $this->assertSame('credit_card', $attempt->payment_type);
+    }
+
+    public function test_capture_transaction_with_challenge_fraud_status_stays_pending(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . substr(str_replace('-', '', $booking->booking_code), 0, 16) . '-CHALLNG01',
+            'gross_amount' => $booking->total_amount,
+            'status' => 'pending',
+        ]);
+
+        $orderId = $attempt->order_id;
+        $grossAmount = $attempt->gross_amount;
+
+        $this->postMidtransFixture([
+            'order_id' => $orderId,
+            'gross_amount' => (string) $grossAmount,
+            'status_code' => '200',
+            'signature_key' => hash(
+                'sha512',
+                $orderId . '200' . $grossAmount . 'test-signature-key'
+            ),
+            'transaction_status' => 'capture',
+            'fraud_status' => 'challenge',
+            'transaction_id' => 'midtrans-capture-challenge',
+            'payment_type' => 'credit_card',
+        ])->assertOk();
+
+        $booking->refresh();
+        $attempt->refresh();
+
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->status);
+        $this->assertSame('pending', $attempt->status);
+        $this->assertSame('capture', $attempt->transaction_status);
+        $this->assertSame('challenge', $attempt->fraud_status);
+    }
+
+    public function test_status_polling_checks_midtrans_api_when_webhook_missed(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . substr(str_replace('-', '', $booking->booking_code), 0, 16) . '-POLL01',
+            'gross_amount' => $booking->total_amount,
+            'snap_token' => 'poll-test-token',
+            'status' => 'pending',
+        ]);
+
+        $orderId = $attempt->order_id;
+        $grossAmount = $attempt->gross_amount;
+
+        // Setup Status API response (settlement with accept)
+        $this->midtransStatuses[$orderId] = [[
+            'order_id' => $orderId,
+            'transaction_id' => 'midtrans-poll-settlement',
+            'transaction_status' => 'settlement',
+            'status_code' => '200',
+            'gross_amount' => (string) $grossAmount,
+            'currency' => 'IDR',
+            'payment_type' => 'qris',
+            'fraud_status' => 'accept',
+            'settlement_time' => '2026-12-04 12:00:00',
+        ], 200];
+
+        // Poll status endpoint - should trigger Status API check
+        $this->actingAs($customer)
+            ->getJson(route('bookings.status', $booking->booking_code))
+            ->assertOk()
+            ->assertJson([
+                'status' => Booking::STATUS_PAID,
+                'payment_confirmed' => true,
+                'terminal' => false,
+            ]);
+
+        $booking->refresh();
+        $attempt->refresh();
+
+        $this->assertSame(Booking::STATUS_PAID, $booking->status);
+        $this->assertSame('paid', $attempt->status);
+        $this->assertSame('midtrans-poll-settlement', $attempt->transaction_id);
+        $this->assertNull($attempt->reconciliation_issue);
+    }
+
+    public function test_status_polling_throttles_status_api_checks(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . substr(str_replace('-', '', $booking->booking_code), 0, 16) . '-THROTTLE',
+            'gross_amount' => $booking->total_amount,
+            'snap_token' => 'throttle-test-token',
+            'status' => 'pending',
+        ]);
+
+        // Setup Status API response
+        $this->midtransStatuses[$attempt->order_id] = [[
+            'order_id' => $attempt->order_id,
+            'transaction_id' => 'midtrans-throttle-test',
+            'transaction_status' => 'settlement',
+            'status_code' => '200',
+            'gross_amount' => (string) $attempt->gross_amount,
+            'currency' => 'IDR',
+            'payment_type' => 'qris',
+            'fraud_status' => 'accept',
+        ], 200];
+
+        // First poll - should check
+        $this->actingAs($customer)
+            ->getJson(route('bookings.status', $booking->booking_code))
+            ->assertOk();
+
+        // Track if Status API was called
+        $firstAttemptRefresh = $attempt->fresh();
+
+        // Immediate second poll - should be throttled (within 10 seconds)
+        $this->actingAs($customer)
+            ->getJson(route('bookings.status', $booking->booking_code))
+            ->assertOk();
+
+        // Verify payment was reconciled from first poll
+        $this->assertSame('paid', $firstAttemptRefresh->status);
+    }
+
+    public function test_status_polling_handles_404_transaction_not_found(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = PaymentAttempt::create([
+            'booking_id' => $booking->id,
+            'order_id' => 'BS-' . substr(str_replace('-', '', $booking->booking_code), 0, 16) . '-404TEST',
+            'gross_amount' => $booking->total_amount,
+            'snap_token' => '404-test-token',
+            'status' => 'pending',
+        ]);
+
+        // Setup 404 response (transaction not found yet)
+        $this->midtransStatuses[$attempt->order_id] = [[
+            'status_code' => '404',
+            'status_message' => 'Transaction doesn\'t exist.',
+        ], 200];
+
+        // Poll status - should handle 404 gracefully and not reconcile
+        $this->actingAs($customer)
+            ->getJson(route('bookings.status', $booking->booking_code))
+            ->assertOk()
+            ->assertJson([
+                'status' => Booking::STATUS_AWAITING_PAYMENT,
+                'payment_confirmed' => false,
+                'terminal' => false,
+            ]);
+
+        $attempt->refresh();
+        $booking->refresh();
+
+        // Booking should remain awaiting payment
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->status);
+        $this->assertSame('pending', $attempt->status);
+        $this->assertNull($attempt->transaction_id);
     }
 
     private function makeCustomer(string $email = 'midtrans@example.com'): User

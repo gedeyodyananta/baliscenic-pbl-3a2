@@ -13,8 +13,8 @@
 @section('og_title', $pageTitle)
 @section('og_description', $pageDesc)
 @section('canonical', $canonical)
-@if($article->cover_image)
-    @section('og_image', Storage::url($article->cover_image))
+@if($article->cover_image && Storage::disk('public')->exists($article->cover_image))
+    @section('og_image', Storage::disk('public')->url($article->cover_image))
 @endif
 
 @section('styles')

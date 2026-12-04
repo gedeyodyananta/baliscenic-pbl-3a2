@@ -9,11 +9,14 @@ use App\Models\PaymentAttempt;
 use App\Models\UserNotification;
 use App\Models\Voucher;
 use App\Services\BookingPriceCalculator;
-use Carbon\Carbon;
+use App\Services\MidtransPaymentStatus;
+use App\Services\ReconcileMidtransPayment;
+use App\Support\BaliTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -33,12 +36,9 @@ class BookingController extends Controller
 
         $destinations = Destination::active()->available()->orderBy('name')->get();
 
-        $availableVouchers = $request->user()->vouchers()
-            ->available()
-            ->orderBy('expires_at')
-            ->get();
+        $availableVoucherCount = $request->user()->vouchers()->availableForCheckout()->count();
 
-        return view('bookings.create', compact('destination', 'destinations', 'availableVouchers'));
+        return view('bookings.create', compact('destination', 'destinations', 'availableVoucherCount'));
     }
 
     public function store(Request $request)
@@ -48,10 +48,10 @@ class BookingController extends Controller
             'customer_name' => 'required|string|max:100',
             'address' => 'nullable|string|max:255',
             'phone' => 'required|string|max:20',
-            'email' => 'required|email|max:100',
-            'visit_date' => 'required|date|after_or_equal:today',
+            'visit_date' => 'required|date_format:Y-m-d|after_or_equal:'.BaliTime::today(),
             'ticket_quantity' => 'required|integer|min:1|max:20',
-            'voucher_id' => 'nullable|integer|exists:vouchers,id',
+            'use_voucher' => 'sometimes|boolean',
+            'voucher_id' => 'nullable|integer|prohibits:use_voucher',
         ]);
 
         $destination = Destination::active()->findOrFail($validated['destination_id']);
@@ -60,19 +60,28 @@ class BookingController extends Controller
                 ->withInput()
                 ->withErrors(['destination_id' => __('app.dest_closed_booking_error')]);
         }
-        $booking = DB::transaction(function () use ($validated, $destination) {
+        $user = $request->user();
+        $legacyVoucherId = $validated['voucher_id'] ?? null;
+        $useVoucher = $request->boolean('use_voucher') || $legacyVoucherId !== null;
+        $voucherErrorField = $legacyVoucherId === null ? 'use_voucher' : 'voucher_id';
+
+        $booking = DB::transaction(function () use ($validated, $destination, $user, $useVoucher, $legacyVoucherId, $voucherErrorField) {
             $voucher = null;
-            if (! empty($validated['voucher_id'])) {
-                $voucher = Voucher::whereKey($validated['voucher_id'])
-                    ->where('user_id', auth()->id())
-                    ->lockForUpdate()
+            if ($useVoucher) {
+                $user = $user->newQuery()->lockForUpdate()->findOrFail($user->id);
+                $voucher = $user->vouchers()->availableForCheckout()
+                    ->orderBy('expires_at')->orderBy('id')
                     ->first();
 
-                if ($voucher === null || ! $voucher->isAvailable()) {
+                if ($voucher === null || ($legacyVoucherId !== null && $voucher->id !== (int) $legacyVoucherId)) {
                     throw ValidationException::withMessages([
-                        'voucher_id' => __('app.voucher_unavailable'),
+                        $voucherErrorField => __('app.voucher_unavailable'),
                     ]);
                 }
+            }
+
+            if (Validator::make(['email' => $user->email], ['email' => 'required|email|max:100'])->fails()) {
+                throw ValidationException::withMessages(['account_email' => __('app.booking_account_email_required')]);
             }
 
             $amounts = app(BookingPriceCalculator::class)->calculate(
@@ -87,13 +96,13 @@ class BookingController extends Controller
 
             $booking = Booking::create(array_merge($amounts, [
                 'booking_code' => Booking::generateCode(),
-                'user_id' => auth()->id(),
+                'user_id' => $user->id,
                 'destination_id' => $destination->id,
                 'voucher_id' => $voucher?->id,
                 'customer_name' => $validated['customer_name'],
                 'address' => $validated['address'] ?? null,
                 'phone' => $validated['phone'],
-                'email' => $validated['email'],
+                'email' => $user->email,
                 'visit_date' => $validated['visit_date'],
                 'ticket_quantity' => $validated['ticket_quantity'],
                 'status' => Booking::STATUS_AWAITING_PAYMENT,
@@ -101,11 +110,7 @@ class BookingController extends Controller
             ]));
 
             if ($voucher !== null) {
-                $reserved = Voucher::whereKey($voucher->id)
-                    ->where('user_id', auth()->id())
-                    ->whereNull('current_booking_id')
-                    ->whereNull('redeemed_at')
-                    ->where('expires_at', '>', now())
+                $reserved = $user->vouchers()->availableForCheckout()->whereKey($voucher->id)
                     ->update([
                         'current_booking_id' => $booking->id,
                         'reserved_at' => now(),
@@ -113,25 +118,17 @@ class BookingController extends Controller
 
                 if ($reserved !== 1) {
                     throw ValidationException::withMessages([
-                        'voucher_id' => __('app.voucher_unavailable'),
+                        $voucherErrorField => __('app.voucher_unavailable'),
                     ]);
                 }
             }
 
             return $booking;
-        });
+        }, 3);
 
-        $paymentDeadline = $booking->payment_deadline;
-
-        UserNotification::send(
-            auth()->id(),
-            __('app.booking_created_notif_title'),
-            __('app.booking_created_notif_body', [
-                'code' => $booking->booking_code,
-                'deadline' => $paymentDeadline->format('d M Y H:i'),
-            ]),
-            $booking->id
-        );
+        UserNotification::forBooking($booking, 'created', [
+            'deadline_at' => $booking->payment_deadline->toIso8601String(),
+        ]);
 
         return redirect()->route('bookings.show', $booking->booking_code)
             ->with('success', __('app.booking_created_success', ['code' => $booking->booking_code]));
@@ -147,7 +144,7 @@ class BookingController extends Controller
             $booking = $this->expireBookingIfNeeded($booking->id);
         }
 
-        // Auto-complete: if paid and visit_date has arrived, mark as completed.
+        // Close verified visits after the Bali visit date ends.
         if ($booking->status === Booking::STATUS_PAID) {
             $booking = app(CompleteEligibleBookings::class)->completeIfEligible($booking);
         }
@@ -157,7 +154,7 @@ class BookingController extends Controller
         return view('bookings.show', compact('booking'));
     }
 
-    public function status(string $code)
+    public function status(string $code, MidtransPaymentStatus $gateway, ReconcileMidtransPayment $reconciler)
     {
         $booking = Booking::where('booking_code', $code)
             ->where('user_id', auth()->id())
@@ -165,6 +162,53 @@ class BookingController extends Controller
 
         if ($booking->isExpired()) {
             $booking = $this->expireBookingIfNeeded($booking->id);
+        }
+
+        // If payment not yet confirmed, check Midtrans Status API as fallback for missed webhooks
+        // Check pending attempts with snap_token (payment initiated) even if notified_at is set,
+        // in case webhook was received but reconciliation failed
+        if ($booking->status === Booking::STATUS_AWAITING_PAYMENT) {
+            $pendingAttempt = $booking->paymentAttempts()
+                ->where('status', 'pending')
+                ->whereNotNull('snap_token')
+                ->latest()
+                ->first();
+
+            if ($pendingAttempt) {
+                // Throttle: max one Status API check per attempt every 10 seconds
+                $lastCheck = cache()->get("payment_status_check:{$pendingAttempt->id}");
+                if ($lastCheck === null || now()->diffInSeconds($lastCheck) >= 10) {
+                    cache()->put("payment_status_check:{$pendingAttempt->id}", now(), 60);
+
+                    try {
+                        $status = $gateway->fetch($pendingAttempt);
+                        // Only reconcile if payment was successful (not pending/failed)
+                        if (in_array($status['attempt_status'], ['paid', 'expired', 'cancelled', 'reversed'], true)) {
+                            $reconciler->apply($pendingAttempt, $status);
+                            $booking->refresh();
+                        }
+                    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+                        // 404: Transaction not found yet in Midtrans (payment still processing) - retry on next poll
+                        // 503: Status API unavailable or inconsistent - retry on next poll
+                        // Don't log these expected cases during the payment processing window
+                        if (! in_array($exception->getStatusCode(), [404, 503], true)) {
+                            Log::warning('Payment status polling encountered unexpected HTTP error.', [
+                                'booking_code' => $booking->booking_code,
+                                'payment_attempt_id' => $pendingAttempt->id,
+                                'status_code' => $exception->getStatusCode(),
+                                'message' => $exception->getMessage(),
+                            ]);
+                        }
+                    } catch (\Throwable $exception) {
+                        Log::warning('Payment status polling failed to verify Midtrans transaction.', [
+                            'booking_code' => $booking->booking_code,
+                            'payment_attempt_id' => $pendingAttempt->id,
+                            'exception' => $exception::class,
+                            'message' => $exception->getMessage(),
+                        ]);
+                    }
+                }
+            }
         }
 
         $status = $booking->status;
@@ -202,12 +246,24 @@ class BookingController extends Controller
                 return ['response' => response()->json(['message' => 'Pemesanan tidak menunggu pembayaran.'], 422)];
             }
 
+            if ($booking->paymentAttempts()->where('status', 'paid')->exists()) {
+                return ['response' => response()->json(['message' => __('app.booking_payment_review_pending')], 409)];
+            }
+
+            if (! $this->hasValidPaymentReservation($booking)) {
+                return ['response' => response()->json(['message' => __('app.booking_payment_quote_unavailable')], 409)];
+            }
+
             $pendingAttempt = $booking->paymentAttempts()
                 ->where('status', 'pending')
                 ->latest()
                 ->first();
 
             if ($pendingAttempt !== null) {
+                if ($pendingAttempt->gross_amount !== $booking->total_amount) {
+                    return ['response' => response()->json(['message' => __('app.booking_payment_quote_unavailable')], 409)];
+                }
+
                 if (is_string($pendingAttempt->snap_token) && $pendingAttempt->snap_token !== '') {
                     return ['response' => response()->json([
                         'snap_token' => $pendingAttempt->snap_token,
@@ -268,7 +324,7 @@ class BookingController extends Controller
                 'gross_amount' => $grossAmount,
                 'is_production' => $isProduction,
             ];
-        });
+        }, 3);
 
         if (isset($creation['response'])) {
             return $creation['response'];
@@ -320,7 +376,7 @@ class BookingController extends Controller
             ]);
 
             $definitiveRejection = in_array($response->status(), [400, 401, 403, 404, 422], true);
-            if ($definitiveRejection && ! $this->markPaymentAttemptFailedUnlessNotified($attempt->id)) {
+            if ($definitiveRejection && ! $this->markPaymentAttemptFailedUnlessNotified($attempt)) {
                 return response()->json(['message' => 'Pemesanan tidak menunggu pembayaran.'], 409);
             }
 
@@ -328,9 +384,9 @@ class BookingController extends Controller
         }
 
         $redirectUrl = $response->json('redirect_url');
-        $canContinue = DB::transaction(function () use ($attempt, $snapToken, $redirectUrl): bool {
+        $paymentError = DB::transaction(function () use ($attempt, $snapToken, $redirectUrl): ?string {
+            $booking = Booking::whereKey($attempt->booking_id)->lockForUpdate()->firstOrFail();
             $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-            $booking = Booking::whereKey($lockedAttempt->booking_id)->lockForUpdate()->firstOrFail();
 
             if ($booking->isExpired()) {
                 $booking->update(['status' => Booking::STATUS_EXPIRED]);
@@ -342,12 +398,20 @@ class BookingController extends Controller
                 'snap_redirect_url' => $redirectUrl,
             ]);
 
-            return $lockedAttempt->status === 'pending'
-                && $booking->status === Booking::STATUS_AWAITING_PAYMENT;
-        });
+            if ($lockedAttempt->status !== 'pending' || $booking->status !== Booking::STATUS_AWAITING_PAYMENT
+                || $booking->paymentAttempts()->where('status', 'paid')->exists()) {
+                return 'Pemesanan tidak menunggu pembayaran.';
+            }
 
-        if (! $canContinue) {
-            return response()->json(['message' => 'Pemesanan tidak menunggu pembayaran.'], 409);
+            if ($lockedAttempt->gross_amount !== $booking->total_amount || ! $this->hasValidPaymentReservation($booking)) {
+                return __('app.booking_payment_quote_unavailable');
+            }
+
+            return null;
+        }, 3);
+
+        if ($paymentError !== null) {
+            return response()->json(['message' => $paymentError], 409);
         }
 
         return response()->json([
@@ -356,11 +420,28 @@ class BookingController extends Controller
         ]);
     }
 
-    private function markPaymentAttemptFailedUnlessNotified(int $attemptId): bool
+    private function hasValidPaymentReservation(Booking $booking): bool
     {
-        return DB::transaction(function () use ($attemptId): bool {
-            $attempt = PaymentAttempt::whereKey($attemptId)->lockForUpdate()->firstOrFail();
-            $booking = Booking::whereKey($attempt->booking_id)->lockForUpdate()->firstOrFail();
+        if ($booking->voucher_id === null) {
+            return (float) $booking->discount_amount === 0.0;
+        }
+
+        $voucher = Voucher::whereKey($booking->voucher_id)->lockForUpdate()->first();
+
+        return $voucher !== null
+            && $voucher->user_id === $booking->user_id
+            && $voucher->current_booking_id === $booking->id
+            && $voucher->reserved_at !== null
+            && $voucher->redeemed_at === null
+            && $voucher->expires_at->isFuture()
+            && ! $voucher->isRevoked();
+    }
+
+    private function markPaymentAttemptFailedUnlessNotified(PaymentAttempt $original): bool
+    {
+        return DB::transaction(function () use ($original): bool {
+            $booking = Booking::whereKey($original->booking_id)->lockForUpdate()->firstOrFail();
+            $attempt = PaymentAttempt::whereKey($original->id)->lockForUpdate()->firstOrFail();
 
             if ($attempt->status !== 'pending' || $attempt->notified_at !== null) {
                 return false;
@@ -375,7 +456,7 @@ class BookingController extends Controller
         });
     }
 
-    public function midtransNotification(Request $request)
+    public function midtransNotification(Request $request, MidtransPaymentStatus $gateway, ReconcileMidtransPayment $reconciler)
     {
         $payload = $request->validate([
             'order_id' => 'required|string|max:100',
@@ -408,80 +489,26 @@ class BookingController extends Controller
             return response()->json(['message' => 'Unknown order.'], 404);
         }
 
-        $payloadGross = number_format((float) $payload['gross_amount'], 2, '.', '');
-        $attemptGross = number_format((float) $attempt->gross_amount, 2, '.', '');
-        if (! hash_equals($attemptGross, $payloadGross)) {
+        if (! MidtransPaymentStatus::amountMatches($payload['gross_amount'], $attempt->gross_amount)) {
             return response()->json(['message' => 'Invalid gross amount.'], 422);
         }
 
-        DB::transaction(function () use ($attempt, $payload) {
-            $attempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
-            $booking = Booking::whereKey($attempt->booking_id)->lockForUpdate()->firstOrFail();
+        // Verify payment status with Midtrans Status API (source of truth)
+        // This double-checks the webhook payload against their API
+        try {
+            $status = $gateway->fetch($attempt);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            // Preserve the status code from the Status API (422 mismatch, 404 not found, 503 unavailable)
+            return response()->json(['message' => $exception->getMessage()], $exception->getStatusCode());
+        }
 
-            if (in_array($attempt->status, ['paid', 'expired', 'cancelled', 'failed'], true)) {
-                $attempt->update([
-                    'notification_payload' => $payload,
-                    'notified_at' => now(),
-                ]);
+        // Store transaction_id from webhook for SeaBank VA and other SNAP API payments, after verification
+        if (isset($payload['transaction_id']) && $attempt->transaction_id === null) {
+            $attempt->update(['transaction_id' => $payload['transaction_id']]);
+            $attempt->refresh();
+        }
 
-                return;
-            }
-
-            $transactionStatus = $payload['transaction_status'];
-            $fraudStatus = $payload['fraud_status'] ?? null;
-            $newStatus = 'pending';
-
-            if (($transactionStatus === 'settlement' && ($fraudStatus === null || $fraudStatus === 'accept'))
-                || ($transactionStatus === 'capture' && $fraudStatus === 'accept')) {
-                $newStatus = 'paid';
-            } elseif ($transactionStatus === 'pending') {
-                $newStatus = 'pending';
-            } elseif (in_array($transactionStatus, ['expire', 'cancel', 'deny', 'failure'], true)) {
-                $newStatus = $transactionStatus === 'expire' ? 'expired' : 'cancelled';
-            }
-
-            $settlementTime = null;
-            if (! empty($payload['settlement_time'])) {
-                try {
-                    $settlementTime = Carbon::parse($payload['settlement_time']);
-                } catch (Throwable) {
-                    $settlementTime = null;
-                }
-            }
-
-            $attempt->update([
-                'transaction_id' => $payload['transaction_id'] ?? null,
-                'transaction_status' => $transactionStatus,
-                'payment_type' => $payload['payment_type'] ?? null,
-                'fraud_status' => $fraudStatus,
-                'status' => $newStatus,
-                'settlement_time' => $settlementTime,
-                'notified_at' => now(),
-                'notification_payload' => $payload,
-            ]);
-
-            if ($newStatus === 'paid') {
-                $booking->update(['status' => Booking::STATUS_PAID]);
-                if ($booking->voucher_id !== null) {
-                    Voucher::whereKey($booking->voucher_id)
-                        ->where('current_booking_id', $booking->id)
-                        ->whereNull('redeemed_at')
-                        ->update(['redeemed_at' => now()]);
-                }
-                UserNotification::send(
-                    $booking->user_id,
-                    __('app.booking_payment_verified_notif_title'),
-                    __('app.booking_payment_verified_notif_body', ['code' => $booking->booking_code]),
-                    $booking->id
-                );
-            } elseif ($newStatus === 'expired') {
-                $booking->update(['status' => Booking::STATUS_EXPIRED]);
-                $booking->releaseVoucherReservation();
-            } elseif ($newStatus === 'cancelled') {
-                $booking->update(['status' => Booking::STATUS_CANCELLED]);
-                $booking->releaseVoucherReservation();
-            }
-        });
+        $reconciler->apply($attempt, $status);
 
         return response()->json(['status' => 'ok']);
     }
@@ -528,12 +555,7 @@ class BookingController extends Controller
             return back()->with('error', __('app.booking_cancel_unavailable'));
         }
 
-        UserNotification::send(
-            auth()->id(),
-            __('app.booking_cancelled_notif_title'),
-            __('app.booking_cancelled_notif_body', ['code' => $booking->booking_code]),
-            $booking->id
-        );
+        UserNotification::forBooking($booking, 'cancelled');
 
         return redirect()->route('profile.bookings')->with('success', __('app.booking_cancel_success'));
     }

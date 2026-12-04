@@ -16,6 +16,7 @@ use Tests\TestCase;
 class BookingFlowTest extends TestCase
 {
     use RefreshDatabase;
+    use \Tests\Concerns\RecordsReviewPayment;
 
     private User $customer;
 
@@ -50,6 +51,29 @@ class BookingFlowTest extends TestCase
         $this->get('/profil/pemesanan')->assertRedirect('/profile/bookings')->assertStatus(301);
         $this->get('/profil/ganti-password')->assertRedirect('/profile/change-password')->assertStatus(301);
         $this->get('/notifikasi')->assertRedirect('/notifications')->assertStatus(301);
+    }
+
+    public function test_ticket_description_uses_the_active_locale_on_detail_and_checkout(): void
+    {
+        $destination = Destination::active()->available()->firstOrFail();
+        $destination->update([
+            'ticket_description_en' => 'One visitor on the selected date.',
+            'ticket_description_id' => 'Satu pengunjung pada tanggal kunjungan.',
+        ]);
+
+        $detail = route('destinations.show', $destination->slug);
+        $checkout = route('bookings.create', ['destination_id' => $destination->id]);
+
+        $this->actingAs($this->customer)->withSession(['locale' => 'id']);
+        $this->get($detail)->assertOk()->assertSee('Satu pengunjung pada tanggal kunjungan.');
+        $this->get($checkout)->assertOk()->assertSee('Satu pengunjung pada tanggal kunjungan.');
+        $this->get(route('bookings.create'))->assertOk()
+            ->assertSee('data-ticket-description="Satu pengunjung pada tanggal kunjungan."', false);
+
+        $this->withSession(['locale' => 'en']);
+        $this->get($detail)->assertOk()->assertSee('One visitor on the selected date.')
+            ->assertDontSee('Satu pengunjung pada tanggal kunjungan.');
+        $this->get($checkout)->assertOk()->assertSee('One visitor on the selected date.');
     }
 
     public function test_account_navigation_marks_only_the_current_section_active(): void
@@ -105,15 +129,88 @@ class BookingFlowTest extends TestCase
 
     public function test_booking_visit_date_keeps_its_native_type_and_validation_constraints(): void
     {
+        $this->travelTo(\Carbon\Carbon::parse('2026-03-10 16:00:00', 'UTC'));
         $response = $this->actingAs($this->customer)
             ->get(route('bookings.create', ['destination_id' => $this->destination->id]))
             ->assertOk();
 
         $response->assertSee(
-            'type="date" id="visit_date" name="visit_date" class="bk-input" value="" min="'
-                . date('Y-m-d', strtotime('+1 day')) . '" required onchange=',
+            'type="date" id="visit_date" name="visit_date" class="bk-input" value="" min="2026-03-11" required onchange=',
             false
         );
+    }
+
+    public function test_booking_rejects_the_previous_bali_date_at_local_midnight(): void
+    {
+        $this->travelTo(\Carbon\Carbon::parse('2026-03-10 16:00:00', 'UTC'));
+        $data = [
+            'destination_id' => $this->destination->id,
+            'customer_name' => $this->customer->name,
+            'phone' => '081234567890',
+            'email' => $this->customer->email,
+            'ticket_quantity' => 1,
+        ];
+
+        $this->actingAs($this->customer)
+            ->post(route('bookings.store'), $data + ['visit_date' => '2026-03-10'])
+            ->assertSessionHasErrors('visit_date');
+
+        $this->post(route('bookings.store'), $data + ['visit_date' => '2026-03-11'])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('bookings', [
+            'user_id' => $this->customer->id,
+            'visit_date' => '2026-03-11 00:00:00',
+            'payment_deadline' => '2026-03-11 16:00:00',
+        ]);
+    }
+
+    public function test_checkout_uses_the_account_email_and_keeps_contact_edits_on_the_booking(): void
+    {
+        $this->actingAs($this->customer);
+        $profile = $this->customer->fresh()->getRawOriginal();
+        $this->get(route('bookings.create'))->assertOk()
+            ->assertSee('value="'.$this->customer->name.'"', false)
+            ->assertSeeText('Account email')
+            ->assertSeeText($this->customer->email)
+            ->assertDontSee('name="email"', false);
+        $this->withSession(['locale' => 'id'])->get(route('bookings.create'))->assertOk()
+            ->assertSeeText('Email akun');
+
+        $data = [
+            'destination_id' => $this->destination->id,
+            'customer_name' => 'Booking Contact',
+            'phone' => '081234567890',
+            'address' => 'Booking-only address',
+            'ticket_quantity' => 1,
+            'visit_date' => \App\Support\BaliTime::today(),
+        ];
+        foreach ([[], ['email' => ['another@example.test']]] as $extra) {
+            $this->post(route('bookings.store'), $data + $extra)->assertSessionHasNoErrors();
+        }
+
+        $bookings = $this->customer->bookings()->get();
+        $this->assertCount(2, $bookings);
+        foreach ($bookings as $booking) {
+            $this->assertSame($this->customer->email, $booking->email);
+            $this->assertSame('Booking Contact', $booking->customer_name);
+            $this->assertSame('081234567890', $booking->phone);
+            $this->assertSame('Booking-only address', $booking->address);
+        }
+        $this->assertSame($profile, $this->customer->fresh()->getRawOriginal());
+    }
+
+    public function test_checkout_cannot_substitute_a_submitted_email_for_a_missing_account_email(): void
+    {
+        $this->customer->update(['email' => null]);
+        $this->actingAs($this->customer)->postJson(route('bookings.store'), [
+            'destination_id' => $this->destination->id,
+            'customer_name' => $this->customer->name,
+            'phone' => '081234567890',
+            'email' => 'another@example.test',
+            'ticket_quantity' => 1,
+            'visit_date' => \App\Support\BaliTime::today(),
+        ])->assertUnprocessable()->assertJsonValidationErrors('account_email');
+        $this->assertSame(0, $this->customer->bookings()->count());
     }
 
     public function test_booking_keeps_the_destination_card_cover_without_a_summary_thumbnail(): void
@@ -384,6 +481,7 @@ class BookingFlowTest extends TestCase
 
     public function test_payment_summary_uses_local_destination_image_when_cover_and_gallery_are_missing(): void
     {
+        $this->destination = Destination::where('slug', 'air-terjun-sekumpul')->firstOrFail();
         $this->destination->update(['cover_image' => null]);
         $this->destination->photos()->delete();
 
@@ -392,7 +490,7 @@ class BookingFlowTest extends TestCase
         $this->actingAs($this->customer)
             ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertSee('src="' . asset('images/destinations/jatiluwih.webp') . '"', false);
+            ->assertSee('src="' . asset('images/destinations/twin-waterfalls.webp') . '"', false);
     }
 
     public function test_payment_summary_uses_gallery_image_after_cover_and_local_image_are_missing(): void
@@ -403,7 +501,7 @@ class BookingFlowTest extends TestCase
         ]);
         $this->destination->photos()->delete();
         $this->destination->photos()->create([
-            'image_path' => 'images/destinations/sekumpul.webp',
+            'image_path' => 'images/destinations/twin-waterfalls.webp',
             'sort_order' => 0,
         ]);
 
@@ -412,7 +510,7 @@ class BookingFlowTest extends TestCase
         $this->actingAs($this->customer)
             ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertSee('src="' . asset('images/destinations/sekumpul.webp') . '"', false);
+            ->assertSee('src="' . asset('images/destinations/twin-waterfalls.webp') . '"', false);
     }
 
     public function test_payment_summary_renders_a_neutral_thumbnail_when_destination_has_no_image(): void
@@ -529,9 +627,10 @@ class BookingFlowTest extends TestCase
         $booking = $this->makeBooking();
         $booking->update([
             'status' => Booking::STATUS_COMPLETED,
-            'visit_date' => now('Asia/Jakarta')->subDay()->toDateString(),
+            'visit_date' => now('Asia/Makassar')->subDay()->toDateString(),
         ]);
 
+        $this->recordReviewPayment($booking);
         $this->actingAs($this->customer)
             ->get(route('reviews.create', ['booking_code' => $booking->booking_code]))
             ->assertOk()
@@ -540,6 +639,7 @@ class BookingFlowTest extends TestCase
         $this->post(route('reviews.store'), [
             'booking_id' => $booking->id,
             'rating' => 5,
+            'website_rating' => 4,
             'comment' => 'A beautiful destination and an easy booking process.',
         ])
             ->assertRedirect(route('profile.bookings'))
@@ -549,7 +649,7 @@ class BookingFlowTest extends TestCase
             'booking_id' => $booking->id,
             'destination_id' => $this->destination->id,
             'rating' => 5,
-            'status' => 'menunggu',
+            'status' => \App\Models\Review::STATUS_APPROVED,
         ]);
     }
 

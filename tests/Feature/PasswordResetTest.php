@@ -133,6 +133,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
         $user = $this->createUser();
+        $oldSession = \App\Support\AccountSession::snapshot($user);
         $this->post(route('password.email'), ['email' => $user->email]);
 
         $token = null;
@@ -164,6 +165,9 @@ class PasswordResetTest extends TestCase
             ->assertSessionHasErrors([
                 'email' => 'This reset link is invalid or has expired. Request a new one.',
             ]);
+
+        $this->actingAs($user->fresh())->withSession([\App\Support\AccountSession::KEY => $oldSession])
+            ->get(route('profile.index'))->assertRedirect(route('login'));
     }
 
     public function test_expired_reset_token_is_rejected(): void

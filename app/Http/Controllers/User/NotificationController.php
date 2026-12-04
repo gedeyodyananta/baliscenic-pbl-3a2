@@ -9,7 +9,7 @@ class NotificationController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $notifications = $user->userNotifications()
+        $notifications = $user->userNotifications()->visible()
             ->with(['booking' => fn ($query) => $query->where('user_id', $user->getKey())])
             ->latest()
             ->orderByDesc('id')

@@ -83,7 +83,7 @@
                             && \Illuminate\Support\Facades\Storage::disk('public')->exists($item->cover_image);
                         $thumbUrl = $coverAvailable
                             ? asset('storage/' . $item->cover_image)
-                            : $item->photos->first()?->url;
+                            : $item->photos->first(fn ($photo) => $photo->fileExists())?->url;
                     @endphp
                     <tr>
                         <td>
