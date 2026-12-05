@@ -10,7 +10,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('reviews', function (Blueprint $table): void {
-            $table->timestamp('unpublished_at')->nullable();
+            if (!Schema::hasColumn('reviews', 'unpublished_at')) {
+                $table->timestamp('unpublished_at')->nullable();
+            }
         });
 
         Schema::create('review_moderation_settings', function (Blueprint $table): void {
@@ -66,7 +68,7 @@ return new class extends Migration
             $table->unsignedBigInteger('review_id')->nullable();
             $table->string('decision_source', 16);
             $table->timestamp('issued_at')->nullable();
-            $table->timestamp('expires_at');
+            $table->timestamp('expires_at')->nullable();
             $table->timestamp('revoked_at')->nullable();
             $table->unsignedBigInteger('revoked_by')->nullable();
             $table->text('revocation_reason')->nullable();
