@@ -18,6 +18,12 @@ return new class extends Migration
 
     public function up(): void
     {
+        // Skip entirely if the legacy tables don't exist — this database was
+        // already created in English schema (e.g. imported from a fresh SQL dump).
+        if (! Schema::hasTable('pemesanan')) {
+            return;
+        }
+
         $this->assertMappedStatuses('pemesanan', array_keys(self::BOOKING_STATUS_MAP));
 
         Schema::rename('destinasi', 'destinations');
@@ -55,6 +61,11 @@ return new class extends Migration
             'gambar_qris' => 'qr_code_image',
             'is_aktif' => 'is_active',
         ]);
+
+        // MySQL 8.4 strict mode: fix enum default after rename
+        Schema::table('payment_accounts', function (Blueprint $table): void {
+            $table->enum('type', ['bank', 'qris'])->default('bank')->change();
+        });
         $this->renameColumns('bookings', [
             'kode_booking' => 'booking_code',
             'destinasi_id' => 'destination_id',
