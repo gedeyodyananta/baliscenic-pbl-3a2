@@ -50,7 +50,7 @@
         </form>
 
         <div class="bk-table-wrap">
-            <table class="bk-table">
+            <table class="bk-table bk-table--bookings">
                 <thead>
                     <tr>
                         <th>Booking Code</th>
@@ -80,7 +80,7 @@
                         <td>{{ $booking->ticket_quantity }}</td>
                         <td><strong>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></td>
                         <td>
-                            <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
+                            <span class="adm-status-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
                                 background:{{ \App\Models\Booking::statusBg($booking->status) }};
                                 color:{{ \App\Models\Booking::statusColor($booking->status) }};">
                                 {{ \App\Models\Booking::statusLabel($booking->status) }}

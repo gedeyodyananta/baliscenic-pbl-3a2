@@ -237,7 +237,7 @@ Avoid `transition: all`, layout animation, long delays, and large movement. Keep
 
 ### Color roles
 
-Primary forest `#17452F` carries public actions and identity. Ivory `#FBFBF9` is the default public background. Deep forest `#002E1B` supports inverse panels, charcoal carries body text, and gold `#C59B27` is a restrained accent. Use white for raised form surfaces and warm beige for quieter reading bands. Home retains its approved forest `#123C24` and warm ivory `#F0EBE3` editorial composition without gold, and its intro retains `#17452F`. Admin retains Inter and its own `--adm-*` palette.
+Primary forest `#17452F` carries public actions and identity. Ivory `#FBFBF9` is the default public background. Deep forest `#002E1B` supports inverse panels, charcoal carries body text, and gold `#C59B27` is a restrained accent. Use white for raised form surfaces and warm beige for quieter reading bands. Home retains its approved forest `#123C24` and warm ivory `#F0EBE3` editorial composition without gold, and its intro retains `#17452F`. Admin retains Inter and its own `--adm-*` palette: deep forest `#142A1E` / `#1B3B2B`, Warm Cream `#F7F5F0`, white raised surfaces, and amber `#C89D54`.
 
 Normal text requires 4.5:1 contrast, large text and meaningful control boundaries 3:1. Forest on default ivory is 10.51:1. Gold on default ivory is approximately 2.45:1 and is decorative there. Verify text and focus over the actual photographic crop. Information about status must remain readable without relying on color.
 
@@ -418,7 +418,9 @@ Blanks stay unknown. UI direction describes character, not colors, fonts, or spa
 - **Constraints**: Laravel/Blade public web application; preserve current architecture and functionality; English/Indonesian; accessibility and reduced motion; local-first visual verification.
 - **Design intent**: Help visitors feel immersed in Bali's natural places, understand destination choices, and move clearly into a ticket booking.
 - **UX direction**: Image-led destination discovery followed by explicit practical details and a clear booking/payment/ticket path.
-- **UI direction**: AYANA-inspired immersive editorial storytelling adapted to Bali Scenic's nature-tourism identity and verified features.
+- **UI direction (public)**: AYANA-inspired immersive editorial storytelling adapted to Bali Scenic's nature-tourism identity and verified features.
+- **Admin UI direction**: Task-first operations with clear filters, summaries, readable tables and forms, explicit status/actions, and contained responsive layouts.
+- **Admin UI dials (proposed, inferred from the operational brief)**: ENERGY 1 for a quiet task surface, RHYTHM 2 to separate toolbars, summaries, and data tables, MOTION 1 for functional hover/focus feedback only.
 - **Voice and tone**: Evocative for destination stories; direct, clear, and calm for navigation, forms, prices, errors, payment, and tickets.
 - **Motion direction**: Cinematic, spatial, chapter-based, and image-led; scroll-linked effects are restrained and optional; no scroll-jacking, forced waits, stacked transitions, or essential motion; respect reduced motion.
 <!-- ryux-context:end -->

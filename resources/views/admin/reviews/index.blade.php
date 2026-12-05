@@ -110,14 +110,14 @@
                 </td>
                 <td>
                     @if($state === 'rejected')
-                        <strong>{{ __('review.rejected') }}</strong>
+                        <span class="rv-badge rv-badge--rejected">{{ __('review.rejected') }}</span>
                         <p class="rv-rejection-reason">{{ $review->rejection_reason }}</p>
                     @elseif($state === 'pending')
                         <span class="rv-badge rv-badge--pending">
                             <span class="rv-badge-dot"></span> {{ __('app.review_moderation_pending') }}
                         </span>
                     @elseif($state === 'unpublished')
-                        <strong>{{ __('review.unpublished_status') }}</strong>
+                        <span class="rv-badge rv-badge--unpublished">{{ __('review.unpublished_status') }}</span>
                     @else
                         <span class="rv-badge rv-badge--approved">
                             <span class="rv-badge-dot"></span> {{ __('app.review_moderation_approved') }}

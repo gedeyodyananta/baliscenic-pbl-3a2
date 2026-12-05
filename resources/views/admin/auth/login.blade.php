@@ -38,37 +38,36 @@
             box-shadow: 0 4px 32px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
         }
 
+        /* ── Brand section ── */
         .al-brand {
             display: flex;
+            flex-direction: column;
             align-items: center;
             gap: 10px;
-            margin-bottom: 24px;
+            margin-bottom: 0;
+            padding-bottom: 24px;
+            width: 100%;
+            border-bottom: 1px solid #e5e7eb;
         }
 
         .al-brand-logo {
             display: block;
-            width: 128px;
-            max-width: 100%;
+            width: min(18rem, 100%);
             height: auto;
+            transform: translateY(2rem);
         }
 
         .al-brand-badge {
-            background: #e8efe9;
-            color: #123C24;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            padding: 4px 10px;
-            border-radius: 20px;
+            display: none; /* removed — using al-brand-name instead */
         }
 
         .al-title {
-            font-size: 30px;
+            font-size: 26px;
             font-weight: 700;
             color: #111827;
             font-family: 'Playfair Display', serif;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
+            margin-top: 20px;
             text-align: center;
         }
 
@@ -78,7 +77,14 @@
             text-align: center;
             line-height: 1.6;
             max-width: 340px;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
+        }
+
+        .al-divider {
+            width: 100%;
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            margin: 0 0 20px;
         }
 
         .al-alert {
@@ -251,12 +257,11 @@
     <div class="al-inner">
 
         <div class="al-brand">
-            <x-brand-logo class="al-brand-logo" width="128" height="60" />
-            <span class="al-brand-badge">Admin Panel</span>
+            <x-brand-logo class="al-brand-logo" width="288" height="136" />
         </div>
 
         <h1 class="al-title">Admin Sign In</h1>
-        <p class="al-subtitle">Sign in with your administrator username to manage Bali Scenic.</p>
+        <p class="al-subtitle">Sign in to manage Bali Scenic.</p>
 
         @if(session('error') || $errors->any())
         <div class="al-alert" role="alert">

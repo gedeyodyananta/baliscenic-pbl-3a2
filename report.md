@@ -1034,3 +1034,91 @@ CODE QUALITY   PASS · Full suite 158 passed / 1,010 assertions; focused suite 1
 VISUAL QA      NOT VERIFIED · Brave/Chrome screenshots and computed DOM geometry inspected at 1440×1100 and 390×844; required RYUX scan unavailable
 UNSLOP         PASS · No article data or route behavior changed
 FINAL          NOT VERIFIED · CTA rendering is visibly confirmed in browser screenshots; formal RYUX scan remains unavailable
+
+## Admin panel UI QA - 2026-12-05
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 | `resources/views/admin/destination-tickets/index.blade.php` | Fixed table columns made Bookings and Reviews headers collide; type badges also overflowed their cell | Rebalanced the ten column widths and tightened type-cell/badge padding | Keeps headers and cell content inside their columns at desktop widths without changing table data or actions. |
+
+### Detail
+
+Rendered and inspected the dashboard, destinations, review moderation, review reports, articles, bookings, moderation settings, audit log, system feedback, and customer management at 1366px. The Review reports empty state was also rendered. Customer Management was inspected at 390px; its table scrolls within its wrapper, while the document itself does not scroll horizontally. The destination table was rechecked at 320px, 390px, 1366px, and 1920px: no document overflow, header overflow, or cell overflow; on narrow screens its 1000px minimum-width table remains inside its own horizontal scroll region.
+
+The initial mobile target check found an R-03 hard-gate issue: Destinations Search was 83x32px, Edit was 65x34px, and Customer Management Search was 32x32px at a 390px browser viewport. The antislop after-mode audit recorded this as finding #19 in `anti-slop/audit-002-2026-12-05.md`; the user approved it and the follow-up below fixes it.
+
+DESIGN.md changes, old -> new:
+- Admin palette: `--adm-*` only -> named deep forest `#142A1E` / `#1B3B2B`, Warm Cream `#F7F5F0`, white surfaces, and amber `#C89D54`.
+- UI direction: one public direction -> separate public direction plus task-first Admin UI direction and proposed admin dials ENERGY 1 / RHYTHM 2 / MOTION 1.
+
+The 25-file backup was created before the revamp and later deleted at the user's request after the new UI was accepted. No backup copies remain. No backend, route, database, request-field, or server-calculation files were changed. The preview server was stopped after QA.
+
+### Delivery Gate (before approval of finding #19)
+
+PRODUCT        PASS · Admin operations follow the user brief and existing application data; no business or backend behavior changed · evidence Thin, from the brief, DESIGN.md, and repository · rationale 2 lines, annotations none · modules read product, UX, edge-cases, responsive, design-system, frontend, UI, accessibility, unslop, QA · required not read none
+UX             NOT VERIFIED · pages and navigation rendered, but no primary admin action or failure path was submitted to avoid changing live admin data · pricing: no pricing
+CONTENT        N/A · this QA correction changed no interface copy or product claims
+UI             PASS · dashboard and nine admin pages inspected in browser captures; the destination table was corrected and rendered again · point of view: task UI, signature: Bali Scenic admin palette · directions shown 0, skipped: narrow QA correction · draw seed none, surface kept · replaced none · none
+DESIGN SYSTEM  PASS · existing --adm-* roles and table pattern reused; icon strokes 0, icon colours 0, uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 · not drawn
+ACCESSIBILITY  NOT VERIFIED · accessibility trees and target dimensions inspected; keyboard/focus and full contrast checks were not exercised; see antislop finding #19
+RESPONSIVE     FAIL · destination table has no header/cell overflow at 320px, 390px, 1366px, or 1920px and the page has no horizontal overflow; mobile controls below the 44px R-03 target remain
+EDGE CASES     NOT VERIFIED · populated states and the Review reports empty state were rendered; loading, error, and most empty states were not exercised
+
+| View | Loading | Empty | Error | Success |
+|---|---|---|---|---|
+| Dashboard | Not exercised | Not exercised | Not exercised | Rendered |
+| Destinations | Not exercised | Not exercised | Not exercised | Rendered |
+| Review moderation | Not exercised | Not exercised | Not exercised | Rendered |
+| Review reports | Not exercised | Rendered | Not exercised | Not available in current data |
+| Articles | Not exercised | Not exercised | Not exercised | Rendered |
+| Bookings | Not exercised | Not exercised | Not exercised | Rendered |
+| Moderation settings | Not exercised | Not applicable | Not exercised | Rendered; save/preview not submitted |
+| Review audit | Not exercised | Not exercised | Not exercised | Rendered |
+| System feedback | Not exercised | Not exercised | Not exercised | Rendered |
+| Customer management | Not exercised | Not exercised | Not exercised | Rendered |
+
+CODE QUALITY   PASS · `php artisan view:cache` and `git diff --check` passed after the final CSS adjustment; the earlier revamp run passed `npm run build` and 386 tests / 3,529 assertions
+VISUAL QA      NOT VERIFIED · browser screenshots and measured DOM geometry were inspected at desktop and mobile widths; the RYUX scan could not run because its CLI and local Playwright dependency were unavailable
+UNSLOP         FAIL · antislop hard-gate R-03 remains open as finding #19; no fix made pending approval
+FINAL          FAIL · blocked by mobile tap targets under 44px and the unapproved finding #19
+
+## Approved follow-up #19 - 2026-12-05
+
+### Change and verification
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | Destinations search and row actions; Customer Management search; admin menu toggle | Mobile targets measured 32-42px high | Set mobile input/action hit areas to at least 44px; set the shared menu toggle to 44x44px on tablet and phone layouts | Reduces missed taps while keeping desktop dimensions and existing actions intact. |
+
+Before editing, saved the current versions of `public/css/admin.css` and `resources/views/admin/destination-tickets/index.blade.php` to `storage/app/ui-backups/admin-touch-target-20261205-233315`. That two-file backup was later deleted at the user's request; no backup copies remain. CSS changes are limited to target sizing at mobile widths and the shared menu toggle at widths up to 992px. No route, form field, action, backend, or data logic changed.
+
+Integrated-browser measurements at 320px and 390px confirmed that Destinations Search, Edit, Delete, its search input, the menu toggle, and Customer Management Search, View Details, its search input, and the menu toggle all measure at least 44px high. The open menu was checked and its visible controls also meet the target. At 1366px and 1920px desktop target sizes remain unchanged. Screenshots at 390px showed no horizontal page overflow; tables scroll inside their own wrappers.
+
+`php artisan view:cache` and `git diff --check` passed. The earlier full revamp checks passed `npm run build` and 386 tests / 3,529 assertions. No full test suite was rerun for this CSS-only follow-up. The RYUX scan did not run: neither its CLI copy nor local Playwright was available.
+
+### Follow-up Delivery Gate
+
+PRODUCT        N/A · this approved fix changes no product rule, data, or backend behavior
+UX             NOT VERIFIED · no search submission or customer/destination action was exercised · pricing: no pricing
+CONTENT        N/A · no interface copy or product claims changed
+UI             PASS · 390px integrated-browser screenshots inspected; existing admin palette, copy, and table behavior kept · point of view: task UI, signature: Bali Scenic admin palette · directions shown 0, skipped: targeted approved fix · draw seed none, surface kept · replaced none · none (no visual assets planned)
+DESIGN SYSTEM  PASS · existing button and search patterns retained; icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 · not drawn
+ACCESSIBILITY  NOT VERIFIED · target dimensions now pass 44px; keyboard/focus and contrast checks were not run
+RESPONSIVE     PASS · measured at 320px, 390px, 768px, 1366px, and 1920px; no page-level horizontal overflow, internal table scrolling remains; desktop heights unchanged at 1366px and 1920px
+EDGE CASES     NOT VERIFIED · loading/error states and action failure paths were not exercised
+
+| View | Loading | Empty | Error | Success |
+|---|---|---|---|---|
+| Destinations | Not exercised | Not exercised | Not exercised | Rendered at 320px and 390px |
+| Customer Management | Not exercised | Not exercised | Not exercised | Rendered at 320px and 390px |
+
+CODE QUALITY   PASS · Blade view cache and whitespace validation passed; CSS-only change, no changed logic requiring new tests
+VISUAL QA      NOT VERIFIED · manual browser renders and dimensions checked, but RYUX scan unavailable (no CLI copy or local Playwright)
+UNSLOP         PASS · approved finding #19 fixed and remeasured at phone widths
+FINAL          NOT VERIFIED · required RYUX scan and interaction/accessibility checks remain unavailable or unrun
+
+### Suggested user validation
+
+Not run: on a phone, search for a destination and a customer; confirm the search, Edit/Delete, and View Details controls are easy to tap and their existing behavior is unchanged. Check the destination and customer tables at 390px and verify their horizontal scrolling stays within the table wrapper.

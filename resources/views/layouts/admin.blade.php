@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#123C24">
+    <meta name="theme-color" content="#142A1E">
     @include('layouts.partials.branding-head')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -19,13 +19,13 @@
 
     <div class="adm-main">
         <header class="adm-topbar">
-            <div style="display:flex;align-items:center;gap:12px;">
+            <div class="adm-topbar-start">
                 <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Open admin menu" aria-expanded="false" aria-controls="adm-sidebar">
                     <i class="fa-solid fa-bars" aria-hidden="true"></i>
                 </button>
                 <h1 class="adm-topbar-title">@yield('page_title', 'Dashboard')</h1>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;">
+            <div class="adm-topbar-actions">
                 <a href="{{ url('/') }}" class="adm-btn adm-btn-outline adm-btn-sm" target="_blank" rel="noopener">
                     <i class="fa-solid fa-globe"></i> View Website
                 </a>

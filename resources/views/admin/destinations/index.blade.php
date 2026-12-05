@@ -9,6 +9,7 @@
 @if($destinations->isEmpty())
     <div class="adm-empty">No destinations in database yet. Public site still uses config destinations. <a href="{{ route('admin.destinations.create') }}">Add one</a>.</div>
 @else
+<div class="adm-table-wrap">
 <table class="adm-table">
 <thead><tr><th>Name</th><th>Region</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody>
@@ -24,6 +25,7 @@
 </tr>
 @endforeach
 </tbody></table>
+</div>
 @endif
 </div></div>
 @endsection

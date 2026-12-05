@@ -45,7 +45,7 @@
     </form>
 
     <div class="bk-table-wrap">
-        <table class="bk-table">
+        <table class="bk-table bk-table--articles">
             <thead>
                 <tr>
                     <th>Title (EN / ID)</th>
@@ -75,7 +75,7 @@
                         @endif
                     </td>
                     <td>
-                        <span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
+                        <span class="adm-status-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
                             background:{{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? '#d1fae5' : '#fef3cd' }};
                             color:{{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? '#065f46' : '#92400e' }};">
                             {{ ucfirst($article->status) }}

@@ -12,23 +12,36 @@
 @section('styles')
 <style>
 .d2-toolbar { display:flex; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
-.d2-search-input { min-width:240px; max-width:300px; padding:8px 12px; border-radius:9px; border:1.5px solid #e0e7dc; background:#fff; font-size:13px; color:#374151; outline:none; }
-.d2-search-input:focus { border-color:var(--adm-accent); box-shadow:0 0 0 3px rgba(197,168,90,.12); }
-.d2-panel { background:#fff; border-radius:16px; border:1.5px solid #e8ede6; overflow:hidden; }
-.d2-table-wrap { overflow-x:auto; }
+.d2-search-input { flex:1 1 240px; min-width:0; max-width:360px; padding:9px 12px; border-radius:8px; border:1px solid var(--adm-control-border); background:#fff; font-size:13px; color:var(--adm-text); }
+.d2-search-input:focus-visible { outline:3px solid var(--adm-primary); outline-offset:2px; }
+.d2-panel { background:#fff; border-radius:12px; border:1px solid var(--adm-border); overflow:hidden; }
+.d2-table-wrap { overflow-x:auto; overscroll-behavior-inline:contain; }
 .d2-table { width:100%; border-collapse:collapse; }
-.d2-table th { background:#f8faf7; padding:12px 16px; text-align:left; font-size:11px; font-weight:700; color:#9aab96; letter-spacing:.07em; text-transform:uppercase; border-bottom:1.5px solid #e8ede6; white-space:nowrap; }
-.d2-table td { padding:14px 16px; border-bottom:1.5px solid #f3f4f6; vertical-align:middle; }
+.d2-table { min-width:1000px; table-layout:fixed; }
+.d2-table th { background:#F2F1EB; padding:12px 10px; text-align:left; font-size:11px; font-weight:700; color:var(--adm-muted); letter-spacing:.05em; text-transform:uppercase; border-bottom:1px solid var(--adm-border); white-space:nowrap; }
+.d2-table td { padding:13px 10px; border-bottom:1px solid var(--adm-border); vertical-align:middle; }
+.d2-table th:nth-child(1) { width:8%; }
+.d2-table th:nth-child(2) { width:15%; }
+.d2-table th:nth-child(3) { width:8%; }
+.d2-table th:nth-child(4) { width:10%; }
+.d2-table th:nth-child(5) { width:7.2%; }
+.d2-table th:nth-child(6) { width:6.5%; }
+.d2-table th:nth-child(7) { width:8%; }
+.d2-table th:nth-child(8) { width:15%; }
+.d2-table th:nth-child(9) { width:5.5%; }
+.d2-table th:nth-child(10) { width:16.8%; }
+.d2-table td:nth-child(3) { padding-left:5px; padding-right:5px; }
+.d2-table td:nth-child(3) .d2-badge { padding-left:8px; padding-right:8px; }
 .d2-table tr:last-child td { border-bottom:none; }
-.d2-table tr:hover td { background:#fafcf9; }
-.d2-thumb { width:56px; height:56px; border-radius:10px; object-fit:cover; border:1.5px solid #e8ede6; display:block; }
-.d2-thumb-placeholder { width:56px; height:56px; border-radius:10px; background:#f0f2ee; border:1.5px solid #e8ede6; display:flex; align-items:center; justify-content:center; color:#9aab96; font-size:18px; }
-.d2-dest-name { font-size:14px; font-weight:700; color:#123C24; margin-bottom:2px; }
-.d2-loc-zone { font-size:12px; color:#6b7c72; }
-.d2-pin { color:#d4a853; margin-right:4px; }
-.d2-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; background:#f3f4f6; color:#374151; }
+.d2-table tr:hover td { background:#F8F8F4; }
+.d2-thumb { width:56px; height:56px; border-radius:8px; object-fit:cover; border:1px solid var(--adm-border); display:block; }
+.d2-thumb-placeholder { width:56px; height:56px; border-radius:8px; background:var(--adm-bg); border:1px solid var(--adm-border); display:flex; align-items:center; justify-content:center; color:var(--adm-muted); font-size:18px; }
+.d2-dest-name { font-size:14px; font-weight:700; color:var(--adm-primary); margin-bottom:2px; }
+.d2-loc-zone { font-size:12px; color:var(--adm-muted); }
+.d2-pin { color:#79551F; margin-right:4px; }
+.d2-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600; background:#F2F1EB; color:var(--adm-text); }
 .d2-status { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; border:none; }
-.d2-status-toggle { cursor:pointer; transition:background-color .15s ease,color .15s ease,transform .15s ease; }
+.d2-status-toggle { min-height:36px; cursor:pointer; transition:background-color .15s ease,color .15s ease,transform .15s ease; }
 .d2-status-toggle.d2-status-active:hover { background:#166534; color:#fff; }
 .d2-status-toggle.d2-status-draft:hover { background:#991b1b; color:#fff; }
 .d2-status-toggle:active { transform:translateY(1px); }
@@ -36,11 +49,20 @@
 .d2-status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
 .d2-status-active { background:#dcfce7; color:#15803d; }
 .d2-status-draft { background:#fee2e2; color:#991b1b; }
-.d2-act-edit { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:6px; border:1.5px solid #d1fae5; color:#065f46; background:#f0fdf4; font-size:12px; font-weight:500; cursor:pointer; text-decoration:none; }
-.d2-act-edit:hover { background:#065f46; color:#fff; }
+.d2-act-edit { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; min-height:34px; border-radius:7px; border:1px solid var(--adm-control-border); color:var(--adm-primary); background:#fff; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
+.d2-act-edit:hover { background:var(--adm-primary); color:#fff; }
 .d2-act-del { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; border:1.5px solid #fecaca; color:#dc2626; background:#fff5f5; font-size:12px; font-weight:500; cursor:pointer; }
 .d2-act-del:hover { background:#dc2626; color:#fff; }
-.d2-table-footer { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1.5px solid #e8ede6; background:#f8faf7; flex-wrap:wrap; gap:10px; }
+.d2-table-footer { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid var(--adm-border); background:#F8F8F4; flex-wrap:wrap; gap:10px; }
+.d2-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+@media (max-width:640px) {
+    .d2-search-input { flex-basis:100%; max-width:none; }
+    .d2-search-input,
+    .d2-toolbar .adm-btn,
+    .d2-act-edit,
+    .d2-act-del { min-height:44px; }
+    .d2-status-toggle { min-height:44px; }
+}
 </style>
 @endsection
 
@@ -123,7 +145,7 @@
                         </td>
                         <td>{{ $item->sort_order }}</td>
                         <td>
-                            <div style="display:flex;gap:6px;align-items:center;">
+                            <div class="d2-actions">
                                 <a href="{{ route('admin.destinations.edit', $item) }}" class="d2-act-edit">
                                     <i class="fa-solid fa-pen"></i> Edit
                                 </a>

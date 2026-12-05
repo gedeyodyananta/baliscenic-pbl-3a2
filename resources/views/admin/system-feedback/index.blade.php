@@ -31,8 +31,10 @@
         </div>
     </form>
 
-    <p>{{ __('review.average') }}: <strong>{{ $average === null ? '—' : number_format($average, 1, app()->isLocale('id') ? ',' : '.') . '/5' }}</strong></p>
-    <p>{{ __('review.total') }}: <strong>{{ $feedback->total() }}</strong></p>
+    <div class="sf-summary-metrics">
+        <p>{{ __('review.average') }}: <strong>{{ $average === null ? '—' : number_format($average, 1, app()->isLocale('id') ? ',' : '.') . '/5' }}</strong></p>
+        <p>{{ __('review.total') }}: <strong>{{ $feedback->total() }}</strong></p>
+    </div>
     <h2>{{ __('review.distribution') }}</h2>
     <dl class="sf-distribution">
         @for($rating = 1; $rating <= 5; $rating++)
@@ -63,7 +65,7 @@
     <h2 id="sf-entries">{{ __('review.entries') }}</h2>
     @forelse($feedback as $entry)
         <article class="sf-entry">
-            <p><strong>{{ $entry->rating }}/5</strong> · {{ $entry->booking->booking_code }} · {{ $entry->updated_at->timezone(\App\Support\BaliTime::TIMEZONE)->translatedFormat('d M Y, H:i') }} WITA</p>
+            <p class="sf-entry-meta"><strong>{{ $entry->rating }}/5</strong> · {{ $entry->booking->booking_code }} · {{ $entry->updated_at->timezone(\App\Support\BaliTime::TIMEZONE)->translatedFormat('d M Y, H:i') }} WITA</p>
             <p class="sf-comment">{{ $entry->comment ?? __('review.no_comment') }}</p>
             <form class="sf-status" action="{{ route('admin.system-feedback.update', $entry) }}" method="POST">
                 @csrf
@@ -77,7 +79,7 @@
             </form>
         </article>
     @empty
-        <p>{{ __('review.no_feedback') }}</p>
+        <p class="sf-empty-state">{{ __('review.no_feedback') }}</p>
     @endforelse
     @include('admin.partials.pagination', ['paginator' => $feedback])
 </section>

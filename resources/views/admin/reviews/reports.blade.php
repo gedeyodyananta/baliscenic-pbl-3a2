@@ -4,7 +4,7 @@
 @section('page_title', __('review.reports'))
 @section('content')
     <section class="rv-panel sf-panel">
-        <form method="GET" class="sf-status">
+        <form method="GET" class="sf-status sf-report-filter">
             <label for="report-status">{{ __('review.status') }}</label>
             <select id="report-status" name="status" class="adm-form-control">
                 @foreach(['pending', 'resolved', 'dismissed'] as $option)
@@ -39,7 +39,7 @@
                 @endif
             </article>
         @empty
-            <p>{{ __('review.no_reports') }}</p>
+            <p class="sf-empty-state">{{ __('review.no_reports') }}</p>
         @endforelse
         @include('admin.partials.pagination', ['paginator' => $reports])
     </section>

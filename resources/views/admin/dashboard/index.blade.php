@@ -85,9 +85,9 @@
         @if($revenueChange !== null)
             <div class="dash-metric-sub">
                 @if($revenueChange >= 0)
-                    <span style="color:#16a34a;">▲ {{ $revenueChange }}%</span>
+                    <span style="color:#166534;">▲ {{ $revenueChange }}%</span>
                 @else
-                    <span style="color:#dc2626;">▼ {{ abs($revenueChange) }}%</span>
+                    <span style="color:#b91c1c;">▼ {{ abs($revenueChange) }}%</span>
                 @endif
                 vs last month
             </div>
@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Revenue (IDR)',
                     data: @json($destRevenue),
-                    backgroundColor: 'rgba(18,60,36,0.72)',
+                    backgroundColor: 'rgba(20,42,30,0.78)',
                     borderRadius: 6,
                     borderSkipped: false
                 }]
@@ -283,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#123C24',
+                        backgroundColor: '#142A1E',
                         titleFont: { family: 'Inter', weight: '600' },
                         bodyFont: { family: 'Inter' },
                         padding: 12,
@@ -318,7 +318,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     y: {
                         border: { display: false },
                         grid: { display: false },
-                        ticks: { color: '#7a887f', font: { family: 'Inter', size: 11 } }
+                        ticks: {
+                            color: '#536158',
+                            font: { family: 'Inter', size: 11 },
+                            autoSkip: true,
+                            maxTicksLimit: 8,
+                            callback: function(value) {
+                                var label = this.getLabelForValue(value);
+                                return label.length > 22 ? label.slice(0, 21) + '…' : label;
+                            }
+                        }
                     }
                 }
             }
@@ -336,24 +345,24 @@ document.addEventListener('DOMContentLoaded', function () {
                         label: 'Revenue (IDR)',
                         data: @json($weeklyRevenue),
                         yAxisID: 'yRev',
-                        borderColor: '#123C24',
-                        backgroundColor: 'rgba(18,60,36,0.1)',
+                        borderColor: '#142A1E',
+                        backgroundColor: 'rgba(20,42,30,0.12)',
                         fill: true,
                         tension: 0.3,
                         pointRadius: 3,
                         pointHoverRadius: 5,
-                        pointBackgroundColor: '#123C24'
+                        pointBackgroundColor: '#142A1E'
                     },
                     {
                         label: 'Bookings',
                         data: @json($weeklyVolume),
                         yAxisID: 'yVol',
-                        borderColor: '#C5A85A',
+                        borderColor: '#79551F',
                         backgroundColor: 'transparent',
                         tension: 0.3,
                         pointRadius: 3,
                         pointHoverRadius: 5,
-                        pointBackgroundColor: '#C5A85A'
+                        pointBackgroundColor: '#79551F'
                     }
                 ]
             },
@@ -373,7 +382,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         }
                     },
                     tooltip: {
-                        backgroundColor: '#123C24',
+                        backgroundColor: '#142A1E',
                         titleFont: { family: 'Inter', weight: '600' },
                         bodyFont: { family: 'Inter' },
                         padding: 12,
