@@ -588,6 +588,7 @@
         "image image"
         "title wishlist"
         "location location"
+        "rating rating"
         "price price"
         / minmax(0, 1fr) 44px;
     column-gap: 12px;
@@ -617,6 +618,21 @@
 .page-destination-detail .dest-detail-related__copy > span {
     grid-column: 1 / -1;
     margin-top: 0.3rem;
+}
+
+.page-destination-detail .dest-detail-related__copy > span:first-of-type {
+    grid-area: location;
+    margin-top: 0.3rem;
+}
+
+.page-destination-detail .dest-detail-related__copy > span:last-of-type {
+    grid-area: price;
+    margin-top: 0.3rem;
+}
+
+.page-destination-detail .dest-detail-related__copy .dest-detail-related__rating {
+    grid-area: rating;
+    margin-top: 0;
 }
 
 .page-destination-detail .dest-detail-related__item > .save-destination-button {

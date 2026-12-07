@@ -30,8 +30,19 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Attention: bookings needing action right now (unfiltered, operational)
+        $awaitingVerification = Booking::where('status', Booking::STATUS_AWAITING_VERIFICATION)
+            ->with(['destination', 'user'])
+            ->latest()
+            ->limit(10)
+            ->get();
+
+        $pendingReviewCount = Review::pending()->count();
+
         return view('admin.dashboard.index', $analytics + [
             'latestReviews' => $latestReviews,
+            'awaitingVerification' => $awaitingVerification,
+            'pendingReviewCount' => $pendingReviewCount,
             'selectedMonth' => $monthStart->format('Y-m'),
             'selectedMonthLabel' => $monthStart->format('F Y'),
             'destinations' => Destination::orderBy('name')->get(['id', 'name']),

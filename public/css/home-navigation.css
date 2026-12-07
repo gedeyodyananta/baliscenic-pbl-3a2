@@ -382,7 +382,7 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
     outline-offset: 2px;
 }
 
-.home-navigation-panel :is(a, button):focus-visible {
+.home-navigation-panel :is(a, button, input:not([data-destination-sidebar-search])):focus-visible {
     outline: 2px solid var(--bs-on-primary);
     outline-offset: 3px;
 }
@@ -484,6 +484,63 @@ body.public-navigation-page.home-navigation-open .home-navigation-backdrop {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.home-navigation-search {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    gap: .75rem;
+    margin: 0 0 24px;
+    border-bottom: 1px solid var(--color-bali-sage);
+    color: var(--bs-on-primary);
+    transition: border-bottom-color 180ms ease;
+}
+
+.home-navigation-search::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background-color: transparent;
+    content: "";
+    pointer-events: none;
+    transition: background-color 180ms ease;
+}
+
+.home-navigation-search:has(input:focus-visible) {
+    border-bottom-color: var(--bs-on-primary);
+}
+
+.home-navigation-search:has(input:focus-visible)::after {
+    background-color: var(--bs-on-primary);
+}
+
+.home-navigation-search-icon {
+    flex: 0 0 16px;
+    font-size: .875rem;
+    text-align: center;
+}
+
+.home-navigation-search input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: 400 16px/1.5 var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.home-navigation-search input::placeholder {
+    color: var(--bs-on-primary);
+    opacity: 1;
 }
 
 .home-navigation-links {

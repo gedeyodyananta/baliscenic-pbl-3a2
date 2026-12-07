@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Scopes\ExcludeDemoRecords;
 use App\Support\BaliTime;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 #[ScopedBy(ExcludeDemoRecords::class)]
@@ -180,6 +181,19 @@ class Booking extends Model
         }
 
         return $this->payments()->where('verification_status', Payment::STATUS_VALID)->whereNotNull('verified_at')->exists();
+    }
+
+    public function scopeWithReviewPaymentEvidence(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->whereHas('paymentAttempts', fn (Builder $query): Builder => $query
+                ->where('status', 'paid')
+                ->whereNotNull('transaction_id')
+                ->whereNull('reconciliation_issue'))
+                ->orWhereHas('payments', fn (Builder $query): Builder => $query
+                    ->where('verification_status', Payment::STATUS_VALID)
+                    ->whereNotNull('verified_at'));
+        });
     }
 
     public function canBeCancelledByCustomer(): bool

@@ -3274,3 +3274,142 @@ FINAL          NOT VERIFIED · required RYUX scan and interaction/accessibility 
 ### Suggested user validation
 
 Not run: on a phone, search for a destination and a customer; confirm the search, Edit/Delete, and View Details controls are easy to tap and their existing behavior is unchanged. Check the destination and customer tables at 390px and verify their horizontal scrolling stays within the table wrapper.
+
+## Destination search and dot-navigation search — 2026-12-07
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 | Destination hero search | Scroll-docking JS and fixed-state CSS could move the hero search | Search remains an editorial underline in normal hero flow | Keeps the hero layout and scroll behavior natural. |
+| 2 | Public dot-navigation drawer | No destination search | Localized underline search with a left icon above Home on the allowed public routes | Makes destination search available while browsing without adding a new search/filter path. |
+
+### Detail
+
+`DESIGN.md` changes, old → new:
+- Visual avoid list: no explicit glass rule → explicit ban on glassmorphism/backdrop blur and requirement for opaque persistent surfaces.
+- Component recipe and public-surface behavior: no shared destination search contract → hero remains natural-flow; the dot drawer has a matching search, shared Destinations query/category behavior, and GET navigation elsewhere.
+
+Removed the hero docking helper and its unused fixed-state CSS. The drawer search is rendered only on Home, Destinations, Destination Detail, About, Information and Article Detail, and Contact. It is excluded on other routes by the explicit allow-list. On Destinations, sidebar input updates the hero input and reuses its existing 300ms live-search/filter flow; category state, clear behavior, browser history, and localized labels are retained. Elsewhere, Enter submits to `/destinations?search=…`. The fixed drawer and its existing navigation, locale selector, and motion remain unchanged. Focus traversal includes the search; opening the drawer intentionally focuses the first navigation link rather than the search to avoid triggering a mobile keyboard.
+
+Playwright Chromium screenshots were captured and inspected at desktop (1280px) and mobile (390px):
+- `test-results/destination-hero-search-desktop.png`
+- `test-results/destination-sidebar-search-desktop.png`
+- `test-results/destination-hero-search-mobile.png`
+- `test-results/destination-sidebar-search-mobile.png`
+
+The targeted browser run verified that the hero stays in document flow after scrolling and that the dot trigger/drawer remain fixed. It checked drawer search placement and underline-only styling, keyboard traversal, query synchronization and a 200 live-search response, category preservation, clear behavior, Enter submission on Destinations and from About, and English/Indonesian switching without losing the query. It also checked that the search is absent on `/login`, `/daftar`, `/terms`, and `/privacy`, that the mobile page has no horizontal overflow, and that reduced motion removes drawer movement. No uncaught page errors were recorded. A route-rendering regression test covers the seven allowed routes and those four excluded routes.
+
+Validation passed: `node --test tests/js/destination-filters.test.js` (5/5), `npm run build`, `php artisan test` (421 tests, 3,835 assertions), the targeted Playwright run, and `git diff --check`. The existing `public/css/destination-pages.css:566` `line-clamp` compatibility warning remains outside this change. The RYUX CLI is absent from the local skill directory, so `ryux scan --sheet` was unavailable. No user testing, full contrast audit, or accessibility-tree audit was performed. The targeted browser run did not exercise a failed search request or a no-match result.
+
+### Delivery Gate
+
+PRODUCT        PASS · route scope and behavior follow the brief, DESIGN.md, and the existing destination search implementation · evidence Thin · rationale 2 lines, annotations none · modules read product, UX, UI, design-system, frontend, accessibility, responsive, imagery, unslop, QA · required not read none
+UX             PASS · shared live search, category retention, clear, cross-page submission, locale switching, and focus traversal checked in Chromium · pricing: plans 0, with their own action 0, free start in the row none | no pricing
+CONTENT        PASS · existing localized search strings reused; no new claims · open rules on screen none
+UI             PASS · Playwright screenshots inspected at 1280px and 390px · point of view: destination discovery, signature: editorial underline in hero and fixed public drawer · directions shown 0, skipped: existing design and explicit behavioral brief · draw seed none, surface kept; replaced none · concept sections 0/0, devices 0, focal subjects 0/0, carrier none, made assets 0/0, content art none
+DESIGN SYSTEM  PASS · existing drawer, search logic, and icon convention reused; no duplicate filter implementation or new asset · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 · not drawn
+ACCESSIBILITY  NOT VERIFIED · keyboard traversal, focus management, labeled inputs, and reduced motion checked; full contrast and accessibility-tree audit unavailable
+RESPONSIVE     PASS · 1280px desktop and 390px mobile screenshots; mobile overflow and search/dot/Home placement checked
+EDGE CASES     NOT VERIFIED · query/category/clear/history, language switching, and allowed-route behavior checked; no-match and failed-request paths not exercised
+
+| View | State | Result |
+|---|---|---|
+| `/destinations` | Hero, 1280px / 390px | Rendered and captured; stays in normal flow after scroll |
+| Public dot drawer | Search, 1280px / 390px | Rendered and captured; fixed, above Home, clear of dot trigger |
+| `/destinations` | Search, category, clear, history | Live request returned 200; query and category synchronized; clear/back restored expected state |
+| `/about` → `/destinations` | Search submit | Enter navigated with query retained |
+| `/destinations` | Locale switch | English/Indonesian labels changed; query retained |
+| Public and excluded routes | Search availability | Seven allowed routes rendered search; four checked exclusions did not |
+| `/destinations` | Reduced motion | Drawer movement disabled/reduced |
+| `/destinations` | No-match / request failure | Not exercised |
+
+CODE QUALITY   PASS · 421 PHP tests / 3,835 assertions, 5 JS tests, Vite build, and targeted Playwright interactions passed
+VISUAL QA      NOT VERIFIED · screenshots inspected at 1280px and 390px; required `ryux scan --sheet` at 320px, 390px, and 1280px was unavailable because the local CLI is absent
+UNSLOP         PASS · no glass, backdrop blur, gradients, or added shadows; no unrelated layout or business changes
+FINAL          NOT VERIFIED · RYUX scan, full accessibility/contrast audit, and untested search edge states remain
+
+### Suggested user validation
+
+Not run with users. Ask destination browsers to locate a named place from the drawer, narrow results by category on Destinations, then switch language and continue. Observe query loss, misnavigation, or difficulty reaching the search by keyboard; follow up on any issue.
+
+## Destination search focus underline refinement — 2026-12-07
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | Hero and sidebar search focus | Rectangular wrapper outline plus a duplicate sidebar input outline | 1px Muted Sage default underline; 2px Soft Ivory keyboard-focus underline with a 180ms color transition | Keeps the editorial underline and a clear keyboard indicator without changing dimensions. |
+
+### Detail
+
+Inspected the form `:has(input:focus-visible)` rules and the drawer's generic input focus rule before editing. Replaced the wrapper outlines with a second, absolutely positioned underline pixel; excluded only the sidebar search from the generic drawer outline. Other drawer input focus styles are unchanged. No search behavior or placement changed.
+
+Playwright Chromium verified default and keyboard-focused colors, no rectangular outlines, 180ms transitions, and unchanged bounding-box dimensions at 1280px and 390px. Captures: `test-results/destination-search-focus-hero-1280.png`, `test-results/destination-search-focus-sidebar-1280.png`, `test-results/destination-search-focus-hero-390.png`, and `test-results/destination-search-focus-sidebar-390.png`. `git diff --check` passed. The existing `line-clamp` compatibility warning at `public/css/destination-pages.css:566` remains unchanged. No full contrast audit or RYUX scan was available.
+
+### Delivery Gate
+
+PRODUCT        N/A · styling-only change; no product rules or data changed · evidence N/A · rationale none, annotations none · modules read UI, design system, accessibility, QA, unslop · required not read none
+UX             PASS · search behavior unchanged; keyboard focus remains visible in both fields · pricing: no pricing
+CONTENT        N/A · no interface copy changed
+UI             PASS · Chromium screenshots inspected at 1280px and 390px · point of view: editorial search, signature: underline focus states · directions shown 0, skipped: focused style brief · draw seed none, surface kept; replaced none · concept sections 0/0, devices 0, focal subjects 0/0, carrier none, made assets 0/0, content art none
+DESIGN SYSTEM  PASS · existing Muted Sage and Soft Ivory tokens reused; no new component or icon · icon strokes 0, icon colours 0, uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 · not drawn
+ACCESSIBILITY  NOT VERIFIED · keyboard indicator and absence of duplicate outlines verified; contrast over the hero image not measured
+RESPONSIVE     PASS · desktop 1280px and mobile 390px; both states retained original dimensions
+EDGE CASES     PASS · default and keyboard-focus states checked for both search fields
+CODE QUALITY   PASS · CSS-only change; runtime style checks and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · screenshots inspected; local RYUX CLI unavailable for `ryux scan --sheet`
+UNSLOP         PASS · no shadows, gradients, extra decoration, or unrelated input changes
+FINAL          NOT VERIFIED
+
+| View | State | Result |
+|---|---|---|
+| `/destinations` | Hero default/focus, 1280px and 390px | 1px sage → 2px ivory; dimensions unchanged |
+| Public dot drawer | Sidebar default/focus, 1280px and 390px | 1px sage → 2px ivory; no duplicate or rectangular outline |
+
+## Homepage visitor reviews — 2026-12-07
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 | Homepage Visitor Reviews | Latest six approved reviews, without payment-evidence filtering | Up to three approved reviews with verified payment evidence, ranked by rating then comment length | Shows a small, evidence-backed selection without changing detail-page reviews. |
+| 2 | Homepage review selection | No destination or reviewer variety preference | Among equal rating/comment-length candidates, prefer new destinations and reviewers | Reduces repetition without lowering the ranking of better-rated or more substantive comments. |
+
+### Detail
+
+`DESIGN.md` changes, old → new:
+- Homepage visitor reviews: approved reviews when present → at most three approved reviews with verified booking-payment evidence; prioritize rating and comment substance, use destination/reviewer diversity among equally ranked reviews, retain reward disclosures and all destination-detail reviews.
+
+`HomeController` now filters candidates through `Booking::withReviewPaymentEvidence`, ranks by rating and trimmed comment length, then uses recency as a tie-breaker. Since the data model has no review-quality field, comment length is a conservative substance proxy. The existing review cards, three-column/responsive CSS, verified-booking label, and reward-voucher disclosure remain unchanged. Destination detail selection and markup were not changed; a negative approved review remains visible there.
+
+Focused feature tests cover approval and payment evidence (both verified-payment forms), rating/comment ranking, diversity, incentive disclosure, fewer than three results, the empty state, and detail-page visibility for a negative review.
+
+Browser screenshots were not captured: `npx --no-install playwright --version` reported that Playwright is not installed, `where.exe chrome.exe` found no Chrome executable, and Chrome DevTools MCP was unavailable. The page's desktop/mobile rendering is therefore NOT VERIFIED; no review CSS or layout was changed.
+
+Validation: `php artisan test tests/Feature/HomepageVisitorReviewsTest.php` (4 tests, 23 assertions), `php artisan test` (425 tests, 3,858 assertions), `vendor/bin/pint --test app/Models/Booking.php app/Http/Controllers/HomeController.php tests/Feature/HomepageVisitorReviewsTest.php`, and `git diff --check`.
+
+### Delivery Gate
+
+PRODUCT        PASS · max three approved reviews with established verified-payment evidence; no quality field exists, so trimmed comment length ranks substantive comments · evidence Thin · rationale 2 lines, annotations none · modules read product, UX, UI, design-system, frontend, accessibility, responsive, edge-cases, unslop, QA · required not read none
+UX             PASS · existing homepage review task and detail-page review availability preserved · pricing: no pricing
+CONTENT        PASS · existing review copy and incentive disclosures retained; open rules on screen none
+UI             NOT VERIFIED · existing review cards reused, but no browser render was available
+DESIGN SYSTEM  PASS · existing cards, grid, type, colors, and disclosures reused; no new component or asset · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 · not drawn
+ACCESSIBILITY  N/A · no markup, controls, or interaction changed
+RESPONSIVE     NOT VERIFIED · no desktop/mobile browser render available; existing responsive CSS was untouched
+EDGE CASES     PASS · selection covers empty, fewer-than-three, and three-or-more eligible reviews; destination detail retains negative approved reviews
+CODE QUALITY   PASS · 425 PHP tests / 3,858 assertions, 4 focused tests / 23 assertions, Pint, and diff check passed
+VISUAL QA      NOT VERIFIED · no screenshot tool/browser available; no source CSS or layout changed
+UNSLOP         PASS · no new visual treatment, card, shadow, or dependency
+FINAL          NOT VERIFIED
+
+| View | State | Result |
+|---|---|---|
+| Homepage Visitor Reviews | No eligible reviews | Existing section remains hidden; feature test passed |
+| Homepage Visitor Reviews | Fewer than three eligible | Only the available two render; feature test passed |
+| Homepage Visitor Reviews | Three or more candidates | Three selected; rating, comment ranking, approval, payment evidence, and diversity tested |
+| Homepage Visitor Reviews | Incentivized review | Existing incentive disclosure remains rendered; feature test passed |
+| Destination Detail | Negative approved review | Comment remains visible; feature test passed |
+
+Not tested with users.

@@ -57,3 +57,41 @@ test('pagination keeps the selected filters and requested page', () => {
     assert.equal(url.searchParams.get('search'), 'Sekumpul');
     assert.equal(url.searchParams.get('page'), '3');
 });
+
+test('sort changes preserve search and category and reset the server page', () => {
+    const url = buildDestinationUrl(
+        `${destinationUrl}?category=Air%20Terjun&search=Sekumpul&page=2`,
+        { sort: 'price_asc' },
+    );
+
+    assert.equal(url.searchParams.get('category'), 'Air Terjun');
+    assert.equal(url.searchParams.get('search'), 'Sekumpul');
+    assert.equal(url.searchParams.get('sort'), 'price_asc');
+    assert.equal(url.searchParams.has('page'), false);
+});
+
+test('search and category changes preserve active sort', () => {
+    const afterSearch = buildDestinationUrl(
+        `${destinationUrl}?category=Gunung&sort=highest_rated&page=2`,
+        { search: 'Batur' },
+    );
+    assert.equal(afterSearch.searchParams.get('sort'), 'highest_rated');
+    assert.equal(afterSearch.searchParams.has('page'), false);
+
+    const afterCategory = buildDestinationUrl(
+        `${destinationUrl}?search=Batur&sort=most_popular&page=3`,
+        { category: 'Gunung' },
+    );
+    assert.equal(afterCategory.searchParams.get('sort'), 'most_popular');
+    assert.equal(afterCategory.searchParams.has('page'), false);
+});
+
+test('clearing sort removes its query parameter', () => {
+    const url = buildDestinationUrl(
+        `${destinationUrl}?sort=price_desc&page=2`,
+        { sort: '' },
+    );
+
+    assert.equal(url.searchParams.has('sort'), false);
+    assert.equal(url.searchParams.has('page'), false);
+});

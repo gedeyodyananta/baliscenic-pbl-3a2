@@ -49,7 +49,7 @@
                                     <p class="booking-flow__destination-name">{{ $destination->localizedName() }}</p>
                                     <p class="booking-flow__destination-location">
                                         <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                                        {{ $destination->location ?? 'Bali' }}, Indonesia
+                                        {{ $destination->displayLocation('Bali') }}
                                     </p>
                                     <p class="booking-flow__destination-price">
                                         {{ $destination->formatted_ticket_price }} {{ __('app.per_person') }}

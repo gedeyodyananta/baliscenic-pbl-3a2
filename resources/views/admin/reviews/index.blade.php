@@ -126,60 +126,84 @@
                 </td>
                 <td class="rv-date-cell">{{ $review->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y') }}</td>
                 <td>
-                    <div class="rv-actions">
-                        {{-- Approve / Unpublish --}}
-                        @if($state !== 'rejected')
-                        <form method="POST" action="{{ route($state === 'approved' ? 'admin.reviews.unpublish' : 'admin.reviews.approve', $review) }}">
-                            @csrf
-                            @if($state !== 'approved')
-                                <button type="submit" class="rv-btn rv-btn--approve">
-                                    <i class="fa-solid fa-check"></i> {{ __('review.approve') }}
-                                </button>
-                            @else
-                                <button type="submit" class="rv-btn rv-btn--unpublish">
-                                    <i class="fa-solid fa-eye-slash"></i> {{ __('review.unpublish') }}
-                                </button>
-                            @endif
-                        </form>
-                        <details class="rv-rejection">
-                            <summary>{{ __('review.reject') }}</summary>
-                            <form method="POST" action="{{ route('admin.reviews.reject', $review) }}">
+                    <div class="rv-action-menu">
+                        <button type="button" class="rv-action-trigger" aria-haspopup="true" aria-expanded="false"
+                                aria-label="{{ __('review.action') }} for {{ $review->booking?->user?->name ?? $review->id }}">
+                            Actions <i class="fa-solid fa-chevron-down rv-action-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="rv-action-dropdown" role="menu" hidden>
+                            {{-- Approve --}}
+                            @if($state !== 'rejected' && $state !== 'approved')
+                            <form method="POST" action="{{ route('admin.reviews.approve', $review) }}" class="rv-action-form">
                                 @csrf
-                                <label for="reason-{{ $review->id }}">{{ __('review.rejection_reason') }}</label>
-                                <textarea class="adm-form-control" id="reason-{{ $review->id }}" name="reason" required maxlength="1000"></textarea>
-                                <button type="submit" class="adm-btn adm-btn-outline">{{ __('review.reject') }}</button>
+                                <button type="submit" class="rv-btn rv-btn--approve" role="menuitem">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i> {{ __('review.approve') }}
+                                </button>
                             </form>
-                        </details>
-                        @endif
-                        @if(($voucher = $review->rewardVoucher) && $voucher->isAvailable())
-                            <details class="rv-rejection">
-                                <summary>{{ __('review.revoke_reward') }}</summary>
+                            @endif
+
+                            {{-- Unpublish --}}
+                            @if($state === 'approved')
+                            <form method="POST" action="{{ route('admin.reviews.unpublish', $review) }}" class="rv-action-form">
+                                @csrf
+                                <button type="submit" class="rv-btn rv-btn--unpublish" role="menuitem">
+                                    <i class="fa-solid fa-eye-slash" aria-hidden="true"></i> {{ __('review.unpublish') }}
+                                </button>
+                            </form>
+                            @endif
+
+                            {{-- Reject (expandable form) --}}
+                            @if($state !== 'rejected')
+                            <details class="rv-action-details">
+                                <summary class="rv-action-item rv-action-item--default" role="menuitem">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ __('review.reject') }}
+                                </summary>
+                                <form method="POST" action="{{ route('admin.reviews.reject', $review) }}" class="rv-reject-form">
+                                    @csrf
+                                    <label for="reason-{{ $review->id }}" class="rv-reject-label">{{ __('review.rejection_reason') }}</label>
+                                    <textarea class="adm-form-control rv-reject-textarea" id="reason-{{ $review->id }}" name="reason" required maxlength="1000" rows="2"></textarea>
+                                    <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline rv-reject-submit">{{ __('review.reject') }}</button>
+                                </form>
+                            </details>
+                            @endif
+
+                            {{-- Revoke reward --}}
+                            @if(($voucher = $review->rewardVoucher) && $voucher->isAvailable())
+                            <div class="rv-action-divider" role="separator"></div>
+                            <details class="rv-action-details">
+                                <summary class="rv-action-item rv-action-item--destructive" role="menuitem">
+                                    <i class="fa-solid fa-ticket-slash" aria-hidden="true"></i> {{ __('review.revoke_reward') }}
+                                </summary>
                                 <form method="POST" action="{{ route('admin.review-rewards.revoke', $voucher) }}"
                                       data-confirm-message="{{ __('review.revoke_help') }}" data-confirm-action="{{ __('review.revoke_reward') }}"
-                                      onsubmit="admConfirmSubmit(event, this.dataset.confirmMessage, this.dataset.confirmAction)">
+                                      onsubmit="admConfirmSubmit(event, this.dataset.confirmMessage, this.dataset.confirmAction)"
+                                      class="rv-reject-form">
                                     @csrf
-                                    <label for="revocation-category-{{ $review->id }}">{{ __('review.report_category') }}</label>
+                                    <label for="revocation-category-{{ $review->id }}" class="rv-reject-label">{{ __('review.report_category') }}</label>
                                     <select id="revocation-category-{{ $review->id }}" class="adm-form-control" name="category" required>
                                         <option value="spam">{{ __('review.spam_confirmed') }}</option>
                                         <option value="fraud">{{ __('review.fraud_confirmed') }}</option>
                                     </select>
-                                    <label for="revocation-reason-{{ $review->id }}">{{ __('review.revoke_reason') }}</label>
-                                    <textarea id="revocation-reason-{{ $review->id }}" class="adm-form-control" name="reason" maxlength="1000" required></textarea>
-                                    <button type="submit" class="adm-btn adm-btn-outline">{{ __('review.revoke_reward') }}</button>
+                                    <label for="revocation-reason-{{ $review->id }}" class="rv-reject-label">{{ __('review.revoke_reason') }}</label>
+                                    <textarea id="revocation-reason-{{ $review->id }}" class="adm-form-control rv-reject-textarea" name="reason" maxlength="1000" required rows="2"></textarea>
+                                    <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline rv-reject-submit">{{ __('review.revoke_reward') }}</button>
                                 </form>
                             </details>
-                        @endif
+                            @endif
 
-                        {{-- Delete (custom modal) --}}
-                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}"
-                              data-confirm-message="{{ __('review.remove_help') }}" data-confirm-action="{{ __('review.remove') }}"
-                              onsubmit="admConfirmSubmit(event, this.dataset.confirmMessage, this.dataset.confirmAction)">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="rv-btn rv-btn--delete" aria-label="{{ __('review.remove') }}">
-                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
-                            </button>
-                        </form>
+                            {{-- Delete --}}
+                            <div class="rv-action-divider" role="separator"></div>
+                            <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}"
+                                  data-confirm-message="{{ __('review.remove_help') }}" data-confirm-action="{{ __('review.remove') }}"
+                                  onsubmit="admConfirmSubmit(event, this.dataset.confirmMessage, this.dataset.confirmAction)"
+                                  class="rv-action-form">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="rv-action-item rv-action-item--destructive" role="menuitem">
+                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> {{ __('review.remove') }}
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </td>
             </tr>
@@ -194,4 +218,48 @@
     @endif
 </div>
 
+@endsection
+
+@section('scripts')
+<script>
+(function () {
+    // Accessible Actions dropdown toggling
+    function closeAll() {
+        document.querySelectorAll('.rv-action-trigger[aria-expanded="true"]').forEach(function (btn) {
+            btn.setAttribute('aria-expanded', 'false');
+            var dropdown = btn.nextElementSibling;
+            if (dropdown) dropdown.hidden = true;
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('.rv-action-trigger');
+        if (trigger) {
+            e.stopPropagation();
+            var isOpen = trigger.getAttribute('aria-expanded') === 'true';
+            closeAll();
+            if (!isOpen) {
+                trigger.setAttribute('aria-expanded', 'true');
+                var dropdown = trigger.nextElementSibling;
+                if (dropdown) {
+                    dropdown.hidden = false;
+                    // Clamp to viewport
+                    var rect = dropdown.getBoundingClientRect();
+                    var vw = window.innerWidth;
+                    if (rect.right > vw - 8) {
+                        dropdown.style.right = '0';
+                        dropdown.style.left = 'auto';
+                    }
+                }
+            }
+            return;
+        }
+        closeAll();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+    });
+}());
+</script>
 @endsection

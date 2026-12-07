@@ -119,6 +119,9 @@ return [
     'dest_detail_btn'  => 'Lihat Detail',
     'dest_reviews'     => 'Ulasan',
     'dest_no_reviews'  => 'Belum ada ulasan.',
+    'dest_rating_empty' => 'Belum ada ulasan',
+    'dest_review_count' => '(:count ulasan)',
+    'dest_rating_aria'  => 'Rating :rating dari 5 berdasarkan :count',
     'dest_related'     => 'Destinasi Lainnya',
 
     // Halaman detail destinasi
@@ -141,6 +144,13 @@ return [
     'dest_hero_title'    => 'Bali, lebih dari yang biasa dikenal',
     'dest_hero_subtitle' => 'Lihat destinasi di Bali, bandingkan lokasi dan harga tiketnya, lalu pilih tempat yang ingin dikunjungi.',
     'dest_filter_label'  => 'Filter berdasarkan jenis destinasi',
+    'dest_sort_label'    => 'Urutkan destinasi',
+    'dest_sort_by'       => 'Urutkan',
+    'dest_sort_recommended'   => 'Rekomendasi',
+    'dest_sort_highest_rated' => 'Rating Tertinggi',
+    'dest_sort_most_popular'  => 'Paling Populer',
+    'dest_sort_price_asc'     => 'Harga: Terendah ke Tertinggi',
+    'dest_sort_price_desc'    => 'Harga: Tertinggi ke Terendah',
     'dest_starting_from' => 'Mulai',
     'dest_view_details'  => 'Lihat detail untuk :name',
     'dest_view_details_short' => 'Lihat detail',

@@ -92,8 +92,8 @@
                     <th>Ticket Price</th>
                     <th>Bookings</th>
                     <th>Reviews</th>
-                    <th>Status</th>
-                    <th>Availability</th>
+                    <th title="Whether the destination is published and visible on the public site">Published</th>
+                    <th title="Whether the destination is currently open to visitors">Open for Visits</th>
                     <th>Order</th>
                     <th>Actions</th>
                 </tr>
@@ -134,13 +134,13 @@
                                 @csrf
                                 <button type="submit" class="d2-status d2-status-toggle {{ $item->is_active ? 'd2-status-active' : 'd2-status-draft' }}"
                                         aria-label="{{ $item->is_active ? 'Deactivate' : 'Activate' }} {{ $item->name }}">
-                                    {{ $item->is_active ? 'Active' : 'Inactive' }}
+                                    {{ $item->is_active ? 'Published' : 'Unpublished' }}
                                 </button>
                             </form>
                         </td>
                         <td>
                             <span class="d2-status {{ $item->isAvailable() ? 'd2-status-active' : 'd2-status-draft' }}">
-                                {{ $item->isAvailable() ? __('app.availability_available') : __('app.availability_temporarily_closed') }}
+                                {{ $item->isAvailable() ? 'Open' : 'Closed' }}
                             </span>
                         </td>
                         <td>{{ $item->sort_order }}</td>

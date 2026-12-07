@@ -97,7 +97,7 @@
                             </p>
                             <p class="bk-eticket-dest-loc">
                                 <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                                {{ $booking->destination?->location ?? 'Bali' }}, Indonesia
+                                {{ $booking->destination?->displayLocation('Bali') ?? 'Bali' }}
                             </p>
                         </div>
                     </div>
@@ -179,7 +179,7 @@
                             @endif
                             <div class="booking-flow__summary-place">
                                 <p class="bk-summary-dest-name">{{ $booking->destination->localizedName() }}</p>
-                                <p class="bk-summary-dest-date">{{ $booking->destination->location ?? 'Bali' }}, Indonesia</p>
+                                <p class="bk-summary-dest-date">{{ $booking->destination->displayLocation('Bali') }}</p>
                             </div>
                         </div>
                     @endif

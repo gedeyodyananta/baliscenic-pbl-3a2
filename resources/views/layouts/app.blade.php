@@ -48,6 +48,7 @@
     $isTransactionalPage = request()->routeIs('bookings.create', 'bookings.show');
     $isCustomerAccountPage = request()->routeIs('profile.*', 'reviews.create', 'notifications.index', 'saved-destinations.index', 'vouchers.index');
     $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact', 'terms', 'privacy');
+    $hasDestinationSearch = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.index', 'information.show', 'contact');
     $isPublicHomepage = request()->routeIs('home');
     $usesIvoryNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'contact');
     $navigationTone = $usesIvoryNavigation ? 'ivory' : 'forest';
@@ -87,6 +88,18 @@
                     <x-brand-logo variant="dark" class="home-navigation-logo" width="112" height="53" />
                 </a>
             @endunless
+            @if($hasDestinationSearch)
+                <form action="{{ route('destinations.index', [], false) }}" method="GET" class="home-navigation-search" role="search"
+                      aria-label="{{ __('app.dest_search_placeholder') }}" data-destination-sidebar-search-form>
+                    @if(request()->routeIs('destinations.index') && request()->filled('category'))
+                        <input type="hidden" name="category" value="{{ request('category') }}">
+                    @endif
+                    <i class="fa-solid fa-magnifying-glass home-navigation-search-icon" aria-hidden="true"></i>
+                    <input type="search" id="destination-navigation-search" name="search" value="{{ request('search') }}"
+                           aria-label="{{ __('app.dest_search_placeholder') }}" placeholder="{{ __('app.dest_search_placeholder') }}"
+                           autocomplete="off" data-destination-sidebar-search>
+                </form>
+            @endif
             <nav class="home-navigation-links" aria-label="{{ __('app.nav_menu_label') }}">
                 @foreach($drawerLinks as [$route, $section, $label])
                     <a href="{{ route($route) }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($route) ? 'page' : 'location' }}" @endif>{{ __("app.{$label}") }}</a>

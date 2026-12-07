@@ -81,6 +81,9 @@ return [
     'dest_detail_btn'  => 'View Detail',
     'dest_reviews'     => 'Reviews',
     'dest_no_reviews'  => 'No reviews yet.',
+    'dest_rating_empty' => 'No reviews yet',
+    'dest_review_count' => '{1} (:count review)|[2,*] (:count reviews)',
+    'dest_rating_aria'  => 'Rated :rating out of 5 from :count',
     'dest_related'     => 'Other Destinations',
     
     // Destination detail page
@@ -103,6 +106,13 @@ return [
     'dest_hero_title'    => 'Bali, beyond the familiar',
     'dest_hero_subtitle' => 'Browse Bali destinations, compare their locations and ticket prices, and choose where to visit.',
     'dest_filter_label'  => 'Filter by destination type',
+    'dest_sort_label'    => 'Sort destinations',
+    'dest_sort_by'       => 'Sort by',
+    'dest_sort_recommended'   => 'Recommended',
+    'dest_sort_highest_rated' => 'Highest Rated',
+    'dest_sort_most_popular'  => 'Most Popular',
+    'dest_sort_price_asc'     => 'Price: Low to High',
+    'dest_sort_price_desc'    => 'Price: High to Low',
     'dest_starting_from' => 'From',
     'dest_view_details'  => 'View details for :name',
     'dest_view_details_short' => 'View details',

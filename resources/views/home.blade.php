@@ -73,10 +73,27 @@
      HERO
 ═══════════════════════════════════════════════════════ --}}
 <section class="hp-hero" id="home" aria-labelledby="home-title">
-    <div class="hp-hero-bg">
-        <img src="{{ asset('images/home-hero-coastal-landscape.webp') }}"
-             alt="{{ __('app.hp_hero_alt') }}" width="2048" height="1536"
-             fetchpriority="high" decoding="async">
+    <div class="hp-hero-bg" data-hero-slideshow aria-hidden="true">
+        <div class="hp-slide is-active">
+            <img src="{{ asset('images/home-hero-coastal-landscape.webp') }}"
+                 alt="{{ __('app.hp_hero_alt') }}" width="2048" height="1536"
+                 fetchpriority="high" decoding="async">
+        </div>
+        <div class="hp-slide">
+            <img src="{{ asset('images/destinations/mount-batur-sunrise.webp') }}"
+                 alt="" width="1920" height="1280"
+                 loading="lazy" decoding="async">
+        </div>
+        <div class="hp-slide">
+            <img src="{{ asset('images/destinations/jatiluwih-valley.webp') }}"
+                 alt="" width="1920" height="1280"
+                 loading="lazy" decoding="async">
+        </div>
+        <div class="hp-slide">
+            <img src="{{ asset('images/destinations/beratan-lakeside.webp') }}"
+                 alt="" width="1920" height="1280"
+                 loading="lazy" decoding="async">
+        </div>
     </div>
     <div class="hp-hero-overlay" aria-hidden="true"></div>
 
@@ -125,7 +142,8 @@
                     <span class="hp-chapter-category">{{ $dest->localizedCategory() }}</span>
                 @endif
                 <h3 class="hp-chapter-title">{{ $dest->localizedName() }}</h3>
-                <p class="hp-chapter-location">{{ $dest->location ?? __('app.hp_location_fallback') }}, {{ __('app.hp_country') }}</p>
+                <p class="hp-chapter-location">{{ $dest->displayLocation(__('app.hp_location_fallback')) }}</p>
+                <x-destination-rating :destination="$dest" class="hp-chapter-rating" />
                 <p class="hp-chapter-description">{{ Str::limit(($dest->localizedDescription() ?? ''), 170) }}</p>
                 <div class="hp-chapter-bottom">
                     <p class="hp-chapter-price">
@@ -176,7 +194,7 @@
                         @endif
                         <h3 class="hp-more-title">{{ $destination->localizedName() }}</h3>
                         @if($destination->location)
-                            <p class="hp-more-location">{{ $destination->location }}, {{ __('app.hp_country') }}</p>
+                            <p class="hp-more-location">{{ $destination->displayLocation(__('app.hp_location_fallback')) }}</p>
                         @endif
                         @if($destination->localizedDescription())
                             <p class="hp-more-description">{{ Str::limit($destination->localizedDescription(), 170) }}</p>
@@ -349,5 +367,111 @@
 
     items.forEach(function(el) { io.observe(el); });
 })();
+</script>
+<script>
+(function () {
+    var slideshow = document.querySelector('[data-hero-slideshow]');
+    if (!slideshow) return;
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var slides = Array.prototype.slice.call(slideshow.querySelectorAll('.hp-slide'));
+    if (slides.length < 2) return;
+
+    var current = 0;
+    var busy = false;
+    var INTERVAL = 4000;
+    var timer = null;
+
+    // Preload and decode an image; returns a Promise that always resolves
+    function preloadSlide(index) {
+        var img = slides[index].querySelector('img');
+        if (!img) return Promise.resolve();
+        if (img.complete) return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+        return new Promise(function (resolve) {
+            img.onload = function () {
+                resolve(img.decode ? img.decode().catch(function () {}) : undefined);
+            };
+            img.onerror = resolve;
+        });
+    }
+
+    function advance() {
+        if (busy) return;
+        busy = true;
+
+        var outIndex = current;
+        var inIndex  = (current + 1) % slides.length;
+        var outSlide = slides[outIndex];
+        var inSlide  = slides[inIndex];
+
+        // Under reduced-motion: instant swap, no transition
+        if (reduce) {
+            outSlide.classList.remove('is-active');
+            inSlide.classList.add('is-active');
+            current = inIndex;
+            busy = false;
+            return;
+        }
+
+        // Preload the incoming image, then crossfade
+        preloadSlide(inIndex).then(function () {
+            // Phase 1: incoming slide appears on top (z:2, opacity 0 to 1)
+            // Outgoing slide stays visible underneath (z:1, opacity:1) via is-leaving
+
+            outSlide.classList.add('is-leaving');       // pin outgoing visible
+            outSlide.classList.remove('is-active');     // remove is-active but is-leaving holds opacity:1
+
+            inSlide.classList.add('is-entering');       // z:2, opacity:0 + transition
+
+            // Force paint before triggering transition
+            void inSlide.offsetWidth;
+
+            inSlide.classList.add('is-active');         // triggers opacity:0→1 over 1.2s
+
+            // After transition completes, clean up
+            var done = false;
+            function cleanup() {
+                if (done) return;
+                done = true;
+                inSlide.removeEventListener('transitionend', cleanup);
+                inSlide.removeEventListener('transitioncancel', cleanup);
+
+                // Outgoing is fully covered; hide and reset
+                outSlide.classList.remove('is-leaving');
+                outSlide.style.opacity = '';
+
+                // Incoming is now the settled active slide
+                inSlide.classList.remove('is-entering');
+
+                current = inIndex;
+                busy = false;
+
+                // Preload the next slide while this one is showing
+                preloadSlide((inIndex + 1) % slides.length);
+            }
+
+            inSlide.addEventListener('transitionend', cleanup, { once: true });
+            inSlide.addEventListener('transitioncancel', cleanup, { once: true });
+
+            // Safety fallback in case transitionend never fires
+            setTimeout(cleanup, 1400);
+        });
+    }
+
+    // Pause slideshow while tab is hidden
+    function stop() { clearInterval(timer); timer = null; }
+    function start() {
+        if (timer) return;
+        timer = setInterval(advance, INTERVAL);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+        document.hidden ? stop() : start();
+    });
+
+    // Kick off: preload slide 2 immediately so it is ready on first advance
+    preloadSlide(1);
+    start();
+}());
 </script>
 @endsection

@@ -35,8 +35,9 @@
         <h1 id="destination-title">{{ $destination->localizedName() }}</h1>
         <p class="dest-detail-hero__location">
             <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-            <span>{{ $destination->location ?? 'Bali' }}, Indonesia</span>
+            <span>{{ $destination->displayLocation('Bali') }}</span>
         </p>
+        <x-destination-rating :destination="$destination" :count="$reviewCount" :average="$averageRating" variant="detail" href="#destination-reviews" class="dest-detail-hero__rating" />
         @if($destination->localizedDescription())
             <p class="dest-detail-hero__intro">{{ Str::limit($destination->localizedDescription(), 180) }}</p>
         @endif
@@ -162,7 +163,7 @@
         </div>
     </section>
 
-    <section class="dest-detail-reviews" aria-labelledby="destination-reviews-title">
+    <section class="dest-detail-reviews" id="destination-reviews" aria-labelledby="destination-reviews-title">
         <div class="dest-detail-reviews__inner">
             <header class="dest-detail-reviews__heading">
                 <h2 id="destination-reviews-title">{{ __('app.dest_reviews') }}</h2>
@@ -238,7 +239,8 @@
                                 @endif
                                 <span class="dest-detail-related__copy">
                                     <strong>{{ $terkait->localizedName() }}</strong>
-                                    <span>{{ $terkait->location ?? 'Bali' }}</span>
+                                    <span>{{ $terkait->displayLocation('Bali') }}</span>
+                                    <x-destination-rating :destination="$terkait" class="dest-detail-related__rating" />
                                     <span>{{ $terkait->formatted_ticket_price }}</span>
                                 </span>
                             </a>

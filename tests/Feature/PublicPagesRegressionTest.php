@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\Destination;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -287,6 +288,32 @@ class PublicPagesRegressionTest extends TestCase
                 ->assertSee(route('about'), false)
                 ->assertSee(route('information.index'), false)
                 ->assertSee(route('contact'), false);
+        }
+    }
+
+    public function test_destination_search_is_available_only_on_selected_public_routes(): void
+    {
+        $destination = Destination::active()->available()->first();
+        $article = Article::published()->first();
+        $this->assertNotNull($destination);
+        $this->assertNotNull($article);
+
+        $allowedUrls = [
+            route('home'),
+            route('destinations.index'),
+            route('destinations.show', $destination->slug),
+            route('about'),
+            route('information.index'),
+            route('information.show', $article->slug),
+            route('contact'),
+        ];
+
+        foreach ($allowedUrls as $url) {
+            $this->get($url)->assertOk()->assertSee('data-destination-sidebar-search', false);
+        }
+
+        foreach (['/terms', '/privacy', '/login', '/daftar'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('data-destination-sidebar-search', false);
         }
     }
 }

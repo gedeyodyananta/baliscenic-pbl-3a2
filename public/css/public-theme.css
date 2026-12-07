@@ -1777,3 +1777,111 @@ header.header-transparent.scrolled .nav-chevron {
     cursor: wait;
     opacity: 0.62;
 }
+
+/* ── Shared Destination Rating (Natural Editorial, no gold/badges/containers) ── */
+.dest-rating {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    margin: .35rem 0 0;
+    color: var(--bs-on-surface, #242923);
+    font: 500 13px/1.4 var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.dest-rating--empty {
+    color: var(--bs-muted, #5a625c);
+    font-weight: 400;
+}
+
+.dest-rating__star--filled {
+    display: block;
+    fill: var(--bs-primary, #17452f);
+}
+
+.dest-rating__star--track {
+    display: block;
+    fill: rgba(23, 69, 47, 0.22);
+}
+
+.dest-rating__value {
+    font-weight: 700;
+    color: var(--bs-on-surface, #242923);
+}
+
+.dest-rating__count {
+    color: var(--bs-muted, #5a625c);
+}
+
+.dest-rating__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.dest-rating__star-slot {
+    position: relative;
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+
+.dest-rating__star-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+}
+
+.dest-rating--detail {
+    margin: .65rem 0 0;
+    gap: .5rem;
+    color: var(--bs-on-primary, #fbfbf9);
+    font-size: 14px;
+}
+
+.dest-rating--detail.dest-rating--empty {
+    color: var(--bs-secondary, #a8b9a3);
+}
+
+.dest-rating--detail .dest-rating__star--filled {
+    fill: var(--bs-on-primary, #fbfbf9);
+}
+
+.dest-rating--detail .dest-rating__star--track {
+    fill: rgba(251, 251, 249, 0.28);
+}
+
+.dest-rating--detail .dest-rating__value {
+    color: var(--bs-on-primary, #fbfbf9);
+}
+
+.dest-rating__link {
+    color: var(--bs-secondary, #a8b9a3);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.dest-rating__link:hover,
+.dest-rating__link:focus-visible {
+    color: var(--bs-on-primary, #fbfbf9);
+}
+
+.dest-rating__link:focus-visible {
+    outline: 2px solid var(--bs-on-primary, #fbfbf9);
+    outline-offset: 3px;
+}
+
+.dest-detail-related__copy .dest-rating {
+    margin: .2rem 0 .25rem;
+}
+
+.dest-detail-related__copy .dest-rating__value,
+.dest-detail-related__copy .dest-rating__count,
+.dest-detail-related__copy .dest-rating--empty {
+    color: var(--bs-secondary, #a8b9a3);
+}
+
+.dest-detail-related__copy .dest-rating__star--filled {
+    fill: var(--bs-on-primary, #fbfbf9);
+}

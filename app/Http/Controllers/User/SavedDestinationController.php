@@ -14,6 +14,7 @@ class SavedDestinationController extends Controller
         $destinations = $request->user()->savedDestinations()
             ->active()
             ->with('photos')
+            ->withRatingSummary()
             ->orderByDesc('saved_destinations.created_at')
             ->paginate(12);
 

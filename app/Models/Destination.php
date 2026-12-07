@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Scopes\ExcludeDemoRecords;
 use App\Support\Rupiah;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -121,6 +122,19 @@ class Destination extends Model
         return static::translateCategory($this->category);
     }
 
+    public function displayLocation(?string $fallback = null): string
+    {
+        $raw = trim((string) $this->location);
+        if ($raw === '') {
+            return $fallback ?? 'Bali';
+        }
+
+        $cleaned = preg_replace('/(?:\s*,\s*|\s+)Indonesia$/i', '', $raw);
+        $cleaned = trim((string) $cleaned, " \t\n\r\0\x0B,");
+
+        return $cleaned !== '' ? $cleaned : ($fallback ?? 'Bali');
+    }
+
     public static function localImageUrls(): array
     {
         return [
@@ -176,6 +190,19 @@ class Destination extends Model
     public function approvedReviews()
     {
         return $this->reviews()->where('status', Review::STATUS_APPROVED);
+    }
+
+    public function verifiedApprovedReviews()
+    {
+        return $this->approvedReviews()
+            ->whereHas('booking', fn (Builder $query): Builder => $query->withReviewPaymentEvidence());
+    }
+
+    public function scopeWithRatingSummary(Builder $query): Builder
+    {
+        return $query
+            ->withCount(['verifiedApprovedReviews as approved_reviews_count'])
+            ->withAvg('verifiedApprovedReviews as approved_reviews_avg_rating', 'rating');
     }
 
     public function demoReviews()

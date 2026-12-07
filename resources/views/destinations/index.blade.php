@@ -29,6 +29,10 @@
                 @if(request()->filled('category'))
                     <input type="hidden" name="category" value="{{ request('category') }}">
                 @endif
+                @if(($sort ?? 'recommended') !== 'recommended')
+                    <input type="hidden" name="sort" value="{{ $sort }}">
+                @endif
+                <i class="fa-solid fa-magnifying-glass dest-explore-search__icon" aria-hidden="true"></i>
                 <input type="search" id="dest-search" name="search" value="{{ request('search') }}"
                        aria-label="{{ __('app.search') }}" aria-controls="destinations"
                        placeholder="{{ __('app.dest_search_placeholder') }}" autocomplete="off">
@@ -47,21 +51,23 @@
                 <p class="dest-explore-eyebrow">{{ __('app.dest_section_eyebrow') }}</p>
                 <h2 id="dest-results-title">{{ __('app.dest_section_title') }}</h2>
             </div>
-            <p class="dest-explore-intro__copy">{{ __('app.dest_section_desc') }}</p>
         </header>
 
         <div class="dest-explore-controls">
             <div class="dest-explore-filter-area">
                 @if($categories->isNotEmpty())
                     <nav class="dest-explore-filters" aria-label="{{ __('app.dest_filter_label') }}">
-                        <a href="{{ route('destinations.index', array_filter(['search' => request('search')], fn ($value) => $value !== null && $value !== '')) }}"
+                        @php
+                            $activeSort = ($sort ?? 'recommended') !== 'recommended' ? $sort : null;
+                        @endphp
+                        <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'sort' => $activeSort], fn ($value) => $value !== null && $value !== '')) }}"
                            class="dest-explore-filter @if(!request()->filled('category')) is-active @endif"
                            data-destination-filter data-category=""
                            @if(!request()->filled('category')) aria-current="page" @endif>
                             {{ __('app.dest_filter_all') }}
                         </a>
                         @foreach($categories as $category)
-                            <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category], fn ($value) => $value !== null && $value !== '')) }}"
+                            <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category, 'sort' => $activeSort], fn ($value) => $value !== null && $value !== '')) }}"
                                class="dest-explore-filter @if(request('category') === $category) is-active @endif"
                                data-destination-filter data-category="{{ $category }}"
                                @if(request('category') === $category) aria-current="page" @endif>
@@ -72,12 +78,30 @@
                 @endif
 
                 <div class="dest-explore-controls__meta">
-                    @if(request()->hasAny(['search', 'category']))
+                    @if(request()->hasAny(['search', 'category']) || ($sort ?? 'recommended') !== 'recommended')
                         <a href="{{ route('destinations.index') }}" class="dest-explore-reset" data-destination-reset>
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             {{ __('app.dest_reset') }}
                         </a>
                     @endif
+
+                    <form action="{{ route('destinations.index') }}" method="GET" class="dest-explore-sort" data-destination-sort-form>
+                        @if(request()->filled('search'))
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                        @endif
+                        @if(request()->filled('category'))
+                            <input type="hidden" name="category" value="{{ request('category') }}">
+                        @endif
+                        <label for="dest-sort" class="dest-explore-sort__label">{{ __('app.dest_sort_by') }}</label>
+                        <select id="dest-sort" name="sort" class="dest-explore-sort__select"
+                                aria-label="{{ __('app.dest_sort_label') }}"
+                                data-destination-sort>
+                            @foreach(\App\Http\Controllers\DestinationsController::SORT_OPTIONS as $option)
+                                <option value="{{ $option }}" @selected(($sort ?? 'recommended') === $option)>{{ __('app.dest_sort_' . $option) }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+
                     <p class="dest-explore-count" role="status" aria-live="polite">
                         {{ trans_choice('app.dest_result_count', $destinations->total(), ['count' => $destinations->total()]) }}
                     </p>
@@ -100,7 +124,7 @@
                     @php
                         $image = $dest->cardImageUrl($localDestinationImages);
                         $closed = $dest->isTemporarilyClosed();
-                        $location = trim((string) $dest->location);
+                        $location = $dest->displayLocation('');
                         $category = trim((string) $dest->localizedCategory());
                     @endphp
                     <article class="dest-explore-item{{ $loop->first ? ' dest-explore-item--lead' : '' }}">
@@ -125,6 +149,7 @@
                                 </h3>
                                 <x-save-destination-button :destination="$dest" :saved="in_array($dest->id, $savedDestinationIds, true)" />
                             </div>
+                            <x-destination-rating :destination="$dest" class="dest-explore-rating" />
                             @if($dest->localizedDescription())
                                 <p class="dest-explore-description">{{ Str::limit($dest->localizedDescription(), 150) }}</p>
                             @endif

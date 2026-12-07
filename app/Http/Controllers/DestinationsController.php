@@ -2,15 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Models\Destination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class DestinationsController extends Controller
 {
+    public const SORT_OPTIONS = [
+        'recommended',
+        'highest_rated',
+        'most_popular',
+        'price_asc',
+        'price_desc',
+    ];
+
     public function index(Request $request)
     {
-        $query = Destination::active()->with('photos')->withCount('approvedReviews');
+        $query = Destination::active()
+            ->with('photos')
+            ->withRatingSummary()
+            ->withCount([
+                'bookings as paid_bookings_count' => fn ($bookings) => $bookings
+                    ->whereIn('status', [Booking::STATUS_PAID, Booking::STATUS_COMPLETED]),
+            ]);
         $categories = Destination::active()
             ->whereNotNull('category')
             ->distinct()
@@ -38,13 +53,40 @@ class DestinationsController extends Controller
             $query->where('category', $request->input('category'));
         }
 
-        $destinations = $query->orderBy('sort_order')->orderBy('id')->paginate(12)->withQueryString();
+        $sort = $request->string('sort')->trim()->toString();
+        if (! in_array($sort, self::SORT_OPTIONS, true)) {
+            $sort = 'recommended';
+        }
+
+        match ($sort) {
+            'highest_rated' => $query
+                ->orderByRaw('COALESCE(approved_reviews_avg_rating, 0) DESC')
+                ->orderByDesc('approved_reviews_count')
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+            'most_popular' => $query
+                ->orderByDesc('paid_bookings_count')
+                ->orderByDesc('approved_reviews_count')
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+            'price_asc' => $query
+                ->orderBy('ticket_price')
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+            'price_desc' => $query
+                ->orderByDesc('ticket_price')
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+            default => $query->orderBy('sort_order')->orderBy('id'),
+        };
+
+        $destinations = $query->paginate(12)->withQueryString();
         $localDestinationImages = Destination::localImageUrls();
         $savedDestinationIds = auth()->check() && auth()->user()->isCustomer()
             ? auth()->user()->savedDestinations()->pluck('destinations.id')->all()
             : [];
 
-        return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages', 'savedDestinationIds'));
+        return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages', 'savedDestinationIds', 'sort'));
     }
 
     public function show(string $slug)
@@ -59,7 +101,8 @@ class DestinationsController extends Controller
             ->latest()
             ->get();
 
-        $averageRating = $reviews->avg('rating') ?? 0;
+        $verifiedReviews = $destination->verifiedApprovedReviews()->get();
+        $averageRating = $verifiedReviews->avg('rating') ?? 0;
         $reviewCount = $reviews->count();
         $demoReviews = $destination->demoReviews()->orderBy('locale')->get();
 
@@ -67,6 +110,7 @@ class DestinationsController extends Controller
 
         $relatedDestinations = Destination::active()
             ->with('photos')
+            ->withRatingSummary()
             ->where('slug', '!=', $slug)
             ->when($destination->category, fn ($query) => $query->where('category', $destination->category))
             ->limit(3)
@@ -76,6 +120,7 @@ class DestinationsController extends Controller
             $ids = $relatedDestinations->pluck('id')->push($destination->id);
             $additionalDestinations = Destination::active()
                 ->with('photos')
+                ->withRatingSummary()
                 ->whereNotIn('id', $ids)
                 ->limit(3 - $relatedDestinations->count())
                 ->get();

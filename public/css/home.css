@@ -107,7 +107,8 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
 .hp-hero-bg,
 .hp-hero-overlay { position: absolute; inset: 0; z-index: -1; }
 .hp-hero-bg { overflow: hidden; background: var(--bs-primary-dark); }
-.hp-hero-bg img {
+.hp-hero-bg img,
+.hp-slide img {
     display: block;
     width: 100%;
     height: 100%;
@@ -593,7 +594,46 @@ body.page-home a[href] { cursor: pointer; }
     .hp-reviews .hp-section-title { font-size: clamp(35px, 9vw, 48px); }
     .hp-reviews-grid { grid-template-columns: 1fr; gap: 34px; }
     .hp-review-card { padding-top: 19px; }
-    .hp-review-text { font-size: 18px; }
+}
+
+/* ── Hero Slideshow ──────────────────────────────────────────────────────── */
+
+.hp-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 0;
+    /* No transition by default; JS controls opacity directly via Web Animations
+       or the .is-leaving / .is-entering classes below */
+}
+
+/* Slide currently visible and fully settled */
+.hp-slide.is-active {
+    opacity: 1;
+    z-index: 1;
+}
+
+/* Incoming slide fades in on top of the still-visible outgoing slide */
+.hp-slide.is-entering {
+    opacity: 0;
+    z-index: 2;
+    transition: opacity 1.2s ease-in-out;
+}
+
+.hp-slide.is-entering.is-active {
+    opacity: 1;
+}
+
+/* Outgoing slide stays at full opacity while the incoming image covers it.
+   z-index 1 keeps it below the incoming layer. */
+.hp-slide.is-leaving {
+    opacity: 1;
+    z-index: 1;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hp-slide.is-entering { transition: none; }
 }
 
 @media (max-width: 380px) {

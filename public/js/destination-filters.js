@@ -1,7 +1,7 @@
 export function buildDestinationUrl(currentUrl, changes = {}) {
     const baseUrl = globalThis.location?.href || 'http://localhost/';
     const url = new URL(currentUrl, baseUrl);
-    const resetsPage = Object.hasOwn(changes, 'search') || Object.hasOwn(changes, 'category');
+    const resetsPage = Object.hasOwn(changes, 'search') || Object.hasOwn(changes, 'category') || Object.hasOwn(changes, 'sort');
 
     if (resetsPage) url.searchParams.delete('page');
 
@@ -16,98 +16,32 @@ export function buildDestinationUrl(currentUrl, changes = {}) {
     return url;
 }
 
-function initDockedSearch(form, input, listing) {
-    const slot = form.parentElement;
-    const hero = slot.closest('.dest-explore-hero');
-    const dot = document.getElementById('homeNavigationTrigger');
-    const compact = window.matchMedia('(max-width: 992px)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const viewport = window.visualViewport;
-    let frame;
-    let animation;
-
-    function dockTop() {
-        const bounds = dot.getBoundingClientRect();
-        return Math.max(viewport?.offsetTop ?? 0, bounds.top + (bounds.height - form.offsetHeight) / 2);
-    }
-
-    function updatePosition() {
-        frame = null;
-        const top = dockTop();
-        const shouldDock = slot.getBoundingClientRect().top <= top;
-        const wasDocked = form.classList.contains('is-docked');
-        if (!shouldDock && !wasDocked) return;
-
-        const from = shouldDock !== wasDocked ? form.getBoundingClientRect() : null;
-        if (shouldDock) {
-            const right = 16;
-            const availableRight = (viewport?.offsetLeft ?? 0) + (viewport?.width ?? document.documentElement.clientWidth) - right;
-            const left = dot.getBoundingClientRect().right + 14;
-            const availableWidth = availableRight - left;
-            const width = compact.matches ? availableWidth : Math.min(availableWidth, 280);
-            const end = listing.getBoundingClientRect().bottom - form.offsetHeight;
-            const fixedTop = Math.min(top, end);
-            const tone = hero.getBoundingClientRect().bottom > fixedTop + form.offsetHeight / 2 ? 'dark' : 'light';
-            form.style.setProperty('--dest-search-left', `${left}px`);
-            form.style.setProperty('--dest-search-width', `${width}px`);
-            form.style.setProperty('--dest-search-top', `${fixedTop}px`);
-            if (form.dataset.tone !== tone) form.dataset.tone = tone;
-        }
-        form.classList.toggle('is-docked', shouldDock);
-
-        if (from) {
-            animation?.cancel();
-            const to = form.getBoundingClientRect();
-            if (!reducedMotion.matches && to.bottom > 0 && to.top < window.innerHeight) {
-                const slide = Math.max(-32, Math.min(from.top - to.top, 32));
-                const left = shouldDock ? Math.max(from.left, to.left) : from.left;
-                const width = shouldDock ? Math.min(from.width, to.width) : from.width;
-                animation = form.animate([
-                    { transform: `translate(${left - to.left}px, ${slide}px)`, width: `${width}px`, opacity: .92 },
-                    { transform: 'none', width: `${to.width}px`, opacity: 1 },
-                ], { duration: 275, easing: 'cubic-bezier(.2, .75, .25, 1)' });
-            }
-        }
-    }
-
-    function schedulePosition() {
-        frame ??= window.requestAnimationFrame(updatePosition);
-    }
-
-    function keepFocusedSearchVisible() {
-        if (form.classList.contains('is-docked') && form.contains(document.activeElement)) {
-            const available = listing.getBoundingClientRect().bottom - form.offsetHeight - dockTop();
-            if (available < 0) window.scrollBy({ top: available, behavior: 'instant' });
-        }
-        schedulePosition();
-    }
-
-    window.addEventListener('scroll', schedulePosition, { passive: true });
-    window.addEventListener('resize', schedulePosition);
-    viewport?.addEventListener('resize', schedulePosition);
-    viewport?.addEventListener('scroll', schedulePosition);
-    reducedMotion.addEventListener('change', () => animation?.cancel());
-    new ResizeObserver(schedulePosition).observe(listing);
-    input.addEventListener('focus', keepFocusedSearchVisible);
-    schedulePosition();
-
-    return keepFocusedSearchVisible;
-}
 
 function initDestinationFilters() {
     const searchForm = document.querySelector('[data-destination-live-search]');
     const searchInput = searchForm?.querySelector('input[name="search"]');
+    const sidebarSearchForm = document.querySelector('[data-destination-sidebar-search-form]');
+    const sidebarSearchInput = sidebarSearchForm?.querySelector('[data-destination-sidebar-search]');
     const results = document.querySelector('.dest-explore-results');
     const meta = document.querySelector('.dest-explore-controls__meta');
     const filters = document.querySelector('.dest-explore-filters');
+    const sortForm = document.querySelector('[data-destination-sort-form]');
+    const sortSelect = sortForm?.querySelector('[data-destination-sort]');
     const clearSearch = searchForm?.querySelector('.dest-explore-search__clear');
 
     if (!searchForm || !searchInput || !results || !meta || !clearSearch) return;
 
-    const keepFocusedSearchVisible = initDockedSearch(searchForm, searchInput, results);
     searchForm.classList.add('is-enhanced');
+    const currentSort = () => {
+        const value = sortSelect?.value || 'recommended';
+        return value === 'recommended' ? '' : value;
+    };
     const syncClearSearch = () => { clearSearch.hidden = searchInput.value === ''; };
+    const syncSidebarSearch = () => {
+        if (sidebarSearchInput) sidebarSearchInput.value = searchInput.value;
+    };
     syncClearSearch();
+    syncSidebarSearch();
 
     let searchTimer;
     let activeRequest;
@@ -126,29 +60,53 @@ function initDestinationFilters() {
         });
     }
 
+    function syncHiddenParam(form, name, value) {
+        if (!form) return;
+
+        let input = form.querySelector(`input[name="${name}"]`);
+        if (value) {
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                form.append(input);
+            }
+            input.value = value;
+        } else {
+            input?.remove();
+        }
+    }
+
     function syncSearchCategory(url) {
         const category = url.searchParams.get('category') || '';
-        let categoryInput = searchForm.querySelector('input[name="category"]');
+        [searchForm, sidebarSearchForm].forEach((form) => syncHiddenParam(form, 'category', category));
+    }
 
-        if (category) {
-            if (!categoryInput) {
-                categoryInput = document.createElement('input');
-                categoryInput.type = 'hidden';
-                categoryInput.name = 'category';
-                searchForm.append(categoryInput);
-            }
-            categoryInput.value = category;
-        } else {
-            categoryInput?.remove();
+    function syncSort(url) {
+        const sortParam = url.searchParams.get('sort') || 'recommended';
+        let normalizedSort = 'recommended';
+        if (sortSelect) {
+            const hasOption = Array.from(sortSelect.options).some((opt) => opt.value === sortParam);
+            normalizedSort = hasOption ? sortParam : 'recommended';
+            sortSelect.value = normalizedSort;
+        } else if (sortParam) {
+            normalizedSort = sortParam;
         }
+
+        const sortQueryValue = normalizedSort === 'recommended' ? '' : normalizedSort;
+        [searchForm, sidebarSearchForm].forEach((form) => syncHiddenParam(form, 'sort', sortQueryValue));
+        syncHiddenParam(sortForm, 'search', url.searchParams.get('search') || '');
+        syncHiddenParam(sortForm, 'category', url.searchParams.get('category') || '');
     }
 
     function updateFilterLinks(url) {
         const search = searchInput.value;
+        const sort = currentSort();
         filters?.querySelectorAll('[data-destination-filter]').forEach(function (link) {
             link.href = buildDestinationUrl(url, {
                 category: link.dataset.category || '',
                 search,
+                sort,
             }).toString();
         });
     }
@@ -168,6 +126,9 @@ function initDestinationFilters() {
         const { signal } = activeRequest;
         results.setAttribute('aria-busy', 'true');
         syncActiveFilter(url);
+        syncSearchCategory(url);
+        syncSort(url);
+        syncSidebarSearch();
         updateHistory(url, historyMode);
         updateFilterLinks(url);
 
@@ -198,8 +159,9 @@ function initDestinationFilters() {
             if (reset) meta.prepend(reset);
 
             syncSearchCategory(url);
+            syncSort(url);
+            syncSidebarSearch();
             updateFilterLinks(url);
-            keepFocusedSearchVisible();
             window.requestAnimationFrame(function () {
                 window.requestAnimationFrame(function () {
                     results.querySelectorAll('.dest-explore-item.is-entering').forEach(function (card) {
@@ -220,6 +182,7 @@ function initDestinationFilters() {
     }
 
     searchInput.addEventListener('input', function () {
+        syncSidebarSearch();
         window.clearTimeout(searchTimer);
         activeRequest?.abort();
         syncClearSearch();
@@ -230,9 +193,25 @@ function initDestinationFilters() {
         }, 300);
     });
 
+    sidebarSearchInput?.addEventListener('input', function () {
+        if (searchInput.value === sidebarSearchInput.value) return;
+        searchInput.value = sidebarSearchInput.value;
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    sidebarSearchForm?.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (searchInput.value !== sidebarSearchInput.value) {
+            searchInput.value = sidebarSearchInput.value;
+            searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        searchForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+
     clearSearch.addEventListener('click', function () {
         window.clearTimeout(searchTimer);
         searchInput.value = '';
+        syncSidebarSearch();
         searchInput.focus({ preventScroll: true });
         syncClearSearch();
         refreshResults(buildDestinationUrl(window.location.href, { search: '' }));
@@ -242,6 +221,25 @@ function initDestinationFilters() {
         event.preventDefault();
         window.clearTimeout(searchTimer);
         const url = buildDestinationUrl(window.location.href, { search: searchInput.value });
+        refreshResults(url, 'push');
+    });
+
+    sortSelect?.addEventListener('change', function () {
+        window.clearTimeout(searchTimer);
+        const url = buildDestinationUrl(window.location.href, {
+            search: searchInput.value,
+            sort: currentSort(),
+        });
+        refreshResults(url, 'push');
+    });
+
+    sortForm?.addEventListener('submit', function (event) {
+        event.preventDefault();
+        window.clearTimeout(searchTimer);
+        const url = buildDestinationUrl(window.location.href, {
+            search: searchInput.value,
+            sort: currentSort(),
+        });
         refreshResults(url, 'push');
     });
 
@@ -262,12 +260,16 @@ function initDestinationFilters() {
             url = buildDestinationUrl(filterLink.href, {
                 category: filterLink.dataset.category || '',
                 search: searchInput.value,
+                sort: currentSort(),
             });
         } else if (resetLink) {
             url = new URL(resetLink.href, window.location.href);
             url.search = '';
             searchInput.value = '';
+            if (sortSelect) sortSelect.value = 'recommended';
+            syncSidebarSearch();
             syncClearSearch();
+            syncSort(url);
         } else {
             const linkedUrl = new URL(pageLink.href, window.location.href);
             const currentUrl = new URL(window.location.href);
@@ -285,13 +287,16 @@ function initDestinationFilters() {
         const url = new URL(window.location.href);
         window.clearTimeout(searchTimer);
         searchInput.value = url.searchParams.get('search') || '';
+        syncSidebarSearch();
         syncClearSearch();
         syncSearchCategory(url);
+        syncSort(url);
         syncActiveFilter(url);
         refreshResults(url, 'none');
     });
 
     syncActiveFilter(new URL(window.location.href));
+    syncSort(new URL(window.location.href));
 }
 
 if (typeof document !== 'undefined') {

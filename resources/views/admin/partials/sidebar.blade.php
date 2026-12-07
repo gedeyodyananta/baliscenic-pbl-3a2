@@ -1,62 +1,95 @@
-<aside class="adm-sidebar" id="adm-sidebar">
+<aside class="adm-sidebar" id="adm-sidebar" aria-label="Admin navigation">
     <div class="adm-brand">
-        <a href="{{ route('admin.dashboard') }}" class="adm-brand-link" aria-label="Bali Scenic admin dashboard">
-            <x-brand-logo variant="dark" class="adm-brand-logo" width="132" height="62" alt="" />
+        <a href="{{ route('admin.dashboard') }}" class="adm-brand-link" aria-label="Bali Scenic Admin — go to dashboard">
+            <x-brand-logo variant="dark" class="adm-brand-logo" width="264" height="124" alt="Bali Scenic" />
         </a>
-        <span>Admin Panel</span>
+        <span class="adm-brand-label">Bali Scenic Admin</span>
     </div>
 
-    <nav class="adm-nav" aria-label="Admin navigation">
-        <div class="adm-nav-section">Overview</div>
-        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <i class="fa-solid fa-house"></i> Dashboard
+    <nav class="adm-nav" aria-label="Admin sections">
+        {{-- Operations --}}
+        <p class="adm-nav-group" aria-hidden="true">Operations</p>
+        <a href="{{ route('admin.dashboard') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+            <i class="fa-solid fa-gauge-high adm-nav-icon" aria-hidden="true"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ route('admin.bookings.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.bookings.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.bookings.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-ticket adm-nav-icon" aria-hidden="true"></i>
+            <span>Bookings</span>
         </a>
 
-        <div class="adm-nav-section">Content</div>
-        <a href="{{ route('admin.destinations.index') }}" class="{{ request()->routeIs('admin.destinations.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-location-dot"></i> Destinations
+        {{-- Content --}}
+        <p class="adm-nav-group" aria-hidden="true">Content</p>
+        <a href="{{ route('admin.destinations.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.destinations.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.destinations.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-location-dot adm-nav-icon" aria-hidden="true"></i>
+            <span>Destinations</span>
         </a>
-        <a href="{{ route('admin.reviews.index') }}" class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-star"></i> Reviews
+        <a href="{{ route('admin.reviews.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.reviews.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.reviews.*')) aria-current="page" @endif>
+            <i class="fa-regular fa-star adm-nav-icon" aria-hidden="true"></i>
+            <span>Reviews</span>
         </a>
-        <a href="{{ route('admin.review-reports.index') }}" class="{{ request()->routeIs('admin.review-reports.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-flag"></i> {{ __('review.reports') }}
+        <a href="{{ route('admin.review-reports.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.review-reports.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.review-reports.*')) aria-current="page" @endif>
+            <i class="fa-regular fa-flag adm-nav-icon" aria-hidden="true"></i>
+            <span>Review Reports</span>
         </a>
-        <a href="{{ route('admin.articles.index') }}" class="{{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-newspaper"></i> Articles
-        </a>
-        <div class="adm-nav-section">Operations</div>
-        <a href="{{ route('admin.bookings.index') }}" class="{{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-calendar-check"></i> Bookings
+        <a href="{{ route('admin.articles.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.articles.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.articles.*')) aria-current="page" @endif>
+            <i class="fa-regular fa-newspaper adm-nav-icon" aria-hidden="true"></i>
+            <span>Articles</span>
         </a>
 
-        <div class="adm-nav-section">System</div>
-        <a href="{{ route('admin.moderation.index') }}" class="{{ request()->routeIs('admin.moderation.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-sliders"></i> {{ __('review.settings') }}
+        {{-- System --}}
+        <p class="adm-nav-group" aria-hidden="true">System</p>
+        <a href="{{ route('admin.users.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-users adm-nav-icon" aria-hidden="true"></i>
+            <span>Users</span>
         </a>
-        <a href="{{ route('admin.review-audit.index') }}" class="{{ request()->routeIs('admin.review-audit.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-list"></i> {{ __('review.audit') }}
+        <a href="{{ route('admin.moderation.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.moderation.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.moderation.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-sliders adm-nav-icon" aria-hidden="true"></i>
+            <span>Moderation Settings</span>
         </a>
-        <a href="{{ route('admin.system-feedback.index') }}" class="{{ request()->routeIs('admin.system-feedback.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-comment-dots"></i> {{ __('review.feedback_title') }}
+        <a href="{{ route('admin.review-audit.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.review-audit.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.review-audit.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-list-check adm-nav-icon" aria-hidden="true"></i>
+            <span>Review Audit Log</span>
         </a>
-        <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-            <i class="fa-solid fa-users"></i> {{ __('customer_management.list') }}
+        <a href="{{ route('admin.system-feedback.index') }}"
+           class="adm-nav-link {{ request()->routeIs('admin.system-feedback.*') ? 'is-active' : '' }}"
+           @if(request()->routeIs('admin.system-feedback.*')) aria-current="page" @endif>
+            <i class="fa-regular fa-comment-dots adm-nav-icon" aria-hidden="true"></i>
+            <span>System Feedback</span>
         </a>
     </nav>
 
     <div class="adm-sidebar-footer">
         <div class="adm-user-chip">
-            <i class="fa-solid fa-user-tie" style="font-size:20px;color:var(--adm-accent);"></i>
-            <div>
-                <strong>{{ auth()->user()->name }}</strong>
-                <small>{{ ucfirst(str_replace('_', ' ', auth()->user()->role)) }}</small>
+            <span class="adm-user-avatar" aria-hidden="true">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+            <div class="adm-user-info">
+                <strong class="adm-user-name">{{ auth()->user()->name }}</strong>
+                <span class="adm-user-role">{{ ucfirst(str_replace('_', ' ', auth()->user()->role)) }}</span>
             </div>
         </div>
         <form action="{{ route('admin.logout') }}" method="POST">
             @csrf
-            <button type="submit" class="adm-btn adm-btn-outline adm-btn-sm" style="width:100%;background:transparent;color:white;border-color:rgba(255,255,255,0.2);">
-                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            <button type="submit" class="adm-logout-btn">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span>Sign out</span>
             </button>
         </form>
     </div>

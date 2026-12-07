@@ -114,7 +114,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const homeNavBackdrop = document.getElementById('homeNavigationBackdrop');
 
     if (homeNavTrigger && homeNavPanel) {
-        const menuLinks = Array.from(homeNavPanel.querySelectorAll('a, button:not(:disabled)'));
+        const menuFocusableElements = Array.from(homeNavPanel.querySelectorAll('a, button:not(:disabled), input:not([type="hidden"]):not(:disabled)'));
+        const initialMenuFocus = menuFocusableElements.find(element => !element.matches('[data-destination-sidebar-search]')) || menuFocusableElements[0];
         let isOpen = false;
         let pendingMenuFocusFrame = null;
 
@@ -122,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
             pendingMenuFocusFrame = null;
             if (!isOpen || homeNavPanel.contains(document.activeElement)) return;
 
-            menuLinks[0]?.focus({ preventScroll: true });
+            initialMenuFocus?.focus({ preventScroll: true });
             if (homeNavPanel.contains(document.activeElement)) return;
 
             homeNavPanel.focus({ preventScroll: true });
@@ -179,9 +180,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            if (event.key === 'Tab' && menuLinks.length) {
-                const first = menuLinks[0];
-                const last = menuLinks[menuLinks.length - 1];
+            if (event.key === 'Tab' && menuFocusableElements.length) {
+                const first = menuFocusableElements[0];
+                const last = menuFocusableElements[menuFocusableElements.length - 1];
                 if (!homeNavPanel.contains(document.activeElement) || document.activeElement === homeNavPanel) {
                     event.preventDefault();
                     (event.shiftKey ? last : first).focus();
