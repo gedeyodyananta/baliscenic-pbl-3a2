@@ -14,7 +14,7 @@
     <meta property="og:image" content="{{ asset('images/home-hero-coastal-landscape.webp') }}">
     <meta property="og:image:alt" content="Bali Scenic landscape">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#123C24">
+    <meta name="theme-color" content="#052F20">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Fonts: Playfair Display + Plus Jakarta Sans (DESIGN.md) -->
@@ -47,11 +47,18 @@
         && $booking->hasVerifiedPayment();
     $isTransactionalPage = request()->routeIs('bookings.create', 'bookings.show');
     $isCustomerAccountPage = request()->routeIs('profile.*', 'reviews.create', 'notifications.index', 'saved-destinations.index', 'vouchers.index');
-    $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact');
+    $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact', 'terms', 'privacy');
     $isPublicHomepage = request()->routeIs('home');
     $usesIvoryNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'contact');
     $navigationTone = $usesIvoryNavigation ? 'ivory' : 'forest';
     $hasNavbar = !$isPublicHomepage && !$isTransactionalPage && !$isCustomerAccountPage;
+    $drawerLinks = [
+        ['home', 'home', 'nav_home'],
+        ['destinations.index', 'destinations.*', 'nav_destinations'],
+        ['about', 'about', 'nav_about'],
+        ['information.index', 'information.*', 'nav_information'],
+        ['contact', 'contact', 'nav_contact'],
+    ];
 @endphp
 <body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}{{ $isCustomerAccountPage ? 'customer-account-page ' : '' }}@yield('body_class')"
       data-toast-close-label="{{ __('app.toast_close') }}"
@@ -74,21 +81,19 @@
             </span>
         </button>
         <div class="home-navigation-panel{{ request()->routeIs('profile.password') ? ' home-navigation-panel-password' : '' }}" id="homeNavigationPanel" role="dialog" aria-modal="true"
-             aria-label="{{ __('app.nav_menu_label') }}" aria-hidden="true" inert>
+                aria-label="{{ __('app.nav_menu_label') }}" aria-hidden="true" tabindex="-1" inert>
             @unless($isPublicNavigation || $isCustomerAccountPage)
                 <a href="{{ url('/') }}" class="home-navigation-wordmark">
                     <x-brand-logo variant="dark" class="home-navigation-logo" width="112" height="53" />
                 </a>
             @endunless
-            <nav class="home-navigation-links" aria-label="Main navigation">
-                <a href="{{ route('home') }}">{{ __('app.nav_home') }}</a>
-                <a href="{{ route('destinations.index') }}">{{ __('app.nav_destinations') }}</a>
-                <a href="{{ route('about') }}">{{ __('app.nav_about') }}</a>
-                <a href="{{ route('information.index') }}">{{ __('app.nav_information') }}</a>
-                <a href="{{ route('contact') }}">{{ __('app.nav_contact') }}</a>
+            <nav class="home-navigation-links" aria-label="{{ __('app.nav_menu_label') }}">
+                @foreach($drawerLinks as [$route, $section, $label])
+                    <a href="{{ route($route) }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($route) ? 'page' : 'location' }}" @endif>{{ __("app.{$label}") }}</a>
+                @endforeach
             </nav>
             <div class="home-navigation-utilities">
-                <div class="home-navigation-languages" role="group" aria-label="Language">
+                <div class="home-navigation-languages" role="group" aria-label="{{ __('app.footer_language') }}">
                     <button type="button" class="nav-lang-option {{ $locale === 'en' ? 'is-active' : '' }}"
                             aria-pressed="{{ $locale === 'en' ? 'true' : 'false' }}" data-locale="en"
                             data-url="{{ route('lang.switch', 'en') }}">English</button>
@@ -98,7 +103,8 @@
                 </div>
                 @auth
                     @if(auth()->user()->isCustomer())
-                        <a class="home-navigation-signin" href="{{ route('profile.index') }}">{{ __('app.nav_profile') }}</a>
+                        <a class="home-navigation-signin" href="{{ route('profile.index') }}"
+                           @if($isCustomerAccountPage) aria-current="{{ request()->routeIs('profile.index') ? 'page' : 'location' }}" @endif>{{ __('app.nav_profile') }}</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -221,7 +227,7 @@
 {{-- ═══ MAIN ═══ --}}
 <main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;" tabindex="-1">
     @if(session('success') && !session('logout_notice') && !$isBookingCreatedToast && !request()->routeIs('contact'))
-        <div class="container" style="margin-top:20px;">
+        <div class="container app-flash-container">
             <div class="alert alert-success">
                 <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>
                 {{ session('success') }}
@@ -229,7 +235,7 @@
         </div>
     @endif
     @if(session('error') && !request()->routeIs('contact', 'profile.password'))
-        <div class="container" style="margin-top:20px;">
+        <div class="container app-flash-container">
             <div class="alert alert-error">
                 <i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>
                 {{ session('error') }}

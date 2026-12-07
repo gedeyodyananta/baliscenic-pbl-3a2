@@ -5,10 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\CompleteEligibleBookings;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\PaymentAttempt;
 use App\Models\UserNotification;
+use App\Services\MidtransPaymentStatus;
+use App\Services\ReconcileMidtransPayment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class BookingController extends Controller
 {
@@ -113,6 +119,134 @@ class BookingController extends Controller
         return back()->with('success', 'Status pemesanan diperbarui.');
     }
 
+    public function verifyAttempt(
+        Booking $booking,
+        PaymentAttempt $attempt,
+        MidtransPaymentStatus $gateway,
+        ReconcileMidtransPayment $reconciler,
+    ) {
+        abort_unless($attempt->booking_id === $booking->id, 404);
+
+        $lock = Cache::lock("midtrans_attempt_reconcile:{$attempt->id}", 30);
+        if (! $lock->get()) {
+            return back()->with('error', 'Verification for this payment attempt is already running. Please try again.');
+        }
+
+        try {
+            $freshAttempt = PaymentAttempt::findOrFail($attempt->id);
+            $status = $gateway->fetch($freshAttempt);
+            $reconciler->apply($freshAttempt, $status);
+            $freshAttempt->refresh();
+
+            Log::info('Admin verified payment attempt with Midtrans.', [
+                'admin_user_id' => auth()->id(),
+                'booking_id' => $booking->id,
+                'payment_attempt_id' => $attempt->id,
+                'action' => 'verify',
+                'gateway_status' => $status['transaction_status'] ?? 'unknown',
+                'attempt_status_before' => $attempt->status,
+                'attempt_status_after' => $freshAttempt->status,
+                'reconciliation_issue' => $freshAttempt->reconciliation_issue,
+            ]);
+
+            if ($status['attempt_status'] === 'pending') {
+                return back()->with('success', 'Midtrans reports this payment attempt is still pending (' . $status['transaction_status'] . ').');
+            }
+
+            return back()->with('success', 'Payment attempt verified with Midtrans (' . $freshAttempt->status . ').');
+        } catch (HttpException $exception) {
+            Log::warning('Admin verification failed: Midtrans error.', [
+                'admin_user_id' => auth()->id(),
+                'booking_id' => $booking->id,
+                'payment_attempt_id' => $attempt->id,
+                'action' => 'verify',
+                'http_status' => $exception->getStatusCode(),
+                'error' => $exception->getMessage(),
+            ]);
+
+            if ($exception->getStatusCode() === 404) {
+                return back()->with('error', 'Midtrans returned 404 (transaction not found). Attempt remains pending until verified or resolved.');
+            }
+
+            return back()->with('error', 'Midtrans verification failed (HTTP ' . $exception->getStatusCode() . '). Attempt remains unchanged.');
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function resolveAttempt(Booking $booking, PaymentAttempt $attempt)
+    {
+        abort_unless($attempt->booking_id === $booking->id, 404);
+
+        $lock = Cache::lock("midtrans_attempt_reconcile:{$attempt->id}", 30);
+        if (! $lock->get()) {
+            return back()->with('error', 'Reconciliation for this payment attempt is already running. Please try again.');
+        }
+
+        try {
+            $resolution = DB::transaction(function () use ($booking, $attempt): ?array {
+                $lockedBooking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+                $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+
+                $eligible = $lockedAttempt->booking_id === $lockedBooking->id
+                    && $lockedAttempt->status === 'pending'
+                    && $lockedAttempt->snap_token === null
+                    && $lockedAttempt->transaction_id === null
+                    && ($lockedAttempt->reconciliation_issue !== null
+                        || $lockedBooking->status !== Booking::STATUS_AWAITING_PAYMENT
+                        || $lockedAttempt->created_at->lt(now()->subHours(24)));
+
+                if (! $eligible) {
+                    return null;
+                }
+
+                $lockedAttempt->update([
+                    'status' => 'failed',
+                    'reconciliation_issue' => null,
+                ]);
+
+                if ($lockedBooking->isExpired()) {
+                    $lockedBooking->update(['status' => Booking::STATUS_EXPIRED]);
+                }
+
+                return [
+                    'booking_status' => $lockedBooking->status,
+                    'voucher_released' => in_array($lockedBooking->status, [Booking::STATUS_EXPIRED, Booking::STATUS_CANCELLED], true)
+                        && $lockedBooking->releaseVoucherReservation(),
+                ];
+            }, 3);
+
+            if ($resolution === null) {
+                Log::info('Admin resolve attempt rejected: ineligible.', [
+                    'admin_user_id' => auth()->id(),
+                    'booking_id' => $booking->id,
+                    'payment_attempt_id' => $attempt->id,
+                    'action' => 'resolve',
+                    'reason' => 'not_eligible',
+                    'attempt_status' => $attempt->status,
+                    'has_snap_token' => $attempt->snap_token !== null,
+                    'has_transaction_id' => $attempt->transaction_id !== null,
+                ]);
+
+                return back()->with('error', 'This payment attempt cannot be manually resolved because it is no longer an unresolved tokenless attempt.');
+            }
+
+            Log::info('Admin manually resolved unverified tokenless payment attempt.', [
+                'admin_user_id' => auth()->id(),
+                'booking_id' => $booking->id,
+                'payment_attempt_id' => $attempt->id,
+                'action' => 'resolve',
+                'reason' => 'manual_operator_decision',
+                'attempt_status_before' => 'pending',
+                'attempt_status_after' => 'failed',
+            ] + $resolution);
+
+            return back()->with('success', 'Unresolved payment attempt marked failed and any ended booking voucher reservation released.');
+        } finally {
+            $lock->release();
+        }
+    }
+
     public function export(Request $request)
     {
         $filename = 'bookings-'.now()->format('Y-m-d').'.csv';
@@ -123,16 +257,16 @@ class BookingController extends Controller
         return response()->streamDownload(function () use ($bookings): void {
             $handle = fopen('php://output', 'w');
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, ['Code', 'Name', 'Email', 'Phone', 'Destination', 'Visit Date', 'Tickets', 'Subtotal', 'Discount', 'Destination Revenue', 'Commission', 'Total', 'Status', 'Created']);
+            fputcsv($handle, ['Code', 'Name', 'Email', 'Phone', 'Destination', 'Visit Date', 'Tickets', 'Subtotal', 'Discount', 'Destination Revenue', 'Commission', 'Total', 'Status', 'Created'], escape: '');
 
             $bookings->chunk(100, function ($chunk) use ($handle): void {
                 foreach ($chunk as $booking) {
                     fputcsv($handle, [
-                        $booking->booking_code,
-                        $booking->customer_name,
-                        $booking->email,
-                        $booking->phone,
-                        $booking->destination?->name ?? '-',
+                        \App\Support\CsvCell::sanitize($booking->booking_code),
+                        \App\Support\CsvCell::sanitize($booking->customer_name),
+                        \App\Support\CsvCell::sanitize($booking->email),
+                        \App\Support\CsvCell::sanitize($booking->phone),
+                        \App\Support\CsvCell::sanitize($booking->destination?->name ?? '-'),
                         $booking->visit_date->format('d/m/Y'),
                         $booking->ticket_quantity,
                         number_format($booking->subtotal_amount, 0, ',', '.'),
@@ -140,9 +274,9 @@ class BookingController extends Controller
                         number_format($booking->destination_revenue_amount, 0, ',', '.'),
                         number_format($booking->commission_amount, 0, ',', '.'),
                         number_format($booking->total_amount, 0, ',', '.'),
-                        Booking::statusLabel($booking->status),
+                        \App\Support\CsvCell::sanitize(Booking::statusLabel($booking->status)),
                         $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d/m/Y H:i'),
-                    ]);
+                    ], escape: '');
                 }
             });
 

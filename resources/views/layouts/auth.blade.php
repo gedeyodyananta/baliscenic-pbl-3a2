@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#123C24">
+    <meta name="theme-color" content="#052F20">
     @include('layouts.partials.branding-head')
     <meta name="description" content="@yield('meta_description', 'Bali Scenic, your gateway to Bali\'s natural sanctuaries.')">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#17452F">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

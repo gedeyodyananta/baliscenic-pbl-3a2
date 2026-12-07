@@ -38,13 +38,9 @@ class SystemFeedbackController extends Controller
             $output = fopen('php://output', 'w');
             fputcsv($output, [__('review.csv_date'), __('review.rating'), __('review.status'), __('review.csv_feedback')], escape: '');
             foreach ($query->lazyById() as $entry) {
-                $comment = $entry->comment ?? '';
-                if (preg_match('/^[\p{Z}\p{C}]*[=+@\-]|^[\x09\x0A\x0D]/u', $comment) === 1) {
-                    $comment = "'".$comment;
-                }
                 fputcsv($output, [
                     $entry->created_at->timezone(BaliTime::TIMEZONE)->format('Y-m-d H:i:s'),
-                    $entry->rating, __('review.feedback_status.'.$entry->status), $comment,
+                    $entry->rating, __('review.feedback_status.'.$entry->status), \App\Support\CsvCell::sanitize($entry->comment),
                 ], escape: '');
             }
             fclose($output);

@@ -58,6 +58,9 @@ Route::post('/contact', [ContactController::class, 'submit'])
     ->name('contact.submit');
 Route::get('/kontak', $redirect301('/contact'));
 
+Route::view('/terms', 'legal.terms')->name('terms');
+Route::view('/privacy', 'legal.privacy')->name('privacy');
+
 Route::post('/midtrans/notification', [BookingController::class, 'midtransNotification'])
     ->name('midtrans.notification');
 

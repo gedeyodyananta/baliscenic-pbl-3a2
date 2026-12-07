@@ -23,15 +23,20 @@
     <div class="dest-explore-hero__content container-page">
         <h1 id="dest-hero-title" class="dest-explore-hero__title">{{ __('app.dest_hero_title') }}</h1>
         <p class="dest-explore-hero__intro">{{ __('app.dest_hero_subtitle') }}</p>
-        <form action="{{ route('destinations.index') }}" method="GET" class="dest-explore-search" role="search" data-destination-live-search>
-            @if(request()->filled('category'))
-                <input type="hidden" name="category" value="{{ request('category') }}">
-            @endif
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" id="dest-search" name="search" value="{{ request('search') }}"
-                   aria-label="{{ __('app.search') }}"
-                   placeholder="{{ __('app.dest_search_placeholder') }}" autocomplete="off">
-        </form>
+        <div class="dest-explore-search-slot">
+            <form action="{{ route('destinations.index') }}" method="GET" class="dest-explore-search" role="search"
+                  data-destination-live-search data-results-error="{{ __('app.dest_search_error') }}">
+                @if(request()->filled('category'))
+                    <input type="hidden" name="category" value="{{ request('category') }}">
+                @endif
+                <input type="search" id="dest-search" name="search" value="{{ request('search') }}"
+                       aria-label="{{ __('app.search') }}" aria-controls="destinations"
+                       placeholder="{{ __('app.dest_search_placeholder') }}" autocomplete="off">
+                <button type="button" class="dest-explore-search__clear" aria-label="{{ __('app.dest_clear_search') }}" hidden>
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </form>
+        </div>
     </div>
 </section>
 

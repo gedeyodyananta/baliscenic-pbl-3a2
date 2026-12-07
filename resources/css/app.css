@@ -23,23 +23,30 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 /* ─────────────────────────────────────────────────────────────────────────
    TOKEN, single source of truth (DESIGN.md frontmatter + prosa)
    ───────────────────────────────────────────────────────────────────────── */
+@theme static {
+    --color-bali-deep-forest: #052f20;
+    --color-bali-forest: #17452f;
+    --color-bali-sage: #a8b9a3;
+    --color-bali-warm-ivory: #f0ebe3;
+    --color-bali-soft-ivory: #fbfbf9;
+    --color-bali-charcoal: #242923;
+}
+
 @theme {
     /* Fonts */
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
 
     /* ── Identitas brand (prosa DESIGN.md "Colors") ── */
-    --color-primary:        #17452f;   /* Deep Forest Green, identitas */
-    --color-primary-dark:   #002e1b;   /* tonal terdalam, hover/pressed/hero-dark */
-    --color-gold:           #c59b27;   /* Ochre Gold, aksen (besar/dekoratif/di gelap) */
-    --color-gold-dark:      #735700;   /* gold AA-safe untuk teks kecil */
+    --color-primary:        var(--color-bali-forest);
+    --color-primary-dark:   var(--color-bali-deep-forest);
     --color-plum:           #4a283d;   /* Deep Plum, identitas tersier */
-    --color-charcoal:       #303030;   /* Soft Charcoal, body */
+    --color-charcoal:       var(--color-bali-charcoal);
     --color-charcoal-muted: #5a625c;
 
     /* ── Ramp M3: primary ── */
-    --color-on-primary:               #ffffff;
-    --color-primary-container:        #17452f;
+    --color-on-primary:               var(--color-bali-soft-ivory);
+    --color-primary-container:        var(--color-bali-forest);
     --color-on-primary-container:     #83b296;
     --color-primary-fixed:            #bceecf;
     --color-primary-fixed-dim:        #a1d1b4;
@@ -47,15 +54,14 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
     --color-on-primary-fixed-variant: #224f38;
     --color-inverse-primary:          #a1d1b4;
 
-    /* ── Ramp M3: secondary (gold) ── */
-    --color-secondary:                #775a00;
-    --color-on-secondary:             #ffffff;
-    --color-secondary-container:      #fece57;
-    --color-on-secondary-container:   #735700;
-    --color-secondary-fixed:           #ffdf98;
-    --color-secondary-fixed-dim:       #eec14b;
-    --color-on-secondary-fixed:        #251a00;
-    --color-on-secondary-fixed-variant: #5a4300;
+    --color-secondary:                var(--color-bali-deep-forest);
+    --color-on-secondary:             var(--color-bali-soft-ivory);
+    --color-secondary-container:      var(--color-bali-sage);
+    --color-on-secondary-container:   var(--color-bali-deep-forest);
+    --color-secondary-fixed:           var(--color-bali-warm-ivory);
+    --color-secondary-fixed-dim:       var(--color-bali-sage);
+    --color-on-secondary-fixed:        var(--color-bali-deep-forest);
+    --color-on-secondary-fixed-variant: var(--color-bali-forest);
 
     /* ── Ramp M3: tertiary (plum) ── */
     --color-tertiary:                  #3d1c31;
@@ -74,16 +80,16 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
     --color-on-error-container:#93000a;
 
     /* ── Surfaces / netral ── */
-    --color-canvas:             #fbf9f8;
-    --color-surface:             #fbf9f8;
+    --color-canvas:             var(--color-bali-soft-ivory);
+    --color-surface:            var(--color-bali-soft-ivory);
     --color-surface-dim:         #dcd9d9;
-    --color-surface-bright:     #fbf9f8;
+    --color-surface-bright:     var(--color-bali-soft-ivory);
     --color-surface-lowest:     #ffffff;
-    --color-surface-low:        #f6f3f2;
-    --color-surface-container:  #f0eded;
+    --color-surface-low:        var(--color-bali-warm-ivory);
+    --color-surface-container:  var(--color-bali-warm-ivory);
     --color-surface-high:      #eae7e7;
     --color-surface-highest:   #e4e2e1;
-    --color-on-surface:         #1b1c1c;
+    --color-on-surface:         var(--color-bali-charcoal);
     --color-on-surface-variant: #414943;
     --color-surface-variant:   #e4e2e1;
     --color-outline:           #717972;
@@ -212,7 +218,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
         font-weight: 700;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: var(--color-gold-dark);
+        color: var(--color-bali-forest);
         margin-bottom: 12px;
     }
 
@@ -235,7 +241,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
         height: 56px;
         border-radius: var(--radius-md);
         background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-        color: var(--color-gold);
+        color: var(--color-bali-soft-ivory);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -407,7 +413,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
         height: 52px;
         border-radius: var(--radius-md);
         background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-        color: var(--color-gold);
+        color: var(--color-bali-soft-ivory);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -608,7 +614,7 @@ details[open] > summary i.fa-chevron-down {
 }
 .page-informations .information-eyebrow {
     margin: 0 0 0.6rem;
-    color: var(--color-gold-dark);
+    color: var(--color-bali-forest);
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -864,11 +870,11 @@ details[open] > summary i.fa-chevron-down {
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem;
-    color: #123C24;
+    color: var(--color-bali-forest);
     background: #F0EBE3;
     border-radius: var(--radius-md, 0.75rem);
     box-shadow: 0 0.75rem 2rem rgba(18, 60, 36, 0.14);
-    animation: logout-toast-enter 200ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+    animation: logout-toast-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .logout-toast__message {
@@ -922,7 +928,7 @@ details[open] > summary i.fa-chevron-down {
 }
 
 .logout-toast__close:focus-visible {
-    outline: 2px solid #123C24;
+    outline: 2px solid var(--color-bali-forest);
     outline-offset: 1px;
 }
 
@@ -937,11 +943,11 @@ details[open] > summary i.fa-chevron-down {
 @keyframes logout-toast-enter {
     from {
         opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(-6px) scale(0.98);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }
 

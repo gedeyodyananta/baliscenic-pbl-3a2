@@ -70,7 +70,9 @@ return [
     'faq_3_a'          => 'Cancellation is only possible while the booking status is still "Waiting for Payment". After uploading proof of payment, only admin can cancel.',
 
     // ── Destinations ──────────────────────────────────────────────────────────
-    'dest_search_placeholder' => 'Search by name or location...',
+    'dest_search_placeholder' => 'Search destinations',
+    'dest_clear_search' => 'Clear search',
+    'dest_search_error' => 'Could not update results. Try searching again.',
     'dest_filter_all'  => 'All Types',
     'dest_filter_btn'  => 'Filter',
     'dest_reset'       => 'Reset',
@@ -327,7 +329,7 @@ return [
 
     'contact_hero_eyebrow' => 'CUSTOMER SUPPORT',
     'contact_hero_title'   => 'Support for your Bali Scenic journey',
-    'contact_hero_desc'    => 'Questions about a booking, a payment, or a destination? Contact Bali Scenic online or send us a message.',
+    'contact_hero_desc'    => 'Questions about a booking, a payment, or a destination?',
 
     'contact_cs_eyebrow'   => 'ONLINE SUPPORT',
     'contact_care_title'   => 'Customer support',
@@ -554,6 +556,7 @@ return [
         'additional_payment' => 'Additional payment received for a booking that already has payment evidence.',
         'booking_refunded' => 'Payment received for a booking with a recorded refund.',
         'payment_reversed' => 'Midtrans reported a refund or chargeback for this payment.',
+        'tokenless_unresolved' => 'Payment token was not issued and automated gateway verification could not resolve this attempt. Verify with Midtrans or mark it failed after confirming no payment exists.',
     ],
     'booking_payment_verified_notif_body' => 'Payment for booking #:code has been verified. Your e-ticket is available.',
     'booking_cancelled_notif_title'   => 'Booking cancelled',

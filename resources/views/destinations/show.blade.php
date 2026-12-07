@@ -168,7 +168,7 @@
                 <h2 id="destination-reviews-title">{{ __('app.dest_reviews') }}</h2>
                 @if($reviewCount > 0)
                     <div class="dest-detail-rating">
-                        <span class="dest-detail-rating__stars" aria-label="{{ $averageRating }} {{ __('app.dest_rating_of') }} 5">
+                        <span class="dest-detail-rating__stars" role="img" aria-label="{{ $averageRating }} {{ __('app.dest_rating_of') }} 5">
                             @for($i = 1; $i <= 5; $i++)
                                 <i class="fa-solid fa-star {{ $i <= round($averageRating) ? 'is-filled' : '' }}" aria-hidden="true"></i>
                             @endfor
@@ -190,7 +190,7 @@
                                 {{ strtoupper(substr($reviewer, 0, 1)) }}
                             </span>
                             <strong>{{ $reviewer }}</strong>
-                            <span class="dest-detail-review__stars" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
+                            <span class="dest-detail-review__stars" role="img" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="fa-solid fa-star {{ $i <= $u->rating ? 'is-filled' : '' }}" aria-hidden="true"></i>
                                 @endfor

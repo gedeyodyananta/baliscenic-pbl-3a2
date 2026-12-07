@@ -228,7 +228,7 @@
             <div class="hp-story-media hp-reveal">
                 <img src="{{ asset('images/destinations/bali-terraces-golden-light.webp') }}"
                      alt="{{ __('app.hp_fallback_story_alt') }}" width="1200" height="1800"
-                     loading="lazy" decoding="async">
+                     loading="eager" decoding="async">
             </div>
 
             <div class="hp-story-copy hp-reveal hp-reveal-d1">
@@ -285,7 +285,7 @@
         <div class="hp-reviews-grid">
             @foreach($latestReviews as $i => $review)
             <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }}">
-                <div class="hp-review-stars" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
+                <div class="hp-review-stars" role="img" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
                     @for($s = 1; $s <= 5; $s++)
                         <i class="fa-solid fa-star {{ $s <= $review->rating ? 'is-filled' : 'is-unfilled' }}" aria-hidden="true"></i>
                     @endfor

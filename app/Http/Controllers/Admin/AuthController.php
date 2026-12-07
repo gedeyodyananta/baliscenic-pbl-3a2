@@ -27,14 +27,14 @@ class AuthController extends Controller
         ]);
 
         if (! Auth::attempt(['username' => $request->username, 'password' => $request->password, 'role' => User::ROLE_ADMIN])) {
-            return back()->with('error', 'Username atau password salah.');
+            return back()->with('error', 'Invalid username or password.');
         }
 
         if (! auth()->user()->is_active) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return back()->with('error', 'Akun admin Anda dinonaktifkan.');
+            return back()->with('error', 'Your admin account has been deactivated.');
         }
 
         AccountSession::refresh($request, $request->boolean('remember'));
@@ -48,6 +48,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login')->with('success', 'Anda telah logout.');
+        return redirect()->route('admin.login')->with('success', 'You have been logged out.');
     }
 }

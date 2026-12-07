@@ -59,7 +59,7 @@ class DashboardController extends Controller
             }
 
             fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, ['Month', 'Section', 'Item', 'Bookings', 'Revenue (IDR)']);
+            fputcsv($handle, ['Month', 'Section', 'Item', 'Bookings', 'Revenue (IDR)'], escape: '');
 
             $summaryRows = [
                 ['Bookings', $analytics['stats']['total_bookings'], ''],
@@ -74,27 +74,33 @@ class DashboardController extends Controller
             ];
 
             foreach ($summaryRows as [$item, $bookings, $revenue]) {
-                fputcsv($handle, [$monthLabel, 'Summary', $item, $bookings, $revenue]);
+                fputcsv($handle, [
+                    \App\Support\CsvCell::sanitize($monthLabel),
+                    'Summary',
+                    \App\Support\CsvCell::sanitize($item),
+                    $bookings,
+                    $revenue,
+                ], escape: '');
             }
 
             foreach ($analytics['destLabels'] as $index => $destination) {
                 fputcsv($handle, [
-                    $monthLabel,
+                    \App\Support\CsvCell::sanitize($monthLabel),
                     'Destination',
-                    $destination,
+                    \App\Support\CsvCell::sanitize($destination),
                     '',
                     $analytics['destRevenue'][$index],
-                ]);
+                ], escape: '');
             }
 
             foreach ($analytics['weeklyLabels'] as $index => $week) {
                 fputcsv($handle, [
-                    $monthLabel,
+                    \App\Support\CsvCell::sanitize($monthLabel),
                     'Week',
-                    $week,
+                    \App\Support\CsvCell::sanitize($week),
                     $analytics['weeklyVolume'][$index],
                     $analytics['weeklyRevenue'][$index],
-                ]);
+                ], escape: '');
             }
 
             fclose($handle);
@@ -165,13 +171,25 @@ class DashboardController extends Controller
         };
 
         $monthBookingsQuery = $bookingQueryForPeriod($monthStart, $monthEnd);
-        $paidBookingsQuery = (clone $monthBookingsQuery)->whereIn('status', $paidStatuses);
-        $monthlyBookingCount = (clone $monthBookingsQuery)->count();
-        $revenueThisMonth = (float) (clone $paidBookingsQuery)->sum('total_amount');
-        $websiteNetIncomeThisMonth = (float) (clone $paidBookingsQuery)->sum('commission_amount');
-        $destinationRevenueThisMonth = (float) (clone $paidBookingsQuery)->sum('destination_revenue_amount');
-        $discountsThisMonth = (float) (clone $paidBookingsQuery)->sum('discount_amount');
-        $paidTicketCount = (int) (clone $paidBookingsQuery)->sum('ticket_quantity');
+        $paidStatusPlaceholders = implode(', ', array_fill(0, count($paidStatuses), '?'));
+        $periodTotals = (clone $monthBookingsQuery)
+            ->selectRaw(
+                "COUNT(*) as total_bookings,
+                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN total_amount ELSE 0 END), 0) as total_revenue,
+                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN commission_amount ELSE 0 END), 0) as commission_total,
+                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN destination_revenue_amount ELSE 0 END), 0) as destination_revenue_total,
+                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN discount_amount ELSE 0 END), 0) as discount_total,
+                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN ticket_quantity ELSE 0 END), 0) as paid_ticket_count",
+                array_merge($paidStatuses, $paidStatuses, $paidStatuses, $paidStatuses, $paidStatuses)
+            )
+            ->first();
+
+        $monthlyBookingCount = (int) ($periodTotals->total_bookings ?? 0);
+        $revenueThisMonth = (float) ($periodTotals->total_revenue ?? 0);
+        $websiteNetIncomeThisMonth = (float) ($periodTotals->commission_total ?? 0);
+        $destinationRevenueThisMonth = (float) ($periodTotals->destination_revenue_total ?? 0);
+        $discountsThisMonth = (float) ($periodTotals->discount_total ?? 0);
+        $paidTicketCount = (int) ($periodTotals->paid_ticket_count ?? 0);
 
         $previousMonthStart = $monthStart->subMonthNoOverflow();
         $revenuePrevMonth = (float) $bookingQueryForPeriod(
@@ -181,21 +199,21 @@ class DashboardController extends Controller
             ->whereIn('status', $paidStatuses)
             ->sum('total_amount');
 
-        $destRevenueRows = $bookingQueryForPeriod($monthStart, $monthEnd)
-            ->with('destination')
-            ->whereIn('status', $paidStatuses)
-            ->get()
-            ->groupBy(fn ($booking) => $booking->destination?->name ?? 'Other')
-            ->map(fn ($group) => (float) $group->sum('total_amount'))
-            ->sortDesc()
-            ->take(5);
+        $destAggregates = Booking::query()
+            ->leftJoin('destinations', 'destinations.id', '=', 'bookings.destination_id')
+            ->whereBetween('bookings.created_at', [$monthStart->utc(), $monthEnd->utc()])
+            ->when($destinationId !== null, fn ($q) => $q->where('bookings.destination_id', $destinationId))
+            ->when($status !== null, fn ($q) => $q->where('bookings.status', $status))
+            ->whereIn('bookings.status', $paidStatuses)
+            ->selectRaw("COALESCE(destinations.name, 'Other') as dest_name, COALESCE(SUM(bookings.total_amount), 0) as revenue_sum, COALESCE(SUM(bookings.commission_amount), 0) as commission_sum")
+            ->groupByRaw("COALESCE(destinations.name, 'Other')")
+            ->orderByDesc('revenue_sum')
+            ->limit(5)
+            ->get();
+
+        $destRevenueRows = $destAggregates->pluck('revenue_sum', 'dest_name')->map(fn ($v) => (float) $v);
         $destRevenue = $destRevenueRows->values()->all();
-        $destCommission = $bookingQueryForPeriod($monthStart, $monthEnd)
-            ->with('destination')
-            ->whereIn('status', $paidStatuses)
-            ->get()
-            ->groupBy(fn ($booking) => $booking->destination?->name ?? 'Other')
-            ->map(fn ($group) => (float) $group->sum('commission_amount'));
+        $destCommission = $destAggregates->pluck('commission_sum', 'dest_name')->map(fn ($v) => (float) $v);
 
         // ── Monthly-to-Date (MTD) daily chart ──────────────────────────────
         // Always start from day 1 of the selected month.

@@ -45,7 +45,7 @@ class DestinationTicketSeeder extends Seeder
                 'name'    => 'Air Terjun Sekumpul',
                 'location'            => 'Singaraja, Buleleng',
                 'category' => 'Air Terjun',
-                'description'         => 'Sekumpul sering dijuluki sebagai air terjun paling indah di Bali. Terdiri dari 7 aliran air terjun yang menyatu, dengan tinggi mencapai 80 meter, dikelilingi tebing hijau berlumut dan hutan tropis yang lebat. Perjalanan menuju location melewati trek yang cukup menantang namun menawarkan pemandangan pedesaan Bali Utara yang asri.',
+                'description'         => 'Sekumpul sering dijuluki sebagai air terjun paling indah di Bali. Terdiri dari 7 aliran air terjun yang menyatu, dengan tinggi mencapai 80 meter, dikelilingi tebing hijau berlumut dan hutan tropis yang lebat. Perjalanan menuju lokasi melewati trek yang cukup menantang namun menawarkan pemandangan pedesaan Bali Utara yang asri.',
                 'additional_information' => 'Trek menuju air terjun sekitar 45–60 menit jalan kaki. Disarankan memakai sandal gunung atau sepatu yang bisa basah. Bawa pakaian ganti. Tersedia pemandu lokal yang direkomendasikan untuk navigasi trek.',
                 'ticket_price'       => 20000,
                 'slug'              => 'air-terjun-sekumpul',

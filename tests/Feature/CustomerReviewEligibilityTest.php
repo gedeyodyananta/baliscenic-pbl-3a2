@@ -53,7 +53,7 @@ class CustomerReviewEligibilityTest extends TestCase
     {
         $this->freezeAt('2026-03-12 17:00:00');
         $booking = $this->makeBooking([
-            'booking_code' => 'BALI-SHARED-ACCOUNT-SHELL',
+            'booking_code' => 'BS-SHARED-ACCT',
             'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
         ]);
@@ -95,7 +95,7 @@ class CustomerReviewEligibilityTest extends TestCase
     {
         $this->freezeAt('2026-03-12 17:00:00');
         $booking = $this->makeBooking([
-            'booking_code' => 'BALI-REVIEW-SHARED-SHELL',
+            'booking_code' => 'BS-REVIEW-SHELL',
             'status' => Booking::STATUS_COMPLETED,
             'visit_date' => '2026-03-11',
         ]);
@@ -858,12 +858,12 @@ class CustomerReviewEligibilityTest extends TestCase
             'is_active' => true,
         ]);
         $foreignBooking = $this->makeBooking([
-            'booking_code' => 'BALI-FOREIGN-NOTIFICATION',
+            'booking_code' => 'BS-FOREIGN-NOTIF',
             'user_id' => $otherCustomer->id,
             'customer_name' => $otherCustomer->name,
             'email' => $otherCustomer->email,
         ]);
-        $ownBooking = $this->makeBooking(['booking_code' => 'BALI-OWN-NOTIFICATION']);
+        $ownBooking = $this->makeBooking(['booking_code' => 'BS-OWN-NOTIF']);
         $baseTime = Carbon::now()->subMinutes(21);
 
         for ($index = 0; $index < 21; $index++) {

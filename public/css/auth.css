@@ -85,7 +85,7 @@
     /* Strip bg-image and overlay on mobile */
     .auth-page {
         background-image: none !important;
-        background-color: #fbf9f8;
+        background-color: var(--color-bali-soft-ivory);
         padding: 0;
         gap: 0;
         justify-content: flex-start;
@@ -121,7 +121,7 @@
     }
 
     .auth-back:hover {
-        color: var(--bs-primary-dark, #002e1b);
+        color: var(--bs-primary-dark);
         gap: 8px;
     }
 
@@ -422,7 +422,7 @@
 }
 
 .auth-btn:hover {
-    background: var(--bs-primary-dark, #002e1b);
+    background: var(--bs-primary-dark);
 }
 
 .auth-btn:active {

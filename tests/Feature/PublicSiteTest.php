@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Destination;
+use App\Models\User;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,6 +52,44 @@ class PublicSiteTest extends TestCase
 
         $destinationIds = array_merge($featured[1], $more[1]);
         $this->assertSame($destinationIds, array_values(array_unique($destinationIds)));
+    }
+
+    public function test_drawer_marks_exact_pages_and_parent_sections_as_current(): void
+    {
+        $destination = Destination::active()->firstOrFail();
+        $paths = [
+            ['/', route('home'), 'page'],
+            ['/contact', route('contact'), 'page'],
+            [route('destinations.show', $destination->slug), route('destinations.index'), 'location'],
+            ['/information/tips-wisata-alam-bali', route('information.index'), 'location'],
+        ];
+
+        foreach ($paths as [$path, $link, $current]) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $drawer = Str::squish(Str::before(Str::after($html, '<nav class="home-navigation-links"'), '</nav>'));
+
+            $this->assertSame(1, substr_count($drawer, 'aria-current='));
+            $this->assertStringContainsString('href="'.$link.'" aria-current="'.$current.'"', $drawer);
+        }
+
+        $customer = User::create([
+            'name' => 'Navigation Customer',
+            'email' => 'drawer-customer@example.test',
+            'password' => Str::random(32),
+            'role' => User::ROLE_CUSTOMER,
+            'is_active' => true,
+        ]);
+        $response = $this->actingAs($customer)->get(route('profile.index'))->assertOk();
+        $document = new DOMDocument;
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $drawer = new DOMXPath($document);
+        $profile = '//*[@id="homeNavigationPanel"]//a[@aria-current="page"]';
+        $logout = '//*[@id="homeNavigationPanel"]//form';
+
+        $this->assertSame(route('profile.index'), $drawer->evaluate('string('.$profile.'/@href)'));
+        $this->assertSame(__('app.nav_profile'), $drawer->evaluate('normalize-space('.$profile.')'));
+        $this->assertSame(route('logout'), $drawer->evaluate('string('.$logout.'/@action)'));
+        $this->assertSame(__('app.nav_logout'), $drawer->evaluate('normalize-space('.$logout.'//button)'));
     }
 
     public function test_public_pages_share_the_top_nav_and_floating_dot_menu(): void
@@ -629,6 +670,29 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('Sawah Terasering Jatiluwih');
 
         $this->get('/destinations?search=not-a-real-destination')
+            ->assertOk()
+            ->assertSee(__('app.dest_not_found'));
+    }
+
+    public function test_destination_search_matches_names_locations_and_categories_in_both_languages(): void
+    {
+        $destination = Destination::where('slug', 'air-terjun-sekumpul')->firstOrFail();
+        $destination->update([
+            'name_en' => 'Twin Cascade',
+            'location' => 'Lemukih Village',
+        ]);
+
+        foreach (['en', 'id'] as $locale) {
+            foreach (['Twin Cascade', 'Sekumpul', 'Lemukih', 'waterfall', 'Air Terjun'] as $query) {
+                $this->withSession(['locale' => $locale])
+                    ->get(route('destinations.index', ['search' => $query, 'category' => 'Air Terjun']))
+                    ->assertOk()
+                    ->assertSee(route('destinations.show', $destination->slug), false)
+                    ->assertDontSee(route('destinations.show', 'gunung-batur'), false);
+            }
+        }
+
+        $this->get(route('destinations.index', ['search' => 'Waterfall', 'category' => 'Gunung']))
             ->assertOk()
             ->assertSee(__('app.dest_not_found'));
     }

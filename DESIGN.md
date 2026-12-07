@@ -2,15 +2,15 @@
 name: Bali SCENIC
 colors:
   primary: '#17452F'
-  primary-dark: '#002E1B'
+  primary-dark: '#052F20'
   primary-pressed: '#001D12'
   on-primary: '#FBFBF9'
   background: '#FBFBF9'
   surface: '#FBFBF9'
   surface-raised: '#FFFFFF'
-  surface-warm: '#E9E1D3'
-  secondary: '#C59B27'
-  on-surface: '#1B1C1C'
+  surface-warm: '#F0EBE3'
+  secondary: '#A8B9A3'
+  on-surface: '#242923'
   on-surface-variant: '#414943'
   muted: '#5A625C'
   outline: '#717972'
@@ -140,7 +140,7 @@ These principles are approved direction, not research claims:
 
 The owner-approved consistency roadmap and both measured audits establish this contract. The frontmatter and component rules are the target for the affected public surfaces. Phase 1 records the target and baseline; the application still renders its current styles. See [implementation progress](anti-slop/implementation-progress.md), [audit 001](anti-slop/audit-001-2026-12-03.md), and [audit 002](anti-slop/audit-002-visual-consistency.md).
 
-Existing aliases such as `#123C24`, `#C5A85A`, the violet secondary in `public-base.css`, and `#FBF9F8` are migration evidence. Preserve the intentional Home palette and admin token family. Bind affected components to semantic roles as they are migrated and remove old declarations only after equivalent or explicitly approved rendering is verified.
+Public components share six palette values defined in `resources/css/app.css`. Shared CSS and page-level roles reference those values. The admin retains its own token family.
 
 ## Visual and motion language
 
@@ -160,7 +160,7 @@ direction:
     - A clear task-first mode for authentication, booking, payment, and e-ticket
   answers_it_rests_on:
     - Owner-approved AYANA Bali reference and immersive direction
-    - Existing Bali Scenic forest-green, ivory, warm-neutral, and gold identity
+    - Bali Scenic's forest green, muted sage, and ivory identity
     - Existing English/Indonesian public experience and online ticket-booking flow
   category_default_declined:
     - Generic travel landing-page hero followed by repeated uniform card grids
@@ -171,8 +171,8 @@ direction:
     interface: Plus Jakarta Sans
     status: approved task sizes are defined in frontmatter; retain the editorial display variants
   color:
-    status: homepage content uses Forest Green #123C24 and Warm Ivory #F0EBE3; the Welcome intro uses a separate solid Forest Green #17452F surface per the motion inventory
-    roles: public forest #17452F, default ivory #FBFBF9, restrained gold #C59B27; the existing Home composition is a scoped exception
+    status: homepage content uses Forest Green #17452F and Warm Ivory #F0EBE3; the Welcome intro uses solid Forest Green
+    roles: Deep Forest #052F20, Forest Green #17452F, Muted Sage #A8B9A3, Warm Ivory #F0EBE3, Soft Ivory #FBFBF9, and Charcoal #242923
   layout:
     status: existing 1280px max width and responsive grid documented; chapter compositions proposed
     patterns: full-bleed scene, editorial split, layered landscape, horizontal image sequence, task layout
@@ -237,19 +237,19 @@ Avoid `transition: all`, layout animation, long delays, and large movement. Keep
 
 ### Color roles
 
-Primary forest `#17452F` carries public actions and identity. Ivory `#FBFBF9` is the default public background. Deep forest `#002E1B` supports inverse panels, charcoal carries body text, and gold `#C59B27` is a restrained accent. Use white for raised form surfaces and warm beige for quieter reading bands. Home retains its approved forest `#123C24` and warm ivory `#F0EBE3` editorial composition without gold, and its intro retains `#17452F`. Admin retains Inter and its own `--adm-*` palette: deep forest `#142A1E` / `#1B3B2B`, Warm Cream `#F7F5F0`, white raised surfaces, and amber `#C89D54`.
+Deep Forest `#052F20` supports inverse panels, drawers, and the footer. Forest Green `#17452F` carries primary actions, links, and focus rings on light surfaces. Muted Sage `#A8B9A3` supports subdued text on Deep Forest and secondary fills with dark text. Warm Ivory `#F0EBE3` marks editorial transitions. Soft Ivory `#FBFBF9` is the default surface and inverse foreground. Charcoal `#242923` carries body text. White remains available for raised form surfaces. Rating, warning, error, and success colors retain their functional meanings. Admin retains Inter and its own `--adm-*` palette: deep forest `#142A1E` / `#1B3B2B`, Warm Cream `#F7F5F0`, white raised surfaces, and amber `#C89D54`.
 
-Normal text requires 4.5:1 contrast, large text and meaningful control boundaries 3:1. Forest on default ivory is 10.51:1. Gold on default ivory is approximately 2.45:1 and is decorative there. Verify text and focus over the actual photographic crop. Information about status must remain readable without relying on color.
+Normal text requires 4.5:1 contrast. Large text and meaningful control boundaries require 3:1. Use Forest Green focus rings on ivory, Soft Ivory on dark sections, and a two-tone ring where controls cross photography and plain surfaces. Verify text and focus over the rendered crop. Pair status colors with text or icons.
 
 #### Field Notes signature symbols
 
-The **Field Notes** system is original Bali Scenic vector artwork, not copied from AYANA. SVG files live in `public/images/field-notes/`: `mountain-contour.svg`, `ocean-wave.svg`, `flowing-water.svg`, and `editorial-divider.svg`. All use a `0 0 160 56` viewBox, a 1.35-unit round stroke, open linework, and no gradients or filled badge backgrounds. Blade components in `resources/views/components/field-notes/` apply CSS-mask color variants: forest, gold, and ivory. The chapter marker remains live HTML: `N°` with a tabular, two-digit Playfair Display number; its small sans prefix uses Plus Jakarta Sans. SVGs contain no embedded text.
+The **Field Notes** vector artwork lives in `public/images/field-notes/`. The mountain, wave, waterfall, and divider marks share a `0 0 160 56` viewBox, a 1.35-unit round stroke, and open linework. The Blade components apply Forest Green, Muted Sage, or Soft Ivory to the marks as appropriate to the surface. The chapter marker uses a live `N°` prefix in Plus Jakarta Sans and a tabular, two-digit Playfair Display number.
 
-Use contour lines for mountains, terraces, or broad landscape chapters; wave lines for coastal destinations; flowing water for waterfalls. Numbers identify sequence, never rank. On the homepage, numbers sequence the featured chapters. On a destination detail, `N° 01` marks the opening chapter of that destination story and does not rank the destination. Use one contextual motif near the chapter number and a divider only at a major narrative transition. Marks are decorative and hidden from assistive technology; destination names and categories remain live text. Keep functional icons in the existing library. On pale surfaces, prefer forest; use gold or ivory only on dark, reliably contrasted grounds. Do not add ornaments to booking, payment, authentication, or admin tasks.
+Use contour lines for mountains or terraces, wave lines for coastal destinations, and flowing water for waterfalls. Chapter numbers identify sequence. Use one contextual motif near the chapter number and a divider at a major transition. Keep decorative marks hidden from assistive technology and render destination names and categories as live text. Use Forest Green on pale surfaces and Soft Ivory or Muted Sage on dark surfaces. Keep functional icons in the existing library and reserve editorial marks for discovery pages.
 
 #### Typography and color pairing
 
-Playfair Display carries destination titles and chapter numerals; Plus Jakarta Sans carries the `N°` prefix, category, metadata, body copy, and actions. Chapter numbers use forest on ivory/beige and ivory on the dark hero. A gold motif may accompany the ivory chapter marker on the dark photographic hero, but gold is not used as small text. Preserve the existing type ramp and allow English and Indonesian line wrapping to differ naturally.
+Playfair Display carries destination titles and chapter numerals. Plus Jakarta Sans carries the `N°` prefix, category, metadata, body copy, and actions. Chapter numbers use Forest Green on ivory and Soft Ivory on dark heroes. Keep the existing type ramp and accommodate natural wrapping in English and Indonesian.
 
 ### Typography
 
@@ -284,7 +284,7 @@ Use links for navigation and buttons for in-place actions. Define hover, focus-v
 - Home replaces the conventional header row with the existing upper-left Field Notes dot trigger. Preserve all drawer links, guest navigation, language controls and account access.
 - The compact signed-in name trigger appears on eligible public pages. Home, customer account pages, and all booking stages omit it and its wrapper. Preserve its text, chevron, behavior and mobile touch area.
 - The homepage trigger is an unframed 3×3 dot mark directly over the hero. Ivory dots with a fine Deep Forest edge retain definition across light and dark photography without adding a button background, border, or shadow.
-- The expanded menu stays near the trigger as a compact Deep Forest surface with restrained translucency and blur. Warm Ivory carries navigation text, warm beige marks hover, and antique gold is limited to selected/focus states. Prefer a solid Deep Forest fallback when reduced transparency or increased contrast is requested.
+- The drawer uses Deep Forest. On desktop and mobile, a 1px vertical Soft Ivory line marks the current section without moving the text. Current and focused links use Soft Ivory, and inactive links use Muted Sage. English and Indonesian sit side by side without boxes, with 44px touch targets and an underline for the selected language. Keep the existing trigger and drawer motion.
 - Menu motion is short, reversible opacity and transform feedback that originates at the dot mark; the dots resolve into a small dotted close cross while links enter with a restrained stagger. Reduced motion removes travel. Focus enters the panel, remains contained while open, Escape and outside click close it, and focus returns to the trigger when appropriate.
 - Use section/chapter navigation only when it provides genuine orientation on a long page. Current location and way back must remain clear.
 - Language switching preserves current context where the existing route/middleware supports it. Labels and active locale state must be explicit.
@@ -321,7 +321,7 @@ Use a clear close to the visual journey: a warm or dark forest-toned footer with
 | Public surface | Experience and hierarchy | Interaction and motion boundary |
 |---|---|---|
 | **Home** | Cinematic Bali nature opening; clear Explore Destinations action; paced featured destinations; project story; approved reviews when present. Keep exactly three featured destinations as established project preference. | One hero reveal; deliberate chapter entrances; subtle image depth only when performance and contrast pass. CTA and navigation are available immediately. |
-| **Destinations listing** | Visitors scan and compare real destinations; category, availability, useful location, and detail action remain clear. | Filters/search remain functional and understandable; image hover is enhancement only; cards and results adapt to mobile without horizontal page overflow. |
+| **Destinations listing** | Visitors scan and compare real destinations by name, location, and category in English or Indonesian. | Live search updates results after 300ms and clearing the query preserves the category. The field starts in the hero and docks to the right of the floating dot, filling the row on compact screens and staying compact on desktop. The 38px glass surface uses an 8px radius and a thin border. Ivory text pairs with translucent Deep Forest over the hero, and Forest Green text pairs with translucent Soft Ivory over the listing. Keep a 44px interaction area and 16px input text. Filters stay in the page flow. Docking takes about 275ms, respects reduced motion, and releases at the end of the listing. |
 | **Destination detail** | Opening image/story establishes place; practical description and details follow; availability, ticket price, and booking action are easy to find. | Gallery controls are user-driven; any sticky booking action must not cover content or obscure price/availability. |
 | **Information listing** | Editorial publication rhythm; category/title/date information supports selection; FAQ belongs here where currently implemented. | Scroll reveals must not hide article links if JavaScript fails; avoid carousel unless it serves real content navigation. |
 | **Information detail** | A readable article with a strong title, relevant media, and clear body hierarchy. | Preserve reading position and link behavior; motion does not move text while being read. |
@@ -412,7 +412,7 @@ Blanks stay unknown. UI direction describes character, not colors, fonts, or spa
 - **Taste references**: AYANA Bali website and mount inc. AYANA case study; adapt experience patterns, never assets, branding, exact layouts, or copy.
 - **What people do in it**: Discover destinations; read destination/information content; register, book tickets, pay, and access verified e-tickets.
 - **Numbers that may be shown**: Actual destination prices and verified ticket data only; no invented metrics or claims.
-- **Brand and design system**: Existing Bali Scenic forest green, ivory/warm neutrals, subtle gold, Playfair Display, Plus Jakarta Sans; implementation token conflicts are documented above.
+- **Brand and design system**: Forest green, sage, and ivory with Playfair Display and Plus Jakarta Sans.
 - **Product docs**: Owner-provided Bali Scenic project context; implementation evidence is cited by path in this file.
 - **Evidence sources**: Existing `DESIGN.md`, `resources/css/app.css`, public CSS/JS and Blade views; AYANA Bali public site and mount inc. case study; RYUX MCP was not available for this review.
 - **Constraints**: Laravel/Blade public web application; preserve current architecture and functionality; English/Indonesian; accessibility and reduced motion; local-first visual verification.

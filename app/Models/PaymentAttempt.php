@@ -44,7 +44,14 @@ class PaymentAttempt extends Model
 
     public function scopeNeedsReconciliation($query)
     {
-        return $query->where('status', 'paid')->whereNotNull('reconciliation_issue');
+        return $query->where(function ($q) {
+            $q->whereNotNull('reconciliation_issue')
+                ->orWhere(function ($sq) {
+                    $sq->where('status', 'pending')
+                        ->whereNull('snap_token')
+                        ->where('created_at', '<', now()->subHours(24));
+                });
+        });
     }
 
     public function booking()

@@ -10,23 +10,23 @@
 /* ── Design tokens - single source of truth ── */
 :root {
     /* Brand */
-    --bs-primary:              #17452F;
-    --bs-primary-dark:         #002e1b;
+    --bs-primary:              var(--color-bali-forest);
+    --bs-primary-dark:         var(--color-bali-deep-forest);
     --bs-primary-container:    #1f5a3d;
-    --bs-secondary:            #C59B27;
+    --bs-secondary:            var(--color-bali-sage);
+    --bs-rating:               #8a650f;
     --bs-tertiary:             #4A283D;
 
     /* Surfaces */
-    --bs-surface:              #FBF9F8;
-    --bs-surface-low:          #F6F3F2;
-    --bs-surface-ivory:        #F8F7F2;
-    --bs-surface-container:    #F0EDED;
-    --bs-bg-page:              #FAF9F5;
+    --bs-surface:              var(--color-bali-soft-ivory);
+    --bs-surface-low:          var(--color-bali-warm-ivory);
+    --bs-surface-ivory:        var(--color-bali-soft-ivory);
+    --bs-bg-page:              var(--bs-surface);
 
     /* Text */
-    --bs-on-surface:           #1B1C1C;
+    --bs-on-surface:           var(--color-bali-charcoal);
     --bs-on-surface-var:       #414943;
-    --bs-charcoal:             #1B1C1C;
+    --bs-charcoal:             var(--bs-on-surface);
     --bs-charcoal-muted:       #5A625C;
 
     /* Borders */
@@ -52,15 +52,15 @@
     --font-sans:               'Plus Jakarta Sans', system-ui, sans-serif;
 
     /* ── Extended surfaces & status (DESIGN.md) ── */
-    --bs-on-primary:               #ffffff;
-    --bs-on-secondary:             #ffffff;
+    --bs-on-primary:               var(--color-bali-soft-ivory);
+    --bs-on-secondary:             var(--color-bali-deep-forest);
     --bs-on-tertiary:              #ffffff;
     --bs-error:                    #BA1A1A;
     --bs-on-error:                 #ffffff;
     --bs-outline-variant:          #C1C9C1;
     --bs-surface-container-lowest: #ffffff;
-    --bs-surface-container-low:    #f6f3f2;
-    --bs-surface-container:        #f0eded;
+    --bs-surface-container-low:    var(--bs-surface-low);
+    --bs-surface-container:        var(--bs-surface-low);
     --bs-surface-container-high:   #eae7e7;
     --bs-surface-container-highest:#e4e2e1;
     --bs-inverse-surface:          #303030;
@@ -106,14 +106,14 @@
     --bs-container-max:         1280px;
 
     /* Legacy aliases for older components */
-    --primary:        #17452F;
-    --accent:         #C59B27;
-    --bg-warm:        #FAF9F5;
+    --primary:        var(--bs-primary);
+    --accent:         var(--bs-primary);
+    --bg-warm:        var(--bs-bg-page);
     --border-color:   #E3E1DA;
-    --dark:           #1B1C1C;
+    --dark:           var(--bs-on-surface);
     --gray-dark:      #5A625C;
     --white:          #FFFFFF;
-    --secondary:      #C59B27;
+    --secondary:      var(--bs-primary-dark);
     --shadow:         0 1px 4px rgba(0,0,0,0.04);
     --shadow-hover:   0 8px 28px rgba(23,69,47,0.1);
     --transition:     color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease, transform 180ms ease;
@@ -1213,7 +1213,7 @@ details.bs-faq-item[open] .bs-faq-icon { transform: rotate(180deg); }
 }
 
 footer.bs-footer {
-    --bs-footer-surface: #123c24;
+    --bs-footer-surface: var(--color-bali-deep-forest);
     --bs-footer-ink: #f0ebe3;
     --bs-footer-accent: #f0ebe3;
     --bs-footer-divider: rgba(240, 235, 227, 0.38);
@@ -1507,7 +1507,7 @@ details.bs-faq-item summary:focus-visible {
 /* Chevron */
 .nav-chevron {
     font-size: 12px;
-    color: var(--bs-primary, #123C24);
+    color: var(--bs-primary);
     transition: transform 180ms ease, color 180ms ease;
     flex-shrink: 0;
 }
@@ -1531,21 +1531,22 @@ header.header-transparent.scrolled .nav-chevron {
     border-radius: 14px;
     background: #F0EBE3;
     box-shadow: 0 18px 42px rgba(18, 36, 25, 0.2);
-    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    transform-origin: top right;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms;
 }
 
 .nav-item-dropdown > .nav-user-menu[aria-hidden="true"] {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(8px);
+    transform: translateY(-4px) scale(0.98);
 }
 
 .nav-item-dropdown.is-open > .nav-user-menu[aria-hidden="false"] {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1559,9 +1560,9 @@ header.header-transparent.scrolled .nav-chevron {
 .nav-user-menu-header {
     display: block;
     padding: 14px 14px 12px;
-    border-bottom: 1px solid rgba(197, 168, 90, 0.55);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-bali-sage) 55%, transparent);
     margin: -8px -6px 8px;
-    background-color: var(--bs-primary, #123C24);
+    background-color: var(--bs-primary);
     background-image:
         linear-gradient(90deg, rgba(18, 60, 36, 0.9), rgba(18, 60, 36, 0.84)),
         url('/images/destinations/mount-batur-clouds.webp');
@@ -1608,7 +1609,7 @@ header.header-transparent.scrolled .nav-chevron {
 }
 .nav-user-menu .dropdown-item a:hover {
     background: rgba(18, 60, 36, 0.08);
-    color: var(--bs-primary, #123C24);
+    color: var(--bs-primary);
 }
 .nav-user-menu .dropdown-item a i {
     width: 15px;
@@ -1619,7 +1620,7 @@ header.header-transparent.scrolled .nav-chevron {
     transition: color 0.15s;
 }
 .nav-user-menu .dropdown-item a:hover i {
-    color: var(--bs-primary, #123C24);
+    color: var(--bs-primary);
 }
 .nav-user-menu a:focus-visible,
 .nav-user-menu button:focus-visible {
@@ -1707,12 +1708,12 @@ header.header-transparent.scrolled .nav-chevron {
 
     .nav-user-menu a:focus-visible,
     .nav-user-menu button:focus-visible {
-        outline-color: var(--bs-primary, #123C24);
+        outline-color: var(--bs-primary);
     }
 
     #siteHeader:not(.public-site-header) .home-navigation-trigger:focus-visible,
     #siteHeader:not(.public-site-header) .logo-container:focus-visible {
-        outline-color: var(--bs-primary, #123C24);
+        outline-color: var(--bs-primary);
     }
 
     .nav-user-menu .dropdown-item a,

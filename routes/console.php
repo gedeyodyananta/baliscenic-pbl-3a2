@@ -19,7 +19,19 @@ Schedule::command('bookings:auto-complete')
     ->appendOutputTo(storage_path('logs/auto-complete-bookings.log'));
 
 Schedule::call(fn () => app(ReviewNotifications::class)->deliverPending())
-    ->name('review-notifications')->everyFiveMinutes()->withoutOverlapping();
+    ->name('review-notifications')
+    ->everyFiveMinutes()
+    ->timezone(BaliTime::TIMEZONE)
+    ->withoutOverlapping(10);
 
 Schedule::call(fn () => app(ReconcileMidtransPayment::class)->retryReleasedReservations(app(MidtransPaymentStatus::class)))
-    ->name('midtrans-reconcile-released-vouchers')->everyFiveMinutes()->withoutOverlapping();
+    ->name('midtrans-reconcile-released-vouchers')
+    ->everyFiveMinutes()
+    ->timezone(BaliTime::TIMEZONE)
+    ->withoutOverlapping(10);
+
+Schedule::call(fn () => app(ReconcileMidtransPayment::class)->recoverTokenlessPendingAttempts(app(MidtransPaymentStatus::class)))
+    ->name('midtrans-recover-tokenless-attempts')
+    ->everyFiveMinutes()
+    ->timezone(BaliTime::TIMEZONE)
+    ->withoutOverlapping(10);

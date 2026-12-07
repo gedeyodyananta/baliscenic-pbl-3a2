@@ -81,6 +81,15 @@
                                         <span>{{ $hasEticket ? __('app.booking_view_ticket') : __('app.booking_view_details') }}</span>
                                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                     </a>
+
+                                    @if($booking->canBeCancelledByCustomer())
+                                        <form method="POST" action="{{ route('bookings.cancel', $booking->booking_code) }}" style="display: inline;" onsubmit="return confirm('{{ app()->getLocale() === 'id' ? 'Batalkan pemesanan ini?' : 'Cancel this booking?' }}')">
+                                            @csrf
+                                            <button type="submit" class="usr-booking-cancel">
+                                                {{ __('app.booking_cancel_btn') }}
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
 
                                 @if($hasEticket || $booking->status === \App\Models\Booking::STATUS_COMPLETED)

@@ -13,6 +13,7 @@ use App\Services\MidtransPaymentStatus;
 use App\Services\ReconcileMidtransPayment;
 use App\Support\BaliTime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -52,6 +53,7 @@ class BookingController extends Controller
             'ticket_quantity' => 'required|integer|min:1|max:20',
             'use_voucher' => 'sometimes|boolean',
             'voucher_id' => 'nullable|integer|prohibits:use_voucher',
+            'terms' => 'accepted',
         ]);
 
         $destination = Destination::active()->findOrFail($validated['destination_id']);
@@ -170,42 +172,46 @@ class BookingController extends Controller
         if ($booking->status === Booking::STATUS_AWAITING_PAYMENT) {
             $pendingAttempt = $booking->paymentAttempts()
                 ->where('status', 'pending')
-                ->whereNotNull('snap_token')
+                ->whereNull('reconciliation_issue')
                 ->latest()
                 ->first();
 
             if ($pendingAttempt) {
                 // Throttle: max one Status API check per attempt every 10 seconds
                 $lastCheck = cache()->get("payment_status_check:{$pendingAttempt->id}");
-                if ($lastCheck === null || now()->diffInSeconds($lastCheck) >= 10) {
-                    cache()->put("payment_status_check:{$pendingAttempt->id}", now(), 60);
+                $elapsedSeconds = $lastCheck === null ? null : $lastCheck->diffInSeconds(now());
+                if ($lastCheck === null || $elapsedSeconds >= 10) {
+                    $lock = Cache::lock("midtrans_attempt_reconcile:{$pendingAttempt->id}", 15);
+                    if ($lock->get()) {
+                        cache()->put("payment_status_check:{$pendingAttempt->id}", now(), 60);
 
-                    try {
-                        $status = $gateway->fetch($pendingAttempt);
-                        // Only reconcile if payment was successful (not pending/failed)
-                        if (in_array($status['attempt_status'], ['paid', 'expired', 'cancelled', 'reversed'], true)) {
-                            $reconciler->apply($pendingAttempt, $status);
-                            $booking->refresh();
-                        }
-                    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
-                        // 404: Transaction not found yet in Midtrans (payment still processing) - retry on next poll
-                        // 503: Status API unavailable or inconsistent - retry on next poll
-                        // Don't log these expected cases during the payment processing window
-                        if (! in_array($exception->getStatusCode(), [404, 503], true)) {
-                            Log::warning('Payment status polling encountered unexpected HTTP error.', [
+                        try {
+                            $status = $gateway->fetch($pendingAttempt);
+                            if (in_array($status['attempt_status'], ['paid', 'expired', 'cancelled', 'reversed'], true)) {
+                                $reconciler->apply($pendingAttempt, $status);
+                                $booking->refresh();
+                            }
+                        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+                            // 404: Transaction not found yet in Midtrans (payment still processing) - retry on next poll
+                            // 503: Status API unavailable or inconsistent - retry on next poll
+                            if (! in_array($exception->getStatusCode(), [404, 503], true)) {
+                                Log::warning('Payment status polling encountered unexpected HTTP error.', [
+                                    'booking_code' => $booking->booking_code,
+                                    'payment_attempt_id' => $pendingAttempt->id,
+                                    'status_code' => $exception->getStatusCode(),
+                                    'message' => $exception->getMessage(),
+                                ]);
+                            }
+                        } catch (\Throwable $exception) {
+                            Log::warning('Payment status polling failed to verify Midtrans transaction.', [
                                 'booking_code' => $booking->booking_code,
                                 'payment_attempt_id' => $pendingAttempt->id,
-                                'status_code' => $exception->getStatusCode(),
+                                'exception' => $exception::class,
                                 'message' => $exception->getMessage(),
                             ]);
+                        } finally {
+                            $lock->release();
                         }
-                    } catch (\Throwable $exception) {
-                        Log::warning('Payment status polling failed to verify Midtrans transaction.', [
-                            'booking_code' => $booking->booking_code,
-                            'payment_attempt_id' => $pendingAttempt->id,
-                            'exception' => $exception::class,
-                            'message' => $exception->getMessage(),
-                        ]);
                     }
                 }
             }
@@ -470,7 +476,12 @@ class BookingController extends Controller
             'settlement_time' => 'nullable|string|max:30',
         ]);
 
+        // MQ-02: Since Oct 28 2026, Midtrans uses separate Signature Secret Key for notification verification:
+        // SHA512(order_id+status_code+gross_amount+SignatureSecretKey)
+        // https://docs.midtrans.com/docs/access-keys
+        // Server Key is used for API authorization, Signature Secret Key for webhook signature.
         $signatureKey = config('midtrans.signature_key');
+
         if (! is_string($signatureKey) || $signatureKey === '') {
             return response()->json(['message' => 'Signature configuration unavailable.'], 503);
         }
@@ -502,12 +513,6 @@ class BookingController extends Controller
             return response()->json(['message' => $exception->getMessage()], $exception->getStatusCode());
         }
 
-        // Store transaction_id from webhook for SeaBank VA and other SNAP API payments, after verification
-        if (isset($payload['transaction_id']) && $attempt->transaction_id === null) {
-            $attempt->update(['transaction_id' => $payload['transaction_id']]);
-            $attempt->refresh();
-        }
-
         $reconciler->apply($attempt, $status);
 
         return response()->json(['status' => 'ok']);
@@ -520,6 +525,8 @@ class BookingController extends Controller
 
             if ($booking->isExpired()) {
                 $booking->update(['status' => Booking::STATUS_EXPIRED]);
+                // MQ-03: Don't auto-release vouchers on expiry if ambiguous payment attempts exist
+                // Wait for authoritative terminal notification from Midtrans
                 $booking->releaseVoucherReservation();
             }
 

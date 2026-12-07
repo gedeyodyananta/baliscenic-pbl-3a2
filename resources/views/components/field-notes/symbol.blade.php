@@ -2,7 +2,7 @@
 
 @php
     $symbols = ['mountain-contour', 'ocean-wave', 'flowing-water'];
-    $tones = ['forest', 'gold', 'ivory'];
+    $tones = ['forest', 'sage', 'ivory'];
 @endphp
 
 @if(in_array($symbol, $symbols, true) && in_array($tone, $tones, true))

@@ -106,11 +106,11 @@
                             </label>
                             <div class="bk-qty-wrap">
                                 <button type="button" id="decreaseTicketQuantity" class="bk-qty-btn" onclick="changeQty(-1)" aria-label="{{ app()->getLocale() === 'id' ? 'Kurangi jumlah tiket' : 'Decrease ticket quantity' }}" @disabled((int) old('ticket_quantity', 1) <= 1)>
-                                    <i class="fa-solid fa-minus" aria-hidden="true"></i>
+                                    <span aria-hidden="true">−</span>
                                 </button>
                                 <input type="number" id="ticket_quantity" name="ticket_quantity" class="bk-qty-input" value="{{ old('ticket_quantity', 1) }}" min="1" max="20" required onchange="updateSummaryQty(parseInt(this.value) || 1)" aria-invalid="{{ $errors->has('ticket_quantity') ? 'true' : 'false' }}" @if($errors->has('ticket_quantity')) aria-describedby="ticket_quantity-error" @endif>
                                 <button type="button" id="increaseTicketQuantity" class="bk-qty-btn" onclick="changeQty(1)" aria-label="{{ app()->getLocale() === 'id' ? 'Tambah jumlah tiket' : 'Increase ticket quantity' }}" @disabled((int) old('ticket_quantity', 1) >= 20)>
-                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                    <span aria-hidden="true">+</span>
                                 </button>
                             </div>
                             @error('ticket_quantity')
@@ -217,11 +217,18 @@
 
                     <div class="bk-summary-divider"></div>
                     <label class="booking-flow__terms">
-                        <input type="checkbox" name="terms" required>
-                        <span>{{ app()->getLocale() === 'id'
-                            ? 'Saya menyetujui ketentuan kunjungan dan memahami proses pemesanan ini.'
-                            : 'I agree to the visit terms and understand this booking process.' }}</span>
+                        <input type="checkbox" name="terms" value="1" required @checked(old('terms'))>
+                        <span>
+                            @if(app()->getLocale() === 'id')
+                                Saya menyetujui <a href="{{ route('terms') }}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">ketentuan perjalanan</a> dan <a href="{{ route('privacy') }}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">kebijakan privasi</a> Bali Scenic.
+                            @else
+                                I agree to Bali Scenic's <a href="{{ route('terms') }}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">travel terms</a> and <a href="{{ route('privacy') }}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">privacy policy</a>.
+                            @endif
+                        </span>
                     </label>
+                    @error('terms')
+                        <p class="bk-field-error" style="margin-top:6px;color:#fecaca;font-size:13px;" role="alert">{{ $message }}</p>
+                    @enderror
 
                     <button type="submit" class="bk-submit-btn">
                         {{ app()->getLocale() === 'id' ? 'Ajukan pemesanan' : 'Submit booking' }}

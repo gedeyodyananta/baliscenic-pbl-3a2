@@ -27,6 +27,8 @@ return new class extends Migration
         }
 
         Schema::table('reviews', function (Blueprint $table): void {
+            // Restore simple destination_id index before dropping composite (MQ-01 fix)
+            $table->index('destination_id');
             $table->dropIndex(['destination_id', 'is_demo', 'status']);
             $table->dropColumn('is_demo');
         });

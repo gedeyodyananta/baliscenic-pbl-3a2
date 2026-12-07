@@ -1,12 +1,11 @@
 /* Booking flow uses the existing Bali Scenic palette and type pair. */
 .booking-flow {
-    --flow-forest: #17452f;
-    --flow-deep-forest: #002e1b;
-    --flow-ivory: #fbf9f8;
-    --flow-beige: #f0eded;
-    --flow-ink: #1b1c1c;
+    --flow-forest: var(--color-bali-forest);
+    --flow-deep-forest: var(--color-bali-deep-forest);
+    --flow-ivory: var(--color-bali-soft-ivory);
+    --flow-beige: var(--color-bali-warm-ivory);
+    --flow-ink: var(--color-bali-charcoal);
     --flow-muted: #414943;
-    --flow-gold: #c59b27;
     --flow-border: #c9c8c1;
     --flow-display: 'Playfair Display', Georgia, serif;
     --flow-body: 'Plus Jakarta Sans', sans-serif;
@@ -181,7 +180,7 @@
 }
 
 .booking-flow__section-index {
-    color: var(--flow-gold);
+    color: var(--flow-forest);
     font-family: var(--flow-display);
     font-size: 19px;
     line-height: 1;
@@ -514,7 +513,7 @@
     height: 19px;
     flex: 0 0 auto;
     margin: 1px 0 0;
-    accent-color: var(--flow-gold);
+    accent-color: var(--flow-forest);
 }
 
 .booking-flow .bk-submit-btn,
@@ -584,7 +583,7 @@
 .booking-flow__deadline {
     margin: 0 0 25px;
     padding: 15px 18px;
-    border-left: 3px solid var(--flow-gold);
+    border-left: 3px solid var(--flow-forest);
     background: #f0eded;
     color: var(--flow-ink);
     font-size: 14px;
@@ -1318,7 +1317,7 @@
     top: 84px;
     padding: 28px;
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-top: 3px solid var(--flow-gold);
+    border-top: 3px solid var(--flow-forest);
     border-radius: 12px;
     background: var(--flow-forest);
 }
@@ -1466,5 +1465,57 @@
     .booking-flow--create .booking-flow__destination-image {
         width: 88px;
         height: 88px;
+    }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MQ-07: Booking cancellation (Phase 04)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.booking-cancel-form {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.booking-cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #FBFBF9;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.booking-cancel-btn:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.booking-cancel-btn:active {
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(0.985);
+}
+
+.booking-cancel-btn:focus-visible {
+    outline: 3px solid var(--flow-ivory, #FBFBF9);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .booking-cancel-btn {
+        transition: none;
     }
 }

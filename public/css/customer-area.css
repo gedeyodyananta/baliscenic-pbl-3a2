@@ -663,14 +663,14 @@
     color: #ffffff;
 }
 .usr-bookings-page .usr-bookings-cta:hover {
-    background-color: #002e1b;
-    border-color: #002e1b;
+    background-color: var(--bs-primary-dark);
+    border-color: var(--bs-primary-dark);
     box-shadow: 0 5px 15px rgba(23, 69, 47, 0.18);
     color: #ffffff;
 }
 .usr-bookings-page .usr-bookings-cta:active {
-    background-color: #002e1b;
-    border-color: #002e1b;
+    background-color: var(--bs-primary-dark);
+    border-color: var(--bs-primary-dark);
 }
 .usr-bookings-page .usr-bookings-detail {
     border-color: #17452F;
@@ -764,7 +764,7 @@
 }
 .usr-booking-title h3 {
     margin: 0;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-serif);
     font-size: 20px;
     font-weight: 600;
@@ -829,7 +829,7 @@
     line-height: 1.5;
 }
 .usr-review-state--submitted {
-    color: #123C24;
+    color: var(--bs-primary);
     font-weight: 700;
 }
 .usr-review-moderation {
@@ -1269,7 +1269,7 @@
     text-decoration: none;
 }
 .bk-submit-btn:hover {
-    background: var(--bs-primary-dark, #002e1b);
+    background: var(--bs-primary-dark);
     transform: translateY(-1px);
 }
 .bk-cancel-link {
@@ -1455,7 +1455,7 @@
 .bk-payment-date   { font-family: var(--font-sans); font-size: 12px; color: var(--bs-charcoal-muted, #5a625c); margin: 0 0 4px; }
 .bk-payment-reason { font-family: var(--font-sans); font-size: 12px; color: #991b1b; margin: 0 0 4px; }
 .bk-payment-status { padding: 4px 10px; border-radius: 999px; font-family: var(--font-sans); font-size: 11px; font-weight: 700; white-space: nowrap; }
-.bk-proof-link { font-family: var(--font-sans); font-size: 12px; color: var(--bs-secondary, #C59B27); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.bk-proof-link { font-family: var(--font-sans); font-size: 12px; color: var(--bs-primary); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 4px; }
 .bk-proof-link:hover { text-decoration: underline; }
 
 /* Back link */
@@ -1730,7 +1730,7 @@
     min-width: 0;
     padding: clamp(24px, 4vw, 36px);
     border-radius: var(--bs-radius-card);
-    background-color: #123C24;
+    background-color: var(--bs-primary);
     background-image:
         linear-gradient(90deg, rgba(18, 60, 36, 0.9) 0%, rgba(18, 60, 36, 0.88) 55%, rgba(18, 60, 36, 0.68) 100%),
         url('/images/destinations/mount-batur-clouds.webp');
@@ -1766,7 +1766,7 @@
     height: 76px;
     flex: 0 0 76px;
     overflow: hidden;
-    border: 1px solid rgba(197, 168, 90, 0.8);
+    border: 1px solid var(--color-bali-sage);
     border-radius: 50%;
     background: rgba(240, 235, 227, 0.1);
     color: #F0EBE3;
@@ -1802,7 +1802,7 @@
 }
 .usr-account-setting-link:hover {
     transform: translateX(4px);
-    color: #123C24;
+    color: var(--bs-primary);
 }
 .usr-account-setting-copy,
 .usr-account-bookings-link > span {
@@ -1830,14 +1830,14 @@
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-sans);
     font-size: 12px;
     font-weight: 700;
 }
 .usr-account-setting-action i,
 .usr-account-bookings-link > i {
-    color: #C5A85A;
+    color: currentColor;
     transition: transform 0.18s ease;
 }
 .usr-account-setting-link:hover .usr-account-setting-action i,
@@ -1851,13 +1851,13 @@
     gap: 20px;
     padding: 20px 24px;
     border-radius: var(--bs-radius-card);
-    background: #123C24;
+    background: var(--bs-primary);
     color: #F0EBE3;
     text-decoration: none;
     transition: background-color 0.18s ease;
 }
 .usr-account-bookings-link:hover {
-    background: #002E1B;
+    background: var(--bs-primary-dark);
     color: #F0EBE3;
 }
 .usr-account-bookings-link > span > span {
@@ -1872,7 +1872,7 @@
 }
 .usr-account-page-heading h1 {
     margin: 0;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-serif);
     font-size: clamp(28px, 3.2vw, 40px);
     font-weight: 600;
@@ -1926,7 +1926,7 @@
 }
 .usr-booking-title h3 {
     margin: 0;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-serif);
     font-size: 22px;
     font-weight: 600;
@@ -1991,7 +1991,7 @@
     line-height: 1.6;
 }
 .usr-review-state--submitted {
-    color: #123C24;
+    color: var(--bs-primary);
     font-weight: 700;
 }
 .usr-review-moderation {
@@ -2012,7 +2012,7 @@
 }
 .usr-account-page .usr-empty h3 {
     margin: 0;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-serif);
     font-size: 20px;
     font-weight: 600;
@@ -2056,8 +2056,8 @@
 .usr-review-terms .usr-review-disclosure + .usr-review-disclosure { margin-top: 8px; }
 .usr-review-unavailable {
     padding: 18px 20px;
-    border-left: 3px solid #C5A85A;
-    background: #F7F4ED;
+    border-left: 3px solid var(--bs-primary);
+    background: var(--bs-surface-low);
     color: #303030;
     font-family: var(--font-sans);
     font-size: 14px;
@@ -2067,7 +2067,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-sans);
     font-size: 13px;
     font-weight: 700;
@@ -2115,7 +2115,7 @@
 }
 .usr-rating-option:focus-within,
 .usr-rating-option.is-selected {
-    border-color: #123C24;
+    border-color: var(--bs-primary);
     background: rgba(18, 60, 36, 0.06);
 }
 .usr-rating-star {
@@ -2160,8 +2160,8 @@
 .usr-account-page .btn-gold:hover,
 .usr-account-page .usr-bookings-cta:hover,
 .usr-account-page .usr-review-action:hover {
-    border-color: #002E1B;
-    background: #002E1B;
+    border-color: var(--bs-primary-dark);
+    background: var(--bs-primary-dark);
     color: #F0EBE3;
 }
 .usr-account-page .btn-gold:active,
@@ -2177,10 +2177,10 @@
     justify-content: center;
     min-height: 44px;
     padding: 0 20px;
-    border: 1px solid #123C24;
+    border: 1px solid var(--bs-primary);
     border-radius: 999px;
     background: transparent;
-    color: #123C24;
+    color: var(--bs-primary);
     font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 600;
@@ -2195,7 +2195,7 @@
 .usr-account-page .btn-outline:hover,
 .usr-account-page .usr-bookings-detail:hover {
     background: rgba(23, 69, 47, 0.06);
-    color: #123C24;
+    color: var(--bs-primary);
 }
 .usr-account-page .btn-outline:active,
 .usr-account-page .usr-bookings-detail:active {
@@ -2217,12 +2217,12 @@
     color: #5A625C;
 }
 .usr-photo-btn:focus-within {
-    outline: 3px solid #123C24;
+    outline: 3px solid var(--bs-primary);
     outline-offset: 3px;
 }
 .usr-account-setting-link:focus-visible,
 .usr-account-bookings-link:focus-visible {
-    outline: 3px solid #123C24;
+    outline: 3px solid var(--bs-primary);
     outline-offset: 3px;
 }
 
@@ -2328,7 +2328,7 @@
 .usr-notification-item.is-unread {
     padding-inline: 12px;
     border-radius: 8px;
-    background: rgba(197, 168, 90, 0.08);
+    background: color-mix(in srgb, var(--color-bali-sage) 18%, var(--bs-surface));
 }
 .usr-notification-content {
     flex: 1 1 auto;
@@ -2408,6 +2408,59 @@
     .usr-bookings-detail,
     .usr-review-action,
     .usr-rating-option {
+        transition: none;
+    }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MQ-07: Booking list cancellation (Phase 04)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.usr-booking-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #414943;
+    background: transparent;
+    border: 1px solid #C1C9C1;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.usr-booking-cancel:hover {
+    border-color: #717972;
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.usr-booking-cancel:active {
+    border-color: #414943;
+    background: rgba(0, 0, 0, 0.05);
+    transform: scale(0.985);
+}
+
+.usr-booking-cancel:focus-visible {
+    outline: 3px solid #17452F;
+    outline-offset: 2px;
+}
+
+.usr-booking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .usr-booking-cancel {
         transition: none;
     }
 }

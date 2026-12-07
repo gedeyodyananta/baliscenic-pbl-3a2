@@ -51,7 +51,7 @@
             </div>
         </div>
 
-        {{-- Payment Attempts (Read-only) --}}
+        {{-- Payment Attempts --}}
         @if($booking->paymentAttempts->count())
         <div class="adm-card">
             <div class="adm-card-head"><h3>Payment Attempts</h3></div>
@@ -71,6 +71,28 @@
                         <p><strong>{{ __('app.booking_payment_reconciliation.label') }}</strong> {{ __('app.booking_payment_reconciliation.'.$attempt->reconciliation_issue) }}</p>
                     @endif
                     <p style="margin:0;font-size:13px;"><strong>Paid At:</strong> {{ $attempt->settlement_time?->format('d M Y H:i') ?? '-' }}</p>
+                    @if($attempt->status === 'pending' || $attempt->reconciliation_issue !== null)
+                        @php
+                            $canManuallyResolve = $attempt->status === 'pending'
+                                && $attempt->snap_token === null
+                                && $attempt->transaction_id === null
+                                && ($attempt->reconciliation_issue !== null
+                                    || $booking->status !== \App\Models\Booking::STATUS_AWAITING_PAYMENT
+                                    || $attempt->created_at->lt(now()->subHours(24)));
+                        @endphp
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+                            <form method="POST" action="{{ route('admin.bookings.attempts.verify', [$booking->id, $attempt->id]) }}">
+                                @csrf
+                                <button type="submit" class="adm-btn adm-btn-sm adm-btn-primary">Verify with Midtrans</button>
+                            </form>
+                            @if($canManuallyResolve)
+                                <form method="POST" action="{{ route('admin.bookings.attempts.resolve', [$booking->id, $attempt->id]) }}">
+                                    @csrf
+                                    <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline" onclick="admConfirmSubmit(event, 'Mark this unresolved attempt as failed? Only do this after confirming in Midtrans that no payment exists.', 'Mark Failed')">Mark Attempt Failed</button>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 @endforeach
             </div>

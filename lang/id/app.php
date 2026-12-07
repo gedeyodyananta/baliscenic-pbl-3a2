@@ -108,7 +108,9 @@ return [
     'faq_3_a'          => 'Pembatalan hanya bisa dilakukan selama status pemesanan masih "Menunggu Pembayaran". Setelah bukti diupload, pembatalan hanya bisa dilakukan oleh admin.',
 
     // ── Destinations ──────────────────────────────────────────────────────────
-    'dest_search_placeholder' => 'Cari nama atau lokasi...',
+    'dest_search_placeholder' => 'Cari destinasi',
+    'dest_clear_search' => 'Hapus pencarian',
+    'dest_search_error' => 'Hasil belum dapat diperbarui. Coba cari lagi.',
     'dest_filter_all'  => 'Semua Jenis',
     'dest_filter_btn'  => 'Filter',
     'dest_reset'       => 'Reset',
@@ -365,7 +367,7 @@ return [
 
     'contact_hero_eyebrow' => 'DUKUNGAN PELANGGAN',
     'contact_hero_title'   => 'Dukungan untuk perjalanan Anda bersama Bali Scenic',
-    'contact_hero_desc'    => 'Ada pertanyaan tentang pemesanan, pembayaran, atau destinasi? Hubungi Bali Scenic secara online atau kirim pesan kepada kami.',
+    'contact_hero_desc'    => 'Ada pertanyaan tentang pemesanan, pembayaran, atau destinasi?',
 
     'contact_cs_eyebrow'   => 'DUKUNGAN ONLINE',
     'contact_care_title'   => 'Dukungan pelanggan',
@@ -556,6 +558,7 @@ return [
         'additional_payment' => 'Pembayaran tambahan diterima untuk pemesanan yang sudah memiliki bukti pembayaran.',
         'booking_refunded' => 'Pembayaran diterima untuk pemesanan dengan pengembalian dana yang sudah tercatat.',
         'payment_reversed' => 'Midtrans melaporkan pengembalian dana atau sanggahan transaksi untuk pembayaran ini.',
+        'tokenless_unresolved' => 'Token pembayaran tidak terbit dan verifikasi gateway otomatis belum dapat menyelesaikan percobaan ini. Periksa status di Midtrans atau tandai gagal setelah memastikan tidak ada pembayaran.',
     ],
     'booking_payment_verified_notif_body' => 'Pembayaran untuk pemesanan #:code telah terverifikasi. E-tiket Anda tersedia.',
     'booking_cancelled_notif_title'   => 'Pemesanan dibatalkan',

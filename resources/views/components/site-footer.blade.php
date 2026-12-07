@@ -64,7 +64,7 @@
                                 class="bs-footer__language-button"
                                 type="submit"
                                 lang="en"
-                                aria-label="English"
+                                aria-label="EN (English)"
                                 aria-pressed="{{ app()->getLocale() === 'en' ? 'true' : 'false' }}"
                             >EN</button>
                         </form>
@@ -74,7 +74,7 @@
                                 class="bs-footer__language-button"
                                 type="submit"
                                 lang="id"
-                                aria-label="Indonesian"
+                                aria-label="ID (Indonesian)"
                                 aria-pressed="{{ app()->getLocale() === 'id' ? 'true' : 'false' }}"
                             >ID</button>
                         </form>

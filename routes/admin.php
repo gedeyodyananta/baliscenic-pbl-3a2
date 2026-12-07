@@ -37,6 +37,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/pemesanan', [BookingController::class, 'index'])->name('bookings.index');
         Route::get('/pemesanan/{booking}', [BookingController::class, 'show'])->name('bookings.show');
         Route::post('/pemesanan/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
+        Route::post('/pemesanan/{booking}/payment-attempts/{attempt}/verify', [BookingController::class, 'verifyAttempt'])->name('bookings.attempts.verify');
+        Route::post('/pemesanan/{booking}/payment-attempts/{attempt}/resolve', [BookingController::class, 'resolveAttempt'])->name('bookings.attempts.resolve');
 
         Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index');
         Route::post('/ulasan/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');

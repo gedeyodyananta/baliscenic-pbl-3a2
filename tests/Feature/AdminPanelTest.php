@@ -372,7 +372,7 @@ class AdminPanelTest extends TestCase
         ]);
         $destination = Destination::firstOrFail();
         $booking = Booking::create([
-            'booking_code' => 'BS-ADMIN-CANCEL-PENDING',
+            'booking_code' => 'BS-CANCEL-PENDING',
             'user_id' => $customer->id,
             'destination_id' => $destination->id,
             'customer_name' => $customer->name,
@@ -448,6 +448,25 @@ class AdminPanelTest extends TestCase
         $this->assertStringContainsString($matchingCancelled->booking_code, $content);
         $this->assertStringNotContainsString($matchingPaid->booking_code, $content);
         $this->assertStringNotContainsString($otherCancelled->booking_code, $content);
+
+        // MQ-06: Neutralize spreadsheet formula payloads in booking CSV export
+        $formulaBooking = Booking::create([
+            'booking_code' => Booking::generateCode(),
+            'user_id' => $customer->id,
+            'destination_id' => $destination->id,
+            'customer_name' => '=CMD("calc")',
+            'phone' => '+628123456789',
+            'email' => '@evil.example.com',
+            'visit_date' => now()->addDay()->toDateString(),
+            'ticket_quantity' => 1,
+            'total_amount' => $destination->ticket_price,
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+        $formulaCsv = ltrim($this->get(route('admin.bookings.export'))->assertOk()->streamedContent(), "\xEF\xBB\xBF");
+        $this->assertStringContainsString("'=CMD(\"\"calc\"\")", $formulaCsv);
+        $this->assertStringContainsString("'+628123456789", $formulaCsv);
+        $this->assertStringContainsString("'@evil.example.com", $formulaCsv);
+        $this->assertStringContainsString($formulaBooking->booking_code, $formulaCsv);
     }
 
     public function test_admin_can_record_manual_refund_when_cancelling_paid_booking(): void

@@ -48,6 +48,20 @@
     background: var(--task-primary);
     color: var(--task-on-primary);
     font: var(--task-action-font);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.review-report button:active:not(:disabled) {
+    transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .review-report button {
+        transition: none;
+        transform: none;
+    }
 }
 
 .booking-status-badge {

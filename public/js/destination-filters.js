@@ -16,14 +16,98 @@ export function buildDestinationUrl(currentUrl, changes = {}) {
     return url;
 }
 
+function initDockedSearch(form, input, listing) {
+    const slot = form.parentElement;
+    const hero = slot.closest('.dest-explore-hero');
+    const dot = document.getElementById('homeNavigationTrigger');
+    const compact = window.matchMedia('(max-width: 992px)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const viewport = window.visualViewport;
+    let frame;
+    let animation;
+
+    function dockTop() {
+        const bounds = dot.getBoundingClientRect();
+        return Math.max(viewport?.offsetTop ?? 0, bounds.top + (bounds.height - form.offsetHeight) / 2);
+    }
+
+    function updatePosition() {
+        frame = null;
+        const top = dockTop();
+        const shouldDock = slot.getBoundingClientRect().top <= top;
+        const wasDocked = form.classList.contains('is-docked');
+        if (!shouldDock && !wasDocked) return;
+
+        const from = shouldDock !== wasDocked ? form.getBoundingClientRect() : null;
+        if (shouldDock) {
+            const right = 16;
+            const availableRight = (viewport?.offsetLeft ?? 0) + (viewport?.width ?? document.documentElement.clientWidth) - right;
+            const left = dot.getBoundingClientRect().right + 14;
+            const availableWidth = availableRight - left;
+            const width = compact.matches ? availableWidth : Math.min(availableWidth, 280);
+            const end = listing.getBoundingClientRect().bottom - form.offsetHeight;
+            const fixedTop = Math.min(top, end);
+            const tone = hero.getBoundingClientRect().bottom > fixedTop + form.offsetHeight / 2 ? 'dark' : 'light';
+            form.style.setProperty('--dest-search-left', `${left}px`);
+            form.style.setProperty('--dest-search-width', `${width}px`);
+            form.style.setProperty('--dest-search-top', `${fixedTop}px`);
+            if (form.dataset.tone !== tone) form.dataset.tone = tone;
+        }
+        form.classList.toggle('is-docked', shouldDock);
+
+        if (from) {
+            animation?.cancel();
+            const to = form.getBoundingClientRect();
+            if (!reducedMotion.matches && to.bottom > 0 && to.top < window.innerHeight) {
+                const slide = Math.max(-32, Math.min(from.top - to.top, 32));
+                const left = shouldDock ? Math.max(from.left, to.left) : from.left;
+                const width = shouldDock ? Math.min(from.width, to.width) : from.width;
+                animation = form.animate([
+                    { transform: `translate(${left - to.left}px, ${slide}px)`, width: `${width}px`, opacity: .92 },
+                    { transform: 'none', width: `${to.width}px`, opacity: 1 },
+                ], { duration: 275, easing: 'cubic-bezier(.2, .75, .25, 1)' });
+            }
+        }
+    }
+
+    function schedulePosition() {
+        frame ??= window.requestAnimationFrame(updatePosition);
+    }
+
+    function keepFocusedSearchVisible() {
+        if (form.classList.contains('is-docked') && form.contains(document.activeElement)) {
+            const available = listing.getBoundingClientRect().bottom - form.offsetHeight - dockTop();
+            if (available < 0) window.scrollBy({ top: available, behavior: 'instant' });
+        }
+        schedulePosition();
+    }
+
+    window.addEventListener('scroll', schedulePosition, { passive: true });
+    window.addEventListener('resize', schedulePosition);
+    viewport?.addEventListener('resize', schedulePosition);
+    viewport?.addEventListener('scroll', schedulePosition);
+    reducedMotion.addEventListener('change', () => animation?.cancel());
+    new ResizeObserver(schedulePosition).observe(listing);
+    input.addEventListener('focus', keepFocusedSearchVisible);
+    schedulePosition();
+
+    return keepFocusedSearchVisible;
+}
+
 function initDestinationFilters() {
     const searchForm = document.querySelector('[data-destination-live-search]');
     const searchInput = searchForm?.querySelector('input[name="search"]');
     const results = document.querySelector('.dest-explore-results');
     const meta = document.querySelector('.dest-explore-controls__meta');
     const filters = document.querySelector('.dest-explore-filters');
+    const clearSearch = searchForm?.querySelector('.dest-explore-search__clear');
 
-    if (!searchForm || !searchInput || !results || !meta) return;
+    if (!searchForm || !searchInput || !results || !meta || !clearSearch) return;
+
+    const keepFocusedSearchVisible = initDockedSearch(searchForm, searchInput, results);
+    searchForm.classList.add('is-enhanced');
+    const syncClearSearch = () => { clearSearch.hidden = searchInput.value === ''; };
+    syncClearSearch();
 
     let searchTimer;
     let activeRequest;
@@ -43,7 +127,6 @@ function initDestinationFilters() {
     }
 
     function syncSearchCategory(url) {
-        searchInput.value = url.searchParams.get('search') || '';
         const category = url.searchParams.get('category') || '';
         let categoryInput = searchForm.querySelector('input[name="category"]');
 
@@ -78,14 +161,12 @@ function initDestinationFilters() {
         }
     }
 
-    async function refreshResults(url, historyMode = 'replace', restoreScroll = true) {
+    async function refreshResults(url, historyMode = 'replace') {
         activeRequest?.abort();
         const requestId = ++requestSequence;
         activeRequest = new AbortController();
-        const scrollX = window.scrollX;
-        const scrollY = window.scrollY;
-        const currentResults = document.querySelector('.dest-explore-results');
-        currentResults?.setAttribute('aria-busy', 'true');
+        const { signal } = activeRequest;
+        results.setAttribute('aria-busy', 'true');
         syncActiveFilter(url);
         updateHistory(url, historyMode);
         updateFilterLinks(url);
@@ -93,63 +174,46 @@ function initDestinationFilters() {
         try {
             const response = await fetch(url, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                signal: activeRequest.signal,
+                signal,
             });
             if (!response.ok) throw new Error('Destination results could not be updated.');
 
             const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
+            if (signal.aborted || requestId !== requestSequence) return;
             const updatedResults = responseDocument.querySelector('.dest-explore-results');
             const updatedMeta = responseDocument.querySelector('.dest-explore-controls__meta');
-            const updatedFilters = responseDocument.querySelector('.dest-explore-filters');
-            const latestResults = document.querySelector('.dest-explore-results');
-            const latestMeta = document.querySelector('.dest-explore-controls__meta');
-            const latestFilters = document.querySelector('.dest-explore-filters');
+            const updatedCount = updatedMeta?.querySelector('.dest-explore-count');
 
-            if (!updatedResults || !updatedMeta || !latestResults || !latestMeta) {
+            if (!updatedResults || !updatedCount) {
                 throw new Error('Destination results response was incomplete.');
             }
 
             updatedResults.querySelectorAll('.dest-explore-item').forEach(function (card) {
                 card.classList.add('is-entering');
             });
-            latestResults.replaceWith(updatedResults);
-            latestMeta.replaceChildren(...Array.from(updatedMeta.childNodes, function (node) {
-                return node.cloneNode(true);
-            }));
-
-            if (updatedFilters && latestFilters) {
-                const updatedLinks = updatedFilters.querySelectorAll('[data-destination-filter]');
-                latestFilters.querySelectorAll('[data-destination-filter]').forEach(function (link, index) {
-                    const updatedLink = updatedLinks[index];
-                    if (!updatedLink) return;
-
-                    link.href = updatedLink.href;
-                    link.classList.toggle('is-active', updatedLink.classList.contains('is-active'));
-                    if (updatedLink.hasAttribute('aria-current')) {
-                        link.setAttribute('aria-current', updatedLink.getAttribute('aria-current'));
-                    } else {
-                        link.removeAttribute('aria-current');
-                    }
-                });
-            }
+            results.replaceChildren(...updatedResults.childNodes);
+            meta.querySelector('.dest-explore-count').textContent = updatedCount.textContent.trim();
+            meta.querySelector('[data-destination-reset]')?.remove();
+            const reset = updatedMeta.querySelector('[data-destination-reset]');
+            if (reset) meta.prepend(reset);
 
             syncSearchCategory(url);
             updateFilterLinks(url);
-            if (restoreScroll) window.scrollTo(scrollX, scrollY);
+            keepFocusedSearchVisible();
             window.requestAnimationFrame(function () {
                 window.requestAnimationFrame(function () {
-                    document.querySelectorAll('.dest-explore-item.is-entering').forEach(function (card) {
+                    results.querySelectorAll('.dest-explore-item.is-entering').forEach(function (card) {
                         card.classList.remove('is-entering');
                     });
                 });
             });
         } catch (error) {
-            if (error.name !== 'AbortError') {
-                window.location.assign(url.href);
+            if (!signal.aborted && error.name !== 'AbortError') {
+                meta.querySelector('.dest-explore-count').textContent = searchForm.dataset.resultsError;
             }
         } finally {
             if (requestId === requestSequence) {
-                document.querySelector('.dest-explore-results')?.removeAttribute('aria-busy');
+                results.removeAttribute('aria-busy');
                 activeRequest = null;
             }
         }
@@ -158,11 +222,20 @@ function initDestinationFilters() {
     searchInput.addEventListener('input', function () {
         window.clearTimeout(searchTimer);
         activeRequest?.abort();
+        syncClearSearch();
         const url = buildDestinationUrl(window.location.href, { search: searchInput.value });
         updateFilterLinks(url);
         searchTimer = window.setTimeout(function () {
             refreshResults(url, 'replace');
         }, 300);
+    });
+
+    clearSearch.addEventListener('click', function () {
+        window.clearTimeout(searchTimer);
+        searchInput.value = '';
+        searchInput.focus({ preventScroll: true });
+        syncClearSearch();
+        refreshResults(buildDestinationUrl(window.location.href, { search: '' }));
     });
 
     searchForm.addEventListener('submit', function (event) {
@@ -193,6 +266,8 @@ function initDestinationFilters() {
         } else if (resetLink) {
             url = new URL(resetLink.href, window.location.href);
             url.search = '';
+            searchInput.value = '';
+            syncClearSearch();
         } else {
             const linkedUrl = new URL(pageLink.href, window.location.href);
             const currentUrl = new URL(window.location.href);
@@ -209,9 +284,11 @@ function initDestinationFilters() {
     window.addEventListener('popstate', function () {
         const url = new URL(window.location.href);
         window.clearTimeout(searchTimer);
+        searchInput.value = url.searchParams.get('search') || '';
+        syncClearSearch();
         syncSearchCategory(url);
         syncActiveFilter(url);
-        refreshResults(url, 'none', false);
+        refreshResults(url, 'none');
     });
 
     syncActiveFilter(new URL(window.location.href));

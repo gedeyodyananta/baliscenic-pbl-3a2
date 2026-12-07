@@ -254,6 +254,15 @@
                             </button>
                             <p class="payment-feedback" id="payment-feedback" role="status" aria-live="polite" hidden></p>
 
+                            @if($booking->canBeCancelledByCustomer())
+                                <form method="POST" action="{{ route('bookings.cancel', $booking->booking_code) }}" class="booking-cancel-form" onsubmit="return confirm('{{ app()->getLocale() === 'id' ? 'Batalkan pemesanan ini?' : 'Cancel this booking?' }}')">
+                                    @csrf
+                                    <button type="submit" class="booking-cancel-btn">
+                                        {{ __('app.booking_cancel_btn') }}
+                                    </button>
+                                </form>
+                            @endif
+
                         </section>
                         <section class="payment-instructions" id="payment-instructions" aria-labelledby="payment-instructions-title">
                             <h2 id="payment-instructions-title">{{ app()->getLocale() === 'id' ? 'Langkah pembayaran' : 'Payment steps' }}</h2>
@@ -354,220 +363,26 @@
     ? 'https://app.midtrans.com/snap/snap.js'
     : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
     data-client-key="{{ config('midtrans.client_key') }}"></script>
-<script>
-const bookingUrl = @json(route('bookings.show', $booking->booking_code));
-const bookingStatusUrl = @json(route('bookings.status', $booking->booking_code));
-
-const paymentFeedback = document.getElementById('payment-feedback');
-const paymentButton = document.getElementById('payWithMidtrans');
-const paymentSpinner = paymentButton?.querySelector('.payment-loading-indicator');
-const paymentMessages = {
-    startFailed: @json(app()->getLocale() === 'id' ? 'Midtrans Snap tidak dapat dibuka. Periksa koneksi Anda, lalu coba lagi.' : 'Midtrans Snap could not be opened. Check your connection and try again.'),
-    configurationFailed: @json(app()->getLocale() === 'id' ? 'Pembayaran tidak tersedia karena konfigurasi lingkungan belum sesuai. Silakan hubungi pengelola.' : 'Payments are unavailable because the configured Midtrans environment does not match. Please contact support.'),
-    snapUnavailable: @json(app()->getLocale() === 'id' ? 'Formulir pembayaran aman tidak dapat dimuat. Periksa koneksi atau pemblokir konten di browser Anda, lalu coba lagi.' : 'The secure payment form could not load. Check your connection or browser content blocker, then try again.'),
-    gatewayFailed: @json(app()->getLocale() === 'id' ? 'Midtrans belum dapat menyelesaikan pembayaran. Anda dapat mencoba lagi.' : 'Midtrans could not complete the payment. You can try again.'),
-    windowClosed: @json(app()->getLocale() === 'id' ? 'Jendela pembayaran ditutup. Anda dapat membukanya kembali kapan saja.' : 'The payment window was closed. You can reopen it when you are ready.'),
-    confirmationPending: @json(app()->getLocale() === 'id' ? 'Pembayaran diterima oleh Midtrans. Kami sedang menunggu konfirmasi aman sebelum membuka tiket.' : 'Midtrans reported a successful payment. We are waiting for secure confirmation before opening your ticket.'),
-    paymentPending: @json(app()->getLocale() === 'id' ? 'Pembayaran masih diproses. Tiket akan tersedia setelah pembayaran dikonfirmasi.' : 'Payment is still processing. Your ticket will appear after payment is confirmed.'),
-    confirmationTimeout: @json(app()->getLocale() === 'id' ? 'Pembayaran belum dapat dikonfirmasi dalam 5 menit. Statusnya mungkin masih diproses. Muat ulang halaman atau periksa pemesanan Anda nanti; tiket hanya tersedia setelah pembayaran terverifikasi.' : 'Payment could not be confirmed within 5 minutes. It may still be processing. Refresh this page or check your bookings later; the ticket appears only after payment is verified.'),
-    paymentRequestPending: @json(app()->getLocale() === 'id' ? 'Permintaan pembayaran masih diproses atau status pemesanan sudah berubah. Muat ulang halaman untuk memeriksa status terbaru sebelum mencoba lagi.' : 'A payment request is still processing or the booking status has changed. Refresh the page to check its current status before trying again.'),
-    statusCheckFailed: @json(app()->getLocale() === 'id' ? 'Status pembayaran belum dapat diperbarui. Kami akan mencoba lagi.' : 'Payment status could not be refreshed. We will keep trying.')
-};
-
-function showPaymentFeedback(message, state) {
-    if (!paymentFeedback) return;
-    if (!paymentFeedback.hidden && paymentFeedback.textContent === message && paymentFeedback.dataset.state === state) return;
-
-    paymentFeedback.textContent = message;
-    paymentFeedback.dataset.state = state;
-    paymentFeedback.hidden = false;
-}
-
-function clearPaymentFeedback() {
-    if (!paymentFeedback) return;
-    paymentFeedback.hidden = true;
-    paymentFeedback.textContent = '';
-    delete paymentFeedback.dataset.state;
-}
-
-function setPaymentBusy(isBusy) {
-    if (!paymentButton) return;
-    paymentButton.disabled = isBusy;
-    paymentButton.setAttribute('aria-busy', isBusy ? 'true' : 'false');
-    paymentButton.classList.toggle('is-loading', isBusy);
-    if (paymentSpinner) paymentSpinner.hidden = !isBusy;
-}
-
-const confirmationTimeoutMs = 5 * 60 * 1000;
-const statusPollIntervalMs = 3000;
-const statusRequestTimeoutMs = 10000;
-let confirmationPollingStartedAt = Date.now();
-let confirmationPollingGeneration = 0;
-let confirmationPollingStopped = false;
-let bookingStatusPollTimer = null;
-
-function stopPaymentStatusPolling() {
-    confirmationPollingStopped = true;
-    if (bookingStatusPollTimer !== null) {
-        window.clearTimeout(bookingStatusPollTimer);
-        bookingStatusPollTimer = null;
-    }
-}
-
-function showPaymentConfirmationTimeout() {
-    stopPaymentStatusPolling();
-    setPaymentBusy(false);
-    showPaymentFeedback(paymentMessages.confirmationTimeout, 'confirmation-timeout');
-}
-
-function startPaymentStatusPolling() {
-    confirmationPollingStartedAt = Date.now();
-    confirmationPollingStopped = false;
-    confirmationPollingGeneration += 1;
-
-    if (bookingStatusPollTimer !== null) {
-        window.clearTimeout(bookingStatusPollTimer);
-        bookingStatusPollTimer = null;
-    }
-
-    checkPaymentStatus(confirmationPollingGeneration);
-}
-
-async function checkPaymentStatus(generation) {
-    if (confirmationPollingStopped || generation !== confirmationPollingGeneration) return;
-    if (Date.now() - confirmationPollingStartedAt >= confirmationTimeoutMs) {
-        showPaymentConfirmationTimeout();
-        return;
-    }
-
-    const controller = new AbortController();
-    const requestTimeout = window.setTimeout(() => controller.abort(), statusRequestTimeoutMs);
-
-    try {
-        const response = await fetch(bookingStatusUrl, {
-            headers: {
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            cache: 'no-store',
-            signal: controller.signal
-        });
-
-        if (generation !== confirmationPollingGeneration || confirmationPollingStopped) return;
-        if (!response.ok) {
-            if (paymentFeedback?.dataset.state !== 'status-error') {
-                console.error('Booking status check failed.', response.status);
-            }
-            showPaymentFeedback(paymentMessages.statusCheckFailed, 'status-error');
-        } else {
-            const data = await response.json();
-            if (generation !== confirmationPollingGeneration || confirmationPollingStopped) return;
-            if (paymentFeedback?.dataset.state === 'status-error') clearPaymentFeedback();
-
-            if (data.payment_confirmed === true) {
-                stopPaymentStatusPolling();
-                window.location.replace(bookingUrl);
-                return;
-            }
-
-            if (data.terminal === true) {
-                stopPaymentStatusPolling();
-                setPaymentBusy(false);
-                window.location.replace(bookingUrl);
-                return;
-            }
-        }
-    } catch (error) {
-        if (generation !== confirmationPollingGeneration || confirmationPollingStopped) return;
-        if (paymentFeedback?.dataset.state !== 'status-error') {
-            console.error('Booking status check failed.', error);
-        }
-        showPaymentFeedback(paymentMessages.statusCheckFailed, 'status-error');
-    } finally {
-        window.clearTimeout(requestTimeout);
-    }
-
-    if (Date.now() - confirmationPollingStartedAt >= confirmationTimeoutMs) {
-        showPaymentConfirmationTimeout();
-        return;
-    }
-
-    bookingStatusPollTimer = window.setTimeout(
-        () => checkPaymentStatus(generation),
-        statusPollIntervalMs
-    );
-}
-
-startPaymentStatusPolling();
-
-paymentButton?.addEventListener('click', async function () {
-    if (paymentButton.disabled) return;
-
-    let failureStage = 'token-request';
-    let responseStatus = null;
-    let failureMessage = paymentMessages.startFailed;
-    clearPaymentFeedback();
-    setPaymentBusy(true);
-    try {
-        const response = await fetch(paymentButton.dataset.url, {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        });
-        responseStatus = response.status;
-        const data = await response.json();
-        if (!response.ok) {
-            if (response.status === 409) failureMessage = paymentMessages.paymentRequestPending;
-            else if (response.status === 503) failureMessage = paymentMessages.configurationFailed;
-            throw new Error('token-request-failed');
-        }
-
-        failureStage = 'snap-token-response';
-        if (!data.snap_token) throw new Error('snap-token-missing');
-
-        failureStage = 'snap-js';
-        if (!window.snap || typeof window.snap.pay !== 'function') {
-            failureMessage = paymentMessages.snapUnavailable;
-            throw new Error('snap-js-unavailable');
-        }
-
-        failureStage = 'snap-pay';
-        window.snap.pay(data.snap_token, {
-            language: @json(app()->getLocale() === 'id' ? 'id' : 'en'),
-            onSuccess: function () {
-                setPaymentBusy(true);
-                showPaymentFeedback(paymentMessages.confirmationPending, 'confirmation-pending');
-                startPaymentStatusPolling();
-            },
-            onPending: function () {
-                setPaymentBusy(false);
-                showPaymentFeedback(paymentMessages.paymentPending, 'payment-pending');
-                startPaymentStatusPolling();
-            },
-            onError: function () {
-                setPaymentBusy(false);
-                showPaymentFeedback(paymentMessages.gatewayFailed, 'gateway-error');
-                startPaymentStatusPolling();
-            },
-            onClose: function () {
-                setPaymentBusy(false);
-                showPaymentFeedback(paymentMessages.windowClosed, 'closed');
-                startPaymentStatusPolling();
-            }
-        });
-    } catch (error) {
-        console.error('Midtrans Snap launch failed.', {
-            stage: failureStage,
-            responseStatus,
-            errorName: error instanceof Error ? error.name : 'UnknownError'
-        });
-        setPaymentBusy(false);
-        showPaymentFeedback(failureMessage, 'start-error');
-    }
-});
-</script>
+@php
+    $paymentConfig = [
+        'bookingUrl' => route('bookings.show', $booking->booking_code),
+        'bookingStatusUrl' => route('bookings.status', $booking->booking_code),
+        'snapLanguage' => app()->getLocale() === 'id' ? 'id' : 'en',
+        'messages' => [
+            'startFailed' => app()->getLocale() === 'id' ? 'Midtrans Snap tidak dapat dibuka. Periksa koneksi Anda, lalu coba lagi.' : 'Midtrans Snap could not be opened. Check your connection and try again.',
+            'configurationFailed' => app()->getLocale() === 'id' ? 'Pembayaran tidak tersedia karena konfigurasi lingkungan belum sesuai. Silakan hubungi pengelola.' : 'Payments are unavailable because the configured Midtrans environment does not match. Please contact support.',
+            'snapUnavailable' => app()->getLocale() === 'id' ? 'Formulir pembayaran aman tidak dapat dimuat. Periksa koneksi atau pemblokir konten di browser Anda, lalu coba lagi.' : 'The secure payment form could not load. Check your connection or browser content blocker, then try again.',
+            'gatewayFailed' => app()->getLocale() === 'id' ? 'Midtrans belum dapat menyelesaikan pembayaran. Anda dapat mencoba lagi.' : 'Midtrans could not complete the payment. You can try again.',
+            'windowClosed' => app()->getLocale() === 'id' ? 'Jendela pembayaran ditutup. Anda dapat membukanya kembali kapan saja.' : 'The payment window was closed. You can reopen it when you are ready.',
+            'confirmationPending' => app()->getLocale() === 'id' ? 'Pembayaran diterima oleh Midtrans. Kami sedang menunggu konfirmasi aman sebelum membuka tiket.' : 'Midtrans reported a successful payment. We are waiting for secure confirmation before opening your ticket.',
+            'paymentPending' => app()->getLocale() === 'id' ? 'Pembayaran masih diproses. Tiket akan tersedia setelah pembayaran dikonfirmasi.' : 'Payment is still processing. Your ticket will appear after payment is confirmed.',
+            'confirmationTimeout' => app()->getLocale() === 'id' ? 'Pembayaran belum dapat dikonfirmasi dalam 5 menit. Statusnya mungkin masih diproses. Muat ulang halaman atau periksa pemesanan Anda nanti; tiket hanya tersedia setelah pembayaran terverifikasi.' : 'Payment could not be confirmed within 5 minutes. It may still be processing. Refresh this page or check your bookings later; the ticket appears only after payment is verified.',
+            'paymentRequestPending' => app()->getLocale() === 'id' ? 'Permintaan pembayaran masih diproses atau status pemesanan sudah berubah. Muat ulang halaman untuk memeriksa status terbaru sebelum mencoba lagi.' : 'A payment request is still processing or the booking status has changed. Refresh the page to check its current status before trying again.',
+            'statusCheckFailed' => app()->getLocale() === 'id' ? 'Status pembayaran belum dapat diperbarui. Kami akan mencoba lagi.' : 'Payment status could not be refreshed. We will keep trying.',
+        ],
+    ];
+@endphp
+<script type="application/json" id="booking-payment-config">@json($paymentConfig)</script>
+<script src="{{ asset('js/booking-payment.js') }}?v={{ filemtime(public_path('js/booking-payment.js')) }}" defer></script>
 @endif
 @endsection

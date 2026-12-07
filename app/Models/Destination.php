@@ -141,14 +141,14 @@ class Destination extends Model
             ?? $this->photos->first(fn (DestinationPhoto $photo) => $photo->fileExists())?->url;
     }
 
-    public static function translateCategory(?string $category): ?string
+    public static function translateCategory(?string $category, ?string $locale = null): ?string
     {
         if (empty($category)) {
             return $category;
         }
 
         $key = 'app.category_' . Str::slug($category, '_');
-        $translated = __($key);
+        $translated = __($key, [], $locale);
 
         return $translated !== $key ? $translated : $category;
     }

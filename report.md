@@ -94,6 +94,154 @@ VISUAL QA      NOT VERIFIED · no browser/render tool; URL scan, rendered RX-AS-
 UNSLOP         PASS · source scan 0 fail/0 warn; local verified imagery and data only; no fake pins or AYANA assets.
 FINAL          NOT VERIFIED
 
+## Profile navigation and account photography refinement: 2026-11-30
+
+### Detail
+
+- Design Read: existing Bali Scenic customer-account experience, premium editorial with locally grounded nature imagery; ENERGY 2 / RHYTHM 2 / MOTION 2. The photo carries identity and context; its forest scrim protects text readability.
+- The Profile route suppresses only the horizontal navbar. It retains the existing shared floating dot trigger and off-canvas drawer; no second navigation implementation was added.
+- Reused the existing local Batur landscape at `public/images/destinations/batur.webp` for the Profile introduction and shared account dropdown, with dark forest overlays for text readability. No image was generated or added.
+- Authenticated browser checks found the fixed trigger crowding the Profile sidebar at narrow/tablet widths and the two-column sidebar wrapping at 320px. Added safe-area-aware top clearance and a one-column sidebar at widths up to 360px; wider layouts and other pages are unchanged.
+- Updated the stale Profile navigation test to assert the dot-only navigation in English and Indonesian. No authentication, profile, booking, or review behavior changed in this refinement.
+- Authenticated browser checks at 320, 390, 768, and 1280px found no horizontal overflow or trigger/sidebar overlap. The sidebar labels stay on one line at 320px. Screenshots were inspected at 320, 768, and 1280px. Profile reload had no console or page errors.
+- The shared drawer was checked in English and Indonesian, including Escape dismissal, focus return, scroll lock, interrupted/rapid toggles, and reduced motion. The dropdown was checked open/closed at 1280px, including chevron state and viewport bounds.
+- A DOM contrast check at 390px covered 36 visible Profile text elements; the minimum was 5.73:1, with none below 4.5:1. Conservative WCAG 2 calculations used white as the brightest possible photo pixel beneath the forest overlays: Profile ivory heading/eyebrow 7.67:1 and supporting text 5.95:1; dropdown name 7.62:1 and email label 4.93:1. The original muted-gold Profile eyebrow measured 3.95:1, so it now uses the existing warm ivory. The authenticated render was rechecked after the color change.
+- Existing account edit, validation, booking, and review eligibility flows remain covered by the feature suite. No booking or transaction was created.
+- RYUX source scans: `public/css/public-theme.css` 0 failures / 24 warnings; `public/css/customer-area.css` 0 failures / 11 warnings. Warnings are on pre-existing shared motion/compact-label rules and the whole-file color-literal heuristic; none point to the new responsive rules or photo treatment. The design scan found 0 color or type-family drift in `public-theme.css`.
+- RYUX rendered scan was attempted with a contact sheet, but its unauthenticated browser redirected to the login form. Its findings describe that form, not the authenticated Profile screen; the scan sheet was not treated as Profile evidence. No participant user test or automated WCAG audit was run.
+
+### Validation
+
+- `php artisan test`: 204 passed, 1,437 assertions.
+- `php artisan test tests/Feature/CustomerReviewEligibilityTest.php`: 10 passed, 88 assertions.
+- `npm run build`: passed; 61 modules transformed.
+- Authenticated Chromium checks covered Profile and the shared navigation at 320, 390, 768, and 1280px, plus EN/ID, drawer states, and dropdown state.
+- `git diff --check`: passed; only existing LF/CRLF working-copy notices were reported.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing account and review rules are preserved; no business rule or capability was invented · evidence Thin · rationale 1 line, annotations none · modules read DESIGN.md, UI, design-system, QA, accessibility, imagery, unslop · required not read none
+UX             PASS · Profile editing and booking access remain available, with the shared dot navigation retained · pricing: no pricing plans
+CONTENT        N/A · No interface copy changed · open rules on screen none
+UI             PASS · Existing premium editorial account design retained; signature: Batur landscape with forest scrim · directions shown 0; existing photo selected · draw seed none, surface kept: Profile introduction and shared dropdown · concept sections 1/1, devices 4, focal subjects 1/1, carrier existing local photography, made assets 0, content art none
+DESIGN SYSTEM  PASS · Shared trigger/drawer/dropdown reused; no duplicate component, new token, or icon · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Keyboard, focus, scroll lock, reduced motion, and photo-overlay text contrast were checked; a complete authenticated WCAG audit remains unavailable
+RESPONSIVE     PASS · Authenticated browser checks at 320, 390, 768, and 1280px found no overflow or trigger/sidebar overlap
+EDGE CASES     PASS · Width × navigation states, EN/ID, interrupted/rapid drawer toggles, and reduced motion checked; profile/review regression cases covered by feature tests
+- Profile × 320/390/768/1280: dot visible, horizontal navbar absent, no overflow or trigger/sidebar overlap.
+- Drawer × EN/ID/open/close: shared links visible; Escape returns focus; background remains stationary.
+- Dropdown × open/close at 1280: chevron follows state and menu remains within viewport.
+- Review × before/on/after visit date and unauthorized/duplicate/restricted bookings: regression tests included in the passing Laravel suite; no eligible booking was available for browser submission.
+CODE QUALITY   PASS · Full Laravel suite, review eligibility tests, and Vite production build passed
+VISUAL QA      NOT VERIFIED · Authenticated screenshots and runtime checks were inspected, but the RYUX rendered scan saw the redirected login page rather than Profile
+UNSLOP         PASS · Reused verified local photography; no fabricated content, new decoration, or unrelated redesign
+FINAL          NOT VERIFIED · Authenticated RYUX rendered scan and participant user test remain unavailable
+
+User test plan: ask one customer to open the drawer and dropdown on a phone, check the Batur crop/readability, and complete a normal Profile edit. No participant test was run.
+
+### Antislop Delivery Gate
+
+Hard Gate:
+
+- R-02 PASS: This refinement's report text and interface copy contain no em dash.
+- R-03 PASS: Authenticated Chromium at 320, 390, 768, and 1280px showed no horizontal overflow or trigger/sidebar collision.
+- R-17 PASS: No new statistic or metric was added; test counts below are from completed test runs.
+- R-18 PASS: No testimonial, customer identity, or people image was added.
+- R-23 PASS: No asset was created; the existing Batur photo was explicitly requested and reused.
+- R-24 PASS: Shared navigation destinations remain existing routes.
+- R-25 PASS: DOM check covered 36 visible Profile text elements at 390px with a 5.73:1 minimum; worst-case photo-overlay pairs measured 7.67:1 for the ivory heading/eyebrow, 5.95:1 for supporting text, 7.62:1 for dropdown name, and 4.93:1 for dropdown email label.
+- R-26 PASS: Drawer, dropdown, profile edit success/validation failure, password access, and booking access were exercised; these controls retain real actions.
+- R-27 PASS: Profile is server-rendered with no asynchronous data-loading state; existing booking-empty and form-error states remain, and no new data view was added.
+- R-28 PASS: No FAQ content or section was added.
+- R-32 PASS: Keyboard Escape dismissal and focus return were checked; navigation and actions use named native controls.
+- R-33 PASS: Changes were applied directly in source; no patching script was used.
+- R-34 PASS: No theme toggle or additional theme was introduced.
+- R-35 PASS: Laravel tests and Vite build ran; relevant account interactions and EN/ID states were checked in Chromium, with no Profile console errors.
+- R-36 PASS: No unsupported customer, security, compliance, or performance claim was added.
+- R-37 PASS: `DESIGN.md` and the established Bali Scenic direction were used.
+- R-38 PASS: No fabricated content, feature, route, or image was added.
+- R-39 PASS: Existing native navigation controls retain accessible names; the decorative photo is a CSS background and adds no unlabeled control.
+- R-40 PASS: No content-bearing media element or performance claim was added; the requested background is decorative and the layout space is already reserved.
+
+Purpose Gate:
+
+- R-01 PASS: The dark forest overlay uses the established brand palette and protects text contrast.
+- R-04 PASS: No icon or icon set was added.
+- R-06 PASS: Playfair Display and Plus Jakarta Sans remain the established type pair.
+- R-07 PASS: No background grid or pattern was added.
+- R-08 PASS: No decorative button arrows were added.
+- R-09 PASS: No badge was added.
+- R-10 PASS: No glass surface was added.
+- R-12 PASS: No new shadow treatment was added.
+- R-13 PASS: No glow was added.
+- R-14 PASS: No feature-card group was added.
+- R-19 PASS: No new motion was added; existing shared navigation motion and reduced-motion behavior were preserved.
+- R-22 PASS: No illustration was added.
+
+Liveliness:
+
+- ENERGY 2 / RHYTHM 2 / MOTION 2: recorded from the existing premium editorial direction.
+- Direction consistency PASS: the focused changes preserve the existing profile hierarchy and shared navigation.
+- Focal point PASS: profile identity remains the account heading; the dropdown remains customer identity.
+- Whitespace PASS: existing profile section spacing was retained; only trigger clearance changed at narrow widths.
+- Accent PASS: existing gold accents remain sparing; photo-overlay labels use ivory where needed for contrast.
+- Identity motif PASS: the verified Batur landscape is reused across Profile and the shared dropdown.
+- Design Read PASS: existing account screen and `DESIGN.md` informed the refinement.
+
+Craftsmanship and Quality Locks:
+
+- C-1 PASS: Photo, overlay, and responsive-spacing reasons are documented above.
+- C-2 PASS: Checked controls keep working destinations and submission outcomes.
+- C-3 PASS: No section was added.
+- C-4 PASS: EN/ID, keyboard, reduced motion, and four viewport widths were checked; no theme switch exists.
+- C-5 PASS: No testimonial, statistic, or product claim was invented.
+- R-05 PASS: No template section or layout was added.
+- R-11 PASS: Existing radius system was not changed.
+- R-15 PASS: No CTA copy was added.
+- R-16 PASS: No marketing copy or buzzword was added.
+- R-20 PASS: Bali Scenic's existing palette, type, and local landscape remain the identity.
+- R-21 PASS: No dark-mode default or theme toggle was changed.
+- R-29 PASS: No palette expansion was introduced.
+- R-30 PASS: No other hospitality brand was copied.
+- R-31 PASS: Visual and spacing decisions have concise reasons in this report.
+
+## Shared Premium Editorial Footer — 2026-11-30
+
+### Summary
+
+Implemented one reusable editorial footer for public pages and a compact footer for transactional routes. The footer follows the established forest-green, warm-ivory, muted-gold identity, with localized navigation and verified existing support destinations.
+
+### Detail
+
+- Added the shared Blade footer and included it through the public layout. Booking-related transactional views retain a compact footer; no legal pages were added because no corresponding routes exist.
+- Footer links use existing localized routes and Information page anchors. Contact links use the verified WhatsApp destination and `baliscenic1@gmail.com`; no office address, map, newsletter, or duplicate FAQ was introduced.
+- Added English and Indonesian footer copy. Kept the shared footer semantic, responsive, and keyboard operable. Removed a decorative gold stripe from group headings; gold remains on dividers and active/hover accents.
+- Updated public, Contact, booking, and E-Ticket feature assertions for shared localized footer output and the compact variant. No payment, booking, database, or admin behavior changed; `DESIGN.md` was not changed.
+- RYUX contact-page scan: 9 failures and 9 warnings, all in existing navigation or Contact-page content; none are footer findings. The failures concern navigation and Contact CTA focus contrast plus navigation text contrast. Warnings cover small sign-in/article metadata, the Contact consent target, pre-existing button-radius inconsistency, and page type scale. They were left untouched because they are outside the requested footer scope. The inspected scan sheet ends at the first 2400px and does not include the footer.
+- Browser verification compared Contact and Destinations at 320, 390, 768, and 1280 CSS px, with English and Indonesian footer content. The final Contact rerender measured no document or footer overflow at those widths; the desktop footer grid fits within its container. Language controls measured 44×44px. Keyboard focus, hover, and reduced-motion behavior were checked. Browser screenshot previews crop some of the long footer, so the complete composition was also checked in the live render and through DOM geometry.
+
+### Validation
+
+- `php artisan test`: 194 passed (1,343 assertions). This full-suite run preceded the final CSS-only removal of the heading stripe; `php artisan test --filter=PublicSiteTest` after that edit passed 27 tests (303 assertions).
+- `npm run build`: passed; 61 modules transformed.
+- `git diff --check`: passed; Git printed existing LF/CRLF notices.
+- Footer text contrast measured at 10.43:1 for ivory and 5.37:1 for gold on forest green.
+
+### Delivery Gate
+
+PRODUCT        PASS · Uses only existing routes and verified contact details; no product rules changed · evidence Thin · rationale 1 line, annotations none · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, content, unslop · required not read none
+UX             PASS · One shared footer structure preserves public-page navigation; compact variant avoids distracting transactional pages · pricing: no pricing plans
+CONTENT        PASS · EN/ID copy and link labels are present; no unsupported policies or claims · open rules on screen 0/0
+UI             PASS · Premium editorial hospitality footer; signature: serif brand statement on forest-green surface · directions shown 0; skipped: clear user brief and established design identity · draw seed none, surface kept: forest green · concept sections 1/1, devices 4, focal subjects 1/1, carrier typography, made assets 0, content art none
+DESIGN SYSTEM  PASS · Existing type and color roles reused; icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 1 (shared Blade component), marked 0 (no design library), redrawn 0 · not drawn
+ACCESSIBILITY  FAIL · Footer contrast and 44×44px language targets checked; rendered scan still reports out-of-scope navigation and Contact focus/contrast failures
+RESPONSIVE     PASS · Contact and Destinations checked at 320, 390, 768, and 1280 CSS px; no footer or page horizontal overflow
+EDGE CASES     PASS · Locale, width, and transactional compact-footer cases covered · view × state matrix: public footer × EN/ID—localized links and copy verified; viewport × 320/390/768/1280—no overflow; compact footer × booking/E-Ticket feature assertions—passed
+CODE QUALITY   PASS · Full suite 194 passed; post-CSS public-site tests 27 passed; Vite build and `git diff --check` passed
+VISUAL QA      FAIL · Browser render inspected on Contact and Destinations; final Contact geometry measured at 320/390/768/1280; RYUX scan reports 9 out-of-scope failures and 9 warnings, and its sheet does not reach the footer
+UNSLOP         PASS · Removed the heading stripe because it was decorative; no invented links, details, or contact information
+FINAL          FAIL
+
 ### Delivery Gate
 
 PRODUCT        PASS · implemented the approved nature-discovery and online-ticket context from `DESIGN.md`; evidence Thin (project direction and one AYANA reference); modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, content, imagery, unslop.
@@ -1034,6 +1182,2010 @@ CODE QUALITY   PASS · Full suite 158 passed / 1,010 assertions; focused suite 1
 VISUAL QA      NOT VERIFIED · Brave/Chrome screenshots and computed DOM geometry inspected at 1440×1100 and 390×844; required RYUX scan unavailable
 UNSLOP         PASS · No article data or route behavior changed
 FINAL          NOT VERIFIED · CTA rendering is visibly confirmed in browser screenshots; formal RYUX scan remains unavailable
+
+## Contact page redesign continuation — 2026-11-30
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | `public/js/site.js`, `public/css/home-navigation.css` | Contact was not consistently treated as a dark-scrim public hero by shared navigation tone and utility rules | Contact now follows the Destinations hero-tone and text-color rules; its dot stays ivory over the hero and retains the shared gold center dot when open | Keeps the shared navigation legible and prevents a click from changing the hero tone unexpectedly. |
+| 2 ✓ | `resources/views/contact.blade.php`, `public/css/contact.css` | Contact sections used a more repetitive card-led presentation | Reworked the page into an image-led hero, text-led support rows, a forest form section, ivory booking-assistance rows, and a split forest closing section | Gives each task a distinct editorial composition without adding decorative icons or repeating cards. |
+| 3 ✓ | `public/css/contact.css` | The hero heading inherited forest text over the dark photo; hero arrival used simultaneous large entrance movement | Set the heading to ivory and removed the hero entrance animations; short interaction transitions and the functional form spinner remain | Restores readable hero hierarchy and follows the Contact MOTION 1 read. |
+| 4 ✓ | `public/js/site.js` | The drawer's initial focus attempt ran while Contact's visibility transition still hid its links | Contact now focuses the first menu link after the drawer transition; Escape closes it and restores focus to the trigger | Makes the Contact drawer usable by keyboard without changing other pages' focus timing. |
+| 5 ✓ | Contact form and channel markup | Existing form delivery, WhatsApp, locale, and booking-topic behavior needed to remain intact through the redesign | Kept the existing form action, mail flow, WhatsApp destination, EN/ID strings, booking-topic routes, and validation semantics | Preserves the Contact page's existing tasks and contracts. |
+
+### Detail
+
+The design read was ENERGY 2 / RHYTHM 3 / MOTION 1. `DESIGN.md` was not changed. The design keeps the user-requested ivory/forest alternation and varies section structure rather than adding repeated cards. No new asset was created; the existing local coastal hero image remains the visual carrier.
+
+### Decision receipt
+
+- **Decision:** Keep the visitor's path as direct support → message form → booking assistance → closing action, with the form visually anchored in forest green.
+- **Options:** Repeated support cards; a conventional single-column contact page; or text-led channel rows with separate form and booking sections. The user prescribed editorial variety and alternating surfaces, so no unrelated direction was explored.
+- **Evidence:** User brief, `DESIGN.md`, existing Contact routes/content, and the rendered Contact page. Evidence strength: Thin; the RYUX MCP was unavailable.
+- **Trade-off:** Text-led rows use less decorative separation than cards, but make email and WhatsApp easier to compare and keep the form as the clearest task surface.
+- **Choice:** Text-led channels, a high-contrast form panel, topic rows, and a split closing layout.
+- **Test:** Render desktop and phone widths; check that contact choices remain distinct, the form remains readable, and no horizontal overflow appears. Brave screenshots and basic states passed. A user task test was not run; revisit if visitors cannot identify a channel or the booking topic they need.
+
+### Validation
+
+- `php artisan test`: 175 passed, 1,152 assertions. The suite verifies localized Contact rendering, booking-topic selection, validation, successful mail via `Mail::fake()`, transport failure recovery, and route regressions.
+- `npm run build`: passed. `node --check public/js/site.js` and `node --check public/js/contact-form.js`: passed.
+- RYUX 2.24.8 source scan with `--design`: 4 scanned source files, no findings. The scanner did not parse the DESIGN.md color/type/radius/duration values, so this is not an automated token-drift comparison.
+- Browser QA used an isolated headless Brave/Chrome 158 session at 1440×1000, 390×844, and 320×740. The desktop/mobile full-page renders and 320px render were inspected; the page had no horizontal overflow. Dot-menu open state, Contact tone, first-link focus, Escape/focus return, empty-form validation/focus, reduced-motion behavior, and browser console errors/warnings were checked. No console errors or warnings were observed. Screenshots: `test-results/contact-visual-qa/`.
+- The required RYUX URL scan was attempted with `node .agents/skills/ryux/bin/dist/cli/index.js scan http://baliscenic.test/contact --widths 320,390,1280 --sheet test-results/contact-visual-qa/ryux-sheet.png`; it could not run because Playwright is not installed. No dependency was added. A valid live browser form submission was not made; delivery success/failure is covered by the fake-mailer feature tests.
+- Changed Contact files have no editor diagnostics. `git diff --check` reported no whitespace errors; Git emitted only its existing LF-to-CRLF warning for `public/css/home-navigation.css`.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing Contact routes, form/email delivery, WhatsApp, booking-topic links, and locales retained · evidence Thin (project source and tests; no RYUX MCP) · rationale 5 lines, annotations none · modules read product, UX, UI, design-system, frontend, forms, interaction, edge-cases, QA, accessibility, responsive, content, imagery, unslop · required not read none
+UX             PASS · Direct support and the message form remain available; booking-assistance links preselect their subject · pricing: no pricing
+CONTENT        PASS · EN/ID content and existing contact details retained · open rules on screen none
+UI             PASS · point of view: quiet editorial support journey · task UI, signature: alternating forest/ivory sections and text-led channels · directions shown 0; skipped: user prescribed the structure · concept sections 5/5, devices 3, focal subjects 1/5, carrier existing local coastal photo, made assets 0, content art 1 existing product photo · illustration style: none
+DESIGN SYSTEM  PASS · Existing Playfair Display/Plus Jakarta Sans and semantic forest/ivory/gold roles reused; no new icon set or duplicate component · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Hero/nav text color, menu focus/return, form labels, empty validation focus, and reduced motion checked in browser; full keyboard traversal and rendered contrast audit not completed
+RESPONSIVE     PASS · Brave renders at 320×740, 390×844, and 1440×1000; document width matched viewport at 320 and 390, with no horizontal overflow
+EDGE CASES     NOT VERIFIED · Contact page × loading/empty/error/success: loading and empty data cannot occur for this server-rendered page; EN/ID success routes covered by tests. Form × idle: rendered; invalid: native required state and server errors covered; delivery failure: fake-mailer test preserves input and offers email/WhatsApp recovery; delivery success: fake-mailer test verifies recipient and content; loading: implemented in `contact-form.js`, not browser-submitted to avoid sending live mail.
+CODE QUALITY   PASS · 175 tests / 1,152 assertions, Vite production build, JS syntax checks, RYUX source scan with no findings, and diff check
+VISUAL QA      NOT VERIFIED · Brave screenshots inspected at desktop and mobile widths, including menu, validation, and reduced-motion states; required RYUX URL scan unavailable because Playwright is absent
+UNSLOP         PASS · No invented claims, pricing, urgency, new icons, or new assets; repeated cards avoided
+FINAL          NOT VERIFIED
+
+### Suggested user test
+
+Ask visitors to find a preferred support channel, then locate the right booking-assistance topic and send a test inquiry in both locales. Observe whether the page makes the next action clear without prompting; no user test has been run yet.
+
+## Contact article feature follow-up — 2026-11-30
+
+### Changes and preserved behavior
+
+- The current working tree already replaced the separate Booking Assistance section with the `Explore Before You Reach Out` feature. This pass refined one article image: the published waterfall story now uses the existing, documented `public/images/destinations/sekumpul.webp` photo when it has no uploaded cover.
+- `resources/views/information/partials/article-cover.blade.php` accepts an optional fallback override. Information pages that do not pass one retain their existing hash-based fallback.
+- Added a regression test for the waterfall photo. The Contact form, booking subject/reference fields, email, WhatsApp, EN/ID strings, and shared navigation remain intact. No other page or shared navigation code was changed in this pass.
+
+### Validation
+
+- `php artisan test --filter=ContactExperienceTest`: 10 passed, 80 assertions.
+- `php artisan test`: 177 passed, 1,178 assertions. An initial concurrent test/build run had one transient Vite-manifest race; the sequential rerun after the build passed.
+- `npm run build`: passed.
+- `git diff --check`: passed. Git reported existing LF-to-CRLF conversion warnings only.
+- Headless Brave runtime QA rendered the Contact page at 1440×1000, 820×960, 390×844, and 320×840. All three feature images loaded in the exploration section renders, the displayed waterfall photo matches the waterfall story, and no horizontal overflow was measured. The shared menu opened and closed with Escape and returned focus; the empty form focused the first required field; no console errors or warnings were recorded. Screenshots and runtime results are in `test-results/contact-article-final-qa/`.
+- Feature tests request each featured article detail route successfully. A direct request to the waterfall detail route returned HTTP 200.
+- The required RYUX URL scan was attempted but could not run because Playwright is not installed. No dependency was added. Full scan-based contrast and target-size verification remains unavailable.
+
+### Delivery Gate
+
+PRODUCT        PASS · Three existing, published Information articles use the published scope and real detail routes · evidence Thin (repo, tests, live page) · rationale 4 lines, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, content, imagery, unslop · required not read none
+UX             PASS · Direct contact options and the existing inquiry form remain available; featured articles are secondary paths · pricing: no pricing
+CONTENT        PASS · EN/ID copy retained; no open rules shown · open rules on screen 0/0
+UI             PASS · point of view: Bali Scenic's image-led editorial direction · task UI, signature: forest/ivory surfaces with local landscape photography · directions shown 0; existing DESIGN.md direction retained; concept sections 5/5, devices 4, focal subjects 1/5, carrier existing local Bali photography, made assets 0, content art 3 published article images · illustration style: none
+DESIGN SYSTEM  PASS · Existing Playfair Display, Plus Jakarta Sans, and forest/ivory/gold roles reused; no icons or duplicate components added · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Form labels, validation focus, menu Escape/focus return, and reduced motion were checked in existing browser QA; full keyboard traversal and rendered contrast audit were not completed
+RESPONSIVE     PASS · Brave renders at 320×840, 390×844, 820×960, and 1440×1000; no horizontal overflow in the feature section
+EDGE CASES     NOT VERIFIED · Published list (3): rendered and linked; empty list: conditional message exists but was not rendered in browser; loading: N/A for server-rendered articles; form invalid/success/failure: covered by feature tests
+CODE QUALITY   PASS · 177 tests / 1,178 assertions and Vite production build passed; focused Contact suite passed; diff check passed
+VISUAL QA      NOT VERIFIED · Brave screenshots inspected at four widths and the updated waterfall image loaded; required RYUX URL scan unavailable because Playwright is not installed
+UNSLOP         PASS · Existing published articles and local, sourced photography used; no fabricated article content, metrics, or assets added
+FINAL          NOT VERIFIED
+
+### Suggested user test
+
+Ask a visitor to identify a contact channel, open one featured article, then return and send a test inquiry in either locale. No user test has been run.
+
+## Contact hero background image — 2026-11-30
+
+### Detail
+
+- Replaced the Contact hero image with the requested local asset, `public/images/destinations/sekumpul.webp` (1000×667). The existing image treatment, scrim, copy, and layout remain unchanged.
+
+### Validation
+
+- `php artisan test --filter=ContactExperienceTest`: 10 passed, 80 assertions.
+- Diagnostics for `resources/views/contact.blade.php`: no errors or warnings.
+- No browser render or responsive crop review was available in this run. The RYUX scanner was not found in the project or skill directory.
+
+### Delivery Gate
+
+PRODUCT        N/A · No product rules or domain behavior changed · evidence none · rationale none, annotations none · modules read imagery, accessibility, unslop · required not read none
+UX             N/A · No user flow changed · no pricing
+CONTENT        N/A · No interface copy changed · open rules none
+UI             NOT VERIFIED · Hero uses the requested existing Sekumpul image; rendered composition and crop were not inspected · task UI, signature: existing photo-led Contact hero · directions skipped: one-asset replacement · carrier existing local photography · made assets 0
+DESIGN SYSTEM  N/A · No tokens, components, or icons changed
+ACCESSIBILITY  NOT VERIFIED · Existing empty alt and scrim remain; contrast over the replacement image was not measured in a render
+RESPONSIVE     NOT VERIFIED · Responsive crops were not rendered
+EDGE CASES     N/A · No states or interactions changed
+CODE QUALITY   PASS · Contact feature tests passed (10 tests, 80 assertions); template diagnostics clean
+VISUAL QA      NOT VERIFIED · No browser render or RYUX scan available
+UNSLOP         PASS · Used the exact existing local image asset requested; no new copy or decoration added
+FINAL          NOT VERIFIED
+
+## Booking page visual redesign — 2026-11-30
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | `resources/views/bookings/create.blade.php`, destination summary | Destination preview used a compact image and unframed text | Added a create-page-only treatment for the existing destination photo, name, location, and ticket price | Gives the chosen place clear context without adding content or changing the selected destination |
+| 2 ✓ | `resources/views/bookings/create.blade.php`, visit details | Date and quantity fields followed one another in a single column | Date and ticket quantity sit side by side on wider screens and stack on narrow screens | Keeps related choices together while preserving the existing inputs and handlers |
+| 3 ✓ | `public/css/booking-flow.css`, order summary and total | The submit button shared the summary panel's forest fill; total had similar weight to its label | Made the total more prominent and gave the submit button an ivory surface with forest text | Separates the primary action from its panel and clarifies the amount due |
+| 4 ✓ | `public/css/booking-flow.css`, progress and visitor fields | Existing shared progress and field styles were applied at default scale | Quieted the progress marks and tuned create-page field rhythm, input sizing, and responsive spacing | Keeps the task and its fields ahead of the step indicator |
+
+### Preserved behavior and scope
+
+- Only create-page section classes and `.booking-flow--create` styles were added in this turn. Form names, required constraints, validation output, quantity limits, date behavior, calculations, routes, and database handling were not changed.
+- Payment and E-ticket templates and their page-specific styles were not changed. The additional CSS selectors are scoped to `.booking-flow--create`.
+- No copy or business rules were added, and `DESIGN.md` was not changed. Colors and type use the existing forest/ivory/gold palette and Playfair Display / Plus Jakarta Sans direction.
+
+### Validation
+
+- `php artisan test --filter=BookingFlowTest`: 8 passed, 58 assertions.
+- `php artisan test`: 179 passed, 1,193 assertions.
+- `npm run build`: passed.
+- PostCSS parse of `public/css/booking-flow.css`: passed.
+- Zed diagnostics show parser errors at the existing Blade directives inside the inline script in `resources/views/bookings/create.blade.php` (lines 215–276); those script lines were not changed. The booking feature tests rendered the page successfully.
+- No browser render or responsive screenshot was available: Playwright is not installed, and Chrome DevTools MCP is not configured. The local RYUX CLI bundle directory `.agents/skills/ryux/bin/dist` is empty, so the required RYUX scan was not run.
+
+### Delivery Gate
+
+PRODUCT        N/A · No product rules or booking behavior changed · evidence existing DESIGN.md and view · rationale none, annotations none · modules read product, UX, forms, interaction, accessibility, edge-cases, content, UI, design-system, frontend, responsive, QA, unslop · required not read none
+UX             PASS · Destination, date, quantity, total, and submit remain in the existing booking flow · pricing: existing ticket pricing only; no plans or extra fees added
+CONTENT        N/A · No interface copy changed · open rules none added
+UI             NOT VERIFIED · Task-first booking styling follows the approved Bali Scenic direction · task UI, signature: destination image summary and ivory action on forest · directions skipped: DESIGN.md already establishes direction · draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 0/0, carrier existing destination photography, made assets 0, content art none
+DESIGN SYSTEM  PASS · Existing fonts and palette reused; no icons drawn or new component library added
+ACCESSIBILITY  NOT VERIFIED · Markup labels and existing focus styles remain; no browser or accessibility-tree render was available
+RESPONSIVE     NOT VERIFIED · Responsive rules are in place, but 320, 390, tablet, and desktop renders were not available
+EDGE CASES     NOT VERIFIED · View × state matrix: booking form × default (feature test); no destination selected (existing selector); field validation (existing errors retained); successful submit (feature test); failed submit/loading state (not rendered); 320/390/1280 widths (not rendered)
+CODE QUALITY   PASS · Booking feature tests, full Laravel suite, Vite build, and CSS parsing passed; no booking logic changed
+VISUAL QA      NOT VERIFIED · No browser render; RYUX scan unavailable because the local CLI bundle is absent
+UNSLOP         PASS · No invented copy, prices, assets, or business claims added
+FINAL          NOT VERIFIED
+
+## Booking page navigation follow-up — 2026-11-30
+
+### Changes and preserved behavior
+
+- The booking create route now opts into the existing shared public-navigation shell. It reuses the Destinations dot trigger and drawer, suppresses the horizontal navbar row, and keeps the header transparent and zero-height so the trigger remains fixed while scrolling.
+- The route-specific navigation selectors are limited to `bookings.create`; the existing shared drawer, booking form controls, calculation code, and submit route remain in use.
+- `BookingController::create()` and `store()` were inspected and left unchanged. Payment and E-ticket page templates were not edited in this follow-up. Other pre-existing working-tree changes were preserved.
+- The regression assertion in `tests/Feature/BookingFlowTest.php` checks the shared trigger/panel and confirms the horizontal navbar, logo, language dropdown, and account controls are absent from the booking page.
+
+### Design read and decision
+
+Reading this as: a transactional booking task for Bali Scenic visitors, in a task-first editorial style; ENERGY 1 / RHYTHM 2 / MOTION 1. The existing destination photo orients the visitor, the quiet stepper shows progress, and the forest order summary keeps price and commitment together. No `DESIGN.md` change was made.
+
+- **Decision:** Keep only the shared floating-dot navigation trigger on the booking page.
+- **Options:** Retain the horizontal public navbar, or use the existing shared dot menu alone. The user explicitly requested the latter and the same drawer as Destinations.
+- **Evidence:** User brief, `DESIGN.md`, the shared layout and Destinations navigation styles, and the booking feature test. Evidence strength: None for RYUX screen references because the MCP and screen IDs are unavailable.
+- **Trade-off:** The drawer remains the navigation entry point; this removes competing header controls from the transactional task surface.
+- **Test:** Feature-test assertions verify the rendered markup. Browser interaction and visual comparison remain unverified because no browser renderer is available in this environment.
+
+### Validation
+
+- `php artisan test --filter=BookingFlowTest`: 9 passed, 69 assertions.
+- `php artisan test`: 180 passed, 1,204 assertions.
+- `npm run build`: passed, 61 modules transformed.
+- PostCSS parsed `public/css/booking-flow.css` successfully.
+- `git diff --check`: passed. Git emitted only the existing LF-to-CRLF conversion warnings.
+- Browser visual QA was not run: `npm ls playwright --all` reports no Playwright installation, the project RYUX CLI bundle is absent, and Chrome DevTools MCP is not available in the tool environment. No screenshots, click-through, responsive measurements, or RYUX URL scan are claimed.
+
+### Delivery Gate
+
+PRODUCT        PASS · Booking data and rules remain in the existing controller/model path · evidence None (user brief and repository only; no RYUX screen IDs) · rationale 4 lines, annotations none · modules read product, UX, UI, design-system, frontend, forms, interaction, edge-cases, content, imagery, responsive, accessibility, QA, unslop · required not read none
+UX             PASS · Destination, date, quantity, visitor details, total, primary submit, and cancel path remain in the booking task · pricing: existing ticket price only; no plans or extra fees
+CONTENT        PASS · No interface copy or business claim added · open rules on screen 0/0 added
+UI             NOT VERIFIED · The requested task-first treatment is present in source, but no render was available · point of view: task-first Bali Scenic booking · signature: destination photography with forest summary and ivory action · directions shown 0; skipped: user specified the shared menu · draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 0/0, carrier existing destination photography, made assets 0, content art existing destination photos
+DESIGN SYSTEM  PASS · Existing Playfair Display, Plus Jakarta Sans, forest, ivory, and gold roles reused; shared dot menu reused without a new icon set · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Source has visible field labels, associated validation IDs, focus styles, reduced-motion rules, and named quantity controls; keyboard traversal, rendered contrast, and target sizes were not browser-tested
+RESPONSIVE     NOT VERIFIED · Source defines tablet and mobile reflow, but 320, 390, tablet, and desktop renders were unavailable
+EDGE CASES     NOT VERIFIED · Booking form × selected destination: feature-test render; no destination selected: selector exists in source, browser state not inspected; invalid fields: existing server validation retained, browser state not inspected; successful submit: feature test passes; network/loading failure: not browser-tested; widths 320/390/tablet/1280: not rendered
+CODE QUALITY   PASS · Focused and full Laravel tests, Vite production build, PostCSS parse, and whitespace check passed; booking logic unchanged
+VISUAL QA      NOT VERIFIED · No browser render, screenshot, click-through, or RYUX URL scan; Playwright and Chrome DevTools MCP are unavailable
+UNSLOP         PASS · No invented prices, fees, assets, testimonials, or business claims added; existing product photography and shared navigation are reused
+FINAL          NOT VERIFIED
+
+### Suggested user test
+
+At desktop and phone widths, ask a visitor to select a destination, set a visit date and ticket quantity, review the total, complete the visitor fields, and submit. Also test the shared dot drawer, invalid form recovery, and long Indonesian labels. No user test has been run.
+
+## Booking label numbering refinement — 2026-11-30
+
+### Change
+
+- Removed the numeric prefixes from the three booking progress labels and cleared the three section index numbers. Kept the step marker numbers, all wording, styling, layout, and behavior unchanged.
+
+### Validation
+
+- `php artisan test --filter=BookingFlowTest`: 10 passed, 77 assertions.
+- `php artisan test`: 181 passed, 1,212 assertions.
+- `npm run build`: passed, 61 modules transformed.
+- The regression test was confirmed failing before the markup change and passing afterward.
+- Browser screenshot QA was not run because Playwright and Chrome DevTools MCP are unavailable in this environment.
+
+### Delivery Gate
+
+PRODUCT        N/A · No booking rules, data, or business behavior changed · evidence None · rationale none, annotations none · modules read QA, product, UX, UI, design-system, frontend, forms, interaction, edge-cases, content, imagery, responsive, accessibility, unslop · required not read none
+UX             PASS · Booking task and existing progress remain intact · pricing: unchanged existing ticket price only
+CONTENT        PASS · Removed only the requested numeric prefixes; all labels remain · open rules on screen 0/0 added
+UI             NOT VERIFIED · Template output is covered by feature assertions, but no browser render was available · point of view: existing task-first booking · signature: unchanged · directions shown 0; skipped: no redesign requested · draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 0/0, carrier unchanged, made assets 0, content art existing destination photos
+DESIGN SYSTEM  PASS · Existing typography, palette, and progress component retained; no new component or icon · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Label text and semantic headings remain in source; no rendered keyboard or contrast audit was run
+RESPONSIVE     NOT VERIFIED · No responsive render was available; no layout CSS changed
+EDGE CASES     N/A · No states or interactions changed
+CODE QUALITY   PASS · Focused and full test suites, Vite build, and regression assertion passed
+VISUAL QA      NOT VERIFIED · Browser screenshot and click-through unavailable
+UNSLOP         PASS · No copy, assets, claims, or decoration added beyond removing the requested numerals
+FINAL          NOT VERIFIED
+
+## Booking section heading alignment — 2026-11-30
+
+### Change
+
+- Set the three booking section headings to left alignment. The empty section-index spans still left a 13px flex gap, so those empty spans were removed from the booking create view to align headings with the fields. No wording, form behavior, or other page styling changed.
+
+### Validation
+
+- `php artisan test --filter=BookingFlowTest`: 10 passed, 77 assertions.
+- `php artisan test`: 181 passed, 1,212 assertions.
+- `npm run build`: passed, 61 modules transformed.
+- PostCSS parsed `public/css/booking-flow.css` successfully.
+- `git diff --check`: passed; only existing line-ending warnings were reported.
+- Browser visual QA was unavailable because Playwright and Chrome DevTools MCP are not available in this environment.
+
+### Delivery Gate
+
+PRODUCT        N/A · No product rules or booking behavior changed · evidence None · rationale none, annotations none · modules read QA, UI, design-system, accessibility, responsive, unslop · required not read none
+UX             N/A · No flow or field order changed · no pricing changes
+CONTENT        N/A · No text changed · open rules none
+UI             NOT VERIFIED · Alignment override is scoped in source; no browser render was available · point of view: existing task-first booking · signature unchanged · directions shown 0; skipped: one alignment refinement · draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 0/0, carrier unchanged, made assets 0, content art existing destination photos
+DESIGN SYSTEM  PASS · Existing typography, palette, and components retained; one page-scoped text alignment rule added · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Semantics and focus are unchanged; no rendered keyboard or contrast audit was run
+RESPONSIVE     NOT VERIFIED · No browser render was available to inspect alignment at mobile and desktop widths
+EDGE CASES     N/A · No states or interactions changed
+CODE QUALITY   PASS · Booking feature tests, Vite build, PostCSS parse, and diff check passed
+VISUAL QA      NOT VERIFIED · Browser screenshot and click-through unavailable
+UNSLOP         PASS · No copy, assets, or decorative treatment changed
+FINAL          NOT VERIFIED
+
+## Payment page redesign — 2026-11-30
+
+### Detail
+
+- Continued the selected task-first payment direction: dot-only site navigation, a clearer booking summary and amount, Midtrans instructions, and inline loading, pending, and recoverable failure feedback.
+- Kept payment-specific styling under `.page-payment`. The shared drawer's first-link focus delay now also applies to the payment page only; Enter opens the drawer, focus enters it, and Escape restores focus to the trigger.
+- Preserved Midtrans token creation, configured Snap source/client key, callbacks, status polling, webhook verification, and duplicate-attempt protection. `DESIGN.md` was not changed.
+- No Booking create-page, E-Ticket, or other-page edits were made for this continuation. Existing workspace changes were retained.
+
+### Validation
+
+- `php artisan test`: 183 passed, 1,224 assertions.
+- `npm run build`: passed; 61 modules transformed.
+- RYUX source scans: the payment Blade and navigation script each reported 0 fails/0 warnings; the stylesheet command reported 0 scan-supported files. `git diff --check` passed; pre-existing line-ending notices remain.
+- Browser QA used Playwright 1.65.1 with cached Chromium against isolated snapshots rendered from the Blade view. Checked the dot menu with keyboard Enter/Escape, pending status, token-request loading and failure/retry, and the verified-paid page at 320, 390, and 1280px. No horizontal overflow was measured.
+- Rendered RYUX scan: 0 fails, 26 warnings. Remaining warnings are inherited 11px progress labels at 320px, small shared-footer headings, shared footer/navigation link hit areas (the scanner reports they are spaced enough to meet WCAG 2.5.8), the existing compact type scale, and the non-applicable hero-proof heuristic on a task interface. Shared components were left unchanged to respect payment-only scope.
+- Browser isolation replaced remote web-font/icon resources and the Midtrans Snap script with local empty responses; the token request returned a mocked missing-token response. The real Snap modal and its provider callbacks were not exercised. The seeded destination thumbnail URL returned 404 because `storage/destinasi/jatiluwih.jpg` is absent locally; no image was fabricated or replaced.
+- Temporary browser fixtures and the one-off snapshot test were removed after inspection.
+
+### Delivery Gate
+
+PRODUCT        PASS · Booking totals and payment state remain server-sourced; no business rule changed · evidence Thin · rationale 1 line, annotations none · modules read product, interaction, forms, content, edge-cases, UI, accessibility, responsive, frontend, design-system, QA, unslop · required not read none
+UX             PASS · One primary payment action follows the amount and booking summary · pricing: no pricing plans
+CONTENT        PASS · Instructions and pending/error messages explain status and recovery · open rules on screen none
+UI             PASS · point of view: task UI, signature: forest-and-ivory payment panel · direction 1 carried forward from the user's selection; no new alternatives for this continuation · draw seed none, surface kept · concept section: payment surface, devices: mobile and desktop, focal subject: amount/action block, carrier: interface, made assets: none, content art: existing destination thumbnail URL (missing locally; not generated)
+DESIGN SYSTEM  PASS · Existing palette/type tokens retained; focus rings use semantic tokens · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0 (marked 0), redrawn 0 | not drawn
+ACCESSIBILITY  PASS · Payment control focus contrast and drawer keyboard open/close verified; rendered scan has 0 fails · shared small text/target warnings listed above; no assistive-technology audit
+RESPONSIVE     PASS · No horizontal overflow at 320, 390, or 1280px; payment columns stack on mobile
+EDGE CASES     NOT VERIFIED · Page states were rendered, but real Midtrans Snap callbacks and a successful live checkout were unavailable
+- Payment action × idle: CTA available; browser rendered.
+- Payment action × loading: disabled CTA and spinner; browser verified with a delayed mock response.
+- Payment action × failure: inline guidance and retry restored; browser verified with a mocked missing token.
+- Booking status × pending: server-reported pending message and mocked polling response; browser rendered.
+- Booking status × verified success: paid state rendered from a verified test attempt; existing E-Ticket markup unchanged.
+- Midtrans modal × success, pending, gateway error, close: callback code preserved; not browser-exercised because the external Snap script was blocked.
+CODE QUALITY   PASS · Full PHP suite (183/1,224), Vite build, RYUX source scans, and diff check passed
+VISUAL QA      PASS · Chromium screenshots/contact sheet inspected at 320, 390, and 1280px, including navigation, pending, loading, failure, and paid states; rendered scan 0 fails; remote assets and one missing local thumbnail noted above
+UNSLOP         PASS · No fabricated payment rules, fees, urgency, or imagery added
+FINAL          NOT VERIFIED
+
+## E-Ticket redesign continuation — 2026-11-30
+
+### Findings
+
+- `DESIGN.md` calls for task-first transactional pages and an E-Ticket that prioritizes verified identity, visit details, scannable output, and print layout. Its established rule is that a ticket appears only after verified successful payment.
+- The current view already supplied booking, customer, destination, visit, quantity, and payment data. No E-Ticket QR generator or renderer exists in the application; QRIS payment-account imagery is unrelated, so no QR placeholder or new QR behavior was added.
+
+### Detail
+
+- Restyled the verified ticket as a forest-green and warm-ivory entry pass, with a clear payment status, destination, visit date, customer, quantity, paid total, and prominent booking code. The perforated divider separates ticket details from the code.
+- Added a styled standalone HTML download, browser print action and print styles, and booking-code copy with success and recoverable failure feedback. Action labels and messages are in English and Indonesian.
+- Missing destination photos are omitted instead of showing a broken image. The dot-only transactional navigation is retained for the E-Ticket state.
+- Kept the verified-payment gate and all ticket data server-sourced. No Booking create flow, Payment logic, or `DESIGN.md` changes were made in this continuation; existing unrelated workspace changes were preserved.
+
+### Decision receipt
+
+- **Decision:** Use a single ticket-card composition rather than the former flat summary, keeping the booking code as the clearest identifier without implying QR support.
+- **Options:** Retain the previous flat detail block, or use a ticket-card hierarchy with a separated booking-code area. This continues the forest-green/ivory direction selected in the preceding interaction; no new direction was offered.
+- **Evidence:** User brief and `DESIGN.md` (task-first transactional hierarchy, verified ticket identity, visit details, and print layout); no comparable RYUX reference screen was available. Evidence: **Thin**.
+- **Trade-off:** The ticket motif strengthens recognition and hierarchy, but a styled HTML export is less universal than PDF and depends on the recipient opening it in a browser.
+- **Choice:** Ticket-card hierarchy, existing booking data and real booking code; omit QR because the product does not support E-Ticket QR generation.
+- **Test:** The browser run exercised download generation and print invocation/styles. Offline reopening and a physical printer were not available; revisit the export format if the downloaded file does not remain readable when opened offline.
+
+### Validation
+
+- `php artisan test`: 184 passed, 1,238 assertions.
+- `npm run build`: passed. `git diff --check`: passed; existing line-ending notices remain.
+- Playwright Chromium browser QA checked English and Indonesian at 320, 390, 768, and 1280px. No horizontal overflow or browser/page errors were observed. Download, print invocation and print styles, copy success/failure, keyboard navigation, Escape, focus, reduced motion, and download-failure feedback were exercised. Captures are in `test-results/eticket-page-qa/`.
+- The browser harness blocked external font and icon stylesheets, so captures use fallback fonts/icons. The seeded destination thumbnail is absent locally; the ticket omits it, and the feature test checks that behavior.
+- Manual contrast checks passed for the tested palette and error pairings. The RYUX rendered scan was unavailable: `.agents/skills/ryux/bin/dist/` is empty and no installed CLI was available. Manual browser QA does not substitute for that required scan.
+- No user testing, live payment, physical printing, offline download reopening, or QR verification was performed. No QR support was found in the E-Ticket flow.
+
+### Delivery Gate
+
+PRODUCT        PASS · Server-sourced ticket details and the verified-payment gate are preserved; no business rule changed · evidence Thin · rationale 1 line, annotations none · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, content, imagery, interaction, edge-cases, unslop · required not read none
+UX             PASS · Ticket identity and visit details lead, with copy/print/download as utilities · pricing: no pricing plans
+CONTENT        PASS · Bilingual labels and action outcomes are explicit; no unsupported QR claim · open rules on screen none
+UI             PASS · point of view: task UI, signature: forest-green and warm-ivory ticket with a perforated code section · direction: user-selected previously; no new alternatives · draw seed none, surface kept · concept sections N/A (task UI), devices 0, focal subject 1, carrier interface, made assets 0, content art: existing destination photo when locally available; none generated
+DESIGN SYSTEM  PASS · Existing type, icon, and transactional patterns reused · icon strokes 0, icon colours 3 (1 unbound), uneven sets 0, missing variants 0 · library instances 6, new local 0, redrawn 0
+ACCESSIBILITY  PASS · Keyboard/focus, Escape, reduced motion, and tested palette/error contrast checked manually; no assistive-technology audit
+RESPONSIVE     PASS · Playwright Chromium at 320, 390, 768, and 1280px; English/Indonesian; no horizontal overflow
+EDGE CASES     PASS · Action outcomes and missing-photo behavior exercised; unpaid states remain outside the ticket branch under existing verification logic
+- Ticket × verified paid: ticket details, paid status, and actions visible; feature test and browser render.
+- Ticket × not verified/pending: paid ticket branch hidden by existing gate; no ticket is exposed.
+- Destination photo × file missing: image omitted; feature test verified.
+- Download × success/failure: standalone HTML generated; failure feedback and print alternative checked in browser.
+- Print × action: browser print invocation and print stylesheet checked; physical printer not tested.
+- Copy code × success/failure: clipboard result and manual-copy recovery feedback checked.
+- QR × unsupported: no generator or E-Ticket QR state exists; no QR UI added.
+CODE QUALITY   PASS · Full PHP suite (184/1,238), Vite build, and diff check passed
+VISUAL QA      NOT VERIFIED · Manual Chromium captures/actions checked at 320, 390, 768, and 1280px; required RYUX scan could not run because the CLI build is absent; fonts/icons were blocked by the browser harness
+UNSLOP         PASS · No QR placeholder, fabricated imagery, or unsupported payment claims added
+FINAL          NOT VERIFIED
+
+## Payment success redirect fix — 2026-11-30
+
+### Findings
+
+- Snap `onSuccess` and `onPending` immediately navigated to the booking detail URL before an asynchronous webhook necessarily confirmed payment.
+- The booking page only renders the E-Ticket when the booking is paid/completed and `hasVerifiedPayment()` succeeds. The old poll reloaded on any status other than `awaiting_payment` and permanently stopped after one non-2xx response, so a non-final status or transient poll failure could strand the customer outside the ticket state.
+- The token request's finish callback already returned to the correct booking route; it is not itself proof of payment. The signed webhook remains the authority.
+
+### Detail
+
+- Snap callbacks now show a result/waiting message and restart status polling; they never directly navigate to the ticket.
+- The authenticated status endpoint now reports `payment_confirmed` only when the booking is paid/completed and an attempt is verified, plus a persisted terminal-state flag. The response is private and non-cacheable.
+- Polling redirects to the existing booking route only after `payment_confirmed === true`. It retries transient request failures, limits individual requests to 10 seconds, and gives up with recovery guidance after a 5-minute client polling window. The timeout does not expire or cancel the payment; refreshing starts another check window.
+- Persisted failed/cancelled/expired states return to booking details without exposing the E-Ticket. A deadline-derived expiry does not stop polling, allowing a late verified webhook to be observed.
+- Webhook signature/gross-amount verification, payment transitions, duplicate-notification idempotency, token reuse, and transaction creation were not changed. No schema or `DESIGN.md` changes were made.
+
+### Validation
+
+- `php artisan test --filter=MidtransPaymentTest`: 19 passed, 96 assertions. Includes delayed pending-to-settlement notification, confirmed redirect contract, failed/denied/cancelled/expired states, no ticket for unconfirmed payments, and existing duplicate-notification coverage.
+- `php artisan test`: 192 passed, 1,299 assertions.
+- `npm run build`: passed; 61 modules transformed. PHP syntax checks passed. `git diff --check` passed with existing LF/CRLF notices.
+- No real Midtrans payment or browser callback was exercised. The feature tests use signed simulated webhook payloads; the local DevTools/browser connector is unavailable. RYUX source/render scans were not run: `.agents/skills/ryux/bin/dist/` and project-installed CLI paths are absent.
+
+### Delivery Gate
+
+PRODUCT        PASS · Ticket access remains gated by verified backend payment state; payment business rules are unchanged · evidence Thin · rationale 1 line, annotations none · modules read product, interaction, forms, content, edge-cases, UI, accessibility, frontend, design-system, QA, unslop · required not read none
+UX             PASS · One next step: wait for server confirmation, then open the existing E-Ticket route · pricing: no pricing plans
+CONTENT        PASS · Bilingual success/pending/timeout/error feedback explains what is known and what to do next · open rules on screen none
+UI             N/A · No visual hierarchy, layout, or styling changed; only transactional status copy/behavior
+DESIGN SYSTEM  N/A · No component, token, or visual state was added
+ACCESSIBILITY  PASS · Dynamic feedback continues to use the existing `role=status` and polite live region; no assistive-technology audit
+RESPONSIVE     NOT VERIFIED · No layout change; message wrapping was not rendered at mobile widths
+EDGE CASES     NOT VERIFIED · Backend paths are covered by feature tests; browser timing/callback states were not run
+- Status × initial/pending: remains unconfirmed and does not navigate to the E-Ticket; feature test covers delayed settlement.
+- Status × verified settlement: `payment_confirmed` becomes true and the existing booking route renders the verified E-Ticket; feature test covers this server state.
+- Status × failed/denied/cancelled/expired: never confirms payment or exposes the E-Ticket; feature tests cover these webhook states.
+- Status request × transient failure: retries until confirmation or the five-minute timeout; source assertion only, no browser timer run.
+- Snap callback × success/pending/error/close and finish redirect: callbacks no longer prove payment or directly redirect; real Snap callbacks were not exercised.
+CODE QUALITY   PASS · Full PHP suite, focused Midtrans tests, Vite build, PHP syntax checks, and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · No browser render/DevTools or installed RYUX scanner; page-level scan not run
+UNSLOP         PASS · No frontend result is treated as payment proof; timeout copy does not change payment validity
+FINAL          NOT VERIFIED
+
+## Contact Hero Background — 2026-11-30
+
+### Summary
+
+Replaced the Contact hero's Sekumpul waterfall photo with the existing `misty-mountain-landscape.webp` asset. The forest scrim, crop behavior, content, navigation, and all other page sections remain unchanged.
+
+### Detail
+
+- The selected project photo is 2048×1365, close to the hero's existing image ratio. Compared with the available vertical rice-terrace image, its landscape composition retains more of the mountain and treeline across desktop and mobile crops.
+- Only the hero image source in `resources/views/contact.blade.php` was changed for this task. No image was created or downloaded; asset licensing was not independently audited.
+- Browser comparison used the Contact hero before and after at 1280×742, then checked the new image at 320, 390, 768, and 1280 CSS px. The asset loaded at each width, the heading remained within the viewport, and no horizontal overflow occurred. The 390×844 mobile and desktop renders were inspected.
+- The RYUX source scan reported 0 files scanned for the Blade path, so source-level scanning of that template is not verified. The rendered Contact scan still reports 9 failures and 9 warnings in existing navigation and Contact-page details (focus/text contrast, small metadata, consent target, button radius, and type scale); none was introduced by the image change. They remain outside this background-only scope.
+- No `DESIGN.md`, route, payment, form, or business-logic changes.
+
+### Validation
+
+- `php artisan test --filter=ContactExperienceTest`: 10 passed (80 assertions).
+- `npm run build`: passed; 61 modules transformed.
+- `git diff --check`: passed with existing LF/CRLF notices.
+
+### Delivery Gate
+
+PRODUCT        PASS · Uses an existing Bali nature photo; no product facts or rules changed · evidence Thin · rationale 1 line, annotations none · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, content, imagery, unslop · required not read none
+UX             PASS · The existing Contact message action and page structure are unchanged · pricing: no pricing plans
+CONTENT        N/A · No interface copy changed · open rules on screen none
+UI             PASS · Existing cinematic editorial direction retained; the hero now uses the misty mountain landscape · directions shown 0; skipped: user selected an existing photo for a small background-only change · draw seed none, surface kept: forest-green photo hero · concept sections 1/1, devices 4, focal subjects 1/1, carrier photography, made assets 0, content art none
+DESIGN SYSTEM  N/A · No component, token, or interaction pattern changed
+ACCESSIBILITY  FAIL · Hero text and image loaded, but the page scan retains out-of-scope focus and navigation contrast failures
+RESPONSIVE     PASS · Image loaded and heading fits at 320, 390, 768, and 1280 CSS px; no horizontal overflow
+EDGE CASES     PASS · Hero image × 320/390/768/1280—asset loaded, heading fits, no overflow; desktop and mobile crops inspected
+CODE QUALITY   PASS · Contact feature tests, Vite build, and `git diff --check` passed
+VISUAL QA      FAIL · Before/after browser render confirms the requested photo change; page-level RYUX scan still has 9 failures and 9 warnings outside this change
+UNSLOP         PASS · Reused an existing project photo; no generated or invented visual asset
+FINAL          FAIL
+
+## Customer account redesign — final motion QA — 2026-11-30
+
+### Detail
+
+- Added a shared reduced-motion rule for the account dropdown and chevron in `public/css/public-theme.css`. With `prefers-reduced-motion: reduce`, both transitions are removed; the menu opens and closes as a cut, and the chevron still follows `aria-expanded`. Normal-motion behavior is unchanged.
+- The account redesign continues to use the existing shared dropdown, profile and booking routes, bilingual strings, and review system. Review eligibility remains based on the visit date in Asia/Jakarta, with no expiry; ownership, duplicate, and cancelled/refunded restrictions remain enforced by the existing backend.
+- In the authenticated local browser, checked the dropdown open at 1280px: it stayed within the viewport (280px wide, right edge 1234px of 1280px). Normal-motion open, close-mid-opening reversal, three rapid open/close cycles, and reduced-motion open/close were exercised. `document.getAnimations()` showed running menu transitions in normal mode and none under reduced motion. The close-mid-opening sample retained the same opacity at the state change, then closed without a jump. Reduced-motion menu and chevron computed transitions were `none`; ARIA open/closed state remained synchronized.
+- Earlier authenticated browser checks covered account controls, profile edit success and validation failure, password settings, My Bookings, English and Indonesian labels, Escape/outside click and focus restoration. Width checks at 320, 390, 768, and 1280px found no horizontal overflow. No browser review was possible for eligible bookings because the synthetic account had none; no booking or transaction was created.
+- RYUX source scan of `public/css/public-theme.css`: 0 failures, 24 warnings. The warnings point to unchanged shared rules (including compact text, broad/long transitions, and the cinematic hero loop), not the new account reduced-motion rule.
+- RYUX rendered scan was attempted with its contact sheet at 320, 390, and 1280px, but its unauthenticated browser context was redirected to the login form. The inspected sheet shows that form, not the account page; its 7 failures and 10 warnings therefore are not account-page findings. The authenticated account view could not be scanned by this CLI.
+- No routes, database schema, payment logic, `DESIGN.md`, or other project behavior changed. No user test was run.
+
+### Validation
+
+- `php artisan test`: 204 passed, 1,424 assertions (including account, review eligibility, authorization, duplicate, and booking restriction coverage; run before this CSS-only follow-up).
+- `npm run build`: passed after the reduced-motion change; 61 modules transformed.
+- `git diff --check`: passed; existing LF/CRLF notices remain.
+- Authenticated Playwright/Chromium: normal and reduced-motion menu states checked; desktop dropdown screenshot inspected. Earlier checks covered 320, 390, 768, and 1280 CSS px and English/Indonesian account surfaces.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing account and review rules are preserved; no business rule or account capability was invented · evidence Strong · rationale 2 lines, annotations none · modules read product context in `DESIGN.md`, QA, UI, design-system, accessibility, imagery, unslop · required not read none
+UX             PASS · Profile editing, bookings access, and the shared account actions remain reachable and resolve to existing routes · pricing: no pricing plans
+CONTENT        PASS · Existing EN/ID account labels and validation states were retained; no new copy or open numeric rules · open rules on screen none
+UI             PASS · Existing premium editorial account surface retained; point of view: Bali Scenic account UI, signature: forest-green identity panel in the shared ivory dropdown · directions shown 0; skipped: motion-only correction to an existing component · draw seed none, surface kept: shared dropdown · concept sections 1/1, devices 0, focal subjects 1/1, carrier type and color, made assets 0, content art none · illustration style none
+DESIGN SYSTEM  PASS · Shared dropdown and existing tokens/patterns reused; no duplicate component or icon set · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Reduced-motion cut, keyboard dismissal, focus return, and ARIA state were manually checked; authenticated contrast/accessibility scan was unavailable, so no WCAG conformance claim
+RESPONSIVE     PASS · Prior authenticated browser checks at 320, 390, 768, and 1280px found no horizontal overflow; dropdown bounds checked at 1280px
+EDGE CASES     PASS · Normal, interrupted, rapid-toggle, and reduced-motion states checked; backend review date/ownership/duplicate/restriction cases covered by feature tests
+- Dropdown × open: visible, trigger expanded, chevron rotated; authenticated browser render.
+- Dropdown × close mid-opening: starts closing from its sampled opacity without a jump; normal motion, browser transition samples.
+- Dropdown × rapid three cycles: expanded state alternated true/false for all three cycles; final state closed.
+- Dropdown × reduced motion: opens/closes instantly, no transitions or active animations, chevron follows `aria-expanded`.
+- Review × before/on/after visit date and unauthorized/duplicate/restricted booking: feature tests passed; not browser-rendered because the synthetic account had no bookings.
+CODE QUALITY   PASS · Full Laravel suite (204/1,424), post-change Vite production build, and `git diff --check` passed; the follow-up changes CSS only
+VISUAL QA      NOT VERIFIED · Authenticated browser renders and reduced-motion states were inspected, but the required RYUX rendered scan inspected the redirected login form rather than the account page
+UNSLOP         PASS · No new decoration, fabricated data, or motion was added; the existing menu now respects reduced-motion preference
+FINAL          NOT VERIFIED
+
+## Information navbar initial tone — 2026-11-30
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | `resources/views/layouts/app.blade.php`, `public/js/site.js` | Information was server-rendered with ivory navigation, then client tone sampling changed it after load | Information listing starts and returns to the top in forest tone; the shared script is cache-versioned and recalculates on scroll and `pageshow` | Keeps the black top-state consistent before and after JavaScript, scrolling, refresh, and history restoration |
+
+- The initial tone is route-scoped to Information. Homepage, Destinations, About, Contact, and detail-page tone behavior remains unchanged.
+- Added a regression test for Information's server-rendered header and trigger, the cache-versioned script URL, and Destinations' unchanged ivory tone.
+
+### Validation
+
+- `php artisan test`: 205 passed, 1,444 assertions.
+- `npm run build`: passed, 61 modules transformed.
+- `vendor/bin/pint --test tests/Feature/PublicSiteTest.php`: passed.
+- `git diff --check`: passed; existing LF/CRLF notices remain.
+- Browser verification at 1280×900 and 390×844: Information was forest/dark on direct load and refresh; after scrolling down and back to the top; and after browser back from About. The About forward state remained ivory. A JavaScript-blocked render also showed the forest server-rendered state at both widths.
+- RYUX source scan: 1 JavaScript file scanned, 0 failures and 0 warnings.
+- RYUX rendered scan at 320, 390, and 1280px: 5 failures and 18 warnings remain on existing Information-page focus indicators, small text, and FAQ overlap. The contact sheet was inspected. These are outside this navbar-state fix and were not changed.
+
+### Delivery Gate
+
+PRODUCT        N/A · Navigation color state only; no product rules or data changed · evidence none · rationale none, annotations none · modules read DESIGN.md, frontend, design-system, QA, accessibility, unslop · required not read none
+UX             PASS · Existing public navigation actions and behavior remain in place · no pricing
+CONTENT        N/A · No copy or data changed · open rules none
+UI             PASS · Information's top-state is dark and matches the post-scroll top state; other routes retain their established tones · point of view: Bali Scenic editorial navigation · signature: shared navigation with a forest-tone Information masthead · directions shown 0; existing DESIGN.md direction retained
+DESIGN SYSTEM  PASS · Shared header, trigger, and existing tone tokens reused; no new component or icon set
+ACCESSIBILITY  FAIL · RYUX reports existing focus-indicator contrast failures, including the shared navigation trigger; no focus styling was changed in this tone-only fix
+RESPONSIVE     FAIL · Navbar state passed at 390 and 1280px; RYUX reports existing FAQ text overlap at 320 and 390px, outside this change
+EDGE CASES     PASS · Information navbar × pre-script, direct load, refresh, scroll return, browser back; Destination/About × established ivory state
+CODE QUALITY   PASS · 205 Laravel tests / 1,444 assertions, Pint check, Vite build, and `git diff --check` passed
+VISUAL QA      FAIL · Browser states were inspected and match the requested tone; the required RYUX rendered scan still reports 5 failures and 18 warnings on the page
+UNSLOP         PASS · No new visual treatment, copy, asset, or unrelated page variation added
+FINAL          FAIL · Requested navbar behavior is verified; the RYUX scan's existing accessibility and mobile-overlap failures remain
+
+## Mobile floating dot position - 2026-11-30
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | `public/css/home-navigation.css` | Shared trigger used a 24px minimum edge offset, including a second mobile rule at 600px | Mobile trigger resolves to a 16px minimum, clamped to the safe-area insets; desktop fallback remains 24px | Moves the shared dot 8px closer on ordinary mobile viewports while retaining safe-area clearance |
+
+- Kept the 48×48px touch target, dot shape, color, animation, fixed positioning, and drawer behavior unchanged.
+- Updated the existing small-screen rule to use the shared positioning variables; public, account, and transactional views continue using the shared layout component.
+
+### Validation
+
+- `php artisan test --filter="PublicSiteTest|BookingFlowTest|CustomerReviewEligibilityTest|ETicketExperienceTest|PublicPagesRegressionTest|SiteAuditTest"`: 82 passed, 814 assertions.
+- `npm run build`: passed, 61 modules transformed.
+- Playwright Chromium on the real Laravel app: Home, Destinations, About, Information, and Contact at 320, 360, 390, and 430px. The trigger remained fixed at 16px with a 48×48px target; no horizontal overflow or heading overlap was measured.
+- Scrolled down and back at 320px; trigger stayed fixed. Touch opened and closed the drawer at 390px. Browser page errors: none.
+- Desktop at 1280px retained fixed 24px top/left positioning and the 48×48px target.
+- Account and transactional component rendering was covered by the focused Laravel feature tests. The browser run did not authenticate into those views.
+- Safe-area offsets use `env(safe-area-inset-*)`; Chromium did not emulate physical iPhone status-bar or Dynamic Island insets.
+- RYUX source scan: 1 changed CSS file, 0 failures, 0 warnings. Rendered scan at 320, 360, 390, 430, and 1280px: 0 failures, 10 existing warnings on homepage typography/contrast, a button radius mismatch, and one wrapping CTA; none concern the floating trigger. Contact sheet: `test-results/mobile-floating-dot-qa/ryux-scan-sheet.png`.
+
+### Delivery Gate
+
+PRODUCT        N/A · Position only; no product rules or data changed · evidence none · rationale none, annotations none · modules read DESIGN.md, ux, ui, content, responsive, accessibility, unslop · required not read none
+UX             PASS · Existing shared navigation and drawer interactions remain unchanged · no pricing
+CONTENT        N/A · No copy changed · open rules none
+UI             PASS · Shared dot moved closer on mobile; the existing Bali Scenic Field Notes treatment remains · point of view: existing editorial navigation · directions shown 0; small positioning change
+DESIGN SYSTEM  PASS · Existing 3×3 dot mark, 48px target, color, and animation reused
+ACCESSIBILITY  PASS · 48×48px touch target retained; safe-area environment insets are respected in CSS; physical iPhone inset behavior not device-tested
+RESPONSIVE     PASS · Fixed trigger checked on five public routes at 320, 360, 390, and 430px; no horizontal overflow or heading overlap · desktop 1280px unchanged
+EDGE CASES     PASS · Initial state, scroll down/back, touch open/close, and desktop position checked; account and transactional markup covered by feature tests
+CODE QUALITY   PASS · 82 Laravel tests, Vite build, and RYUX source scan passed
+VISUAL QA      PASS · Playwright screenshots and RYUX contact sheet inspected; rendered scan had 0 failures, 10 unrelated existing warnings
+UNSLOP         PASS · No new component, copy, color, shape, or animation added
+## Mobile shared footer layout — 2026-11-30
+
+### Summary
+
+Refined the existing shared footer for phones with a shorter brand block, a clean two-column navigation layout, and a compact copyright/language row. Kept the verified navigation and EN/ID flow; unavailable social and legal sections remain omitted.
+
+### Detail
+
+- Updated only the existing `@media (max-width: 640px)` footer rules in `public/css/public-theme.css`; the shared Blade component and transactional compact variant were left unchanged.
+- Kept the three existing navigation groups (Explore, Discover, Get in Touch) in a two-column grid. No social profile or legal route was added.
+- Retained forest green `#123C24`, warm ivory `#F0EBE3`, muted gold `#C5A85A`, Playfair Display brand typography, and Plus Jakarta Sans navigation/body typography.
+- Playwright screenshots: `test-results/mobile-footer-redesign/footer-320.png`, `footer-360.png`, `footer-390.png`, and `footer-430.png`.
+
+### Validation
+
+- Playwright Chromium at 320, 360, 390, and 430px: two-column footer; no link wrapping or horizontal page overflow; copyright and language controls do not overlap; language control remains 44px high. Screenshots were inspected at each width.
+- EN → ID → EN language switching passed. Tablet at 768px retained two columns; desktop at 1280px retained four columns. Browser page errors: none.
+- WCAG contrast calculation for ivory/gold on forest green: 10.43:1 / 5.37:1.
+- `php artisan test --filter="PublicSiteTest|BookingFlowTest|CustomerReviewEligibilityTest|ETicketExperienceTest|PublicPagesRegressionTest|SiteAuditTest"`: 82 passed (814 assertions).
+- `npm run build`: passed, 61 modules transformed. `git diff --check`: passed; Git reported existing LF/CRLF notices.
+- RYUX source/render scan could not run: the project-local CLI has no `bin/dist/cli/index.js`, and `npx --no-install` confirmed the package is not installed. No RYUX scan contact sheet was generated.
+
+### Delivery Gate
+
+PRODUCT        N/A · No product rules or data changed · evidence none · rationale none, annotations none · modules read ux, ui, content, responsive, accessibility, QA, unslop · required not read none
+UX             PASS · Existing navigation preserved in a compact two-column mobile layout · no pricing
+CONTENT        PASS · No copy, social accounts, or legal destinations invented · open rules on screen 0/0
+UI             PASS · Compact premium editorial footer matches the approved direction · point of view: forest-green editorial hospitality · directions shown 0; skipped: approved concept supplied · draw seed none, surface kept: forest green · concept sections 1/1, devices 4, focal subjects 1/1, carrier typography, made assets 0, content art none
+DESIGN SYSTEM  PASS · Existing fonts and color roles retained; no new icon set or duplicate component
+ACCESSIBILITY  PASS · Ivory/gold contrast measured at 10.43:1 / 5.37:1; language target measured at 44px; shared semantics and focus treatment unchanged
+RESPONSIVE     PASS · Playwright at 320/360/390/430px: no horizontal overflow or link wrapping; 768px tablet and 1280px desktop layouts unchanged
+EDGE CASES     PASS · Locale switching and narrowest width checked; transactional compact variant unchanged · view × state matrix: shared footer × EN/ID—switch passed; widths × 320/360/390/430—no overflow or overlap; 768/1280—existing columns retained; transactional compact footer—unchanged and covered by feature tests
+CODE QUALITY   PASS · 82 Laravel tests passed; Vite build and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Screenshots rendered and inspected with Playwright Chromium at all four widths; automated RYUX scan/contact sheet unavailable because its CLI distribution is absent
+UNSLOP         PASS · Unavailable social and legal sections omitted; no placeholder links or contact details added
+FINAL          NOT VERIFIED
+
+## Customer account footer consistency — 2026-11-30
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | `resources/views/layouts/app.blade.php` | Customer account routes rendered the editorial footer; compact mode was limited to booking routes | Profile, review-submission, and notification routes now pass `compact=true` to the existing `<x-site-footer>` | Reuses the exact transactional component and CSS without adding a variant |
+
+- Route audit: customer HTML pages are Profile, Profile Edit, My Bookings, Change Password, Review Submission, and Notifications. Booking creation/details (including Payment and E-Ticket states) already use the compact component.
+- The notifications unread-count route is JSON, not a page. No customer review listing or wishlist route exists; the orphan `user/wishlist/index.blade.php` was left untouched. Login/registration use the separate guest layout; admin routes use the admin layout.
+- Added a feature test covering all six account views and an authenticated public homepage, which must retain the editorial footer.
+
+### Validation
+
+- Regression test failed before the layout change on the Profile page’s editorial footer, then passed after the change.
+- `php artisan test --filter="CustomerReviewEligibilityTest|BookingFlowTest|ETicketExperienceTest|PublicSiteTest|PublicPagesRegressionTest"`: 66 passed (756 assertions). This covers the account view responses, existing booking/payment compact markup, and public-page editorial footer assertions.
+- Full `php artisan test`: 207 passed (1,515 assertions).
+- `npm run build`: passed, 61 modules transformed. `git diff --check`: passed; existing LF/CRLF notices only.
+- Browser screenshots and the RYUX scan were not run for these authenticated views. The project-local RYUX CLI distribution is absent and `npx --no-install` previously confirmed the package is not installed; no alternate scanner was used.
+
+### Delivery Gate
+
+PRODUCT        N/A · Footer routing only; no product rules/data changed · evidence none · rationale none, annotations none · modules read product, ux, ui, design-system, frontend, QA, accessibility, unslop · required not read none
+UX             PASS · Every routed authenticated customer HTML page uses the existing compact footer; public routes retain their editorial footer · no pricing
+CONTENT        N/A · No visible copy changed · open rules none
+UI             PASS · Reuses the existing transactional compact component and styling; no new footer variant · point of view: existing Bali Scenic editorial system · directions shown 0; skipped: shared component reuse · draw seed none, surface kept: existing footer · concept sections 1/1, devices 0, focal subjects 0/0, carrier existing component, made assets 0, content art none
+DESIGN SYSTEM  PASS · One shared Blade component and its existing compact CSS; no new local component, tokens, or icons
+ACCESSIBILITY  PASS · Existing footer semantics, links, spacing, and typography are reused unchanged; no interaction behavior altered
+RESPONSIVE     PASS · Account route output points to the same compact component and styles as booking/payment/E-Ticket; no breakpoint-specific overrides added
+EDGE CASES     PASS · English/Indonesian and page-route rendering remain covered by feature tests; public authenticated home retains editorial footer · view × state matrix: account × profile/edit/bookings/password/review submission/notifications—compact; booking × create/payment/E-Ticket—existing compact; public × guest/authenticated—editorial; wishlist/review listing—no customer route exists
+CODE QUALITY   PASS · Full Laravel suite 207 passed; Vite build and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Server-rendered account routes were feature-tested, but authenticated browser screenshots and the RYUX scan were unavailable
+UNSLOP         PASS · No new links, copy, component, or styling variant introduced
+FINAL          NOT VERIFIED
+
+## Browser tab branding and favicon — 2026-12-01
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | Shared Blade head in `resources/views/layouts/` | Home tabs showed the hero description; other titles included inconsistent brand suffixes and were sometimes too long | One shared title normalizer now emits `Bali Scenic` on home and a single `Page Name | Bali Scenic` elsewhere, capped at 48 characters before the brand | Keeps browser labels short without replacing the page's SEO/OG title |
+| 2 ✓ | `public/favicon.ico` and favicon links | Empty ICO; no declared favicon links | Added SVG, 16/32/48px PNG, multi-size ICO, Apple touch icon, 192/512px app icons, and a webmanifest | Gives tabs, bookmarks, and mobile browsers valid assets |
+
+- Included `layouts.partials.branding-head` in the public, guest-auth, and admin layouts, plus the standalone admin sign-in page.
+- Added short tab labels for About, Contact, information details, and Notifications; corrected obsolete Avondora title suffixes. Full page title sections remain available to existing SEO/OG metadata.
+- The user-requested favicon is a custom scenic mark (sun, ridge, and water contours) in the existing forest, ivory, and gold palette. No approved brand-symbol file was present. The generated SVG is the master for all raster formats; it is not represented as an existing official logo.
+- Design decision: compared a letter monogram with a landscape contour; chose the landscape to identify the nature-focused product without relying on an initial. Trade-off: it is a new small-scale brand asset rather than an existing logo. Playwright-rendered 32px and 180px versions were inspected and remained legible.
+- No navigation, page layout, or page styling was changed.
+
+### Validation
+
+- `php artisan test --filter=BrowserBrandingTest`: 4 passed (152 assertions), including public/auth, customer account, booking/payment, and admin titles; it also checks SEO metadata and favicon/manifest assets.
+- `php artisan test`: 211 passed (1,667 assertions). `npm run build`: passed (61 modules transformed).
+- Playwright Chromium visited `/`, `/destinations`, `/about`, `/information`, `/contact`, `/login`, `/daftar`, and `/admin/login`; all returned the expected browser title. SVG, PNG, ICO, Apple touch, and manifest links returned HTTP 200; the manifest served as `application/manifest+json`.
+- Favicon previews generated from `public/favicon.svg` were inspected at 32px and 180px. Forest-to-ivory/gold contrast measured 10.43:1 / 5.37:1.
+- `git diff --check`: passed; Git emitted LF/CRLF line-ending notices.
+- RYUX source scan on the shared head: 0 fail, 0 warn. RYUX render scan at 320/390/1280px: 0 fail, 8 warnings on existing homepage typography/spacing controls (APCA contrast, 11px labels, corner-radius/type-scale consistency, and a wrapped destination link). These are unrelated to browser branding and were left unchanged to honor the no-layout-change scope. Contact sheet: `test-results/browser-branding-ryux-sheet.png`.
+
+### Delivery Gate
+
+PRODUCT        N/A · Browser branding only; no product rules or data changed · evidence: project and task brief · rationale 1 line, annotations none · modules read product, ux, ui, design-system, frontend, QA, accessibility, unslop · required not read none
+UX             N/A · No user flow or navigation changed · no pricing
+CONTENT        PASS · Existing page names and language labels used; longer SEO/OG titles retained · open rules on screen 0/0
+UI             PASS · User-requested scenic favicon uses forest green, warm ivory, and restrained gold; no page layout changes · point of view: a compact landscape mark for Bali nature · directions shown 0; skipped: small asset change with visual direction supplied · draw seed none, surface kept: brand palette · concept sections 1/1, devices 0, focal subjects 1/1, carrier SVG mark, made assets 7 (SVG master plus raster formats), content art none
+DESIGN SYSTEM  PASS · Existing brand colors reused; same SVG master feeds every favicon size and format
+ACCESSIBILITY  PASS · Ivory/gold contrast against forest measured at 10.43:1 / 5.37:1; no interactive controls changed
+RESPONSIVE     PASS · Browser, bookmark, Apple touch, and webmanifest formats included; all linked paths returned 200
+EDGE CASES     PASS · Homepage, public/auth, account, transactional, and admin title formats covered; duplicate suffixes removed and long names bounded · view × state matrix: home × title—exact brand; child page × title—single brand suffix; favicon variants × tab/bookmark/mobile—HTTP 200
+CODE QUALITY   PASS · 211 Laravel tests passed; Vite build passed; `git diff --check` passed
+VISUAL QA      PASS · Playwright Chromium title/asset checks and favicon previews inspected; RYUX scan at 320/390/1280 had 0 fails and 8 unrelated homepage warnings, retained to avoid layout changes
+UNSLOP         PASS · No placeholder links or external marks; favicon uses a user-requested scenic symbol, not an invented social/legal identity
+FINAL          PASS
+
+## Mobile account dropdown refinement — 2026-12-01
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | Shared account menu in `public/css/public-theme.css` | Global 280px cap; mobile inherited a 240px minimum and lacked explicit safe-area bounds | Mobile menu uses a 280px maximum, no forced minimum, safe-area-aware viewport bounds, internal vertical scrolling, and remains positioned 6px below its trigger | Prevents narrow-phone clipping without changing the component or desktop rules |
+| 2 ✓ | Menu identity header and actions | Taller photo header; action targets were 42px | Reduced header padding; trigger, links, and Sign Out use 44px minimum targets | Keeps the menu more compact while improving touch reach |
+| 3 ✓ | Mobile menu open state in `public/js/site.js` and `public/css/public-theme.css` | No dim layer | Shared body state activates a subtle fixed backdrop below the header/drawer; reduced-motion removes its transition | Adds focus to the menu without new markup or page-specific variants |
+| 4 ✓ | Mobile focus and Sign Out states | Gold focus outline was below 3:1 on ivory; Sign Out red was bright | Forest-green focus outline for menu/header controls on mobile; Sign Out uses the existing muted red `#8b2424` | Improves mobile focus visibility while keeping existing colors and desktop appearance |
+
+### Detail
+
+- Reused the existing `.nav-user-menu`; the Batur photo header, warm ivory surface, avatar/name/email markup, routes, and authentication remain unchanged.
+- The menu width/viewport bounds, compact header, touch-target and mobile focus refinements, and backdrop are scoped to `max-width: 640px`. Existing `nav-mobile-controls` inline-menu state rules remain at their prior breakpoint; the desktop render has no mobile backdrop.
+- The body state is toggled in the existing `setUserMenu` function, so click, outside-tap, Escape, focus restoration, and inert/ARIA behavior remain in the shared JavaScript path.
+- No account-dropdown screenshot was present in the repository. Direction follows the task brief, existing public theme, and `DESIGN.md`; no page layout or DESIGN.md content was changed.
+- Actual authenticated-page QA used `/profile/edit` with a one-off customer in an isolated SQLite database under `test-results/account-dropdown-mobile-qa/`. The temporary database and session directory were removed after capture; the production-configured database was not written.
+- Decision: use a CSS body pseudo-element rather than a new backdrop component. This preserves the shared header markup and puts the overlay below the header and dot drawer. Trade-off: the header remains undimmed so its controls stay reachable.
+
+### Validation
+
+- Playwright Chromium on the authenticated `/profile/edit` route at 320, 360, 390, and 430px: closed/open screenshots; menu stayed at 280px, below the trigger, within viewport edges; all four action targets measured 44px; photo header and account identity remained present; outside tap closed without navigating; no browser script errors.
+- Isolated shared-component browser checks at the same widths: scroll down/back to top, touch open, outside tap, Escape/focus return, mid-transition close, three rapid open/close cycles, reduced motion (`0s` transitions), and shared dot drawer toggle all passed. Desktop 1280px showed no mobile backdrop.
+- Screenshots: `test-results/account-dropdown-mobile-qa/authenticated-route-contact-sheet.png`, `contact-sheet.png`, and `ryux-scan-sheet.png`.
+- The authenticated profile page's document `scrollWidth` was already wider than the viewport before opening the dropdown (320→488px, 360→533px, 390→563px, 430→603px); opening the menu did not increase it. The menu itself remained inside the viewport. This separate baseline page overflow was not changed because the request is limited to the dropdown; its source was not isolated.
+- Safe-area CSS uses `env(safe-area-inset-*)`; a physical iPhone/notch browser was not available, so hardware safe-area rendering is not verified.
+- `php artisan test --compact`: 211 passed (1,667 assertions). `npm run build`: passed (61 modules transformed). `git diff --check`: passed; Git printed existing LF/CRLF notices. Diagnostics on changed CSS/JS: no errors or warnings.
+- RYUX source scan: 0 errors and 24 existing warnings in earlier unrelated `public-theme.css` rules; none in the new mobile block. Render scan at 320/360/390/430: no findings. At 1280 it still flags two existing gold focus-ring contrast failures and the 10px brand tagline; desktop styles were left unchanged as requested. The `--design` parser did not extract color/type/radius/duration tokens from `DESIGN.md`; manual comparison used the document and existing CSS.
+
+### Delivery Gate
+
+PRODUCT        N/A · No product rules, prices, or data changed · evidence: task brief and existing shared account markup · rationale 1 line, annotations none · modules read ux, ui, content, responsive, accessibility, unslop, imagery, build, QA · required not read none
+UX             PASS · Existing links and account actions remain; outside tap and Escape close, and focus returns to the trigger · no pricing
+CONTENT        N/A · No interface copy changed · open rules on screen 0/0
+UI             PASS · Compact ivory menu, forest photo header, muted red Sign Out, and subtle mobile backdrop · point of view: quiet account utility menu · directions shown 0; skipped: refinement of an existing component · draw seed none, surface kept: existing Bali Scenic palette · concept sections 1/1, devices 0, focal subjects 1/1, carrier existing Batur photography, made assets 0, content art none
+DESIGN SYSTEM  PASS · Existing Plus Jakarta Sans, forest/ivory/gold palette, and Batur image retained; no new component or icon set
+ACCESSIBILITY  PASS · Mobile targets measured at 44px; mobile forest focus rings, Escape, focus return, and reduced motion checked · desktop scan findings remain unchanged under the no-desktop-change requirement
+RESPONSIVE     NOT VERIFIED · Dropdown bounds pass at all four widths, but the authenticated page has pre-existing horizontal document overflow; physical safe-area hardware was unavailable
+EDGE CASES     PASS · 320/360/390/430 × closed/open/outside-tap/scroll/keyboard/reduced-motion; desktop 1280 backdrop absent
+CODE QUALITY   PASS · 211 tests passed; Vite build and `git diff --check` passed; changed-file diagnostics clean
+VISUAL QA      PASS · Playwright authenticated route and isolated component renders inspected at all requested widths; RYUX mobile scan had no findings; existing 1280 findings recorded above
+UNSLOP         PASS · No routes, user data, or placeholder account content were changed in the product; QA-only test data stayed in the isolated database and was removed
+FINAL          NOT VERIFIED
+
+## Customer account/profile bug audit and source fixes — 2026-12-01
+
+### Scope and route inventory
+
+Reviewed `DESIGN.md`, the existing audit history, account-related worktree diff, `routes/web.php`, customer controllers/models/middleware, shared Blade layout and footer usage, account views, account CSS/JavaScript, translations, and current feature tests. Authenticated routes found: profile display/edit/update, bookings list, password display/update, booking create/store/detail/status/payment-token/cancel, review form/store, notifications/index/unread-count, and Indonesian legacy redirects. Booking detail, payment, and E-Ticket share `bookings.show`; the wishlist view has no route. No separate review-list or notifications-settings route exists.
+
+### Findings and changes
+
+| # | Severity | Root cause and affected files | Fix |
+|---|---|---|---|
+| 1 ✓ | High | `AuthUserMiddleware` only checked for an authenticated session; a customer disabled after login could continue to use protected routes. `app/Http/Middleware/AuthUserMiddleware.php` | Enforce `is_active` on every protected request, log out and invalidate disabled sessions, regenerate the CSRF token, and localize the guest/disabled-account messages. Added regression coverage. |
+| 2 ✓ | Medium | The shared layout suppressed the horizontal navbar only on Profile; other account routes rendered it, and several mobile account sections started beneath the fixed dot trigger. `resources/views/layouts/app.blade.php`, `public/css/customer-area.css` | Suppress the horizontal navbar across all account and transactional routes while retaining the shared dot menu; apply safe-area-aware mobile clearance consistently to account sections and the review form. |
+| 3 ✓ | Medium | Notifications marked unread rows on other pagination pages, rendered stale unread state, could link to another customer’s booking, and had no stable order for equal creation timestamps. `app/Http/Controllers/User/NotificationController.php` | Mark only IDs on the visible page and update those loaded models before rendering. Scope eager-loaded bookings to the authenticated owner and add descending ID as a pagination tie-breaker. |
+| 4 ✓ | Medium | The notification view hardcoded Indonesian copy, used undefined style variables, and laid out long messages with inline styles. `resources/views/user/notifications/index.blade.php`, both `lang/*/app.php` files, `public/css/customer-area.css` | Localize empty/read/link/date labels, use semantic list/time markup, and move styling to existing design tokens with narrow-screen wrapping and stacked timestamps. |
+| 5 ✓ | Medium | Five 48px rating controls plus four 8px gaps require 272px, exceeding the approximately 240px inner width at 320px. `public/css/customer-area.css` | Let rating options share the available width with 4px gaps while retaining 44px+ touch targets. |
+| 6 ✓ | Low | Customer cancellation and payment/admin-generated notifications included Indonesian-only strings; booking detail date names did not explicitly use the selected locale. `app/Http/Controllers/BookingController.php`, `app/Http/Controllers/Admin/BookingController.php`, `resources/views/bookings/show.blade.php`, both locale files | Added EN/ID keys for cancellation feedback and generated booking notifications; format booking visit dates using the active locale. |
+| 7 ✓ | Medium | The shared layout already owns the page `<main>` landmark, but five routed account templates nested another `<main>` inside it. `resources/views/user/notifications/index.blade.php`, `resources/views/user/profile/{index,edit,bookings,change-password}.blade.php` | Changed the inner layout wrappers to neutral containers and added a one-main-landmark regression assertion across account and booking-detail routes. |
+
+Source review found profile updates use the authenticated user and validate only `name` and a `jpg/jpeg/png/webp` image up to 2 MB; email, role, active state, and user ID are not accepted from the request. Booking list/detail/status/payment/cancel and review queries are owner-scoped. Review eligibility already uses Asia/Jakarta, visit date, status, refund state, and the unique booking review constraint. Account forms include CSRF fields. No code change was needed for those paths.
+
+### Regression coverage added
+
+`tests/Feature/CustomerReviewEligibilityTest.php` covers shared dot/footer markup and a single main landmark across account and booking-detail pages, active-session deactivation and localized guest redirects, profile-photo replacement/invalid upload and ignored identity fields, password validation/session behavior, booking-list and detail ownership, booking action authorization, notification pagination/read state/booking ownership/localization, empty booking/notification states, cancellation localization, and booking-date locale output. Pagination fixtures now set timestamps without bypassing production mass-assignment rules; equal timestamps exercise deterministic ID ordering. Test execution also caught and corrected an unpaid-booking fixture that had incorrectly defaulted to `paid`.
+
+### Validation and remaining issues
+
+- Focused audit suite: `php artisan test --filter=CustomerReviewEligibilityTest` passed (24 tests, 239 assertions).
+- Full suite: `php artisan test` passed (224 tests, 1,791 assertions). All changed PHP controllers, middleware, model, locale files, and the regression test passed `php -l`.
+- `npm run build` passed (Vite 7.3.8; 61 modules transformed). `git diff --check` passed after the final report edits; Git may print existing LF/CRLF normalization notices.
+- Refreshed editor diagnostics still report dynamic Laravel helper typing in `NotificationController.php` (`auth()->user()`), `ReviewController.php` (`auth()->id()`), and related existing Laravel controller calls. Runtime tests and PHP lint pass. `public/css/customer-area.css` retains the unrelated existing `-moz-appearance` warning at line 973.
+- No real customer data was changed; PHPUnit forces SQLite `:memory:`. Authenticated browser sessions, mobile screenshots at 320/360/390/430px, keyboard/contrast checks, drawer/dropdown interaction runs, and reduced-motion browser checks were **not available**: Chrome DevTools MCP/browser tools are not configured in this session. These remain unverified, not passed.
+- RYUX scan is unavailable because `.agents/skills/ryux/bin/dist` is empty. No visual or rendered mobile QA is claimed.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing Bali Scenic account/booking routes and constraints retained; evidence from DESIGN.md, routes, source, and tests · evidence Thin · rationale 4 lines, annotations none · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, forms, edge-cases, content, unslop · required not read none
+UX             PASS · Existing account tasks and links retained; no new navigation, footer, or business flow introduced · no pricing
+CONTENT        PASS · EN/ID notification and cancellation strings use existing locale conventions; no new policy or contact claims · open rules on screen none
+UI             NOT VERIFIED · Shared account surfaces were source-reviewed and feature-rendered in Laravel tests only; no browser render or screenshot
+DESIGN SYSTEM  PASS · Reused shared dot/drawer, compact footer, CSS variables, and existing account styles; no duplicate component
+ACCESSIBILITY  NOT VERIFIED · Semantic list/time markup, CSRF forms, and 44px mobile targets are covered in source/tests; keyboard, contrast, and assistive-technology behavior not browser-tested
+RESPONSIVE     NOT VERIFIED · Safe-area clearance and 320px rating reflow are covered in source; 320/360/390/430 browser renders were unavailable
+EDGE CASES     PASS · Feature suite passed; visual layout states remain unverified
+
+| View/action | Empty/loading | Error/restricted | Success/result |
+|---|---|---|---|
+| Profile and profile photo | Empty not applicable; authenticated profile is server-rendered | Invalid input/file validation retains the existing profile | Valid profile/photo update |
+| My Bookings and Booking Details | Empty booking history and populated list/detail | Foreign booking reads/actions return 404; cancelled/refunded review actions are unavailable | Owner booking detail, booking status/action views, eligible E-Ticket path |
+| Change Password | Server-rendered form; no client loading state | Wrong current password and validation/confirmation errors | Password update keeps the customer session |
+| Customer Reviews | Upcoming visit is unavailable; empty eligible-booking list | Wrong owner, duplicate, cancelled/refunded, and ineligible booking | On/after visit date can submit; submitted status preserved |
+| Notifications | Empty state; requests are server-rendered | Foreign booking link suppressed; localized paginated state | Visible page is marked read; page 2 stays unread until opened |
+
+CODE QUALITY   PASS · Focused and full tests, PHP lint, Vite production build, and `git diff --check` passed; Laravel dynamic-helper editor diagnostics remain
+VISUAL QA      NOT VERIFIED · No authenticated browser, requested-width screenshots, or RYUX scan; browser tools unavailable and RYUX CLI dist empty
+UNSLOP         PASS · No invented links, accounts, customer records, policies, or interface claims added
+FINAL          NOT VERIFIED
+
+## Customer account mobile bug audit continuation — 2026-12-01
+
+### Findings and fixes
+
+| # | Severity | Root cause and affected files | Fix |
+|---|---|---|---|
+| 1 ✓ | Medium | Generic `.usr-form-group input` sizing overrode the hidden-input utility on Edit Profile and Review Submission. The photo input and rating radios occupied layout space, causing horizontal overflow on narrow screens. `public/css/customer-area.css` | Restored the 1px clipped `.sr-only` dimensions with a more-specific selector. |
+| 2 ✓ | Medium | The shared layout and Change Password page both rendered the wrong-current-password session error. `resources/views/layouts/app.blade.php`, `resources/views/user/profile/change-password.blade.php` | Excluded this page-specific error from the shared flash, rendered one associated `role="alert"`, marked the field invalid, and focused it after failure. |
+| 3 ✓ | High | `AuthUserMiddleware` authenticated users but did not require the customer role, allowing an admin session to request customer account pages and actions. `app/Http/Middleware/AuthUserMiddleware.php` | Return 403 for authenticated non-customer users. |
+| 4 ✓ | Medium | Mobile booking content began 28px from the top while the fixed navigation trigger occupied the top-left 48px; the booking progress indicator overlapped the trigger on create, detail, and payment screens. `public/css/booking-flow.css` | Added safe-area-aware mobile top clearance to `.booking-progress`; verified the first marker no longer intersects the trigger. |
+
+No further confirmed customer-account defect remained after these fixes. No business rules or page content were changed in this continuation; `DESIGN.md` was left untouched.
+
+### Regression coverage and browser verification
+
+- `tests/Feature/CustomerReviewEligibilityTest.php` now covers hidden input sizing, booking-progress clearance, single and field-associated password failure feedback, and customer-role authorization, alongside review eligibility, ownership, localization, notification, and account-page coverage.
+- Focused suite: `php artisan test --filter=CustomerReviewEligibilityTest` passed (28 tests, 279 assertions).
+- Isolated Playwright/Chromium rendered nine authenticated routes at 320, 360, 390, and 430px (36 route/width loads): Profile, Edit Profile, My Bookings, Booking Create, completed Booking Details, awaiting-payment Booking Details, Change Password, Review Submission, and Notifications. All returned HTTP 200; `documentElement.scrollWidth` and `body.scrollWidth` equaled the viewport; no horizontal offenders were measured. The first booking-progress marker and fixed navigation trigger were both visible and non-intersecting on all 12 booking-create/detail/payment combinations.
+- Saved and inspected 320px captures plus measurements in `test-results/customer-account-mobile-audit-continuation/final/`. Runtime checks completed review submission, wrong-password feedback (one occurrence, associated and focused), successful password update, admin denial (403), and drawer open/Escape-close/focus return. No application page errors were reported.
+- Browser data was limited to an isolated SQLite fixture customer, admin, destination, bookings, and notification. The awaiting-payment view was inspected without clicking its payment action; no payment attempt or real payment was created. PHPUnit uses its isolated in-memory test database.
+- External Google Fonts, Font Awesome, Midtrans sandbox, and jsDelivr requests were blocked by the isolated browser harness. This kept the run offline from third parties but means those external assets were not visually verified. Screenshots were captured at 320px; other requested widths were rendered and measured in-browser, not saved as screenshots.
+
+### Validation and remaining limitations
+
+- Full Laravel suite: `php artisan test --compact` passed (228 tests, 1,831 assertions).
+- `npm run build` passed (Vite 7.3.8; 61 modules transformed).
+- `git diff --check` passed after this report update; Git may emit existing LF/CRLF normalization notices.
+- The RYUX CLI scan was not run: `.agents/skills/ryux/bin/dist` is empty. The Chrome DevTools MCP is not configured; browser verification used the installed Playwright/Chromium harness. No real-device, screen-reader, contrast scanner, or offline/slow-network run is claimed.
+- Pickup revalidation: `php artisan test --compact` passed (241 tests, 1,913 assertions); `npm run build` passed (Vite 7.3.8, 65 modules); `git diff --check` passed with existing LF/CRLF normalization notices.
+- Reviewed the saved `measurements.json` and 320px captures for Edit Profile, Review Submission, Booking Create, Booking Details, and Payment. Its 36 route/width results (9 routes × 4 widths) are HTTP 200, with document/body widths matching the viewport and no reported offenders. This was artifact review, not a fresh browser run.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing customer account, booking, payment, and review constraints were retained; role and owner boundaries are covered by source and tests · evidence Thin · rationale from repo/design/tests · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, forms, interaction, edge-cases, content, unslop · required not read none
+UX             PASS · Account navigation and booking/review recovery paths remain available; no new flow or pricing behavior · no pricing
+CONTENT        NOT VERIFIED · No interface copy changed; existing amounts/deadlines were not independently recounted · open rules on screen not recounted
+UI             PASS · Existing Bali Scenic task UI retained; fixed dot navigation and compact footer remain shared · point of view: immersive editorial | task UI, signature: floating dot navigation · directions shown 0; skipped: surgical bug audit · no new assets or illustration
+DESIGN SYSTEM  PASS · Reused existing progress, navigation, account, and footer patterns; no duplicate component
+ACCESSIBILITY  NOT VERIFIED · Photo-input focus, drawer Escape/focus return, and password error association/focus passed; no full contrast or assistive-technology audit
+RESPONSIVE     PASS · 36 browser renders at 320/360/390/430px measured without horizontal overflow; 12 progress/trigger intersections clear; screenshots saved at 320px only
+EDGE CASES     PASS · Empty, invalid, owner-restricted, role-restricted, eligible, submitted, unread/read, and password failure/success states covered by feature tests and browser paths; payment execution intentionally not tested
+
+| View/action | Empty/loading | Error/restricted | Success/result |
+|---|---|---|---|
+| Profile and Edit Profile | Idle pages are server-rendered with the authenticated user's account data; no client loading state | Invalid photo/profile input preserves existing data; admin receives 403 | Profile update and keyboard-reachable photo selection |
+| My Bookings and Booking Details | No client loading state; empty history has a destination recovery link; pending and completed details rendered | Foreign booking access/actions return 404; review unavailable for ineligible states | Owner list/detail and completed review path; e-ticket still requires verified payment |
+| Change Password | Server-rendered idle form; no client loading state | Wrong current password announced once, associated with field, and focused | Password changes successfully without ending the customer session |
+| Customer Reviews | No client loading state; upcoming/ineligible and no-eligible-booking states covered by tests | Foreign, duplicate, cancelled/refunded, and upcoming submissions rejected or unavailable | Eligible review submitted and reflected in booking list |
+| Notifications | Empty state localized; loaded page is server-rendered | Foreign booking links suppressed; later page remains unread until visited | Current page marked read; localized notification shown |
+| Booking Create / Payment | No client loading state; initial booking form and awaiting-payment detail rendered; no payment action invoked | Customer-only routes reject admin; validation/ownership covered by tests | Booking and verified-payment outcomes covered by existing suite; live payment intentionally not exercised |
+
+CODE QUALITY   PASS · Focused suite (28/279) and pickup full suite (241/1,913); Vite build (65 modules) and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Saved 320px captures and four-width browser measurements inspected; RYUX scan unavailable because its CLI dist is empty, and no screenshots were saved at 360/390/430px
+UNSLOP         NOT VERIFIED · No new claims or sample content added; RYUX rendered counts (RX-AS-10) unavailable without the scanner
+FINAL          NOT VERIFIED
+
+## Customer account mobile design consistency audit — continuation — 2026-12-01
+
+### Route inventory and page comparison
+
+The route inventory was checked with `php artisan route:list` and `routes/web.php`. The six rendered account pages are Profile (`GET /profile`), Edit Profile (`GET /profile/edit`), My Bookings (`GET /profile/bookings`), Change Password (`GET /profile/change-password`), Review Submission (`GET /ulasan/tulis`), and Notifications (`GET /notifications`). Their existing POST actions and the notification unread-count endpoint remain under the same customer middleware. Booking form, detail, status, payment-token, and cancellation actions remain on `/pesan` routes. Booking details continue to provide the existing verified-payment/E-ticket behavior; there is no separate customer ticket route. The Wishlist template has no registered route and is not an active customer page. Admin review routes are not customer routes.
+
+| Page | Inconsistency/root cause observed before standardization | Current treatment |
+|---|---|---|
+| Profile | Approved reference; the refined container and sidebar styles were scoped to `.usr-profile-page`, so other account pages could not inherit them. | Retained as the visual reference, with the shared account shell and nature-photo profile introduction. |
+| Edit Profile | Separate page wrapper and form styling, with no shared account page heading. | Uses the shared container, sidebar, heading partial, form controls, actions, and compact footer. Photo upload and existing validation remain intact. |
+| My Bookings | Booking list had a second “My Bookings” title inside its page card; account heading and page spacing differed from Profile. | Shared shell and heading; removed the redundant card title; booking status, detail, E-Ticket, and eligible-review actions remain. |
+| Booking Details / E-Ticket | Transactional composition is intentionally separate from account page composition. | No transactional body restyle; the shared floating-dot navigation/drawer and compact footer remain present. Payment actions were not invoked. |
+| Change Password | No shared page-level heading and a legacy page/card treatment. | Shared shell, heading, form controls, feedback and actions; wrong-password feedback remains single, field-associated, and focused. |
+| Customer Reviews / Review Submission | A separate 760px wrapper omitted the account sidebar and did not follow the account heading/container. | Uses the shared account shell and heading while preserving eligibility, ownership, moderation, and duplicate-review rules. |
+| Notifications | Legacy white/shadow surfaces and spacing differed from the warm account cards. | Uses the shared shell, heading, account card, and responsive notification list; read/unread behavior and localization remain intact. |
+
+### Confirmed bug and fixes
+
+- Existing mobile account CSS now shares the Profile page shell, container, sidebar, heading, card, form, button, and feedback treatments across the six account views. `resources/views/user/profile/_page-heading.blade.php` supplies the common page heading; account-specific content order remains page-specific.
+- The My Bookings duplicate title was removed. Review Submission now uses the account grid instead of its standalone wrapper. Notifications, Edit Profile, and Change Password use the same account surfaces and heading hierarchy.
+- Browser measurement found one remaining target-size issue in the review form: at 320px the five rating options were only 42.8px wide because the 4px gaps consumed too much of the row. A regression test was added first and failed against the old rule. `public/css/customer-area.css` now uses a 2px gap only at widths up to 340px. The rendered targets measure 44.4 × 52px at 320px; widths 360/390/430 remain 50.8/56.8/64.8 × 52px.
+- The new persistent test is `test_review_rating_options_keep_recommended_touch_size_on_narrow_phones` in `tests/Feature/CustomerReviewEligibilityTest.php`. Its CSS contract is paired with the actual Playwright size measurement in the isolated interaction runner.
+- No account business rule or database structure changed. No public page or transactional page body was restyled in this continuation. `DESIGN.md` was read and not changed by this continuation; existing worktree changes were preserved.
+
+### Browser evidence and interaction checks
+
+- Before/after screenshots are saved in `test-results/customer-account-design-consistency/{before,after}/`. Each phase contains 36 route/width captures (nine routes × 320, 360, 390, and 430px), including all six account pages plus booking create and the two booking-detail states. The latest `after` phase was regenerated after the rating-target fix. Account screenshots include `profile`, `edit-profile`, `my-bookings`, `change-password`, `review-submission`, and `notifications`; empty and success-state captures are in `states/`.
+- The after browser run returned HTTP 200 for all 36 route/width renders. No page/body width mismatch or horizontal overflow offender was measured. The six account pages share the same heading start at each viewport: y=497 at 320px, y=479 at 360px, and y=375 at 390/430px. All 36 renders had zero horizontal navbar matches and exactly one compact footer.
+- Floating-dot drawer checks on Profile, My Bookings, Review Submission, and Notifications passed: open, Escape close, and focus return. Language switching in the drawer passed EN→ID and ID→EN; translated sidebar and Notifications headings were observed.
+- Form/browser interactions passed on isolated data: Edit Profile native validation and successful update; wrong-current-password feedback exactly once, associated with and focused on the field; successful password update; unread notification shown as read after visiting; eligible review submission; upcoming review unavailable with no form; and empty bookings, notifications, and review states.
+- Existing feature coverage continues to verify Asia/Jakarta review eligibility on the day before, the visit date, and after; booking ownership; duplicate-review prevention; cancelled/refunded states; customer-role authorization; booking history; and localization. No live payment was attempted or created. Browser fixtures used a dedicated SQLite database and fake accounts/bookings only.
+- Google Fonts, Font Awesome via cdnjs, and the Midtrans sandbox were blocked by the isolated browser harness. The local layout and controls rendered; those external assets were not visually verified. Chrome DevTools MCP and the local RYUX CLI scan were unavailable (`.agents/skills/ryux/bin/dist/cli/index.js` is absent). No real-device or assistive-technology audit is claimed.
+
+### Validation and unresolved suite failures
+
+- Focused account suite: `php artisan test --filter=CustomerReviewEligibilityTest` passed (32 tests, 324 assertions).
+- Isolated Playwright interactions passed at 320/360/390/430px; review targets and localization/form/notification/review flows passed, with zero browser page errors.
+- `npm run build` passed (Vite 7.3.8; 61 modules transformed).
+- `git diff --check` passed. Git emitted existing LF/CRLF normalization notices.
+- Full `php artisan test` ran 232 tests: 230 passed and two `DashboardAnalyticsTest` cases failed (`test_monthly_velocity_and_month_over_month_revenue_delta` at line 183 and `test_dashboard_filters_booking_analytics_and_export` at line 310). Both failures reproduce in isolation and are outside the customer-account changes. Their fixtures create expected bookings on the 3rd/10th while the current date is December 1; `DashboardController::monthlyAnalytics` intentionally caps current-month weekly buckets at today, so those future fixtures are excluded. No unrelated admin analytics code or tests were changed.
+
+### Delivery Gate
+
+PRODUCT        PASS · Actual authenticated customer routes and existing account/booking/review constraints were verified from the route table, source, tests, and browser run · evidence Thin · rationale 0 lines, annotations none · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, forms, interaction, edge-cases, content, unslop (existing account audit); current continuation re-read UX, UI, content, responsive, accessibility, unslop, QA · required not read none
+UX             PASS · Account pages retain distinct task composition while sharing orientation and navigation; eligibility and ownership behavior stayed unchanged · no pricing
+CONTENT        NOT VERIFIED · EN/ID switching and key headings were exercised; a complete open-rule/value recount was not performed · open rules on screen not recounted
+UI             PASS · Profile-led account task UI retained; six account screens share the warm ivory/forest treatment, typography hierarchy, heading, and card language; existing nature photography remains · point of view: immersive editorial | task UI, signature: Bali Scenic floating-dot navigation · directions shown 0; skipped: incremental consistency audit (RX-UI-26) · no new assets or illustration
+DESIGN SYSTEM  PASS · Reused the shared account shell, heading, and existing controls; no duplicate component or icon set added
+ACCESSIBILITY  NOT VERIFIED · Rating targets, drawer keyboard/Escape/focus return, native profile validation, and password error association/focus checked; contrast scanner and assistive-technology audit unavailable
+RESPONSIVE     PASS · Playwright/Chromium: 36 routes at 320/360/390/430px, no horizontal overflow; account headings align at each width; before/after screenshots saved
+EDGE CASES     PASS · Server-rendered pages have no client loading state; empty, invalid, unauthorized, unread/read, eligible/upcoming/submitted, password-failure/success, and profile-update success states exercised or covered by account feature tests
+
+| View/action | Empty/loading | Error/restricted | Success/result |
+|---|---|---|---|
+| Profile and Edit Profile | Server-rendered idle state | Native validation and invalid photo/profile input preserve existing data; admin denied | Profile update and photo-selection controls remain available |
+| My Bookings / Booking Details | Empty history and populated states rendered | Foreign booking access and unavailable review paths remain covered | Owner booking details and eligible review path; E-Ticket remains payment-gated |
+| Change Password | Server-rendered idle form | Wrong current password appears once, associated and focused | Password update succeeds without ending the session |
+| Customer Reviews | No eligible/upcoming review state | Foreign, duplicate, cancelled/refunded, and upcoming cases covered | Eligible review submission succeeds |
+| Notifications | Empty and populated inbox states rendered | Foreign booking link behavior remains covered | Current notification read state and EN/ID labels checked |
+| Booking Create / Payment | Booking form and awaiting-payment details rendered | Customer-only authorization and validation remain covered | Payment action intentionally not invoked |
+
+CODE QUALITY   FAIL · Focused suite, Vite build, and diff check pass; full Laravel suite has two reproducible, date-sensitive admin analytics failures unrelated to this account work
+VISUAL QA      NOT VERIFIED · Playwright screenshots and measurements at 320/360/390/430px were inspected; RYUX scan could not run because the local CLI is absent
+UNSLOP         NOT VERIFIED · No new copy, sample data, or assets added; RYUX rendered counts (RX-AS-10) unavailable without the scanner
+FINAL          FAIL · Two unrelated full-suite tests remain failing; visual scanner/accessibility automation also unavailable
+
+## Dashboard analytics test determinism follow-up — 2026-12-01
+
+### Root cause and disposition
+
+The dashboard implementation was correct. `DashboardController::monthlyAnalytics` bounds weekly data for the selected current month at the current day; historical and other selected months use the full month. The two failing tests created bookings on the 3rd and 10th but relied on the machine's actual date. On December 1, those records were future-dated and correctly excluded from current-month weekly buckets. The test assumptions—not production analytics—were the defect.
+
+`tests/Feature/DashboardAnalyticsTest.php` now freezes both mutable and immutable Carbon clocks for the two existing date-sensitive tests and resets them in `tearDown()`. It adds regression coverage proving:
+
+- A historical selected month covers all five weekly buckets through month-end, counts paid/completed booking volume, and excludes awaiting-payment revenue/volume.
+- A current month includes paid/completed bookings before and on the frozen current date, excludes awaiting-payment from unfiltered weekly volume/revenue, and excludes a future-dated booking from weekly calculations.
+- Historical, current-day, and future booking-created dates are tested against explicit frozen dates rather than the execution date.
+
+No application code or business logic changed. In particular, `DashboardController` was left untouched.
+
+### Verification
+
+- `php artisan test --filter=DashboardAnalyticsTest`: passed (10 tests, 87 assertions).
+- Full `php artisan test`: passed (234 tests, 1,885 assertions).
+- `npm run build`: passed (Vite 7.3.8; 61 modules transformed).
+- `git diff --check`: passed after this report update; Git emitted existing LF/CRLF normalization notices.
+
+## Supplied Bali Scenic branding integration: 2026-12-01
+
+### Summary
+
+Integrated the six user-supplied brand assets unchanged under `public/assets/branding/`. Shared logo rendering now uses the supplied primary, dark, and horizontal marks; favicon references use the supplied SVG mark. The one-time assembly animation is limited to Welcome Homepage, then reveals the existing content. Reduced motion shows the static mark briefly before revealing content. No booking, Midtrans, E-Ticket, navigation structure, or non-homepage transitions were redesigned.
+
+### Detail
+
+- Read `DESIGN.md`, this report, and the worktree status before editing. The worktree already contained many unrelated edits and untracked files; they were preserved. No destructive Git command, commit, or push was used.
+- Asset source: the six files attached by the user. Their supplied files were present; none was recreated. Browser rendering confirmed all five SVG marks load and paint. The asset and feature tests verify transparent SVG backgrounds, the `#123C24` forest mark, no gold in the supplied marks, and the `#F0EBE3` manifest surface.
+- Added/reused `resources/views/components/brand-logo.blade.php` for primary, dark, and horizontal variants. Updated shared favicon/manifest references and existing public, auth, admin, navigation, footer, and E-Ticket logo slots. `baliscenic-symbol.svg` is the symbol mark; `favicon.svg` is the browser icon.
+- Added the Lottie shell to the shared layout only when the route is Welcome Homepage, with the player entry in the homepage view. The existing hero content is revealed after the non-looping animation completes. Import, load, and render errors reveal the page instead of trapping it. The fallback timer is capped at five seconds.
+- Motion purpose: the owner-supplied assembly draws attention to the supplied mark once on the Welcome Homepage. Reduced motion uses the static primary SVG and does not load the Lottie, player, or WASM files. The homepage is the only surface changed for motion; no transitions were introduced on other pages.
+- Design Read: Bali Scenic destination-discovery homepage, cinematic editorial language, ENERGY 3 / RHYTHM 3 / MOTION 2. This follows the approved `DESIGN.md` and existing homepage direction. This was a small integration, so no alternative page compositions were explored. Existing page layout and copy were retained.
+- Runtime browser QA used Chromium with a temporary localhost `ASSET_URL` build so the generated DotLottie WASM could be served from the same origin. The workspace `.env` already sets a Cloudflare `ASSET_URL`; no environment file was changed. With the normal build served at `127.0.0.1`, the remote module/WASM requests hit a CORS restriction. The normal build was restored after the localhost QA build. For browser playback on the intended public origin, the asset origin must be same-origin or permit the required CORS requests.
+- RYUX scan at 320, 390, and 1280px found zero failures and eight warnings in existing homepage styles: small text/APCA contrast, 11px chapter-number labels, button-radius variation, type scale, and one wrapping chapter link. These were left unchanged to preserve the requested existing page design; no warning identifies the new branding or intro layer. The 390px Welcome screenshot and the 320/390/1280 contact sheet were inspected. The existing `test-results/browser-branding-ryux-sheet.png` was not overwritten; new evidence uses the `*-task.png` files.
+- Test tooling: Playwright was installed from the local npm cache into ignored `node_modules` only for this browser run. No test-only dependency was added to the project manifest or lockfile.
+
+### Verification
+
+- `php artisan test --filter=ETicketExperienceTest`: passed (1 test, 17 assertions).
+- Full `php artisan test`: passed (236 tests, 1,876 assertions), including `BrowserBrandingTest`.
+- `npm run build`: passed with the normal workspace environment (Vite 7.3.8, 65 modules transformed).
+- Chromium normal motion: all five SVGs rendered; the Lottie, player chunks, and local WASM returned 200; canvas pixels changed across three samples; the single Lottie request completed and revealed the hero after 3,839ms; no console errors under the localhost test build.
+- Chromium reduced motion: static SVG loaded, canvas hidden, homepage content revealed, and no player/WASM/Lottie request was made.
+- Responsive Chromium checks at 320, 390, 768, and 1280px: document/body width matched each viewport and the Welcome heading stayed inside the viewport. Mobile menu opened and closed with Escape; the homepage CTA navigated to `/destinations`; `/about` mounted no intro.
+- RYUX rendered scan: 0 fail, 8 existing warnings at 320, 390, and 1280px. Warning groups and scope rationale are recorded above.
+- Browser evidence: `test-results/branding-homepage-intro-task.png`, `test-results/branding-homepage-mobile-task.png`, and `test-results/branding-home-scan-task.png`.
+- `git diff --check`: passed. Git emitted existing LF/CRLF normalization notices only.
+
+### Remaining issues
+
+1. The default workspace `ASSET_URL` points to a Cloudflare host. A local browser at `127.0.0.1` cannot load that origin's Vite module/WASM without CORS. The animation was verified with a localhost-only build; playback against the configured public origin remains unverified. Use the intended public asset origin with correct CORS, or a same-origin asset URL.
+2. The RYUX scan still reports eight pre-existing homepage warnings listed above. No unrelated homepage styling was changed.
+3. No full automated accessibility audit or participant user test was run.
+4. Existing page CSS still has gold accents. The supplied branding assets contain no gold; page colors were left unchanged to preserve the existing designs. A site-wide no-gold interpretation needs a separate visual scope.
+
+### Delivery Gate
+
+PRODUCT        PASS · User-supplied brand and scope are explicit; no business rule or product capability was invented · evidence Thin (brief, `DESIGN.md`, and repository) · rationale 2 lines, annotations none · modules read product, UX, UI, design-system, frontend, QA, accessibility, responsive, imagery, unslop · required not read none
+UX             PASS · Existing menu and CTA still work; Escape closes the menu and the homepage action reaches `/destinations`; no pricing plans
+CONTENT        N/A · No interface copy was added or changed · open rules on screen none
+UI             PASS · point of view: Bali Scenic cinematic editorial homepage; signature: supplied forest mark assembling on warm ivory · directions shown 0; skipped as a small scoped change (RX-UI-26) · concept sections 1/1, devices 4 widths, focal subjects 1/1, carrier supplied SVG/Lottie, made assets 0, content art none, illustration style none
+DESIGN SYSTEM  PASS · Supplied logo variants use one reusable Blade component; no new type or icon system · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 1 (logo component), redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Reduced-motion static logo, decorative semantics, and scan results checked; a full WCAG audit is unavailable, with existing small-text/APCA warnings noted above
+RESPONSIVE     PASS · Chromium at 320, 390, 768, and 1280px found no page overflow or escaped hero heading; one existing chapter link wraps at 390px and remains visible
+EDGE CASES     PASS · Normal, reduced-motion, and player/WASM load-error behavior; route isolation and four viewports checked
+- Home at 390px, normal motion: one Lottie request; canvas changed across samples; animation completed once and revealed the hero.
+- Home at 390px, reduced motion: static logo shown, canvas hidden, content revealed, and no player/WASM/Lottie request.
+- Home at 320/390/768/1280px after reveal: no horizontal overflow; heading stays within viewport.
+- Navigation: mobile menu opens and Escape closes it; primary CTA reaches `/destinations`.
+- About: no Welcome intro shell or animation is mounted.
+- Player/WASM error: the default local Cloudflare-origin mismatch produced a load failure; the intro was removed by its fallback path. This is why normal playback was rechecked with a same-origin test build.
+CODE QUALITY   PASS · Full Laravel suite, focused E-Ticket test, normal Vite build, and `git diff --check` passed
+VISUAL QA      PASS · Chromium screenshots inspected; RYUX scan at 320/390/1280 had 0 fail and 8 existing warnings, each retained with the explicit scope reason above
+UNSLOP         PASS · Only supplied brand assets were used; no mark, copy, content, or feature was fabricated
+FINAL          NOT VERIFIED · Browser playback against the workspace's configured Cloudflare asset origin and a full accessibility/user audit remain outstanding
+
+### Antislop Delivery Gate
+
+Hard Gate:
+
+- R-02 PASS: Added report text contains no em dash.
+- R-03 PASS: Chromium checks at 320, 390, 768, and 1280px found no horizontal overflow or escaped hero heading; the existing chapter label that wraps remains visible.
+- R-17 PASS: No statistics or numbers were added to interface copy.
+- R-18 PASS: No testimonials, customer identities, or people images were added.
+- R-23 PASS: Only the six explicitly supplied assets were used; no missing asset was recreated.
+- R-24 PASS: Existing navigation destinations were preserved; the menu and homepage CTA were exercised.
+- R-25 PASS: RYUX found no WCAG 2 contrast failure; two existing small-text/APCA warnings remain and are documented, with no new text added.
+- R-26 PASS: No new controls were added; mobile menu opens/closes and the homepage CTA navigates to its real destination.
+- R-27 PASS: No data view was changed; player/load errors reveal existing content instead of leaving a blocking intro.
+- R-28 PASS: No FAQ was added or changed.
+- R-32 PASS: Existing native menu control remains keyboard-operable; Escape close was verified. New animation and static logo are decorative and hidden from assistive technology.
+- R-33 PASS: Changes were made in application source; no script patched source or CSS.
+- R-34 PASS: No theme toggle or additional theme was introduced.
+- R-35 PASS: Full tests and Vite build ran; Chromium verified normal/reduced motion, mobile navigation, CTA routing, non-homepage isolation, and responsive widths. The default local asset-origin CORS limitation is documented.
+- R-36 PASS: No security, compliance, customer, or performance claim was added.
+- R-37 PASS: Used the owner's supplied brand brief and approved `DESIGN.md` direction.
+- R-38 PASS: No fake content, route, statistic, feature, or asset was added.
+- R-39 PASS: Logo images have names or empty decorative alt; animation canvas and intro are hidden from assistive technology; reduced motion avoids player loading.
+- R-40 PASS: Existing media and hero behavior were not changed; the canvas retains intrinsic 960 by 720 dimensions; no unmeasured performance score is claimed.
+
+Purpose Gate:
+
+- R-01 PASS: New marks use the supplied forest green and warm ivory identity; existing site accent styling was left unchanged.
+- R-04 PASS: No icon or icon set was added.
+- R-06 PASS: Existing Playfair Display and Plus Jakarta Sans remain unchanged.
+- R-07 PASS: No background grid or pattern was added.
+- R-08 PASS: No decorative button arrow was added.
+- R-09 PASS: No badge was added.
+- R-10 PASS: No glass surface was added.
+- R-12 PASS: No shadow treatment was added.
+- R-13 PASS: No glow was added.
+- R-14 PASS: No feature-card group was added.
+- R-19 PASS: The one-shot assembly animation communicates the supplied mark; it is homepage-only, non-looping, and replaced by a static logo for reduced motion.
+- R-22 PASS: No illustration was made or added.
+
+Liveliness:
+
+- ENERGY 3 / RHYTHM 3 / MOTION 2: retained from the approved homepage direction in `DESIGN.md` and `report.md`.
+- Direction consistency PASS: the existing cinematic homepage composition remains intact; no other page gains motion.
+- Focal point PASS: the logo is the sole intro focus, followed by the existing hero.
+- Whitespace PASS: existing Welcome spacing and content order are unchanged.
+- Accent PASS: the new assets use supplied forest/ivory colors; no gold was added to the assets.
+- Identity motif PASS: the supplied Bali Scenic symbol and wordmark are used directly.
+- Design Read PASS: `DESIGN.md`, the user brief, and existing homepage implementation informed the small integration.
+
+Craftsmanship and Quality Locks:
+
+- C-1 PASS: Asset variants, intro timing, and reduced-motion fallback follow the owner-supplied identity and homepage-only motion direction.
+- C-2 PASS: Existing mobile menu and CTA retain working behavior; no dead control was added.
+- C-3 PASS: No section or content was added.
+- C-4 PASS: Four viewport widths, normal/reduced motion, and player-load error behavior were checked; full accessibility audit remains unverified.
+- C-5 PASS: No statistic, testimonial, or claim was fabricated.
+- R-05 PASS: Existing page composition was retained; no template section was added.
+- R-11 PASS: No border-radius values were changed.
+- R-15 PASS: No CTA copy was changed.
+- R-16 PASS: No marketing copy or buzzword was added.
+- R-20 PASS: Supplied logo assets make the Bali Scenic identity explicit.
+- R-21 PASS: No dark-mode default or theme toggle was introduced.
+- R-29 PASS: No palette expansion was introduced; new assets follow the two supplied brand colors.
+- R-30 PASS: No other travel brand was copied.
+- R-31 PASS: The report records why the assets and one-time motion were selected and where the motion applies.
+
+## Asset URL request-origin and Lottie/WASM fix: 2026-12-01
+
+### Root cause
+
+The workspace `.env` had `ASSET_URL` set to the temporary Cloudflare asset origin while Laragon served the page from `http://BaliScenic.test`. Laravel's Vite plugin used that value as the production asset base, including the imported DotLottie WASM URL, so the local page requested its player resources from another origin. Laravel's `config/app.php` also did not map `ASSET_URL` to `app.asset_url`, leaving Laravel's `asset()` helper without the intended configurable asset root. This was a URL-origin mismatch, not a reason to add permissive CORS.
+
+### Changes
+
+- Set the ignored workspace `.env` `ASSET_URL` to blank. `APP_URL` remains independently configured to the active tunnel; Midtrans settings and webhook behavior were not changed.
+- Added `app.asset_url` from `ASSET_URL` in `config/app.php`. With an empty value, Laravel asset helpers use the current request origin. An explicit future CDN origin remains supported and is covered by `AssetOriginTest`.
+- Documented the blank-by-default setting in `.env.example`. The Laravel Vite plugin already reads `ASSET_URL`; no Vite configuration change was needed. A normal build now emits same-origin asset paths when the setting is blank.
+- Added `application/wasm` and `application/manifest+json` MIME mappings in `public/.htaccess`. No CORS headers or policies were added.
+- Kept the Lottie library and its imported WASM bundled/served from the application build. Extended the Welcome-only fail-safe deadline to 15 seconds so slower tunnel delivery can finish; the animation remains non-looping, and reduced motion still skips the player and uses the static SVG.
+- No payment, booking, E-Ticket, navigation, or unrelated page behavior was changed.
+
+### Verification
+
+- Fresh-build local Laragon (`http://BaliScenic.test`): homepage returned 200; across Home and `/about`, the browser observed 22 application asset responses, all same-origin, with no failed requests or console errors. Lottie and WASM returned 200 and WASM used `application/wasm`. Seven distinct canvas states were sampled from 223 to 3,608 ms; the intro was removed after 4,082 ms. Widths 320 and 390 had no horizontal overflow. `/about` mounted no intro and made no Lottie request.
+- Fresh-build Cloudflare Quick Tunnel (opened through its public hostname): homepage returned 200; across Home and `/about`, the browser observed 22 application asset responses, all same-origin, with no failed requests, cross-origin application assets, or console errors. Lottie and WASM returned 200 and WASM used `application/wasm`. Six distinct canvas states were sampled from 209 to 6,808 ms; the intro was removed after 7,319 ms, before the 15-second fallback. Widths 320 and 390 had no horizontal overflow.
+- The reduced-motion local browser check loaded the static SVG, hid the canvas, revealed the page without the pending state, and made no Lottie, player, or WASM request.
+- Cloudflare returned 403 when the edge request itself was forced to use `Host: BaliScenic.test`; therefore that custom edge Host override is not verified. The tunnel was successfully verified through its assigned public hostname, while the Laragon local-domain test used `BaliScenic.test` directly. No claim is made that the Cloudflare edge accepted the override.
+- `php artisan test --filter=AssetOriginTest`: passed (2 tests, 8 assertions). Full `php artisan test`: passed (238 tests, 1,884 assertions). `npm run build`: passed (65 modules transformed). `git diff --check`: passed, with only existing LF/CRLF notices.
+- A CDN-configured Vite build was also checked: the generated WASM URL used the explicit CDN origin, then the normal blank-`ASSET_URL` build was restored.
+
+### Remaining issues
+
+- The Cloudflare edge rejects a manually overridden `Host: BaliScenic.test` header with 403. The public tunnel hostname itself passed the browser asset and playback checks. If the exact forced-host scenario is operationally required, its Cloudflare tunnel/origin routing configuration must be validated outside this application change.
+- Existing external font and Font Awesome stylesheet references remain unchanged; all application-owned asset paths checked here are same-origin by default.
+- No permissive CORS policy was introduced. `APP_URL` and Midtrans configuration remain independent of `ASSET_URL`.
+
+## Welcome Homepage Lottie replacement and duplicate-layer correction — 2026-12-01
+
+### Findings
+
+- The attached animation contained two logo layer sets. The Forest Green outlined wordmark/emblem set was overlaid by a second Warm Ivory text/emblem set; a desktop capture showed a faint extra `SCENIC` line during the transition.
+- The Welcome view also kept the complete static SVG in the same stack as the Lottie canvas, allowing two complete logo compositions to overlap.
+
+### Detail
+
+- Copied the user attachment to `public/assets/branding/animation/baliscenic-intro.lottie`. In the runtime copy, removed the redundant 9-layer Warm Ivory set and retained the Forest Green outlined one-line wordmark plus the original six-piece emblem assembly sequence. The original attached file in Downloads was not modified.
+- The retained animation has a transparent canvas (corner alpha measured as 0 at 320, 390, and 1280 px); the Welcome intro surface is `#F0EBE3`, the retained logo mark is `#123C24`, and no gold appears in the inspected final frames.
+- `resources/views/layouts/app.blade.php` uses the nested Lottie path on the Welcome route only. `public/css/home.css` hides the complete static logo during normal motion and displays it only in the fallback state. `resources/js/welcome-intro.js` plays once and reveals the page on completion; reduced motion, asset load failure, and player/WASM initialization failure switch to the static SVG and reveal the page.
+- The approved SVG files, including `public/assets/branding/baliscenic-primary.svg`, and the previous root asset `public/assets/branding/baliscenic-intro.lottie` were preserved. `tests/Feature/AssetOriginTest.php` now expects the nested Welcome asset path; `tests/Feature/BrowserBrandingTest.php` checks that the Lottie archive has one wordmark layer and one six-piece emblem set.
+
+### Decision receipt
+
+- **Decision:** Keep the Forest Green outlined wordmark layer set and its emblem assembly; remove the duplicate Warm Ivory wordmark/emblem set.
+- **Options:** Keep both sets; retain the Warm Ivory text set; retain the Forest Green outlined set. Keeping both produced a transient second text line, while the Warm Ivory text variant had poor visibility on the Warm Ivory Welcome surface.
+- **Evidence:** The attached archive's layer inventory and Chromium renders at 320, 390, and 1280 px, including the previously overlapping desktop frame. Evidence is Thin: one supplied animation and the local product render; no RYUX reference screens were available.
+- **Trade-off:** The retained wordmark is present as outlined artwork while the emblem assembles; the redundant text-layer fade-in is removed. This keeps the requested one-line wordmark and original emblem sequence.
+- **Choice:** Use the supplied Forest Green set, preserving its six emblem pieces and their original timing.
+- **Test:** Sampled normal playback at 250, 1000, 2200, 2900, and 3300 ms after the Lottie response at 320×800, 390×844, and 1280×900; inspected the captures for one wordmark line, emblem assembly, transparency, and final composition. The intro completed and was removed.
+
+### Verification
+
+- Chromium/Playwright: normal playback returned 200 for the Welcome page and Lottie, with no failed requests or console errors. The static SVG was `display: none` while the canvas was active. Document width matched the viewport at 320, 390, and 1280 px; measured layout shift was 0 at completion.
+- Reduced motion: static SVG visible and loaded; canvas hidden; no Lottie, player, or WASM requests; no console errors.
+- Forced Lottie HTTP 503 and forced WASM request abort: both showed the loaded static SVG and revealed the Welcome content. A controlled exception from the live canvas `putImageData` call also triggered the player `renderError` fallback (SVG visible, canvas hidden). Console errors appeared only in these deliberately induced failure tests; normal playback remained clean.
+- `/about` remains outside the Welcome intro (covered by `BrowserBrandingTest`).
+- Screenshots: before overlap `test-results/welcome-intro-before-mobile-2300ms.png`; after mobile at 320 px `test-results/welcome-intro-after-mobile-320-1000ms.png`; after mobile at 390 px `test-results/welcome-intro-after-mobile-1000ms.png`; after desktop `test-results/welcome-intro-after-desktop-1000ms.png`; reduced-motion fallback `test-results/welcome-intro-after-reduced-motion-fallback-390.png`; load fallback `test-results/welcome-intro-after-load-error-390.png`; WASM/player fallback `test-results/welcome-intro-after-wasm-error-390.png`; runtime render-error fallback `test-results/welcome-intro-after-render-error-390.png`. The remaining sampled mobile/desktop frames are saved beside these files.
+- `php artisan test`: passed (239 tests, 1,892 assertions). `npm run build`: passed (65 modules transformed). `git diff --check`: passed; Git printed existing LF/CRLF conversion notices.
+- The RYUX scan was not run: the project-local RYUX `bin/dist` and `bin/node_modules` directories are empty, and no `@ryuxdsgn/design-intelligence` package is installed in the project. Per the RYUX QA instructions, no alternate scanner was used.
+
+### Delivery Gate
+
+PRODUCT        PASS · Changes follow the supplied Welcome branding brief; no product facts or rules were introduced · evidence Thin (user asset and local render; no RYUX reference screens) · rationale 1 line, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, responsive, imagery/motion, unslop · required not read none (content and illustration not applicable)
+UX             PASS · Welcome content appears after completion and both tested failure paths · pricing: no pricing
+CONTENT        N/A · No interface copy was authored or edited; existing brand wordmark retained · open rules on screen none
+UI             PASS · point of view: task UI, signature: Forest Green one-line mark assembled on Warm Ivory · directions shown 0, skipped: explicit user direction · concept sections 1/1, devices 3, focal subjects 1/1, carrier vector mark, made assets 0/0, content art none · asset provenance: user-supplied · illustration style none
+DESIGN SYSTEM  N/A · No tokens, icons, or shared components added; existing `x-brand-logo` fallback reused · not drawn
+ACCESSIBILITY  PASS · Reduced-motion static-only behavior verified; decorative logo remains hidden from assistive technology · no full WCAG audit claimed
+RESPONSIVE     PASS · Playwright renders at 320×800, 390×844, and 1280×900; no horizontal page overflow
+EDGE CASES     PASS · Welcome × normal playback/completion; Welcome × reduced motion; Welcome × Lottie 503; Welcome × WASM initialization failure; Welcome × runtime renderError; About × no intro
+CODE QUALITY   PASS · 239 Laravel tests/1,892 assertions and Vite build passed; `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Playwright screenshots and motion states inspected at 320, 390, and 1280 px; local RYUX scanner unavailable as noted above
+UNSLOP         PASS · Supplied mark retained, redundant logo layers removed, no gold or invented content added
+FINAL          NOT VERIFIED · Requested runtime and build checks passed; the mandated RYUX scan could not be run
+
+## Desktop shared footer logo refinement (2026-12-01)
+
+### Findings and changes
+
+- The original dark logo uses `viewBox="0 0 700 330"`, while its visible paths begin at x=258. The resulting 36.86% transparent left gutter explains why the artwork appeared right-shifted despite the image box sharing a left edge with the tagline.
+- Added `baliscenic-dark-footer-desktop.svg` as a desktop-only viewBox variant with `viewBox="258 0 700 330"`. The 700:330 viewport ratio and SVG paths are unchanged; only the viewBox origin moves. The original logo remains the `<picture>` fallback below 1101px.
+- Kept the enlarged desktop image width at 15rem, its existing vertical spacing, and the mobile footer styles. No desktop CSS transform was added; the existing mobile rule remains unchanged.
+
+### Validation
+
+- `php artisan test --filter=PublicSiteTest`: 29 tests passed, 360 assertions. This covers the public route set and checks the desktop source, original fallback, and adjusted viewBox.
+- `php artisan test --filter='supplied_brand_assets_are_grouped_under_the_branding_directory|brand_marks_match_their_light_and_dark_surfaces'`: 2 tests passed, 36 assertions.
+- `php artisan test --filter='test_booking_page_uses_only_the_shared_floating_navigation|test_verified_booking_shows_a_ticket|test_customer_account_pages_reuse_the_compact_transactional_footer'`: 3 tests passed, 61 assertions.
+- `npm run build`: passed (65 modules transformed). `git diff --check`: passed.
+- Local HTTP check: the home page returned 200, included the desktop source and original image fallback, and served the viewBox variant with `258 0 700 330`.
+- Geometry check: the original artwork bounds are x=258..442; the adjusted viewBox makes the visible left edge zero while retaining the 700:330 image ratio. The 15rem CSS cap applies at 1280px and 1440px, with the visible art and tagline sharing the same x coordinate in the layout calculation.
+- No browser executable or Playwright installation is available, so no rendered screenshot was captured at either width. The RYUX scan was not run because the project-local scanner is absent; no alternate scanner was used.
+
+### Delivery Gate
+
+PRODUCT        PASS · Followed the user brief and existing Bali Scenic direction in `DESIGN.md`; no product rules changed · evidence Thin (brief and local source; no RYUX reference screens) · rationale 1 line, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, responsive, edge cases, unslop · required not read none
+UX             N/A · No flow, navigation, or task behavior changed
+CONTENT        N/A · No interface copy changed · open rules none
+UI             NOT VERIFIED · The SVG geometry and markup align the visible artwork with the shared brand block; no rendered capture was available
+DESIGN SYSTEM  PASS · Reused the supplied mark and existing shared footer; added a desktop-only viewBox variant without changing color, type, or component hierarchy
+ACCESSIBILITY  PASS · The `<img>` retains its existing alt text; no controls changed · no full accessibility audit claimed
+RESPONSIVE     NOT VERIFIED · Desktop source selection starts at 1101px and the original image and mobile rules remain; no browser render was available
+EDGE CASES     N/A · No data or interaction states changed
+CODE QUALITY   PASS · Public-site and branding tests passed, Vite build passed, and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · No browser or Playwright was available for rendered inspection at 1280px and 1440px; RYUX scan unavailable as noted above
+UNSLOP         PASS · Corrected the internal SVG gutter in the asset viewBox, with no added desktop transform, decoration, palette change, or mobile styling change
+FINAL          NOT VERIFIED · Tests, build, HTTP wiring, and SVG geometry checks passed; visual verification at the requested widths remains unavailable
+
+## Logout toast (2026-12-01)
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Logout feedback appeared in the page flow | Shared success banner shifted the page and duplicated the logout message | A logout-only fixed toast uses the existing success flash and `/` redirect | Confirms sign-out without moving page content; notification-center behavior stays separate. |
+
+### Detail
+
+- Design Read: Bali Scenic public logout confirmation; restrained utility surface in Forest Green and Warm Ivory; ENERGY 1 / RHYTHM 1 / MOTION 1. Direction comes from the user brief and `DESIGN.md`.
+- Evidence: inspected the public layout's inline flash banner and existing notification-center page. No shared floating-toast component existed, so the message uses a focused public-layout partial rather than changing notification-center behavior.
+- Decision: retain Laravel's `success` flash and home redirect, add a logout-only flash marker, and suppress the in-flow success banner only for that marker. Desktop uses 24px top/right spacing; mobile uses the safe-area inset plus 5rem and 16px side spacing, below the 48px navigation control. The close target is 44px. A brief transform/opacity entrance and exit orient and dismiss the message; reduced motion removes both.
+- Validation: `vendor/bin/phpunit --do-not-cache-result` passed (244 tests, 1,960 assertions); `npm run build` passed (66 modules); `git diff --check` passed with existing line-ending warnings.
+- Browser verification: Playwright rendered the real public page and inserted the toast before `DOMContentLoaded` so the production `site.js` initialized it. At 1280px, computed top/right spacing was 24px with the requested colors. At 320px and 390px, top was 80px, the navigation control ended at 64px, and insertion did not change main-content geometry or document width. Keyboard Tab + Space closed it with a visible 2px focus outline; three reload/close cycles rendered one toast each; auto-dismiss occurred at 4,209ms; reduced motion disabled animation and transition; closing during the entrance completed without restarting it. No uncaught browser exceptions were observed. Non-zero device safe-area insets were not emulated.
+- Browser test data was injected in memory only. No screenshots, test scripts, or other temporary files were kept in the repository.
+- RYUX scan was not run: the project-local CLI at `node .agents/skills/ryux/bin/dist/cli/index.js` is absent. No alternate scanner was used. No user study was run; this is a small presentation change to an existing logout flow.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing logout copy and redirect preserved; evidence Thin from the brief and local source, with no RYUX reference screens · rationale 1 line, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, responsive, content, imagery, unslop · required not read none
+UX             PASS · Existing POST logout, session invalidation, `/` redirect, and one-request flash consumption retained
+CONTENT        PASS · English and Indonesian message and close labels verified; no new business rules or open numbers
+UI             PASS · Single fixed toast, Forest Green text on Warm Ivory, subtle non-layout motion; one focal message and one close action; decisions follow the explicit brief
+DESIGN SYSTEM  PASS · Reused the existing public layout and brand typography/colors; notification-center remains untouched; no new dependency
+ACCESSIBILITY  PASS · `role="status"`, polite live region, named native close button, 44px target, keyboard dismissal, visible focus, and reduced-motion behavior checked; no full screen-reader audit claimed
+RESPONSIVE     PASS · Playwright geometry checked at 320px, 390px, and 1280px; no toast-caused overflow or content shift; safe-area CSS used, non-zero inset not emulated
+EDGE CASES     PASS · Logout × English/Indonesian; first redirect × one toast; next GET × no toast; keyboard close; auto-dismiss; reduced motion; rapid reopen × three
+CODE QUALITY   PASS · 244 tests/1,960 assertions, Vite build, and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Browser geometry and interaction checks passed, but the mandated RYUX scan and screenshot sheet could not be produced because the local CLI is absent
+UNSLOP         PASS · Brand palette, quiet typography, purpose-led motion, and no added icon or decorative asset
+FINAL          NOT VERIFIED · Requested behavior, tests, build, and browser interactions passed; RYUX scan remains unavailable
+
+## Homepage welcome animation re-entry fix (2026-12-01)
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | A per-tab `sessionStorage` latch suppressed future homepage entries | The first attempt marked the tab as played before loading the Lottie; every later top-level navigation in that tab skipped it | Eligibility depends on top scroll position, navigation type, bfcache state, and reduced-motion preference; the existing one-shot page lifecycle and scroll dismissal remain | A new entry at the top plays again, while scrolling back to the top in the same document does not replay. |
+
+### Detail
+
+- Root cause: `markPlayed()` wrote a tab-persistent key before the asynchronous Lottie module load. `hasPlayed()` then rejected all later homepage navigations in that tab, even when the user entered the homepage at scroll position zero. The existing per-document `pageshow` handling and scroll listener already prevent scroll-back replay.
+- Change: removed only the tab-wide latch and its policy condition. Kept the existing Lottie asset, hero, transparent overlay, completion fade, scroll dismissal, bfcache/reload checks, and reduced-motion behavior.
+- Validation: `node --test tests/js/welcome-intro-policy.test.js` passed (5 tests); focused `BrowserBrandingTest` passed (1 test, 19 assertions); `node --check` passed for both intro modules; `npm run build` passed (66 modules).
+- Browser verification: Playwright rendered the Laravel homepage at 1280px and 390px. The Lottie painted over the loaded hero at y=0; completion faded the canvas while its transparent wrapper and hero remained visible. Scrolling down and back up did not replay; navigating `/about` → `/` in the same tab did replay at y=0; reduced motion skipped the intro. Scroll dismissal faded only the logo. No browser console errors or failed requests occurred.
+- RYUX: changed-source scan reported 0 failures/0 warnings. Rendered scan at 320/390/1280 reported 0 failures and one existing 320px typography-scale warning (13 sizes, six one-pixel neighbors); it is unrelated to this animation fix and was left unchanged. The contact sheet was inspected. Temporary browser scripts and scan sheet were removed; the pre-existing `public/build/` was restored after verification.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing Bali Scenic homepage and supplied animation retained; evidence Thin from the brief and local source · rationale 1 line, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, imagery, unslop · required not read none
+UX             PASS · A new top-level homepage entry plays; same-document scroll-back does not; bfcache, reload, and reduced-motion exclusions remain
+CONTENT        N/A · No interface copy changed · open rules none
+UI             PASS · Existing Lottie logo fades over the visible hero; no new splash layer or design introduced
+DESIGN SYSTEM  PASS · Existing asset, markup, colors, and motion rules reused; no new component or dependency
+ACCESSIBILITY  PASS · Existing decorative canvas stays aria-hidden and reduced-motion preference skips playback
+RESPONSIVE     PASS · Browser checked at 390px; rendered scan checked 320, 390, and 1280px
+EDGE CASES     PASS · Homepage × new top navigation—play; same document × scroll down then top—no replay; `/about` then homepage at top—play; restored/back-forward/reload/reduced motion—skip
+CODE QUALITY   PASS · 5 Node tests; 1 focused PHPUnit test/19 assertions; JS syntax checks; 66-module Vite build; source scan 0/0; rendered scan 0 failures, 1 unrelated warning
+VISUAL QA      PASS · Playwright checked animation, completion fade, scroll-back, re-entry, mobile, and reduced motion; RYUX sheet inspected at 320/390/1280px; one unrelated typography warning documented
+UNSLOP         PASS · No new visual treatment, asset, copy, or unrelated homepage changes
+FINAL          PASS · Criteria checked; not tested with users
+
+## Destination card images and Profile dot menu (2026-12-02)
+
+### Findings and changes
+
+- Related destination cards used only the first gallery photo's storage URL, ignoring the dedicated cover image and the local slug-to-image map used by the Destinations listing. Some seeded gallery paths do not exist, causing broken images. The detail cards now use the same shared image resolver as the listing.
+- The dot-menu wordmark was rendered on non-public-navigation pages, which included Profile pages. It is now omitted for customer-account pages while retaining the toggle and navigation links.
+- Changed: `app/Http/Controllers/DestinationsController.php`, `app/Models/Destination.php`, `resources/views/destinations/index.blade.php`, `resources/views/destinations/show.blade.php`, `resources/views/layouts/app.blade.php`, `tests/Feature/DestinationCoverImageTest.php`, and `tests/Feature/BrowserBrandingTest.php`.
+
+### Validation
+
+- `php artisan test --compact`: 254 passed, 2,093 assertions.
+- `npm run build`: passed (66 modules); `git diff --check`: passed (Git reported existing LF/CRLF notices).
+- Browser QA: all three related destination images loaded at desktop and mobile widths. The Profile menu showed no wordmark at 1280, 390, and 320 px; the 9-dot toggle and five navigation links remained, with no horizontal overflow. The public menu remained wordmark-free and the footer logo remained visible.
+- RYUX rendered scan of the public Destinations page found existing contrast/focus-indicator failures and typography warnings, unrelated to these changes and left untouched.
+
+### Delivery Gate
+
+FUNCTIONALITY  PASS · Shared listing/detail image priority; account menu wordmark excluded
+RESPONSIVE     PASS · Browser-checked at 1280, 390, and 320 px; no horizontal overflow
+CODE QUALITY   PASS · Full PHPUnit suite, production build, and diff check passed
+SCOPE          PASS · No unrelated page or footer behavior changed; no commit or push
+
+## Footer and Information page refinement (2026-12-01)
+
+### Findings and changes
+
+- The compact customer/transaction footer displayed the wordmark even though those routes use a reduced footer. Removed only that logo, tightened the vertical padding, and kept the copyright centered.
+- Increased the desktop editorial footer logo from 15rem to 16rem and reduced its gap to the tagline. Mobile logo styling remains unchanged.
+- Removed “NEWS AND GUIDES” from both Information-page eyebrow instances and renamed the pagination accessible label to “Articles for Travelers” (translated in Indonesian). Removed the now-unused translation keys.
+- Added regression assertions for both Information locales, compact footers across account/payment/e-ticket routes, and retained editorial logos on public pages.
+- Files changed: `resources/views/components/site-footer.blade.php`, `public/css/public-theme.css`, `resources/views/information/index.blade.php`, `lang/en/app.php`, `lang/id/app.php`, `tests/Feature/PublicInformationTest.php`, `tests/Feature/CustomerReviewEligibilityTest.php`, `tests/Feature/BookingFlowTest.php`, `tests/Feature/ETicketExperienceTest.php`, `tests/Feature/PublicSiteTest.php`, and this report.
+
+### Verification
+
+- Targeted feature tests: 93 passed, 897 assertions. `npm run build` passed (66 modules); `git diff --check` passed with existing LF/CRLF notices.
+- Browser: Information page checked at desktop and mobile; the removed text is absent, there is no horizontal overflow, and desktop logo/tagline alignment is exact (256px logo, 12px gap). The mobile logo remains 144px.
+- An isolated SQLite-backed browser session checked Profile at 1440px, My Bookings at 390px, and booking creation at both 390px and 1440px. Compact footers had no image, showed only the copyright, and measured 42.8px high; no horizontal overflow was observed.
+- The isolated booking page also requested `/storage/destinasi/jatiluwih.jpg`, which returned 403 because the local file is absent from `storage/app/public`; this is unrelated to the footer and was left unchanged.
+- RYUX source scan: 0 failures and 67 warnings, mostly existing theme/color and small-text findings. The rendered Information scan had 5 failures and 17 warnings in unchanged focus styling, text sizing, and FAQ disclosure areas; these were left out of scope.
+- No commit or push was made.
+
+## Homepage discovery numbering and mobile story alignment — 2026-12-01
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | `resources/views/home.blade.php`, `public/css/home.css`, Discover More of Bali | Each destination card showed a sequential number above its category | Removed only the decorative number element and its unused style | Keeps the card content while removing the requested visual labels |
+| 2 ✓ | `public/css/home.css`, Discover Bali story at mobile widths | The photo began 66px to the right of the copy at 320–700px | Removed the mobile-only left offset; retained the existing width, 4:3 ratio, and image styling | Aligns the photo and copy without resizing the image or changing desktop layout |
+
+### Validation
+
+- RED: the focused homepage test failed while `.hp-more-number` was present. GREEN: `php artisan test tests/Feature/PublicPagesRegressionTest.php` passed (13 tests, 174 assertions).
+- `npm run build` and `git diff --check` passed.
+- Chromium rendered the homepage at 320, 360, 375, 390, 430, and 700px; the story photo and copy left edges matched exactly, with the original computed image width and 4:3 ratio. At 701, 768, and 1280px, the desktop/tablet two-column layout remained unchanged.
+- Browser inspection of `#discover-more` confirmed two cards, two images, both destination titles, and zero `.hp-more-number` elements. The Discover Bali story and Discover More cards were visually inspected at mobile width; the desktop story was also inspected.
+- No separate screenshot file was present in the shared browser attachment; the requested edge alignment was verified against the live page and the written requirement.
+- RYUX source scan: 0 failures, 6 existing color-direction warnings in `home.css`. Render scan at 320/390/1280: 0 failures, 1 existing 320px typography-scale warning. These findings are outside this scoped change and were left unchanged.
+- `DESIGN.md`, other homepage sections, and booking or destination behavior were not changed.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing homepage destination data and routes retained · evidence from the task and project · no new rules or data
+UX             N/A · No user flow or navigation changed · no pricing
+CONTENT        PASS · No destination copy, images, or titles changed · open rules none
+UI             PASS · Removed only the requested decorative sequence labels; retained the existing editorial cards and story styling
+DESIGN SYSTEM  PASS · Existing styles and layout reused; no new components, tokens, or assets
+ACCESSIBILITY  N/A · No interactive controls changed; removed non-functional number text
+RESPONSIVE     PASS · Mobile left edges match at 320–700px; desktop layout unchanged at 701–1280px
+EDGE CASES     N/A · No new data or interaction states
+CODE QUALITY   PASS · 13 focused tests / 174 assertions, Vite build, and `git diff --check` passed
+VISUAL QA      PASS · Browser renders and geometry checked at mobile and desktop widths; RYUX scans had no failures, with unrelated warnings recorded above
+UNSLOP         PASS · No new decoration or unrelated homepage changes; existing scan warnings remain out of scope
+FINAL          PASS · Requested visual changes verified; not tested with users
+
+## Welcome intro fade synchronization (2026-12-01)
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Welcome intro surface and exit timing | The intro did not use a dedicated solid surface with a frame-synchronized exit | The existing Lottie plays centered over `#17452F`; the full intro fades over the final 400 ms of its timeline and is hidden at zero opacity on completion | Keeps the mark legible and reveals the homepage underneath without a post-animation pause |
+
+### Detail
+
+- Added the semantic `--bs-intro-surface` token and retained the existing Lottie asset, homepage hero, scroll dismissal, and eligible-navigation replay behavior.
+- `welcome-intro-policy.js` derives opacity from the current frame and Lottie timing metadata. Invalid timing metadata fails explicitly; the existing reduced-motion path skips the intro.
+- `DESIGN.md` (old → new): proposed homepage color/motion direction and generic hero/page-transition patterns → records the dedicated `#17452F` Welcome surface, implemented 400 ms final-frame fade, direct non-home navigation, and reduced-motion cut; proposed motion values → observed implementation values.
+- Changed for this intro task: `public/css/home.css`, `resources/js/welcome-intro-policy.js`, `resources/js/welcome-intro.js`, `resources/views/home.blade.php`, `tests/js/welcome-intro-policy.test.js`, `tests/Feature/BrowserBrandingTest.php`, `DESIGN.md`, and this report.
+- Validation: 8 Node tests passed; `BrowserBrandingTest` passed (10 tests, 188 assertions); `npm run build` passed (66 modules); `git diff --check` passed with existing LF/CRLF notices.
+- Chromium: intro surface and centered logo checked at 320, 390, and 1280 px with no horizontal overflow or console errors. At 1280 px, a MutationObserver measured 383.1 ms from first partial opacity to completion; frame opacity decreased monotonically and reached exactly zero. A `requestAnimationFrame` trace recorded 22 fade frames over 366.6 ms and one 33.3 ms frame gap.
+- States: reduced motion skipped the intro and left the hero visible; scrolling dismissed it and returning to the top did not replay; navigation through `/about` allowed three subsequent homepage replays.
+- RYUX source scan with `--design`: 0 failures, 6 existing color warnings (`#002e1b`, `#1b1c1c`, `#414943`, `#e0e2dc`, `#001d12`, `#d9ded8`) in homepage styles; these are outside this intro change. The new intro color is documented.
+- RYUX rendered scan at 320/390/1280: 0 failures, 1 existing 320 px typography-scale warning (13 sizes; six adjacent by 1 px). The generated contact sheet was inspected; this unrelated homepage scale was left unchanged.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing Bali Scenic homepage and the user brief are the evidence; Thin · rationale 1 line, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, imagery, unslop · required not read none
+UX             PASS · One eligible homepage intro, then the normal homepage; no plans or pricing behavior changed
+CONTENT        N/A · No interface copy changed · open rules none
+UI             PASS · point of view: existing Bali Scenic forest-green brand moment; task UI, signature: centered existing Lottie · directions shown 0 · skipped: small refinement (RX-UI-26), draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 1, carrier existing animation, made assets 0, content art none, illustration style none
+DESIGN SYSTEM  PASS · Added and reused semantic intro surface token; icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 | not drawn
+ACCESSIBILITY  PASS · Reduced motion skips the intro and exposes the hero immediately; no full screen-reader audit claimed
+RESPONSIVE     PASS · Chromium rendered at 320, 390, and 1280 px; centered canvas and no horizontal overflow
+EDGE CASES     PASS · Eligible navigation × play; timeline completion × fade to 0/hide; reduced motion × skip; scroll dismissal × hide; scroll back × no replay; `/about` → homepage × replay (three cycles)
+CODE QUALITY   PASS · 8 Node tests, 10 focused PHPUnit tests/188 assertions, Vite build, and `git diff --check` passed
+VISUAL QA      PASS · Chromium screenshots and frame trace inspected; RYUX scan had 0 failures, with one existing 320 px typography warning documented
+UNSLOP         PASS · Existing brand mark and Lottie retained; no new decorative asset or unrelated homepage redesign
+FINAL          PASS · Criteria checked; not tested with users
+
+## Footer wordmark desktop refinement (2026-12-01)
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Desktop footer logo size and spacing | The logo rendered at 256×121 px; the SVG's unused canvas left about 50 px between visible artwork and tagline | Desktop-only 18rem crop preserves the asset proportions, increases the mark slightly, and leaves an 8 px gap below the image box | Removes blank SVG space and strengthens the brand mark without changing the footer grid |
+
+### Detail
+
+- Changed only `public/css/public-theme.css`. The desktop picture crops the existing SVG's blank lower canvas with `object-fit: cover`; no asset or footer markup changed.
+- The mobile/tablet rules and compact Profile/Transactions footer remain unchanged.
+- Chromium: checked the footer at 1280, 1102, 1100, 390, and 320 px. At 1280 px, the logo and tagline left edges both measured 51.2 px; mobile visible logo and tagline edges both measured 20 px. No horizontal overflow; desktop and mobile screenshots inspected.
+- `php artisan test --compact tests\Feature\PublicSiteTest.php tests\Feature\BrowserBrandingTest.php`: 39 passed, 567 assertions. `npm run build` and `git diff --check` passed.
+- RYUX CSS scan: 0 failures, 67 existing warnings across the public theme (colour direction and small type). Rendered scan: 6 failures and 10 warnings in existing navigation and destination content; none concerned this footer adjustment. Left outside-scope findings unchanged.
+
+### Delivery Gate
+
+PRODUCT        PASS · The brief, DESIGN.md footer direction, and one rendered screen support this refinement; evidence Thin · rationale 1 line, annotations none · modules read product, UI, design system, frontend, QA, accessibility, responsive, unslop; required not read none
+UX             N/A · Logo presentation only; no flow or pricing behavior changed · no pricing
+CONTENT        N/A · No copy changed · open rules none
+UI             PASS · point of view: Bali Scenic forest-green editorial footer; task UI, signature: existing wordmark over tagline · directions shown 0 · skipped: small refinement (RX-UI-26), draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 1, carrier existing brand mark, made assets 0/0, content art 0/0, illustration style none
+DESIGN SYSTEM  PASS · Existing footer component and spacing token reused; no new asset or component · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 | not drawn
+ACCESSIBILITY  NOT VERIFIED · Logo alt text is unchanged; rendered scan reports existing failures in navigation and destination content outside this change
+RESPONSIVE     PASS · Chromium checked 1280, 1102, 1100, 390, and 320 px; mobile rules unchanged and no overflow
+EDGE CASES     PASS · Desktop crop applies above 1100 px; tablet/mobile and compact account footer retain existing behavior
+CODE QUALITY   PASS · 39 PHPUnit tests/567 assertions, Vite build, and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Footer screenshots inspected; page scan reports unrelated existing findings outside the requested scope
+UNSLOP         PASS · Reused the existing Bali Scenic mark; no decorative additions or unrelated changes
+FINAL          NOT VERIFIED
+
+## Scroll restoration across Bali Scenic pages: 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Destination filter history traversal | The AJAX refresh forced the departing entry's scroll position after `popstate` | History traversal leaves scroll restoration to the browser | Back/Forward use each history entry's saved position |
+| 2 ✓ | Homepage refresh with reveal motion | The browser adjusted the restored position by 16 px around transformed reveal elements | Disabled scroll anchoring on those existing reveal elements | Preserves native restoration without adding a global scroll manager |
+
+### Detail
+
+- `public/js/destination-filters.js` skips its explicit `scrollTo` only during `popstate`; direct filter, search, and pagination updates keep their existing scroll-preservation behavior.
+- `public/css/home.css` prevents the reveal transform from changing the browser's restored scroll anchor. The Welcome Lottie intro is unchanged.
+- Native `history.scrollRestoration` remains `auto`. No global scroll listeners, saved-position store, dependencies, or unrelated route changes were added.
+
+### Validation
+
+- Chromium at 1280×800 and 390×844: Home and Contact refresh restored the exact tested scroll positions; Information-to-Contact navigation started at the top, and Back/Forward restored the previous page positions. Contact `#contact-form` aligned to its anchor.
+- Destination filtering preserved scroll, showed 2 matching cards, and updated the active link. Back restored the all-destinations entry, Forward restored the filtered entry, and neither caused a document reload. Keyboard Enter activated the category link; All Types returned 6 cards without a reload.
+- Screenshots at 1280, 390, and 320 px were inspected; measured document width matched the viewport at each size. No browser page errors were recorded.
+- `php artisan test --compact`: 255 passed, 2,105 assertions. `npm run build`: passed, 66 modules transformed. `node --test tests/js/destination-filters.test.js`: 5 passed. `git diff --check` passed for the changed source files.
+- RYUX scan was not run because this workspace has no local RYUX CLI copy. The local dataset renders no pagination links; pagination URL preservation remains covered by the existing unit test.
+
+### Delivery Gate
+
+PRODUCT        N/A · Scroll behavior only; no product data or business rules changed
+UX             PASS · Refresh, navigation, anchors, filters, and history traversal checked in Chromium at desktop and mobile widths
+CONTENT        N/A · No interface copy changed
+UI             N/A · No visual styling or card design changed
+DESIGN SYSTEM  N/A · No component, token, or visual system changes
+ACCESSIBILITY  PASS · Category link keyboard activation and `aria-current` state checked; no broader accessibility audit claimed
+RESPONSIVE     PASS · Browser checks at 1280, 390, and 320 px; no horizontal overflow on Destinations
+EDGE CASES     PASS · Refresh, new-page navigation, Back/Forward, category/all filters, anchor navigation, and homepage intro refresh exercised; pagination UI was not rendered by the local dataset
+CODE QUALITY   PASS · Laravel suite, Vite build, destination-filter Node tests, and source diff check passed
+VISUAL QA      NOT VERIFIED · Screenshots were inspected at 1280, 390, and 320 px; required RYUX rendered scan was unavailable because the local CLI is absent
+UNSLOP         PASS · No new copy, imagery, or visual treatment added
+FINAL          NOT VERIFIED · RYUX rendered scan unavailable
+
+User test plan: ask a person to refresh a page after scrolling, navigate to another page and return with Back/Forward, and switch destination categories on a phone. No participant test was run.
+
+## E-ticket header branding: 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Ticket header hierarchy | The small logo, title, and verification badge shared a horizontal row | Centered the existing logo above the title and status badge at desktop and mobile widths | Gives the Bali Scenic mark clear priority while keeping the existing task-focused ticket style |
+
+### Detail
+
+- Updated only the paid-ticket header in `resources/views/bookings/show.blade.php` and its scoped styles in `public/css/eticket.css`. The existing ivory logo asset is `assets/branding/baliscenic-dark.svg`; CSS preserves its intrinsic aspect ratio and compensates for transparent space below its wordmark.
+- Ticket information, payment details, download/print/copy controls, and their behavior were not changed. The test file was restored after a temporary browser-capture step; no test-source diff remains.
+- The live booking URL redirects unauthenticated browsers to sign-in. For visual verification, the existing `ETicketExperienceTest` fixture rendered the paid-ticket response, which Playwright opened at desktop and mobile widths. No browser console errors were recorded.
+
+### Validation
+
+- `php artisan test --compact`: 255 passed, 2,105 assertions.
+- `npm run build`: passed; 66 modules transformed.
+- Playwright rendered the fixture at 1280×900, 390×844, and 320×800. At all widths the header children were centered, document width matched the viewport, the logo retained its `Bali Scenic` alt text, and all three ticket actions remained present.
+- Scoped `git diff --check` passed. Git displayed its LF-to-CRLF working-copy advisory for `public/css/eticket.css`.
+- The RYUX scan was not run because `.agents/skills/ryux/bin/dist` is empty in this workspace.
+
+### Delivery Gate
+
+PRODUCT        N/A · Header presentation only; no booking data or business rules changed · evidence Thin · rationale 1 line, annotations none · modules read Build, UI, design system, frontend, QA, accessibility, responsive, unslop; required not read none
+UX             N/A · No flow or interaction behavior changed · no pricing
+CONTENT        N/A · Existing localized title retained; no copy authored · open rules none
+UI             PASS · point of view: transactional Bali Scenic e-ticket; task UI, signature: centered logo/title/verified-status stack · directions shown 0 · skipped: small refinement (RX-UI-26), draw seed none, surface kept · concept sections 0/0, devices 0, focal subjects 1, carrier existing logo, made assets 0/0, content art 0/0, illustration style none
+DESIGN SYSTEM  PASS · Existing brand component, SVG, forest-green/ivory colors, and ticket styling retained; no new component or asset · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 | not drawn
+ACCESSIBILITY  PASS · Existing logo alt text and status text/role inspected in the rendered DOM; no controls changed and no broader audit claimed
+RESPONSIVE     PASS · Playwright at 1280, 390, and 320 px; centered header content and no horizontal overflow
+EDGE CASES     PASS · Verified-ticket state rendered; booking/payment states and ticket-action logic outside the header remain unchanged
+CODE QUALITY   PASS · 255 PHPUnit tests/2,105 assertions, Vite build, and scoped `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Desktop/mobile browser renders inspected; required RYUX scan unavailable because the local CLI is absent
+UNSLOP         PASS · Reused the existing ivory Bali Scenic logo; no new imagery or unrelated styling added
+FINAL          NOT VERIFIED · Required RYUX scan unavailable
+
+## Profile Notifications navigation layout: 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Notifications label wrapped when the unread badge was present | Shared `.usr-nav-label` allowed `overflow-wrap: anywhere`; the badge kept its width | Added a Notifications-only label rule that keeps the word on one line and preserves its intrinsic width | The label and unread count remain distinct without changing the other navigation links |
+
+- Added the `usr-nav-link-notifications` modifier to the existing sidebar link. Its label now uses `white-space: nowrap`, `overflow-wrap: normal`, and a non-shrinking flex basis. Existing icon, badge sizing/placement, button height, and navigation breakpoints are retained.
+- The page remains server-rendered; no navigation or notification behavior changed.
+
+### Validation
+
+- `php artisan test --compact --filter=all_customer_account_and_booking_pages_use_the_shared_navigation_and_compact_footer`: passed, 1 test and 63 assertions.
+- Playwright rendered the sidebar fixture with the actual `customer-area.css` at 320, 375, 390, 768, and 1280 CSS px, with no badge and unread counts 1 and 24. The label stayed on one line, the button stayed 44px high in both states, icon/label/badge centers aligned, the badge remained on the right, and the document did not overflow. Screenshots were inspected at 390 and 1280px. The account-navigation feature test also verified the Blade view output.
+- `git diff --check` and `git diff --cached --check`: passed; Git emitted only existing LF-to-CRLF working-copy advisories for `public/css/eticket.css` and `report.md`. Vite build not run: `customer-area.css` is loaded as a static public stylesheet, outside the Vite build.
+- RYUX scan was not run because `.agents/skills/ryux/bin/dist` is unavailable in this workspace.
+
+### Delivery Gate
+
+PRODUCT        PASS · Preserved existing account navigation and unread-count behavior · evidence Thin · rationale 1 line, annotations none · modules read product, UX, UI, design system, frontend, QA, accessibility, responsive, unslop · required not read none
+UX             PASS · No destinations or navigation flow changed · no pricing
+CONTENT        N/A · No interface copy changed
+UI             PASS · Scoped one-line label fix; existing Bali Scenic navigation styling and badge retained
+DESIGN SYSTEM  PASS · Reused existing nav and badge classes; no new tokens, icons, or components
+ACCESSIBILITY  PASS · Existing link name, decorative icon semantics, and unread-count label retained; no broader audit claimed
+RESPONSIVE     PASS · Browser fixture checked at 320, 375, 390, 768, and 1280px; no page overflow
+EDGE CASES     PASS · No unread badge and unread counts 1 and 24; label and button geometry remain consistent
+CODE QUALITY   PASS · Focused Laravel feature test passed (1 test, 63 assertions)
+VISUAL QA      NOT VERIFIED · Playwright fixture inspected at mobile and desktop widths; RYUX scan unavailable
+UNSLOP         PASS · One scoped layout correction; other Profile navigation items were not restyled
+FINAL          NOT VERIFIED · RYUX scan unavailable
+
+## Payment summary destination images - 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Payment summary bypassed the destination card image resolver | It rendered only the first gallery photo, leaving destinations without gallery photos blank even when a cover or local destination image existed | It now uses `Destination::cardImageUrl()` for the existing cover, local-image, then gallery-photo precedence | Reuses the same image selection logic as destination cards rather than introducing payment-specific URL rules |
+| 2 ✓ | The local destination image map lived in the listing controller | The payment view could not use the listing's local image fallback | Moved that existing map to `Destination::localImageUrls()`; the listing and detail controller still consume it | Gives destination cards and the payment summary one source for local fallback images |
+| 3 ✓ | Destinations with no resolved image had no thumbnail slot | The summary row lost its image geometry | Added a decorative neutral 76x64 placeholder only when the resolver returns null | Keeps the row stable without substituting photography from another destination |
+
+- The cover URL, local map values, gallery-photo URL accessor, image crop, and 76x64 thumbnail dimensions remain unchanged. No image asset or URL was hardcoded for the payment page.
+- `BookingController` eager-loading and all booking, payment, and Midtrans behavior are unchanged. The existing E-ticket header change in `show.blade.php` was pre-existing and preserved.
+
+### Validation
+
+- Regression cases cover dedicated cover with an empty gallery, local destination fallback, gallery fallback, and a destination with no image. The no-image case asserts the placeholder markup.
+- `php artisan test --compact`: 259 passed, 2,113 assertions.
+- `npm run build`: passed; 66 modules transformed.
+- Chromium rendered the server-rendered payment view at 1280x900 and 390x844. The Jatiluwih image request returned HTTP 200, `naturalWidth` was 1600, and the thumbnail measured 76x64 at both widths. No browser/page errors or horizontal overflow were observed.
+- The no-image class was checked in Chromium at desktop and mobile widths: it retained 76x64 geometry and used the existing `--flow-beige` surface. The Laravel feature test verifies the actual server-rendered fallback markup.
+- RYUX URL scan at 320, 390, and 1280px: 0 failures and 3 existing warnings. The warnings are the 11px progress labels at 320px, the existing seven-size payment typography scale at 320px, and the existing payment-panel hierarchy at 1280px. They were left unchanged because this fix preserves payment layout and typography. The scan sheet was inspected.
+- RYUX source scan of `public/css/booking-flow.css`: 0 failures and 3 existing warnings (one-off color literals and 11px labels outside the edited rule). The PHP and Blade source scan reported 0 files scanned.
+- `git diff --check` passed for the focused application and test files. No commit or push was made. Temporary browser-capture files were removed.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing destination image precedence reused; no business or payment rule changed · evidence Thin · rationale 3 lines, annotations none · modules read product, interaction, forms, content, edge-cases, UI, design-system, frontend, imagery, responsive, accessibility, unslop · required not read none
+UX             PASS · The payment task, payment action, and booking details are unchanged · pricing: existing booking total only
+CONTENT        N/A · No interface copy changed · open rules on screen none
+UI             PASS · Existing payment layout retained; only the summary image source and null fallback changed · point of view: Bali Scenic task-first booking · ENERGY 1 / RHYTHM 1 / MOTION 1 · existing seven-size text scale warning left outside scope
+DESIGN SYSTEM  PASS · Existing `.booking-flow__summary-thumb` geometry and `--flow-beige` token reused; no new component, token, or icon
+ACCESSIBILITY  PASS · Image remains decorative beside the destination name (`alt=""`); empty-state span is `aria-hidden`; image width and height are explicit
+RESPONSIVE     PASS · Chromium checked at 390 and 1280px; RYUX scan checked 320, 390, and 1280px with no overflow failure
+EDGE CASES     PASS · Cover, local fallback, gallery fallback, and no-image cases covered by feature tests; image and fallback geometry checked in Chromium
+CODE QUALITY   PASS · 259 tests / 2,113 assertions and Vite build passed; focused diff check passed
+VISUAL QA      PASS · Chromium image request returned 200; desktop/mobile renders inspected; RYUX scan had 0 failures and 3 unrelated warnings with reasons recorded above
+UNSLOP         PASS · Reused verified destination photography and an existing neutral token; no new asset, content, or unrelated layout change
+FINAL          PASS · Requested image behavior verified; no participant user test was run
+
+### Antislop Delivery Gate
+
+Hard Gate:
+
+- R-02 PASS: No interface copy was added or changed.
+- R-03 PASS: Chromium at 390px and RYUX at 320, 390, and 1280px showed no horizontal overflow.
+- R-17 PASS: No statistics or unsupported numerical claims were added.
+- R-18 PASS: No testimonials or people imagery were added.
+- R-23 PASS: No asset was created; the existing destination image map and user-requested reuse were retained.
+- R-24 PASS: Navigation was unchanged.
+- R-25 PASS: No text color or contrast styling changed; the rendered RYUX scan reported no contrast failure.
+- R-26 PASS: No controls were added or rewired; the existing payment action remains covered by the full feature suite.
+- R-27 PASS: The summary image is resolved server-side; a genuinely absent image has a neutral fallback, with no asynchronous data view added.
+- R-28 PASS: No FAQ content was added.
+- R-32 PASS: No keyboard interaction changed; the fallback is decorative and hidden from assistive technology.
+- R-34 PASS: No theme behavior changed.
+- R-35 PASS: Full tests, production build, and desktop/mobile Chromium image checks ran; no interactive control was changed.
+- R-36 PASS: No performance, security, customer, or compliance claim was added.
+- R-37 PASS: Existing `DESIGN.md` direction informed the task-first treatment; the design read and dials are recorded above.
+- R-38 PASS: The image comes from the existing destination resolver; no content was fabricated.
+- R-39 PASS: The real image has empty alt beside its visible destination name; the fallback is `aria-hidden` and both media states preserve explicit dimensions.
+- R-40 PASS: The image retains width and height attributes; no new motion, third-party script, or performance claim was introduced.
+
+Purpose Gate:
+
+- R-01 PASS: No gradient or glow was added; the fallback uses the existing neutral color token.
+- R-04 PASS: No icon was added.
+- R-06 PASS: Existing typography was retained.
+- R-07 PASS: No background pattern was added.
+- R-08 PASS: No decorative arrow was added.
+- R-09 PASS: No badge was added.
+- R-10 PASS: No glass surface was added.
+- R-12 PASS: No shadow was added.
+- R-13 PASS: No glow was added.
+- R-14 PASS: No feature-card group was changed.
+- R-19 PASS: No animation or transition was added.
+- R-22 PASS: No illustration was added.
+
+Liveliness:
+
+- Dials PASS: ENERGY 1 / RHYTHM 1 / MOTION 1, matching the existing task-first payment surface.
+- Consistency PASS: Existing summary card and payment layout remain unchanged.
+- Focal point PASS: Payment action and amount remain primary; the thumbnail stays contextual.
+- Whitespace PASS: No spacing or layout changes were made.
+- Accent PASS: Existing forest, ivory, and warm-neutral roles remain.
+- Identity motif PASS: The real Bali destination image remains the visual carrier.
+- Design Read PASS: Existing `DESIGN.md` and payment markup were inspected before editing.
+
+Craftsmanship and Quality Locks:
+
+- C-1 PASS: The resolver prevents duplicated URL rules; the neutral fallback avoids using unrelated destination art.
+- C-2 PASS: No interactive behavior was changed.
+- C-3 PASS: No section was added.
+- C-4 PASS: Desktop/mobile image and fallback states were checked; keyboard and theme behavior are unchanged.
+- C-5 PASS: No claim or user content was fabricated.
+- R-05 PASS: The existing payment composition was retained.
+- R-11 PASS: Existing corner radii were retained.
+- R-15 PASS: No CTA copy changed.
+- R-16 PASS: No marketing copy or buzzword was added.
+- R-20 PASS: Existing Bali Scenic colors and destination imagery were retained.
+- R-21 PASS: No theme default or toggle changed.
+- R-29 PASS: The existing palette was retained.
+- R-30 PASS: No other product's design was copied.
+- R-31 PASS: The image precedence and quiet fallback reasons are recorded above.
+
+## Booking quantity and shared interaction-state audit — 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Booking server validation accepted quantities above the form's existing maximum | The form exposed 1–20, but the request validator only enforced a minimum | Validation now also enforces `max:20`; feature coverage checks 0, 1, 20, and 21, including persisted records | Keeps the server contract aligned with the existing quantity control |
+| 2 ✓ | Admin small-screen header actions could exceed the available width | The topbar's right-side actions did not wrap as a group | Mobile topbar actions wrap within the available width; chart canvases are capped to their container | Prevents page-level horizontal overflow without changing the Admin visual language |
+| 3 ✓ | Profile active navigation state had a low-contrast ring | The ring used a translucent 1px color | It now uses the existing primary color as a 2px inset ring | Preserves the warm surface and green accent while making the selected route visible |
+| 4 ✓ | Shared Admin control states needed consistent cues | Focus, hover, disabled, and pointer states varied by control | Admin CSS now provides shared visible focus, hover, pressed, disabled, and pointer states, using the existing Admin palette | Makes interaction state discernible without introducing a new token or component |
+
+### Validation
+
+- `php artisan test --compact --filter=BookingFlowTest`: 19 passed, 147 assertions.
+- `php artisan test --compact`: 264 passed, 2,164 assertions.
+- `npm run build`: passed; 66 modules transformed.
+- `git diff --check`: passed. Git printed existing LF-to-CRLF working-copy warnings only.
+- Playwright/Chromium audit (`test-results/interaction-audit-continuation-2026-12-02.mjs`) covered Profile, Notifications, booking, and eight Admin pages at 320, 390, and 1280px. All checked responses were 200 and no page-level horizontal overflow was measured. Admin mobile menu opened, focused inside, closed with Escape, and returned focus.
+- Booking quantity states were 1 and 20 at the limits; manually entering 21 was clamped to 20. The disabled quantity button had a `not-allowed` cursor and at least 4.5:1 text contrast.
+- Profile active links matched all five routes at all three widths; the active ring and text measured 9.91:1 against the sidebar. Admin keyboard focus remained visible at 12.37:1; the filter hover and disabled Admin button passed the state assertions.
+- Desktop Dashboard and mobile Profile/Admin renders were captured and inspected. Chart.js loaded and the Dashboard canvases remained within their containers.
+- The isolated browser seed references destination image files under `/storage/destinasi/` that returned 403; those fixture-media responses were recorded but excluded from the interaction-error check. No application JavaScript errors or other local request failures occurred.
+- The RYUX URL scan was not run: the package is not installed and the project skill's local CLI copy is absent. No substitute scanner was used.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing 1–20 form range aligned at the server; no new business rule · evidence Thin · rationale 4 lines, annotations none · modules read product, UX, UI, design-system, frontend, forms, interaction, edge-cases, content, responsive, accessibility, unslop · required not read none
+UX             PASS · Booking quantity and Admin tasks remain available at tested widths · pricing: existing booking total only
+CONTENT        N/A · No interface copy changed · open rules on screen none
+UI             PASS · Existing Bali Scenic palette, surfaces, and layouts retained · no new direction or component
+DESIGN SYSTEM  PASS · Existing primary/Admin colors reused; no new token, icon set, or component
+ACCESSIBILITY  PASS · Browser-checked keyboard focus, hover and disabled cues; Profile selected state contrast 9.91:1 and Admin focus 12.37:1
+RESPONSIVE     PASS · Chromium checked 320, 390, and 1280px; all audited pages had no page-level horizontal overflow
+EDGE CASES     PASS · Booking quantity 0/1/20/21 and interactive limit states checked; view × state: booking quantity × min/default (1), max (20), invalid low (0), invalid high (21), manual over-max (21 → 20)
+CODE QUALITY   PASS · 264 tests / 2,164 assertions; Vite build and `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Real-browser renders were inspected, but the required RYUX scan could not run because neither the package nor local CLI is available
+UNSLOP         PASS · Existing Bali Scenic styling preserved; no new copy, asset, or decoration
+FINAL          NOT VERIFIED · Automated scan unavailable; local seeded destination photos also returned 403 in the isolated browser run
+
+## Booking Order Summary destination-image fallback — 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Booking create-page Order Summary bypassed the destination image resolver | It used only the first gallery photo, so a valid cover or mapped local image could be ignored | It now uses `Destination::cardImageUrl()` and the existing decorative thumbnail fallback when no image resolves | Matches the Destinations listing and Payment summary without adding another URL rule |
+
+- Payment summary and the destination-detail “Other Destinations” cards already use `cardImageUrl()`; no changes were needed there.
+- The image on the left-side destination description in the booking form was not changed; this task was scoped to the Order Summary.
+
+### Read-only database image audit
+
+- Queried `destinations` and `destination_photos` through Laravel read-only `SELECT` queries; no database records were modified.
+- All three non-null `cover_image` references exist on the public storage disk: Pantai Kelingking, Sawah Terasering Jatiluwih, and Danau Beratan Bedugul.
+- Five gallery references point to missing files: `destinasi/pantai-kelingking.jpg`, `destinasi/jatiluwih.jpg`, `destinasi/gunung-batur.jpg`, `destinasi/air-terjun-sekumpul.jpg`, and `destinasi/danau-beratan.jpg`. Jatiluwih’s other three gallery image references exist.
+- The existing local mappings and files resolve for Jatiluwih, Gunung Batur, Sekumpul, Danau Beratan, Nungnung, and Candidasa. These destinations do not need replacement covers for the current listing/summary resolver.
+- Hutan Mangrove Ngurah Rai is inactive and has no cover, gallery record, or verified local mapping. It genuinely needs an Admin image upload before being activated or shown publicly. No image was guessed or mapped to it.
+
+### Validation
+
+- Regression tests were first run against the original view and failed for the missing-cover and empty-image cases; after the change, `php artisan test --filter='BookingFlowTest' --compact` passed: 21 tests, 151 assertions.
+- `npm run build` passed; Vite transformed 66 modules. No Welcome Animation source was changed.
+- `git diff --check -- resources/views/bookings/create.blade.php tests/Feature/BookingFlowTest.php` passed.
+- RYUX source/URL scans and browser rendering were not run: the project-local RYUX CLI distribution directory is empty, and no browser/DevTools render was available in this run.
+- No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Reused the established image resolver and audited current DB references without writes · evidence Thin · rationale 1 line, annotations none · modules read product, UX, interaction, forms, content, edge-cases, UI, design-system, frontend, imagery, accessibility, QA, unslop · required not read none
+UX             PASS · Booking task, payment action, and adjacent destination cards remain unchanged · no pricing
+CONTENT        N/A · No interface copy changed · open rules on screen none
+UI             PASS · Existing destination art, summary thumbnail geometry, and neutral fallback reused · no new direction or asset
+DESIGN SYSTEM  PASS · Existing summary thumbnail and fallback classes reused; no new token or component
+ACCESSIBILITY  PASS · Image remains decorative (`alt=""`); no-image span is `aria-hidden`; dimensions remain explicit
+RESPONSIVE     NOT VERIFIED · No browser render was available; thumbnail geometry is unchanged in markup
+EDGE CASES     PASS · Cover with empty gallery and fully missing image are covered by feature tests; database image references audited
+CODE QUALITY   PASS · 21 focused tests / 151 assertions, Vite build, and focused `git diff --check` passed
+VISUAL QA      NOT VERIFIED · Browser render and RYUX URL scan unavailable; local RYUX CLI distribution is absent
+UNSLOP         PASS · No assets, mappings, copy, or unrelated animation code were added or changed
+FINAL          NOT VERIFIED
+
+## Homepage destination image resolver continuation — 2026-12-02
+
+### Inspection and findings
+
+- `resources/views/home.blade.php` already routes both Featured Destinations and Discover More through `Destination::cardImageUrl()`. Featured retains its existing generic fallback; Discover More retains its no-photo state. Card markup, order, and responsive classes are unchanged.
+- The resolver's existing cover/local/gallery priority is covered by the focused feature test. No image mapping or database record was added or modified.
+- Hutan Mangrove Ngurah Rai remains inactive in the seeder; the homepage query filters to active destinations, and the focused test confirms it is absent from both sections.
+
+### Validation
+
+- `php artisan test --filter=HomeDestinationImageTest`: 1 passed, 14 assertions.
+- `npm run build`: passed; Vite transformed 66 modules.
+- `git diff --check -- resources/views/home.blade.php tests/Feature/HomeDestinationImageTest.php report.md`: passed; Git emitted only the existing LF/CRLF working-copy notice for `report.md`.
+- RYUX source/URL scan and browser rendering were not run: no project-local RYUX CLI distribution or browser/DevTools render was available.
+- No Welcome Animation or Booking files were changed in this verification. No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing resolver and destination rules are preserved; no mappings or DB records changed · evidence Thin · modules read DESIGN.md, Build, imagery, frontend, design-system, QA, unslop
+UX             PASS · Destination presentation and section ordering remain unchanged · no pricing rules changed
+CONTENT        N/A · No interface copy changed · open rules on screen none
+UI             NOT VERIFIED · Resolver output is covered by HTML assertions, but no browser render was available
+DESIGN SYSTEM  PASS · Existing card classes and fallback states are preserved; no new component or token
+ACCESSIBILITY  N/A · No interactive semantics or accessibility attributes changed
+RESPONSIVE     N/A · No layout or responsive rules changed
+EDGE CASES     PASS · Cover, gallery, local mapping, and inactive Mangrove cases are asserted by the focused feature test
+CODE QUALITY   PASS · Focused Laravel test and Vite production build passed
+VISUAL QA      NOT VERIFIED · No browser render or local RYUX scan was available
+UNSLOP         PASS · No image assets, mappings, database writes, or unrelated UI changes
+FINAL          NOT VERIFIED
+
+## Booking-created payment toast — 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Booking creation was presented as a permanent success section on the Payment page | Inline layout alert repeated a success message while payment was still pending | The existing fixed toast now shows the requested title and next-step copy, then dismisses | Clarifies that the booking exists but payment is still needed, without changing booking or payment state |
+
+- Reused the shared toast's close control, 4-second auto-dismiss (paused while hovered or focused), entrance/fade behavior, and reduced-motion handling.
+- English and Indonesian copy and accessible close labels are localized. No Midtrans, booking-status, or e-ticket eligibility logic changed.
+
+### Validation
+
+- `php artisan test --filter=BookingFlowTest`: 22 passed, 167 assertions. Covers English and Indonesian toast copy, single rendering, one-shot flash behavior, and the awaiting-payment state.
+- `npm run build`: passed; Vite transformed 66 modules.
+- Playwright Chromium rendered the payment layout using the built app CSS and existing `public/js/site.js`: 1280×900, 390×844, and 320×720. Fixed positioning, no layout shift, no horizontal overflow or payment-button overlap, keyboard dismissal, reduced motion, 4-second auto-dismiss, and a repeated fresh page load passed. Desktop and mobile screenshots were inspected; temporary artifacts were removed.
+- `php artisan test`: 267 passed, 1 unrelated failure in `tests/Feature/BrowserBrandingTest.php:224` (`baliscenic-dark.svg` was expected to be absent). This branding test and its related files were not changed.
+- `git --no-pager diff --check`: passed. Git reported existing LF/CRLF working-copy notices only.
+- RYUX source/URL scan was unavailable: the local CLI distribution is absent, and the Laravel page was not running as a browser URL. No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Payment and eligibility rules remain unchanged · evidence Thin (the brief and one existing shared toast) · rationale 3 lines, annotations none · modules read product, interaction, forms, content, edge-cases, UI, design-system, frontend, responsive, imagery, accessibility, QA, unslop, Build · required not read none
+UX             PASS · The existing payment task stays primary; the toast clarifies the next step · pricing: no pricing changes
+CONTENT        PASS · Required English copy and Indonesian translation are localized · open rules on screen none
+UI             PASS · Existing forest/ivory toast reused · point of view: task UI, signature: one compact status toast · directions skipped: existing DESIGN.md and shared component · concept sections 0/0, devices 0, focal subjects 0/0, carrier none, made assets 0, content art none
+DESIGN SYSTEM  PASS · Existing toast colors, radius, close control, and motion reused; no new component or icon set
+ACCESSIBILITY  PASS · Polite atomic status, named native close button, 44×44 target, keyboard dismissal, visible focus, and reduced-motion close checked; no assistive-technology audit claimed
+RESPONSIVE     PASS · Playwright checked 1280, 390, and 320 CSS px; no horizontal overflow or payment-button overlap
+EDGE CASES     PASS · Notification × first display / manual close / timeout / repeated page load / reduced motion: one toast, then dismissed; payment states unchanged
+CODE QUALITY   NOT VERIFIED · Focused tests and production build passed; full suite retains one unrelated BrowserBrandingTest failure
+VISUAL QA      NOT VERIFIED · Playwright screenshots and geometry checks ran; RYUX scan unavailable because the local CLI distribution is absent
+UNSLOP         PASS · No duplicate toast system, invented policy, or unrelated payment change
+FINAL          NOT VERIFIED
+
+## Mobile booking metadata layout - 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Booking code and creation time shared one crowded row on mobile | Booking label/code and creation timestamp appeared inline | Mobile shows the code first and Created/date beneath; desktop stays inline | Makes the booking reference easier to scan without changing payment content or layout elsewhere |
+
+- Kept the existing localized booking label, booking code, Makassar-formatted timestamp, and WITA suffix. No booking status, payment, Midtrans, or e-ticket behavior changed.
+- Design Read: existing Bali Scenic payment task, using its precise forest-and-ivory editorial language; ENERGY 1 / RHYTHM 1 / MOTION 1. Only the metadata hierarchy changes at the existing mobile breakpoint.
+
+### Validation
+
+- `php artisan test --filter=BookingFlowTest`: 22 passed, 174 assertions, including the pending-payment state and EN/ID metadata labels.
+- `npm run build`: passed; Vite transformed 66 modules.
+- Playwright Chromium rendered the booking header markup with `public/css/booking-flow.css` in English and Indonesian at 320, 390, 430, and 1280 CSS px. At each mobile width the rows were separate, the code was 16px and the secondary line 14px, and document width matched viewport width. At 1280px both details remained on one line with the separator visible. Screenshots at 320px and 1280px were inspected; temporary browser artifacts were removed.
+- Computed text contrast from the existing tokens was 14.22:1 for the code on ivory and 8.86:1 for the secondary line on ivory.
+- RYUX source scan for `public/css/booking-flow.css`: 0 failures, 39 warnings from existing file-wide token/literal checks; no warning identified the new metadata rules. The Blade scan reported 0 files scanned. A temporary URL scan returned two mobile overlap warnings, but the served temporary fixture had malformed class attributes; the direct Chromium render of the correct markup showed no overlap. The temporary fixture was deleted, and URL-scan output is not treated as valid page evidence.
+- `php artisan test`: 267 passed, 1 unrelated existing failure in `tests/Feature/BrowserBrandingTest.php:224` (`baliscenic-dark.svg` expected absent). No branding files were changed.
+- `git diff --check`: passed. No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Booking data and business rules are unchanged · evidence Thin (brief and existing view) · rationale 2 lines, annotations none · modules read DESIGN.md, Build, UX, UI, content, responsive, accessibility, frontend, design-system, QA, unslop · required not read none
+UX             PASS · The booking reference is primary on mobile; payment actions and information are unchanged · pricing: no pricing changes
+CONTENT        PASS · Existing English/Indonesian labels and dynamic timestamp are preserved · open rules on screen none
+UI             PASS · Existing transactional task layout and Bali Scenic typography/colors retained · point of view: payment-task metadata, signature: bold booking code above secondary creation time · directions shown 0; existing DESIGN.md · concept sections 1/1, devices 4, focal subjects 1/1, carrier typography, made assets 0, content art none
+DESIGN SYSTEM  PASS · Existing forest token, type family, and spacing context reused; no component or icon added
+ACCESSIBILITY  PASS · Static metadata remains readable and in DOM order; decorative separator is hidden from assistive technology; contrast measured at 14.22:1 and 8.86:1
+RESPONSIVE     PASS · Direct Chromium render at 320, 390, 430, and 1280px in EN/ID showed separate mobile rows, one desktop line, and no horizontal overflow
+EDGE CASES     PASS · Metadata × unpaid × EN/ID × 320/390/430: code first, date second; metadata × unpaid × EN/ID × 1280: inline. Existing paid-state guard remains unchanged.
+CODE QUALITY   NOT VERIFIED · Focused BookingFlowTest and build passed; full suite retains one unrelated BrowserBrandingTest failure
+VISUAL QA      NOT VERIFIED · Correct markup was rendered and screenshots inspected; the URL scan fixture was malformed and could not provide valid scan evidence
+UNSLOP         PASS · No new copy, assets, sections, controls, or payment behavior; mobile hierarchy uses existing brand colors and type
+FINAL          NOT VERIFIED
+
+### Antislop Delivery Gate
+
+Hard Gate:
+
+- R-02 PASS: No interface copy was added or changed.
+- R-03 PASS: Playwright at 320, 390, and 430px showed two separated rows and no horizontal overflow.
+- R-17 PASS: No statistic or number was invented; booking data remains dynamic.
+- R-18 PASS: No testimonial or person image was added.
+- R-23 PASS: No visual asset was created.
+- R-24 PASS: Navigation was not changed.
+- R-25 PASS: Existing forest/ivory text pairs measure 14.22:1 and 8.86:1.
+- R-26 PASS: No interactive element was added or changed.
+- R-27 N/A: This changes static metadata layout only; payment states are unchanged.
+- R-28 N/A: No FAQ content was added.
+- R-32 PASS: No keyboard interaction or focusable element was changed.
+- R-33 PASS: Changes were made directly in Blade and CSS source.
+- R-34 N/A: No theme toggle or theme variant was added.
+- R-35 NOT VERIFIED: Tests, build, and browser renders ran, but the existing payment action was not activated because it is outside this layout-only task.
+- R-36 PASS: No security, compliance, performance, or customer claim was added.
+- R-37 PASS: Existing DESIGN.md direction informed the mobile hierarchy.
+- R-38 PASS: Existing booking fields and translated labels remain the content source.
+- R-39 PASS: No controls were added; the separator remains decorative and hidden from assistive technology.
+- R-40 PASS: No media or performance claim was added.
+
+Purpose Gate:
+
+- R-01 PASS: No gradient or glow was added.
+- R-04 PASS: No icon was added.
+- R-06 PASS: Existing typefaces remain; the 16px booking code establishes priority.
+- R-07 PASS: No background pattern was added.
+- R-08 PASS: No decorative button arrow was added.
+- R-09 PASS: No badge was added.
+- R-10 PASS: No glass surface was added.
+- R-12 PASS: No shadow was added.
+- R-13 PASS: No glow was added.
+- R-14 PASS: No card group was added.
+- R-19 PASS: No animation was added.
+- R-22 PASS: No illustration was added.
+
+Liveliness:
+
+- Dials PASS: ENERGY 1 / RHYTHM 1 / MOTION 1 follows the existing precise, non-blocking transactional direction.
+- Direction consistency PASS: Only metadata reflows at the existing mobile breakpoint.
+- Focal point PASS: Booking code is the prominent metadata item on mobile.
+- Whitespace PASS: A measured 4px gap separates the two rows.
+- Accent PASS: Existing deep-forest text token provides the code emphasis.
+- Identity motif PASS: Existing Bali Scenic forest palette and typography remain.
+- Design Read PASS: Existing payment task and DESIGN.md informed the change.
+
+Craftsmanship and Quality Locks:
+
+- C-1 PASS: The mobile stack prioritizes the booking reference; date/time is secondary.
+- C-2 PASS: No interactive element was changed.
+- C-3 PASS: No section was added.
+- C-4 PASS: EN/ID renders at the requested widths and desktop were checked; payment logic is unchanged.
+- C-5 PASS: No claim, statistic, or testimonial was invented.
+- R-05 PASS: No page-template section or grid was added.
+- R-11 PASS: Existing radius system is unchanged.
+- R-15 PASS: No CTA was added or renamed.
+- R-16 PASS: No marketing copy was added.
+- R-20 PASS: Existing Bali Scenic palette and type remain.
+- R-21 PASS: Theme behavior was not changed.
+- R-29 PASS: No color was introduced.
+- R-30 PASS: No other product was imitated.
+- R-31 PASS: Layout and spacing decisions are recorded above.
+
+## Mobile destination-card layout consistency - 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Mobile copy blocks did not share the image edge | At 390px, Gunung Batur copy began at x=47 while its image began at x=16; other cards also varied | All mobile card copy stretches to the full image width and left edge | Keeps each card's image and information in one consistent column |
+| 2 ✓ | Long action text forced the price/status row to wrap | Jatiluwih's 267px action plus 93px price and 16px gap exceeded the 358px row, placing availability 84px below price | Price and availability occupy the same two-column row; the detail link spans the row beneath | Keeps comparison information together without truncating destination-specific text |
+| 3 ✓ | Mobile card spacing varied and felt too loose | 56px between cards; 18.4px regular vs 20px lead image/copy gaps | 32px between cards, 16px image/copy gap, and shared 16px details spacing | Applies one spacing rhythm to every card |
+
+- The existing Blade loop already uses one shared card structure. It remains unchanged; no destination-specific selectors or markup were added.
+- Existing photographs, typography, ticket values, availability wording, and destination routes remain intact. Desktop selectors are unchanged.
+
+### Validation
+
+- Playwright Chromium rendered all six cards at 320px, 390px, and 430px in English. Each image/copy pair shared the same x-coordinate and width; price/status rows aligned; detail links followed below; no title, location, status, or link text overflowed. The document width matched the viewport, the card row gap measured 32px, and the browser reported zero console errors or warnings.
+- The same geometry and text-fit checks passed in Indonesian at 320px, 390px, and 430px. All six destination images loaded successfully after scrolling through the list; image responses returned 200.
+- At 1280px, document width remained 1280px and the existing desktop details/action layout remained `flex`/`grid`.
+- The Gunung Batur detail link was followed at 320px and opened `/destinations/gunung-batur` successfully.
+- `npm run build`: passed; Vite transformed 66 modules.
+- `php artisan test --filter=Destination`: 44 passed, 277 assertions.
+- `git diff --check`: passed; Git emitted only existing LF/CRLF working-copy notices.
+- RYUX source/URL scan was not run: the project skill's `bin/dist` and `bin/node_modules` are empty, so no local CLI copy is available. Per skill instructions, no install/download fallback was used.
+- No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing six destinations, images, ticket values, and detail routes retained · evidence Thin · rationale 3 lines, annotations none · modules read DESIGN.md, Build, UX, UI, content, responsive, accessibility, imagery, design-system, frontend, QA, unslop · required not read none
+UX             PASS · Destination comparison remains visible and detail routes work · pricing: destination ticket prices, no plans or free-start offer
+CONTENT        PASS · No copy changed · open rules on screen none
+UI             PASS · Existing image-led editorial direction retained · point of view: editorial destination listing, signature: aligned image/copy and compact price/status row · directions shown 0; skipped: shared mobile polish, no direction change · draw seed none, surface kept · concept sections 1/1, devices 3, focal subjects 1/1, carrier existing destination photography, made assets 0, content art 6 existing photos
+DESIGN SYSTEM  PASS · Shared card selectors, existing type, and forest palette retained; no component or icon added
+ACCESSIBILITY  PASS · Native detail links and 44px minimum hit area retained; long text remains available without clipping
+RESPONSIVE     PASS · Chromium at 320, 390, and 430px in EN/ID; 1280px desktop checked; no horizontal page overflow
+EDGE CASES     PASS · Six cards × EN/ID × 320/390/430; long names, locations, and detail labels fit; available/closed statuses remain on the price row
+CODE QUALITY   PASS · Vite build and focused destination test run passed; 44 tests, 277 assertions
+VISUAL QA      NOT VERIFIED · Browser screenshots and geometry checks passed at 320/390/430; required RYUX scan unavailable because no local CLI copy is installed
+UNSLOP         PASS · No new copy, imagery, decoration, or destination-specific override
+FINAL          NOT VERIFIED
+
+## Destination card location/category format - 2026-12-02
+
+### Findings and changes
+
+| # | Finding | Before | After | Rationale |
+|---|---|---|---|---|
+| 1 ✓ | Destination context separated the location and category with a comma | Shared Blade output used a conditional comma | The view trims the database location and pairs it with `localizedCategory()` using one spaced hyphen; the separator appears only when both values are present | Gives every card the requested consistent label while preserving dynamic data and existing translations |
+
+- The fix is in the shared destination loop. No destination-specific values, CSS, typography, imagery, or desktop layout were changed.
+- Added regression coverage for English and Indonesian output and for blank location/category values.
+
+### Detail
+
+- Design Read: existing Bali Scenic destination listing and `DESIGN.md`; this is a text-format correction, not a new visual direction. Existing calm destination-list rhythm is retained, ENERGY 1 / RHYTHM 1 / MOTION 1.
+- Root cause: the Blade template used a comma in its location/category interpolation. The category already came from the bilingual `Destination::localizedCategory()` helper.
+- Scope: only the shared card context formatting changed in the Blade view; tests and this report were updated. Existing in-progress filter markup and unrelated working-tree changes were left intact.
+
+### Validation
+
+- `php artisan test --filter=destination_card`: 3 passed, 17 assertions, including the bilingual format test and blank-field edge cases.
+- `php artisan test --no-coverage`: 269 passed, 1 failed (unrelated `BrowserBrandingTest` assertion at `tests/Feature/BrowserBrandingTest.php:224` expects the homepage intro markup not to contain `baliscenic-dark.svg`; the current markup does). No files in that failing path were changed.
+- `npm run build`: passed; Vite transformed 66 modules.
+- `php artisan view:cache`: passed.
+- Playwright Chromium: all six cards at 320, 390, 430, and 1280px in English and Indonesian. Every context used one ` - ` separator, natural wrapping remained enabled, text and page width did not overflow, and mobile image/text left edges matched. The language menu was used to switch locales; browser console errors: 0.
+- RYUX source and URL scans were unavailable because the project's local RYUX CLI copy is absent. No install or download fallback was used.
+- `git diff --check`: passed; existing LF/CRLF working-copy notices only. No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Uses the existing destination database fields and localized category helper; no destination data was hardcoded · evidence Thin · modules read DESIGN.md, Build, frontend, content, edge cases, unslop; required not read none
+UX             N/A · No task flow, route, or booking behavior changed
+CONTENT        PASS · Location and category are dynamic; existing EN/ID translations are retained and the separator spacing is consistent
+UI             PASS · Existing editorial card treatment is unchanged; Playwright rendered the page at four widths in both locales
+DESIGN SYSTEM  N/A · No token, component, icon, or style changed
+ACCESSIBILITY  N/A · No control, semantic role, or color treatment changed
+RESPONSIVE     PASS · 320/390/430px in EN/ID; natural wrapping, aligned mobile edges, and no page/text overflow
+EDGE CASES     PASS · Both blank location and blank category omit the separator; covered by feature tests
+CODE QUALITY   NOT VERIFIED · Focused tests and build passed; the full suite has one unrelated failure noted above
+VISUAL QA      NOT VERIFIED · Browser render and layout values checked; local RYUX source/URL scan unavailable
+UNSLOP         PASS · No new visual pattern, asset, marketing copy, or destination-specific override
+FINAL          NOT VERIFIED · Full test suite and local RYUX scan remain unresolved
+
+### Antislop Delivery Gate
+
+Hard Gate:
+
+- R-02 PASS: The changed label uses a plain hyphen; no new em dash was introduced.
+- R-03 PASS: Chromium at 320, 390, and 430px found natural text wrapping and no horizontal overflow; 1280px was also checked.
+- R-17 PASS: No statistic or number was added.
+- R-18 PASS: No testimonial or person was added.
+- R-23 N/A: No visual asset, statistic, testimonial, or navigation structure was created.
+- R-24 PASS: Navigation links and destinations were not changed.
+- R-25 N/A: Text color and styling were not changed.
+- R-26 PASS: No control behavior was changed; the existing language switch worked for EN/ID verification.
+- R-27 N/A: No data state or asynchronous view was changed.
+- R-28 N/A: No FAQ content was changed.
+- R-32 N/A: No interactive control or keyboard behavior was changed.
+- R-33 PASS: The template was edited directly; no source-rewriting script was used.
+- R-34 N/A: No theme behavior was changed.
+- R-35 PASS: The app was rendered in Chromium and the existing locale switch was exercised; the full test-suite failure is recorded above.
+- R-36 PASS: No security, compliance, performance, or customer claim was added.
+- R-37 PASS: Existing `DESIGN.md` direction was read and retained.
+- R-38 PASS: Visible context uses real database values and the existing category translation helper.
+- R-39 N/A: No control, image, or form field was added or changed.
+- R-40 N/A: No media or performance behavior was changed.
+
+Purpose Gate:
+
+- R-01 N/A: No gradient or glow was added.
+- R-04 N/A: No icon was added.
+- R-06 PASS: Existing typography is unchanged.
+- R-07 N/A: No background pattern was added.
+- R-08 N/A: No button arrow was added.
+- R-09 N/A: No badge was added.
+- R-10 N/A: No glass surface was added.
+- R-12 N/A: No shadow was added.
+- R-13 N/A: No glow was added.
+- R-14 N/A: Card appearance and layout were not changed.
+- R-19 N/A: No animation was added.
+- R-22 N/A: No illustration was added.
+
+Liveliness:
+
+- Dials PASS: ENERGY 1 / RHYTHM 1 / MOTION 1; the existing text-only metadata treatment is unchanged.
+- Direction consistency PASS: No visual composition was added or altered.
+- Focal point PASS: Existing destination image and name remain the card focus.
+- Whitespace PASS: Existing card spacing is untouched.
+- Accent PASS: No accent treatment was added.
+- Identity motif PASS: Existing Bali Scenic photography and typography remain.
+- Design Read PASS: Existing `DESIGN.md` and destination listing informed the narrow change.
+
+Craftsmanship and Quality Locks:
+
+- C-1 PASS: The one formatting decision directly implements the requested separator.
+- C-2 PASS: Existing controls retain their behavior; no new control was added.
+- C-3 PASS: No section was added.
+- C-4 PASS: EN/ID and mobile/desktop widths were rendered; blank data is covered in tests.
+- C-5 PASS: No claim, statistic, or testimonial was invented.
+- R-05 PASS: Page structure and card layout are unchanged.
+- R-11 PASS: Existing radius system is unchanged.
+- R-15 PASS: No CTA was added or renamed.
+- R-16 PASS: No marketing copy was added.
+- R-20 PASS: Bali Scenic's existing identity is preserved.
+- R-21 PASS: Theme behavior is unchanged.
+- R-29 PASS: No color was introduced.
+- R-30 PASS: No other product was imitated.
+- R-31 PASS: The separator and blank-value behavior are documented above.
+
+## Create Booking thumbnail and mobile date input — 2026-12-02
+
+### Root causes and changes
+
+- The selected-destination card used the first gallery photo URL, while the Destinations page uses `Destination::cardImageUrl()`. Jatiluwih's database cover image points to an existing file in `storage/app/public/destination-covers`, but its first gallery photo points into the empty `storage/app/public/destinasi` directory. The booking card and order summary now share the same card-image resolver as the Destinations page; no database records or image paths were hardcoded.
+- The native date input lacked explicit mobile sizing constraints, allowing browser intrinsic sizing to exceed the form width. At the existing mobile breakpoint, it now has `width: 100%`, `min-width: 0`, `max-width: 100%`, and `box-sizing: border-box`. The native date type and validation remain unchanged.
+
+### Verification
+
+- Chromium and Playwright WebKit iPhone-profile layout checks at 320px, 390px, and 430px: date-input edges align with neighboring full-width fields, with no horizontal overflow. All six active destination thumbnails loaded at each width.
+- At 1280px, the mobile-only date sizing rules do not apply. Chromium confirmed the native date type and required/min-date validation.
+- `php artisan test --filter=BookingFlowTest`: 24 passed, 178 assertions.
+- Full `php artisan test`: 271 passed; one unrelated failure remains in `tests/Feature/BrowserBrandingTest.php:224` because `baliscenic-dark.svg` is missing.
+- iOS Safari was not available for direct device testing. The Windows Playwright WebKit build renders `type="date"` as text, so its check verifies layout geometry only; native-picker behavior was verified in Chromium.
+
+## Information article metadata delivery — 2026-12-03
+
+### Detail
+
+- Root cause: the category and mobile date shared a horizontal flex row whose wrapping depended on their combined intrinsic width. `DESTINATIONS` wrapped because it was long; the shorter `GUIDE` label could remain beside its date at wider mobile viewports.
+- An in-progress workaround moved the complete publication-date/read-time block above the title. That made the rows vertical but changed the established footer and desktop composition.
+- The mobile date now follows the category in the existing labels container, and that container explicitly uses `flex-direction: column` below 640px. The result no longer depends on category length or available width.
+- The desktop date and read time are restored to their original footer. Mobile hides only the duplicate footer date, leaving read time, imagery, card geometry, typography, controls, and desktop layout unchanged. The floating dot menu was not modified.
+
+### Validation
+
+- Playwright Chromium screenshots at 315px, 320px, 375px, 390px, and 430px were visually inspected. All three category/date pairs are separate, left-aligned rows at every width, including `GUIDE` at 390px.
+- Browser geometry checks confirmed `flex-direction: column`, a visible mobile date, a hidden footer date, a visible read time, matching category/date left edges, and zero horizontal page overflow at all five widths.
+- Chromium at 1440px confirmed the labels remain a row, the mobile date is hidden, and the original footer date is visible.
+- `php artisan test tests/Feature/PublicInformationTest.php`: 19 passed, 56 assertions.
+- `php artisan view:cache`: passed.
+- `git diff --check`: passed, with existing LF/CRLF notices only.
+- RYUX 2.24.8 source scan returned no failures. Its existing color-token and small-type warnings predate this metadata-only change.
+- RYUX rendered scan at 315px, 320px, 375px, 390px, 430px, and 1280px confirmed the metadata layout in its inspected sheet. The scan still reports existing focus-indicator contrast failures for the global floating-menu trigger and hero link; both are outside this task and were left unchanged.
+- No commit or push was made.
+
+### Delivery Gate
+
+PRODUCT        PASS · Information content, routes, and article behavior remain unchanged · evidence Strong (brief, component source, five mobile renders, desktop render) · rationale 1 line, annotations none · modules read Build, QA, responsive, unslop · required not read none
+UX             PASS · Mobile article hierarchy is deterministic; no navigation behavior changed · pricing: no pricing
+CONTENT        PASS · Existing article copy and translations are unchanged · open rules on screen none
+UI             PASS · Existing editorial layout, photography, typography, and controls retained · point of view: Bali Scenic field journal, signature: image-led editorial cards · directions shown 0; skipped: one-component corrective change · draw seed none, surface kept · concept sections 1/1, devices 6, focal subjects 1/1, carrier existing photography, made assets 0, content art existing
+DESIGN SYSTEM  PASS · Existing selectors and tokens reused; no component or icon added
+ACCESSIBILITY  NOT VERIFIED · Metadata retains semantic `time` elements, but the full-page RYUX scan reports pre-existing focus-indicator contrast failures outside this task
+RESPONSIVE     PASS · Chromium screenshots and geometry checks passed at 315/320/375/390/430px; desktop checked at 1440px
+EDGE CASES     PASS · Short, medium, and long category labels were checked across five mobile widths · article grid × default state at 315/320/375/390/430px
+CODE QUALITY   PASS · Focused Laravel tests, Blade cache, and diff check passed
+VISUAL QA      NOT VERIFIED · Requested screenshots pass, but the mandatory full-page RYUX scan retains unrelated pre-existing focus failures
+UNSLOP         PASS · The fix removes width-dependent wrapping and adds no new visual treatment; accent hues added 0, radii added 0, text sizes added 0, icon sets added 0
+FINAL          NOT VERIFIED · The requested metadata layout passes; full-page focus failures remain outside the approved scope
 
 ## Admin panel UI QA - 2026-12-05
 

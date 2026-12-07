@@ -1,12 +1,12 @@
 /* ── Fonts dihandle oleh stitch-design.css ── */
 
 :root {
-    --primary: #123C24;      /* Deep Forest Green */
-    --accent: #C5A85A;       /* Gold */
-    --secondary: #6B2D5C;    /* Logo Purple/Violet */
-    --bg-warm: #FDFBF7;      /* Warm Cream */
+    --primary: var(--color-bali-forest);
+    --accent: var(--color-bali-forest);
+    --secondary: var(--color-bali-deep-forest);
+    --bg-warm: var(--color-bali-soft-ivory);
     --white: #ffffff;
-    --dark: #1A1E1B;
+    --dark: var(--color-bali-charcoal);
     --gray-dark: #4A504B;
     --gray-light: #F4F2EE;
     --border-color: #E2DFD8;
@@ -39,7 +39,7 @@ body {
     background: var(--primary);
     color: #fff;
     padding: 10px 16px;
-    border-radius: 6px;
+    border-radius: var(--bs-radius);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -119,9 +119,7 @@ img {
 }
 
 .btn-gold:hover {
-    background-color: #b39447;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(197, 168, 90, 0.3);
+    background-color: var(--color-bali-deep-forest);
 }
 
 .btn-purple {
@@ -130,9 +128,7 @@ img {
 }
 
 .btn-purple:hover {
-    background-color: #552349;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(107, 45, 92, 0.3);
+    background-color: var(--color-bali-forest);
 }
 
 .btn-outline {
@@ -189,7 +185,7 @@ body.page-destinations #siteHeader.header-transparent .logo-text .tagline {
 }
 body.page-home #siteHeader.header-transparent .logo-text .subtitle,
 body.page-destinations #siteHeader.header-transparent .logo-text .subtitle {
-    color: rgba(212, 175, 55, 0.95);
+    color: var(--color-bali-soft-ivory);
 }
 body.page-home #siteHeader.header-transparent .logo-img,
 body.page-destinations #siteHeader.header-transparent .logo-img {
@@ -1498,12 +1494,12 @@ textarea.form-control {
     gap: 8px;
     white-space: nowrap;
     border-radius: 999px;
-    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.25);
+    box-shadow: var(--shadow);
     transition: transform 180ms ease, box-shadow 180ms ease;
 }
 .btn-nav-cta:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 22px rgba(212, 175, 55, 0.35);
+    box-shadow: var(--shadow-hover);
 }
 body.page-home #siteHeader.header-transparent .btn-nav-cta {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
@@ -1859,9 +1855,9 @@ body.page-home #siteHeader.header-transparent.scrolled .nav-signin-btn,
     border-radius: 20px;
     color: white;
 }
-.journey-badge-cultural  { background: rgba(197,168,90,0.9); }
+.journey-badge-cultural  { background: var(--color-bali-forest); }
 .journey-badge-wildlife  { background: rgba(18,60,36,0.9); }
-.journey-badge-luxury    { background: rgba(107,45,92,0.9); }
+.journey-badge-luxury    { background: var(--color-bali-deep-forest); }
 .journey-badge-honeymoon { background: rgba(197,83,107,0.9); }
 .journey-badge-adventure { background: rgba(45,95,138,0.9); }
 
@@ -1978,7 +1974,7 @@ body.page-home #siteHeader.header-transparent.scrolled .nav-signin-btn,
 .dest-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .dest-tags span {
     font-size: 11px; color: var(--secondary);
-    background: rgba(107,45,92,0.08);
+    background: var(--color-bali-warm-ivory);
     padding: 3px 10px; border-radius: 20px;
     font-weight: 500;
 }
@@ -2130,7 +2126,7 @@ body.page-home #siteHeader.header-transparent.scrolled .nav-signin-btn,
 .journey-type-card.selected,
 .journey-type-card:has(input:checked) {
     border-color: var(--secondary);
-    background: rgba(107,45,92,0.04);
+    background: var(--color-bali-soft-ivory);
 }
 .journey-type-inner {
     padding: 24px;
@@ -2147,13 +2143,6 @@ body.page-home #siteHeader.header-transparent.scrolled .nav-signin-btn,
 
 /* Form fields */
 .tour-select-group { margin-bottom: 20px; }
-.form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 20px;
-}
-@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
 .form-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
 .form-label { font-size: 13px; font-weight: 600; color: var(--dark); }
 .form-required { color: #e25555; }
@@ -2175,7 +2164,7 @@ body.page-home #siteHeader.header-transparent.scrolled .nav-signin-btn,
 .form-select:focus,
 .form-textarea:focus {
     border-color: var(--secondary);
-    box-shadow: 0 0 0 3px rgba(107,45,92,0.1);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-bali-forest) 18%, transparent);
 }
 .form-textarea { resize: vertical; min-height: 100px; }
 

@@ -149,6 +149,7 @@ class BookingFlowTest extends TestCase
             'phone' => '081234567890',
             'email' => $this->customer->email,
             'ticket_quantity' => 1,
+            'terms' => '1',
         ];
 
         $this->actingAs($this->customer)
@@ -183,6 +184,7 @@ class BookingFlowTest extends TestCase
             'address' => 'Booking-only address',
             'ticket_quantity' => 1,
             'visit_date' => \App\Support\BaliTime::today(),
+            'terms' => '1',
         ];
         foreach ([[], ['email' => ['another@example.test']]] as $extra) {
             $this->post(route('bookings.store'), $data + $extra)->assertSessionHasNoErrors();
@@ -209,6 +211,7 @@ class BookingFlowTest extends TestCase
             'email' => 'another@example.test',
             'ticket_quantity' => 1,
             'visit_date' => \App\Support\BaliTime::today(),
+            'terms' => '1',
         ])->assertUnprocessable()->assertJsonValidationErrors('account_email');
         $this->assertSame(0, $this->customer->bookings()->count());
     }
@@ -303,6 +306,7 @@ class BookingFlowTest extends TestCase
             'phone' => '081234567890',
             'email' => $this->customer->email,
             'visit_date' => now()->addDays(3)->toDateString(),
+            'terms' => '1',
         ];
 
         foreach ([1, 20] as $quantity) {
@@ -561,6 +565,7 @@ class BookingFlowTest extends TestCase
             'email' => 'flow@example.com',
             'visit_date' => now()->addDays(3)->toDateString(),
             'ticket_quantity' => 2,
+            'terms' => '1',
         ]);
 
         $booking = Booking::firstOrFail();
@@ -603,6 +608,7 @@ class BookingFlowTest extends TestCase
             'email' => 'flow@example.com',
             'visit_date' => now()->addDays(3)->toDateString(),
             'ticket_quantity' => 1,
+            'terms' => '1',
         ]);
 
         $booking = Booking::firstOrFail();
@@ -686,8 +692,27 @@ class BookingFlowTest extends TestCase
                 'email' => $this->customer->email,
                 'visit_date' => now()->addDays(2)->toDateString(),
                 'ticket_quantity' => 1,
+                'terms' => '1',
             ])
             ->assertSessionHasErrors('destination_id');
+    }
+
+    public function test_checkout_requires_terms_acceptance_and_legal_pages_load(): void
+    {
+        $this->actingAs($this->customer)
+            ->post(route('bookings.store'), [
+                'destination_id' => $this->destination->id,
+                'customer_name' => $this->customer->name,
+                'phone' => '081234567890',
+                'visit_date' => now()->addDays(2)->toDateString(),
+                'ticket_quantity' => 1,
+            ])
+            ->assertSessionHasErrors('terms');
+
+        $this->get(route('terms'))->assertOk()->assertSee('Travel & Booking Terms');
+        $this->get(route('privacy'))->assertOk()->assertSee('Privacy Policy');
+        $this->withSession(['locale' => 'id'])->get(route('terms'))->assertOk()->assertSee('Ketentuan Perjalanan');
+        $this->withSession(['locale' => 'id'])->get(route('privacy'))->assertOk()->assertSee('Kebijakan Privasi');
     }
 
     private function makeBooking(): Booking

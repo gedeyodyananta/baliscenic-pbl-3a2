@@ -43,7 +43,10 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|jpg|jpeg|png|gif|webp|svg|woff2|mp4)$">
-        Header set Cache-Control "public, max-age=2592000, immutable"
+    <FilesMatch "\.(css|js|jpg|jpeg|png|gif|webp|svg|woff2|wasm|mp4)$">
+        Header set Cache-Control "public, max-age=86400"
     </FilesMatch>
+    <If "%{REQUEST_URI} =~ m#^/build/# || %{QUERY_STRING} =~ /(?:^|&)v=/">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
 </IfModule>

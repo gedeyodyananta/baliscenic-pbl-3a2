@@ -44,7 +44,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'midtrans.is_production' => false,
             'midtrans.server_key' => 'SB-Mid-server-reward-test',
             'midtrans.client_key' => 'SB-Mid-client-reward-test',
-            'midtrans.signature_key' => 'reward-test-signature',
+            'midtrans.signature_key' => 'SB-Mid-server-reward-test',  // MQ-02: Must match server_key
         ]);
     }
 
@@ -154,7 +154,7 @@ class SavedDestinationAndRewardTest extends TestCase
 
     public function test_unified_submission_requires_both_ratings_and_destination_text(): void
     {
-        $booking = $this->makeBooking(['booking_code' => 'BS-UNIFIED-VALIDATION']);
+        $booking = $this->makeBooking(['booking_code' => 'BS-UNIFIED-VALID']);
         $this->actingAs($this->customer)->postJson(route('reviews.store'), ['booking_id' => $booking->id])
             ->assertUnprocessable()->assertJsonValidationErrors(['rating', 'comment', 'website_rating']);
 
@@ -517,7 +517,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'gross_amount' => $gross,
             'transaction_status' => 'settlement',
             'transaction_id' => 'TX-REWARD-1',
-            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'reward-test-signature'),
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'SB-Mid-server-reward-test'),
         ];
 
         $this->postMidtransFixture($payload)->assertOk();
@@ -558,7 +558,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'gross_amount' => $gross,
             'transaction_status' => 'settlement',
             'transaction_id' => 'TX-REWARD-AMBIGUOUS-1',
-            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'reward-test-signature'),
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'SB-Mid-server-reward-test'),
         ];
 
         $this->postMidtransFixture($notification)->assertOk();
@@ -592,7 +592,7 @@ class SavedDestinationAndRewardTest extends TestCase
                 'gross_amount' => $gross,
                 'transaction_status' => 'settlement',
                 'transaction_id' => 'TX-REWARD-RECONCILE-1',
-                'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'reward-test-signature'),
+                'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'SB-Mid-server-reward-test'),
             ];
 
             $this->postMidtransFixture($notification)->assertOk();
@@ -617,7 +617,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'gross_amount' => $gross,
             'transaction_status' => 'settlement',
             'transaction_id' => 'TX-REWARD-RECONCILE-1',
-            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'reward-test-signature'),
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'SB-Mid-server-reward-test'),
         ])->assertOk();
 
         $this->assertSame($redeemedAt->toIso8601String(), $voucher->fresh()->redeemed_at->toIso8601String());
@@ -792,7 +792,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'status_code' => '407',
             'gross_amount' => $gross,
             'transaction_status' => 'expire',
-            'signature_key' => hash('sha512', $attempt->order_id.'407'.$gross.'reward-test-signature'),
+            'signature_key' => hash('sha512', $attempt->order_id.'407'.$gross.'SB-Mid-server-reward-test'),
         ])->assertOk();
 
         $this->assertNull($voucher->fresh()->current_booking_id);
@@ -870,7 +870,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'gross_amount' => $gross,
             'transaction_status' => 'settlement',
             'transaction_id' => 'TX-REWARD-INFLIGHT-1',
-            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'reward-test-signature'),
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'SB-Mid-server-reward-test'),
         ];
 
         $this->postMidtransFixture($notification)->assertOk();
@@ -888,7 +888,7 @@ class SavedDestinationAndRewardTest extends TestCase
     {
         foreach (['released' => 'expired', 'reserved' => 'failed', 'redeemed' => 'cancelled'] as $voucherState => $attemptState) {
             $usedElsewhere = $voucherState !== 'released';
-            $source = $this->makeBooking(['booking_code' => 'BS-LATE-SOURCE-'.$voucherState]);
+            $source = $this->makeBooking(['booking_code' => 'BS-LATE-'.$voucherState]);
             $this->submitAndApprove($source, 5);
             $voucher = Voucher::where('source_booking_id', $source->id)->firstOrFail();
             $this->post(route('bookings.store'), $this->bookingPayload($voucher->id));
@@ -911,7 +911,7 @@ class SavedDestinationAndRewardTest extends TestCase
             $callback = [
                 'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount,
                 'status_code' => '200', 'transaction_status' => 'settlement',
-                'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'reward-test-signature'),
+                'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'SB-Mid-server-reward-test'),
             ];
             $this->postMidtransFixture($callback)->assertOk();
             $redeemedAt = $voucher->fresh()->redeemed_at;
@@ -963,7 +963,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'gross_amount' => $gross,
             'transaction_status' => 'settlement',
             'transaction_id' => 'TX-REWARD-CANCEL-1',
-            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'reward-test-signature'),
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.'SB-Mid-server-reward-test'),
         ])->assertOk();
 
         $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
@@ -1009,6 +1009,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'visit_date' => now()->addDay()->toDateString(),
             'ticket_quantity' => 2,
             'voucher_id' => $voucherId,
+            'terms' => '1',
         ];
     }
     private function submitAndApprove(Booking $booking, int $rating): void

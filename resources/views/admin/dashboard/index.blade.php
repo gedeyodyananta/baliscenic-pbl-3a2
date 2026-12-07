@@ -7,7 +7,7 @@
 {{-- ── Header ─────────────────────────────────────────────────────────── --}}
 <div class="dash-header-section">
     <p class="dash-eyebrow">Executive Summary &amp; Operational Metrics</p>
-    <p class="dash-subtitle">Monitor bookings, destination tickets, customer reviews, and revenue in one view.</p>
+    <p class="dash-subtitle">Monitor bookings, destination tickets, customer reviews, and revenue in one view. Cohort basis: grouped by booking creation date (WITA) across paid &amp; completed bookings.</p>
     <div class="dash-filter-row">
         <form id="dashboardFilters" method="GET" action="{{ route('admin.dashboard') }}" class="dash-filter-form">
             <div class="dash-month-filter">
@@ -262,7 +262,83 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function renderChartFallback(canvas, items, emptyMessage) {
+        var wrap = canvas && canvas.parentElement;
+        if (!wrap) return;
+        wrap.classList.add('is-fallback');
+        canvas.hidden = true;
+
+        var list = document.createElement('div');
+        list.className = 'dash-chart-fallback';
+
+        if (!items.length) {
+            var empty = document.createElement('p');
+            empty.className = 'dash-chart-fallback-label';
+            empty.textContent = emptyMessage;
+            list.appendChild(empty);
+            wrap.appendChild(list);
+            return;
+        }
+
+        var maxVal = Math.max.apply(null, items.map(function (item) { return item.value || 0; })) || 1;
+        items.slice(0, 6).forEach(function (item) {
+            var row = document.createElement('div');
+            row.className = 'dash-chart-fallback-row';
+
+            var label = document.createElement('span');
+            label.className = 'dash-chart-fallback-label';
+            label.textContent = item.label;
+
+            var val = document.createElement('span');
+            val.className = 'dash-chart-fallback-val';
+            val.textContent = item.display;
+
+            var bar = document.createElement('div');
+            bar.className = 'dash-chart-fallback-bar';
+            var fill = document.createElement('div');
+            fill.className = 'dash-chart-fallback-fill';
+            fill.style.width = Math.max(item.value > 0 ? 4 : 0, Math.round(((item.value || 0) / maxVal) * 100)) + '%';
+            bar.appendChild(fill);
+
+            row.appendChild(label);
+            row.appendChild(val);
+            row.appendChild(bar);
+            list.appendChild(row);
+        });
+
+        wrap.appendChild(list);
+    }
+
     var destCtx = document.getElementById('destinationChart');
+    var velocityCtx = document.getElementById('velocityChart');
+    if (typeof Chart === 'undefined') {
+        var formatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
+        var dLabels = @json($destLabels);
+        var dRevenue = @json($destRevenue);
+        if (destCtx) {
+            renderChartFallback(destCtx, dLabels.map(function (label, idx) {
+                var rev = Number(dRevenue[idx] || 0);
+                return { label: label, value: rev, display: 'Rp ' + formatter.format(rev) };
+            }), 'No collected destination revenue for this period.');
+        }
+        var wLabels = @json($weeklyLabels);
+        var wRevenue = @json($weeklyRevenue);
+        var wVolume = @json($weeklyVolume);
+        if (velocityCtx) {
+            var nonZeroDays = wLabels.map(function (label, idx) {
+                var rev = Number(wRevenue[idx] || 0);
+                var vol = Number(wVolume[idx] || 0);
+                return {
+                    label: label,
+                    value: rev > 0 ? rev : vol,
+                    display: vol + ' bookings · Rp ' + formatter.format(rev)
+                };
+            }).filter(function (item) { return item.value > 0; });
+            renderChartFallback(velocityCtx, nonZeroDays, 'No bookings recorded in this period.');
+        }
+        return;
+    }
+
     if (destCtx) {
         new Chart(destCtx, {
             type: 'bar',
@@ -334,7 +410,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    var velocityCtx = document.getElementById('velocityChart');
     if (velocityCtx) {
         new Chart(velocityCtx, {
             type: 'line',

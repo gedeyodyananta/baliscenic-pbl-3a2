@@ -28,8 +28,14 @@ class SetPublicCacheHeaders
             return $response;
         }
 
-        if ($request->is('css/*', 'js/*', 'images/*', 'fonts/*')) {
+        if ($request->is('build/*') || ($request->is('css/*', 'js/*') && $request->query->has('v'))) {
             $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
+
+            return $response;
+        }
+
+        if ($request->is('css/*', 'js/*', 'images/*', 'fonts/*')) {
+            $response->headers->set('Cache-Control', 'public, max-age=86400');
 
             return $response;
         }

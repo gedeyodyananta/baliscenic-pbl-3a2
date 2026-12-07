@@ -116,13 +116,26 @@ document.addEventListener('DOMContentLoaded', function () {
     if (homeNavTrigger && homeNavPanel) {
         const menuLinks = Array.from(homeNavPanel.querySelectorAll('a, button:not(:disabled)'));
         let isOpen = false;
-        let pendingMenuFocusTimer = null;
+        let pendingMenuFocusFrame = null;
+
+        function focusMenu() {
+            pendingMenuFocusFrame = null;
+            if (!isOpen || homeNavPanel.contains(document.activeElement)) return;
+
+            menuLinks[0]?.focus({ preventScroll: true });
+            if (homeNavPanel.contains(document.activeElement)) return;
+
+            homeNavPanel.focus({ preventScroll: true });
+            if (!homeNavPanel.contains(document.activeElement)) {
+                pendingMenuFocusFrame = requestAnimationFrame(focusMenu);
+            }
+        }
 
         function setHomeNavOpen(open, restoreFocus) {
             isOpen = open;
-            if (pendingMenuFocusTimer !== null) {
-                window.clearTimeout(pendingMenuFocusTimer);
-                pendingMenuFocusTimer = null;
+            if (pendingMenuFocusFrame !== null) {
+                cancelAnimationFrame(pendingMenuFocusFrame);
+                pendingMenuFocusFrame = null;
             }
             homeNavTrigger.setAttribute('aria-expanded', String(open));
             homeNavTrigger.setAttribute('aria-label', open ? homeNavTrigger.dataset.closeLabel : homeNavTrigger.dataset.openLabel);
@@ -131,30 +144,18 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.classList.toggle('home-navigation-open', open);
 
             if (open) {
-                const focusFirstMenuLink = function() {
-                    pendingMenuFocusTimer = null;
-                    if (isOpen) menuLinks[0]?.focus();
-                };
-                const drawerTransitionNeedsFocusDelay = document.body.matches('.page-contact, .page-payment')
-                    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-                if (drawerTransitionNeedsFocusDelay) {
-                    // These drawers need their visibility transition to finish before focus can enter.
-                    pendingMenuFocusTimer = window.setTimeout(focusFirstMenuLink, 250);
-                } else {
-                    requestAnimationFrame(focusFirstMenuLink);
-                }
+                focusMenu();
             } else if (restoreFocus) {
                 homeNavTrigger.focus();
             }
         }
 
         homeNavTrigger.addEventListener('click', function() {
-            setHomeNavOpen(!isOpen, false);
+            setHomeNavOpen(!isOpen, true);
         });
 
         homeNavBackdrop?.addEventListener('click', function() {
-            setHomeNavOpen(false, false);
+            setHomeNavOpen(false, true);
         });
 
         document.addEventListener('click', function(event) {
@@ -181,7 +182,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (event.key === 'Tab' && menuLinks.length) {
                 const first = menuLinks[0];
                 const last = menuLinks[menuLinks.length - 1];
-                if (event.shiftKey && document.activeElement === first) {
+                if (!homeNavPanel.contains(document.activeElement) || document.activeElement === homeNavPanel) {
+                    event.preventDefault();
+                    (event.shiftKey ? last : first).focus();
+                } else if (event.shiftKey && document.activeElement === first) {
                     event.preventDefault();
                     last.focus();
                 } else if (!event.shiftKey && document.activeElement === last) {

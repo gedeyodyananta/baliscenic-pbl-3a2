@@ -1,10 +1,9 @@
 body.page-about {
-    --about-ivory: #FBF9F8;
-    --about-beige: #F6F3F2;
-    --about-forest: #17452F;
-    --about-deep: #002E1B;
-    --about-ink: #303030;
-    --about-gold: #C59B27;
+    --about-ivory: var(--color-bali-soft-ivory);
+    --about-beige: var(--color-bali-warm-ivory);
+    --about-forest: var(--color-bali-forest);
+    --about-deep: var(--color-bali-deep-forest);
+    --about-ink: var(--color-bali-charcoal);
     background: var(--about-ivory);
 }
 
@@ -116,7 +115,7 @@ body.page-about #siteHeader.public-site-header .nav-link::after { background: #F
     border-bottom: 1px solid currentColor;
     transition: color 180ms ease, border-color 180ms ease;
 }
-.about-link:hover { color: var(--about-deep); border-color: var(--about-gold); }
+.about-link:hover { color: var(--about-deep); border-color: currentColor; }
 .about-link:focus-visible { outline: 3px solid var(--about-forest); outline-offset: 5px; }
 .about-link--light { color: #FFFFFF; }
 .about-link--light:hover { color: #FFFFFF; border-color: #FFFFFF; }

@@ -192,7 +192,7 @@ body.page-eticket .bk-eticket-perf::after {
     height: 24px;
     border: 1px solid #c9c8c1;
     border-radius: 50%;
-    background: #fbf9f8;
+    background: var(--color-bali-soft-ivory);
     content: '';
 }
 

@@ -29,7 +29,7 @@ class MidtransPaymentTest extends TestCase
             'midtrans.is_production' => false,
             'midtrans.server_key' => 'SB-Mid-server-test-server-key',
             'midtrans.client_key' => 'SB-Mid-client-test-client-key',
-            'midtrans.signature_key' => 'test-signature-key',
+            'midtrans.signature_key' => 'SB-Mid-server-test-server-key',  // Legacy: matches server_key
         ]);
     }
 
@@ -67,7 +67,12 @@ class MidtransPaymentTest extends TestCase
             ->assertOk()
             ->assertSee('src="https://app.sandbox.midtrans.com/snap/snap.js"', false)
             ->assertSee('data-client-key="SB-Mid-client-test-client-key"', false)
-            ->assertSee('window.snap.pay(data.snap_token', false);
+            ->assertSee('id="booking-payment-config"', false)
+            ->assertSee('js/booking-payment.js', false);
+
+        $paymentJs = file_get_contents(public_path('js/booking-payment.js'));
+        $this->assertIsString($paymentJs);
+        $this->assertStringContainsString('window.snap.pay(data.snap_token', $paymentJs);
     }
 
     public function test_active_pending_attempt_reuses_its_snap_token(): void
@@ -254,7 +259,7 @@ class MidtransPaymentTest extends TestCase
             'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount,
             'status_code' => '200', 'transaction_status' => 'settlement',
             'transaction_id' => 'known-provider-id', 'fraud_status' => 'accept',
-            'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'test-signature-key'),
+            'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'SB-Mid-server-test-server-key'),
         ];
 
         foreach ([
@@ -291,7 +296,7 @@ class MidtransPaymentTest extends TestCase
             $callbacks[$payment] = [
                 'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount,
                 'status_code' => '200', 'transaction_status' => 'settlement',
-                'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'test-signature-key'),
+                'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'SB-Mid-server-test-server-key'),
             ];
             $this->postMidtransFixture($callbacks[$payment])->assertOk();
         }
@@ -331,7 +336,7 @@ class MidtransPaymentTest extends TestCase
             'gross_amount' => $grossAmount,
             'signature_key' => hash(
                 'sha512',
-                $orderId . '200' . $grossAmount . 'test-signature-key'
+                $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'settlement',
             'fraud_status' => 'accept',
@@ -387,7 +392,7 @@ class MidtransPaymentTest extends TestCase
             'gross_amount' => $grossAmount,
             'signature_key' => hash(
                 'sha512',
-                $orderId . '200' . $grossAmount . 'test-signature-key'
+                $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'settlement',
             'fraud_status' => 'accept',
@@ -419,7 +424,7 @@ class MidtransPaymentTest extends TestCase
             'gross_amount' => $grossAmount,
             'signature_key' => hash(
                 'sha512',
-                $orderId . '200' . $grossAmount . 'test-signature-key'
+                $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'settlement',
             'fraud_status' => 'accept',
@@ -463,7 +468,7 @@ class MidtransPaymentTest extends TestCase
             'gross_amount' => $grossAmount,
             'signature_key' => hash(
                 'sha512',
-                $orderId . '201' . $grossAmount . 'test-signature-key'
+                $orderId . '201' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'pending',
             'fraud_status' => 'accept',
@@ -484,7 +489,7 @@ class MidtransPaymentTest extends TestCase
         $payload['status_code'] = '200';
         $payload['signature_key'] = hash(
             'sha512',
-            $orderId . '200' . $grossAmount . 'test-signature-key'
+            $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
         );
         $payload['transaction_status'] = 'settlement';
 
@@ -526,7 +531,7 @@ class MidtransPaymentTest extends TestCase
                 'gross_amount' => $grossAmount,
                 'signature_key' => hash(
                     'sha512',
-                    $orderId . '200' . $grossAmount . 'test-signature-key'
+                    $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
                 ),
                 'transaction_status' => $transactionStatus,
                 'fraud_status' => 'accept',
@@ -557,11 +562,18 @@ class MidtransPaymentTest extends TestCase
         $this->actingAs($customer)
             ->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertSee('onSuccess: function () {', false)
-            ->assertSee('onPending: function () {', false)
-            ->assertSee('payment_confirmed', false)
+            ->assertSee('id="booking-payment-config"', false)
+            ->assertSee('js/booking-payment.js', false)
             ->assertSee('confirmationTimeout', false)
             ->assertDontSee('window.location.href = bookingUrl', false);
+
+        $paymentJs = file_get_contents(public_path('js/booking-payment.js'));
+        $this->assertIsString($paymentJs);
+        $this->assertStringContainsString('onSuccess: function () {', $paymentJs);
+        $this->assertStringContainsString('onPending: function () {', $paymentJs);
+        $this->assertStringContainsString('payment_confirmed', $paymentJs);
+        $this->assertStringContainsString('confirmationTimeout', $paymentJs);
+        $this->assertStringNotContainsString('window.location.href = bookingUrl', $paymentJs);
     }
 
     public function test_admin_cannot_mark_booking_paid_manually(): void
@@ -625,7 +637,7 @@ class MidtransPaymentTest extends TestCase
             'status_code' => '200',
             'signature_key' => hash(
                 'sha512',
-                $orderId . '200' . $grossAmount . 'test-signature-key'
+                $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'capture',
             'fraud_status' => null,
@@ -664,7 +676,7 @@ class MidtransPaymentTest extends TestCase
             'status_code' => '200',
             'signature_key' => hash(
                 'sha512',
-                $orderId . '200' . $grossAmount . 'test-signature-key'
+                $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'capture',
             'fraud_status' => null,
@@ -702,7 +714,7 @@ class MidtransPaymentTest extends TestCase
             'status_code' => '200',
             'signature_key' => hash(
                 'sha512',
-                $orderId . '200' . $grossAmount . 'test-signature-key'
+                $orderId . '200' . $grossAmount . 'SB-Mid-server-test-server-key'
             ),
             'transaction_status' => 'capture',
             'fraud_status' => 'challenge',

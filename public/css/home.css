@@ -5,17 +5,13 @@
  * Playfair Display carries the landscape narrative while Plus Jakarta Sans keeps
  * booking details readable; forest green is reserved for actionable emphasis.
  */
-:root {
-    --bs-primary: #123C24;
-    --bs-primary-dark: #002e1b;
-    --bs-intro-surface: #17452F;
-    --bs-secondary: #F0EBE3;
-    --bs-surface: #F0EBE3;
-    --bs-surface-low: #F0EBE3;
-    --bs-on-surface: #1b1c1c;
+body.page-home {
+    --bs-intro-surface: var(--color-bali-forest);
+    --bs-secondary: var(--color-bali-warm-ivory);
+    --bs-surface: var(--color-bali-warm-ivory);
     --bs-on-surface-var: #414943;
     --bs-outline: #e0e2dc;
-    --bs-on-dark: #fff;
+    --bs-on-dark: var(--color-bali-soft-ivory);
     --bs-pressed-dark: #001d12;
     --bs-image-placeholder: #d9ded8;
     --font-serif: 'Playfair Display', Georgia, serif;
@@ -170,7 +166,7 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
     justify-content: center;
     padding: 13px 25px;
     border: 1px solid var(--bs-primary);
-    border-radius: 3px;
+    border-radius: var(--bs-radius);
     background: var(--bs-primary);
     color: var(--bs-on-dark);
     font-family: var(--font-sans);
@@ -314,6 +310,7 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
 }
 .hp-chapter-bottom {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
@@ -331,7 +328,7 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
     line-height: 1.5;
 }
 .hp-chapter-price strong { color: var(--bs-on-surface); font-size: 16px; }
-.hp-chapter-link { min-height: 46px; padding: 11px 17px; font-size: 12px; }
+.hp-chapter-link { min-height: 48px; padding: 11px 17px; font-size: 12px; white-space: nowrap; }
 .hp-empty-state {
     max-width: var(--max-w);
     margin: 0 auto;
@@ -389,7 +386,7 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
     align-items: center;
     padding: 12px 21px;
     border: 1px solid var(--bs-primary);
-    border-radius: 3px;
+    border-radius: var(--bs-radius);
     background: transparent;
     color: var(--bs-primary);
     font-family: var(--font-sans);
@@ -563,7 +560,7 @@ body.page-home a[href] { cursor: pointer; }
     .hp-chapter-location { margin: 8px 0 15px; }
     .hp-chapter-description { font-size: 14px; }
     .hp-chapter-bottom { align-items: flex-end; gap: 12px; margin-top: 22px; padding-top: 17px; }
-    .hp-chapter-link { flex: 0 0 auto; max-width: none; white-space: nowrap; }
+    .hp-chapter-link { flex: 0 0 auto; max-width: none; }
     .hp-empty-state { padding: 0 22px; }
     .hp-story { padding: 76px 0; }
     .hp-story-grid { grid-template-columns: 1fr; gap: 34px; }

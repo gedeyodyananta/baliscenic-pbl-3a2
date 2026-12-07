@@ -24,3 +24,11 @@ Homestead.yaml
 Thumbs.db
 /storage/framework/sessions/*
 !/storage/framework/sessions/.gitignore
+/MIDTRANS_INVESTIGATION_REPORT.md
+/.playwright-mcp/
+/phase04-customer-qa/
+/test-results/
+/*.png
+/.claude/
+/.env.testing.mysql
+/storage/framework/customer-account-browser-audit.sqlite

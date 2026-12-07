@@ -167,7 +167,7 @@ class BrowserBrandingTest extends TestCase
             true,
             flags: JSON_THROW_ON_ERROR
         );
-        $this->assertSame('#123C24', $manifest['theme_color']);
+        $this->assertSame('#052F20', $manifest['theme_color']);
         $this->assertSame('#F0EBE3', $manifest['background_color']);
         $this->assertSame(['/assets/branding/favicon.svg'], array_column($manifest['icons'], 'src'));
         $this->assertSame('image/svg+xml', $manifest['icons'][0]['type']);
@@ -218,7 +218,7 @@ class BrowserBrandingTest extends TestCase
         $this->assertStringContainsString('data-src="' . asset('assets/branding/baliscenic-intro-single.lottie') . '"', $introMarkup);
         $this->assertStringNotContainsString('welcome-intro-background', $introMarkup);
         $homeCss = file_get_contents(public_path('css/home.css'));
-        $this->assertStringContainsString('--bs-intro-surface: #17452F;', $homeCss);
+        $this->assertStringContainsString('--bs-intro-surface: var(--color-bali-forest);', $homeCss);
         $this->assertStringContainsString('background: var(--bs-intro-surface);', $homeCss);
         $this->assertStringNotContainsString('welcome-intro__static', $introMarkup);
         $this->assertStringContainsString('class="welcome-intro__logo"', $introMarkup);

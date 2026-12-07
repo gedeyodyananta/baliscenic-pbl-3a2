@@ -464,12 +464,12 @@
 .page-destination-detail .dest-detail-review__stars {
     display: inline-flex;
     gap: 0.18rem;
-    color: var(--bs-secondary);
+    color: var(--bs-charcoal-muted);
 }
 
 .page-destination-detail .dest-detail-rating__stars .is-filled,
 .page-destination-detail .dest-detail-review__stars .is-filled {
-    color: var(--bs-secondary);
+    color: var(--bs-rating);
 }
 
 .page-destination-detail .dest-detail-reviews__list {
@@ -695,7 +695,7 @@
 
     .page-destination-detail .dest-detail-booking-band {
         margin-top: 0;
-        background: var(--bs-primary-dark, #002e1b);
+        background: var(--bs-primary-dark);
     }
 
     .page-destination-detail .dest-detail-booking-band > .container-page {

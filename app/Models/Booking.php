@@ -113,7 +113,7 @@ class Booking extends Model
             self::STATUS_AWAITING_PAYMENT => '#92400e',
             self::STATUS_AWAITING_VERIFICATION => '#1d4ed8',
             self::STATUS_PAID, self::STATUS_COMPLETED => '#065f46',
-            self::STATUS_EXPIRED => '#6b7280',
+            self::STATUS_EXPIRED => '#4b5563',
             self::STATUS_CANCELLED => '#991b1b',
             default => '#374151',
         };
@@ -250,20 +250,22 @@ class Booking extends Model
         return $this->belongsTo(Voucher::class);
     }
 
-    public function releaseVoucherReservation(): void
+    public function releaseVoucherReservation(): bool
     {
         if ($this->voucher_id === null) {
-            return;
+            return false;
         }
 
+        // MQ-03: Preserve voucher reservations for ambiguous payment attempts until terminal verification
+        // A missing Snap token or local deadline doesn't prove gateway failure
         if ($this->paymentAttempts()->where('status', 'pending')->exists()) {
-            return;
+            return false;
         }
 
-        Voucher::whereKey($this->voucher_id)
+        return Voucher::whereKey($this->voucher_id)
             ->where('current_booking_id', $this->id)
             ->whereNull('redeemed_at')
-            ->update(['current_booking_id' => null, 'reserved_at' => null]);
+            ->update(['current_booking_id' => null, 'reserved_at' => null]) === 1;
     }
 
     public function payments()
