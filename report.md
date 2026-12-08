@@ -3413,3 +3413,189 @@ FINAL          NOT VERIFIED
 | Destination Detail | Negative approved review | Comment remains visible; feature test passed |
 
 Not tested with users.
+
+## Admin dashboard Rupiah chart labels - 2026-12-08
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 done | Admin revenue chart axes | Decimal M and mixed K/M tick labels | Compact Rupiah labels such as Rp5k, Rp500k, Rp1jt, and Rp1m | Uses the requested Indonesian denominations and makes the scale easier to scan. |
+
+### Detail
+
+Added one shared formatter for both revenue axes and the destination chart fallback. Tooltips keep full Rupiah amounts for exact values; revenue data and chart layout are unchanged.
+
+### Validation
+
+- `node --test tests/js/*.test.js`: 19 tests passed, including zero, values below a unit, thousands, millions, billions, rounding boundaries, and invalid input.
+- `php artisan test --compact tests/Feature/DashboardAnalyticsTest.php`: 10 tests passed (85 assertions).
+- `npm run build` and `git diff --check` passed.
+- Browser visual QA is NOT VERIFIED: the integrated browser redirected to Admin Sign In, so the authenticated dashboard could not be rendered. The RYUX scan did not run because neither the project nor skill CLI copy is installed.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing analytics data and purpose are unchanged; denomination follows the user's instruction · evidence Thin · rationale 2 lines, annotations none · modules read product, UX, UI, design-system, frontend, accessibility, responsive, edge-cases, content, unslop, QA · required not read none
+UX             PASS · Both revenue axes identify Rupiah with compact units; exact tooltip amounts remain available · no pricing
+CONTENT        PASS · Rupiah uses Rp and Indonesian grouping; open rules on screen none
+UI             NOT VERIFIED · Existing chart design retained, but authenticated browser render is unavailable · point of view: existing admin analytics · directions shown 0 · skipped: small axis-label update, no direction change needed · draw seed none, surface kept · concept sections N/A, devices N/A, focal subjects N/A, carrier none, made assets 0, content art none, illustration none
+DESIGN SYSTEM  PASS · Existing chart styles reused; no new component, token, or icon · icon strokes 0, icon colours 0 (0 unbound), uneven sets 0, missing variants 0 · library instances 0, new local 0, redrawn 0 · not drawn
+ACCESSIBILITY  N/A · No markup, controls, or interaction changed
+RESPONSIVE     NOT VERIFIED · Dashboard was not available at authenticated browser widths
+EDGE CASES     PASS · Zero, sub-thousand, unit boundaries, rounding to the next unit, and invalid values are tested
+CODE QUALITY   PASS · Node tests, 10 dashboard feature tests (85 assertions), production build, and diff check passed
+VISUAL QA      NOT VERIFIED · No authenticated render or local RYUX scanner was available
+UNSLOP         PASS · No new decoration, component, asset, or dependency
+FINAL          NOT VERIFIED
+
+Not tested with users.
+
+## Admin dashboard revenue series colors — 2026-12-08
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | Daily bookings & revenue chart | Revenue and bookings both used similar dark greens | Revenue uses Indigo (`#4F46E5`); bookings uses Green (`#16A34A`) | Matches the reference's purple/green distinction while keeping the bookings line readable on white. |
+| 2 ✓ | Daily chart series | Point markers, circular legend keys, and a dashed bookings line | Markers stay hidden at rest; only the selected point appears during tracking, with line-style legend keys | Keeps the chart uncluttered while still showing the selected value. |
+| 3 ✓ | Daily chart tracking | No crosshair or shared date selection when touching the chart | Hovering or touching selects a date, shows a vertical guide and active points, and displays both series in the tooltip | Lets admins compare revenue and bookings for the same day. |
+
+### Detail
+
+The data-series colors match the supplied reference; green is a slightly darker shade than the sample so the line maintains 3:1 contrast on white. Point markers stay hidden at rest, while hover/touch reveals only the active points, a vertical guide, and a tooltip for both series. Chart layout, axes, fill behavior, and data remain unchanged. The authenticated dashboard was rendered with November 2026 data.
+
+### Validation
+
+- `node --test tests/js/*.test.js`: 19 tests passed.
+- `php artisan test --compact tests/Feature/DashboardAnalyticsTest.php`: 10 tests passed (85 assertions).
+- `npm run build` and `git diff --check` passed.
+- Contrast checker measured Indigo/white at 6.29:1 and Green/white at 3.30:1.
+- Browser pointer hover and CDP-emulated touch start/move show the crosshair, active points, date, revenue, and bookings; a touch movement tracked from November 26 to November 24.
+- RYUX URL scan was unavailable: neither local CLI copy nor Playwright is installed. Responsive widths were not scanned.
+
+### Delivery Gate
+
+PRODUCT        PASS · Existing revenue and booking data are unchanged; the color mapping follows the user's clarity request · evidence Thin · rationale 1 line, annotations none · modules read product, UX, UI, design-system, frontend, accessibility, responsive, edge-cases, content, unslop, QA · required not read none
+UX             PASS · Touch/hover tracks one date across both measures; tooltip identifies the date, revenue, and bookings · no pricing
+CONTENT        PASS · No copy or data changes · open rules on screen none
+UI             PASS · Continuous indigo/green lines reveal active points and a vertical guide only while tracking · point of view: Operational Simplicity · task UI, signature: restrained admin palette with chart-specific series hues · directions shown 0; skipped: one-chart refinement · concept sections N/A, devices N/A, focal subjects N/A, carrier none, made assets 0, content art none, illustration none
+DESIGN SYSTEM  PASS · Reference-inspired chart colors are confined to the two data series; no other UI color, component, token, or icon changed
+ACCESSIBILITY  PASS · Indigo/white contrast is 6.29:1 and Green/white is 3.30:1; legend text and distinct hues identify both series
+RESPONSIVE     NOT VERIFIED · The chart render was inspected, but 320/390/1280 widths were not scanned because the local RYUX CLI and Playwright are unavailable
+EDGE CASES     PASS · Daily chart idle state keeps markers hidden; pointer hover and touch movement reveal the selected date and both values
+CODE QUALITY   PASS · 19 Node tests, 10 dashboard feature tests (85 assertions), production build, and diff check passed
+VISUAL QA      NOT VERIFIED · Pointer and CDP-emulated touch tracking inspected in authenticated browser with November data; required RYUX URL scan unavailable because its CLI and Playwright are not installed
+UNSLOP         PASS · The chart-specific color serves the distinction; no unrelated decoration or palette changes
+FINAL          NOT VERIFIED
+
+| View | State | Result |
+|---|---|---|
+| Daily bookings & revenue chart | Idle | Both series remain continuous lines with no visible point markers |
+| Daily bookings & revenue chart | Pointer hover / touch move | Vertical guide, active points, and tooltip show the selected date with both series |
+
+Not tested with users.
+
+## Admin interface localization — 2026-12-08
+
+### Findings and changes
+
+| # | Where | Before | After | Why |
+|---|---|---|---|---|
+| 1 ✓ | Admin locale | Admin pages could follow the public language preference | Admin routes use Indonesian while public pages retain their selected language | Keeps the admin interface consistent without changing the public locale. |
+| 2 ✓ | Admin shell and operational pages | Navigation, headings, statuses, form labels, validation, and messages were mixed-language | Admin-authored interface copy is Indonesian, including payment labels and CSV headings/filenames | Makes routine admin tasks easier to scan and understand. |
+| 3 ✓ | Dashboard month filter | Browser-native month text could appear in English | The selected month is displayed with Indonesian formatting and updates when the native input changes | Keeps the visible value localized while retaining the existing native month control. |
+| 4 ✓ | Admin date controls | Native date controls had no Indonesian language hint | Month, date, and publication-time inputs declare `lang="id"` | Gives browser and assistive technology the correct language context. |
+| 5 ✓ | Admin feedback page | Sidebar and page title used different terms | Both use “Masukan Situs” | Keeps the same concept named consistently. |
+
+### Detail
+
+The admin remains an operational interface in the existing Bali Scenic design. Reading this as: an Indonesian-language operational admin for site administrators, with the current restrained admin visual language, ENERGY 1 / RHYTHM 1 / MOTION 1. No redesign, new asset, new product rule, or new public-facing copy was added. Article and destination content fields remain bilingual.
+
+The browser's native date-picker popup and date-input chrome may still follow the user's browser or operating-system language. The application labels and the dashboard's visible selected-month value are Indonesian; native controls receive `lang="id"`.
+
+### Validation
+
+- Focused admin localization tests passed: 32 tests, 299 assertions. The broader affected feature-test group passed: 99 tests, 1,201 assertions.
+- Full `php artisan test --compact`: 430 passed, 4 failed. The four failures are in `MQ04TransactionIdReconciliationTest`; `MidtransPaymentStatus` returns 503 because `midtrans.server_key` is empty in this test environment. Payment configuration and reconciliation behavior were not changed.
+- `npm run build`: passed. `node --test tests/js/*.test.js`: 19 passed. `git diff --check`: passed.
+- Browser check: 11 admin routes returned 200 with `lang="id"` at 320, 390, and 1280 px. No document-level horizontal overflow was found. The dashboard month label updated from “Desember 2026” to “Maret 2026”; its keyboard focus indicator was visible and measured 10.89:1 against white.
+- Screenshots were inspected at the dashboard and feedback page. No full manual click-through of every existing mutation control was performed; related behavior remains covered by feature tests.
+- No local RYUX CLI copy was available, so source and URL scans were not run. `vendor/bin/pint --test` had reported existing broad formatting and line-ending differences earlier in the session; files were not reformatted to avoid unrelated changes.
+
+### Delivery Gate
+
+PRODUCT        N/A · No product data or business rule changed · evidence Strong · rationale 1 line · modules read content, unslop, frontend, design-system, QA, accessibility, responsive, edge-cases
+UX             PASS · Admin routes and public locale preference remain separate; 11 admin routes returned 200 · pricing: no pricing
+CONTENT        PASS · Admin-authored labels, messages, statuses, dates, and exports use Indonesian; stored bilingual article and destination content remains unchanged · open rules on screen none
+UI             NOT VERIFIED · Dashboard screenshot inspected and 33 route/viewport checks passed; no local RYUX scan was available · point of view: existing operational admin · task UI, signature: existing Bali Scenic admin shell · directions shown 0, skipped: copy localization, no redesign · assets made 0
+DESIGN SYSTEM  PASS · Existing components, colors, and typography retained; one localized month label uses the existing filter control
+ACCESSIBILITY  NOT VERIFIED · Month input name and keyboard focus were checked; full keyboard and WCAG review was not run
+RESPONSIVE     PASS · 11 admin routes at 320, 390, and 1280 px had no document-level horizontal overflow
+EDGE CASES     PASS · Empty dashboard and feedback states rendered; changing the month updated the localized label; native picker chrome remains browser-controlled
+CODE QUALITY   NOT VERIFIED · Production build and focused tests passed; the full PHP suite has 4 unrelated Midtrans configuration failures
+VISUAL QA      NOT VERIFIED · Browser screenshots and responsive checks completed; RYUX source and URL scans unavailable
+UNSLOP         PASS · No new assets, claims, statistics, testimonials, or decoration added
+FINAL          NOT VERIFIED
+
+### Antislop Delivery Gate
+
+Hard Gate:
+
+- R-02 PASS: No em-dash copy was added. Existing missing-value dash placeholders were not changed.
+- R-03 PASS: 11 admin routes were checked at 320, 390, and 1280 px with no document overflow.
+- R-17 PASS: No statistics or claims were added.
+- R-18 PASS: No testimonials or people imagery were added.
+- R-23 PASS: No visual assets were created.
+- R-24 PASS: Existing navigation destinations were preserved and returned 200.
+- R-25 NOT VERIFIED: The new focus indicator measured 10.89:1 against white; all existing admin text pairs were not audited.
+- R-26 PASS: The month input remains native; its selected label updates when the value changes.
+- R-27 PASS: Existing empty states remain present; no new data view was added.
+- R-28 PASS: No FAQ was added.
+- R-32 NOT VERIFIED: The month input's keyboard focus was checked; a complete keyboard audit was not performed.
+- R-33 PASS: Changes were made in source files; no script patched source or CSS.
+- R-34 PASS: No theme toggle or additional theme was introduced.
+- R-35 NOT VERIFIED: The app, build, routes, responsive widths, and month control were checked; every existing interactive control was not manually clicked.
+- R-36 PASS: No unsupported claims were added.
+- R-37 PASS: Existing operational admin direction and the user's Indonesian-language request guided the small change.
+- R-38 PASS: No fabricated content, routes, features, or assets were added.
+- R-39 PASS: Existing native controls and names were retained; localized date fields declare Indonesian.
+- R-40 PASS: No media or performance behavior changed.
+
+Purpose Gate:
+
+- R-01 PASS: No gradient or glow was added.
+- R-04 PASS: No icons or icon sets were added.
+- R-06 PASS: No typeface or typography treatment changed.
+- R-07 PASS: No background pattern was added.
+- R-08 PASS: No decorative button arrow was added.
+- R-09 PASS: No badge was added.
+- R-10 PASS: No glass surface was added.
+- R-12 PASS: No shadow treatment was added.
+- R-13 PASS: No glow was added.
+- R-14 PASS: No feature-card group was added.
+- R-19 PASS: No animation was added.
+- R-22 PASS: No illustration was added.
+
+Liveliness:
+
+- Existing admin direction retained: ENERGY 1 / RHYTHM 1 / MOTION 1.
+- No new composition, focal point, accent, or identity motif was introduced; the task localized existing UI rather than redesigning it.
+
+Craftsmanship and Quality Locks:
+
+- C-1 PASS: Indonesian copy and terminology were aligned across admin routes.
+- C-2 PASS: The localized month label follows the existing input value; existing routes and actions were not replaced.
+- C-3 PASS: No section or feature was added.
+- C-4 NOT VERIFIED: Responsive widths passed; full state, theme, and keyboard review remains outstanding.
+- C-5 PASS: No claims, testimonials, or statistics were fabricated.
+- R-05 PASS: Existing page structures were retained.
+- R-11 PASS: No radius values changed.
+- R-15 PASS: No generic CTA was introduced.
+- R-16 PASS: No marketing buzzwords were introduced.
+- R-20 PASS: Existing Bali Scenic admin identity was retained.
+- R-21 PASS: No theme behavior changed.
+- R-29 PASS: No palette change was made.
+- R-30 PASS: No other product was copied.
+- R-31 PASS: The month label's purpose and native-control trade-off are recorded above.
+
+Not tested with users.

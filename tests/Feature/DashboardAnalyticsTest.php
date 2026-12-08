@@ -102,7 +102,7 @@ class DashboardAnalyticsTest extends TestCase
         $dayCount = now('Asia/Makassar')->day;
         $response->assertViewHas('weeklyRevenue', array_fill(0, $dayCount, 0.0));
         $response->assertViewHas('weeklyVolume', array_fill(0, $dayCount, 0));
-        $response->assertSee('Paid &amp; completed bookings', false);
+        $response->assertSee('Pemesanan dibayar dan selesai');
     }
 
     public function test_dashboard_counts_only_active_destinations(): void
@@ -162,8 +162,8 @@ class DashboardAnalyticsTest extends TestCase
             30000.0,
             20000.0,
         ]);
-        $response->assertSee('Collected Ticket Revenue by Destination', false)
-            ->assertSee('Website commission', false);
+        $response->assertSee('Pendapatan tiket per destinasi')
+            ->assertSee('Komisi Bali Scenic');
     }
 
     public function test_monthly_velocity_and_month_over_month_revenue_delta(): void
@@ -184,9 +184,10 @@ class DashboardAnalyticsTest extends TestCase
             ->get(route('admin.dashboard', ['month' => $monthStart->format('Y-m')]))
             ->assertOk();
 
-        $response->assertSee('type="month"', false)
-            ->assertSee('aria-label="Open month picker"', false)
-            ->assertSee('aria-label="Month"', false)
+        $response->assertSee('type="month" name="month" lang="id"', false)
+            ->assertSee('<span id="dashboardMonthLabel" class="dash-month-label" aria-hidden="true">Desember 2026</span>', false)
+            ->assertSee('aria-label="Buka pemilih bulan"', false)
+            ->assertSee('aria-label="Bulan"', false)
             ->assertSee('value="' . $monthStart->format('Y-m') . '"', false)
             ->assertSee('formaction="' . e(route('admin.dashboard.export')) . '"', false);
 
@@ -198,18 +199,18 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(array_replace(array_fill(0, $dayCount, 0.0), [2 => 300000.0, 9 => 200000.0]), $weeklyRevenue);
         $this->assertSame(array_replace(array_fill(0, $dayCount, 0), [2 => 1, 3 => 1, 9 => 1]), $weeklyVolume);
         $this->assertCount($dayCount, $weeklyLabels);
-        $this->assertSame(now('Asia/Makassar')->format('d M'), end($weeklyLabels));
+        $this->assertSame(now('Asia/Makassar')->locale('id')->translatedFormat('d M'), end($weeklyLabels));
         $this->assertSame(3, $response->viewData('stats')['total_bookings']);
         $this->assertSame(3, $response->viewData('stats')['paid_ticket_count']);
         $this->assertSame(50000.0, $response->viewData('stats')['website_net_income']);
         $this->assertSame(['Nusa Penida'], $response->viewData('destLabels'));
-        $response->assertSee('Website Commission')
-            ->assertSee('After voucher discounts')
+        $response->assertSee('Komisi Bali Scenic')
+            ->assertSee('Setelah potongan voucher')
             ->assertSee('Rp 50.000');
 
         $this->assertSame(250000.0, $response->viewData('revenuePrevMonth'));
         $this->assertSame(500000.0, $response->viewData('revenueThisMonth'));
-        $response->assertSee('vs last month');
+        $response->assertSee('dibanding bulan lalu');
     }
 
     public function test_dashboard_summary_export_downloads_csv_for_selected_month(): void
@@ -231,30 +232,31 @@ class DashboardAnalyticsTest extends TestCase
             ->get(route('admin.dashboard.export', ['month' => $month]));
 
         $response->assertOk()
-            ->assertDownload("dashboard-summary-{$month}.csv")
+            ->assertDownload("ringkasan-dasbor-{$month}.csv")
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
 
         $content = ltrim($response->streamedContent(), "\xEF\xBB\xBF");
         $rows = array_map('str_getcsv', array_filter(explode("\n", trim($content))));
 
-        $this->assertSame(['Month', 'Section', 'Item', 'Bookings', 'Revenue (IDR)'], $rows[0]);
-        $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Bookings', '1', ''], $rows);
-        $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Revenue', '', '123456'], $rows);
-        $this->assertContains([$monthStart->format('F Y'), 'Summary', 'Active destinations', '2', ''], $rows);
+        $monthLabel = $monthStart->locale('id')->translatedFormat('F Y');
+        $this->assertSame(['Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pendapatan (Rp)'], $rows[0]);
+        $this->assertContains([$monthLabel, 'Ringkasan', 'Pemesanan', '1', ''], $rows);
+        $this->assertContains([$monthLabel, 'Ringkasan', 'Pendapatan', '', '123456'], $rows);
+        $this->assertContains([$monthLabel, 'Ringkasan', 'Destinasi aktif', '2', ''], $rows);
         $this->assertContains(
-            [$monthStart->format('F Y'), 'Summary', 'Website commission after discounts', '', '12346'],
+            [$monthLabel, 'Ringkasan', 'Komisi Bali Scenic setelah potongan', '', '12346'],
             $rows
         );
         $this->assertContains(
-            [$monthStart->format('F Y'), 'Summary', 'Destination revenue', '', '111110'],
+            [$monthLabel, 'Ringkasan', 'Pendapatan destinasi', '', '111110'],
             $rows
         );
         $this->assertContains(
-            [$monthStart->format('F Y'), 'Summary', 'Voucher discounts', '', '0'],
+            [$monthLabel, 'Ringkasan', 'Potongan voucher', '', '0'],
             $rows
         );
         $this->assertContains(
-            [$monthStart->format('F Y'), 'Destination', 'Current Month Destination', '', '123456'],
+            [$monthLabel, 'Destinasi', 'Current Month Destination', '', '123456'],
             $rows
         );
         $this->assertStringNotContainsString('Previous Month Destination', $content);
@@ -303,7 +305,7 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(array_replace(array_fill(0, 15, 0), [2 => 1, 9 => 1, 13 => 1, 14 => 1]), $response->viewData('weeklyVolume'));
         $labels = $response->viewData('weeklyLabels');
         $this->assertSame(15, count($labels));
-        $this->assertStringEndsWith('15 Dec', $labels[array_key_last($labels)]);
+        $this->assertStringEndsWith('15 Des', $labels[array_key_last($labels)]);
     }
 
     public function test_dashboard_filters_booking_analytics_and_export(): void
@@ -383,7 +385,7 @@ class DashboardAnalyticsTest extends TestCase
 
         $export = $this->get(route('admin.dashboard.export', $filters))
             ->assertOk()
-            ->assertDownload("dashboard-summary-{$month}.csv");
+            ->assertDownload("ringkasan-dasbor-{$month}.csv");
         $content = ltrim($export->streamedContent(), "\xEF\xBB\xBF");
 
         $this->assertStringContainsString('Selected Destination', $content);

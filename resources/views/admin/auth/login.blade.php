@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#123C24">
-    @include('layouts.partials.branding-head', ['brandingTabTitle' => 'Admin Sign In'])
+    @include('layouts.partials.branding-head', ['brandingTabTitle' => 'Masuk Admin'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -260,14 +260,14 @@
             <x-brand-logo class="al-brand-logo" width="288" height="136" />
         </div>
 
-        <h1 class="al-title">Admin Sign In</h1>
-        <p class="al-subtitle">Sign in to manage Bali Scenic.</p>
+        <h1 class="al-title">Masuk Admin</h1>
+        <p class="al-subtitle">Masuk untuk mengelola Bali Scenic.</p>
 
         @if(session('error') || $errors->any())
         <div class="al-alert" role="alert">
             <div class="al-alert-icon"><i class="fa-solid fa-exclamation"></i></div>
             <div class="al-alert-body">
-                <div class="al-alert-title">Authentication Failed</div>
+                <div class="al-alert-title">Gagal Masuk</div>
                 <div class="al-alert-text">{{ session('error') ?: $errors->first() }}</div>
             </div>
         </div>
@@ -277,7 +277,7 @@
         <div class="al-alert al-alert-success" role="status">
             <div class="al-alert-icon"><i class="fa-solid fa-check"></i></div>
             <div class="al-alert-body">
-                <div class="al-alert-title">Success</div>
+                <div class="al-alert-title">Berhasil</div>
                 <div class="al-alert-text">{{ session('success') }}</div>
             </div>
         </div>
@@ -287,14 +287,14 @@
             @csrf
 
             <div>
-                <label for="username" class="al-field-label">Username</label>
+                <label for="username" class="al-field-label">Nama pengguna</label>
                 <div class="al-input-wrap">
                     <i class="fa-solid fa-user al-input-icon" aria-hidden="true"></i>
                     <input type="text"
                            id="username"
                            name="username"
                            class="al-input"
-                           placeholder="Enter your username"
+                           placeholder="Masukkan nama pengguna"
                            value="{{ old('username') }}"
                            autocomplete="username"
                            autofocus
@@ -303,20 +303,20 @@
             </div>
 
             <div>
-                <label for="password" class="al-field-label">Password</label>
+                <label for="password" class="al-field-label">Kata sandi</label>
                 <div class="al-input-wrap">
                     <i class="fa-solid fa-lock al-input-icon" aria-hidden="true"></i>
                     <input type="password"
                            id="password"
                            name="password"
                            class="al-input"
-                           placeholder="Enter your password"
+                           placeholder="Masukkan kata sandi"
                            autocomplete="current-password"
                            autocapitalize="off"
                            autocorrect="off"
                            spellcheck="false"
                            required>
-                    <button type="button" class="al-input-eye" onclick="toggleAdminPw()" aria-label="Toggle password visibility">
+                    <button type="button" class="al-input-eye" onclick="toggleAdminPw()" aria-label="Tampilkan kata sandi" data-show-label="Tampilkan kata sandi" data-hide-label="Sembunyikan kata sandi">
                         <i class="fa-regular fa-eye" id="adminEyeIcon"></i>
                     </button>
                 </div>
@@ -325,17 +325,17 @@
             <div class="al-meta-row">
                 <label class="al-remember">
                     <input type="checkbox" name="remember" id="remember" value="1">
-                    Remember me
+                    Ingat saya
                 </label>
             </div>
 
             <button type="submit" class="al-submit">
-                Sign In <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                Masuk <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
         </form>
 
         <a href="{{ url('/') }}" class="al-back">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Return to Public Website
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke situs Bali Scenic
         </a>
 
     </div>
@@ -345,12 +345,15 @@
 function toggleAdminPw() {
     const input = document.getElementById('password');
     const icon = document.getElementById('adminEyeIcon');
+    const toggle = document.querySelector('.al-input-eye');
     if (input.type === 'password') {
         input.type = 'text';
         icon.className = 'fa-regular fa-eye-slash';
+        toggle.setAttribute('aria-label', toggle.dataset.hideLabel);
     } else {
         input.type = 'password';
         icon.className = 'fa-regular fa-eye';
+        toggle.setAttribute('aria-label', toggle.dataset.showLabel);
     }
 }
 </script>

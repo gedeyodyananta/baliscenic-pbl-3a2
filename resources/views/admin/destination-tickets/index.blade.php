@@ -1,11 +1,11 @@
  @extends('layouts.admin')
 
-@section('title', 'Destinations')
-@section('page_title', 'Destinations')
+@section('title', 'Destinasi')
+@section('page_title', 'Destinasi')
 
 @section('top_actions')
     <a href="{{ route('admin.destinations.create') }}" class="adm-btn adm-btn-gold adm-btn-sm">
-        <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Destination
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah destinasi
     </a>
 @endsection
 
@@ -69,14 +69,14 @@
 @section('content')
 <div class="d2-toolbar">
     <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <label for="dest-search" class="sr-only">Search destinations</label>
+        <label for="dest-search" class="sr-only">Cari destinasi</label>
         <input type="text" id="dest-search" name="search" value="{{ request('search') }}"
-               placeholder="Search name or location..." class="d2-search-input">
+               placeholder="Cari nama atau lokasi..." class="d2-search-input">
         <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">
-            <i class="fa-solid fa-magnifying-glass"></i> Search
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cari
         </button>
         @if(request()->filled('search'))
-            <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Reset</a>
+            <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Atur ulang</a>
         @endif
     </form>
 </div>
@@ -86,16 +86,16 @@
         <table class="d2-table">
             <thead>
                 <tr>
-                    <th>Photo</th>
-                    <th>Destination</th>
-                    <th>Type</th>
-                    <th>Ticket Price</th>
-                    <th>Bookings</th>
-                    <th>Reviews</th>
-                    <th title="Whether the destination is published and visible on the public site">Published</th>
-                    <th title="Whether the destination is currently open to visitors">Open for Visits</th>
-                    <th>Order</th>
-                    <th>Actions</th>
+                    <th>Foto</th>
+                    <th>Destinasi</th>
+                    <th>Kategori</th>
+                    <th>Harga tiket</th>
+                    <th>Pemesanan</th>
+                    <th>Ulasan</th>
+                    <th title="Menentukan apakah destinasi ditayangkan di situs publik">Tayang</th>
+                    <th title="Menentukan apakah destinasi sedang dibuka untuk pengunjung">Buka untuk kunjungan</th>
+                    <th>Urutan</th>
+                    <th>Tindakan</th>
                 </tr>
             </thead>
             <tbody>
@@ -124,7 +124,7 @@
                             </div>
                         </td>
                         <td>
-                            <span class="d2-badge">{{ $item->category ?? '-' }}</span>
+                            <span class="d2-badge">{{ $item->localizedCategory() ?? '-' }}</span>
                         </td>
                         <td><strong>Rp {{ number_format((float) $item->ticket_price, 0, ',', '.') }}</strong></td>
                         <td>{{ $item->bookings_count }}</td>
@@ -133,28 +133,28 @@
                             <form method="POST" action="{{ route('admin.destinations.toggle', $item) }}" style="display:inline;">
                                 @csrf
                                 <button type="submit" class="d2-status d2-status-toggle {{ $item->is_active ? 'd2-status-active' : 'd2-status-draft' }}"
-                                        aria-label="{{ $item->is_active ? 'Deactivate' : 'Activate' }} {{ $item->name }}">
-                                    {{ $item->is_active ? 'Published' : 'Unpublished' }}
+                                        aria-label="{{ $item->is_active ? 'Sembunyikan' : 'Tampilkan' }} {{ $item->name }}">
+                                    {{ $item->is_active ? 'Tayang' : 'Tidak tayang' }}
                                 </button>
                             </form>
                         </td>
                         <td>
                             <span class="d2-status {{ $item->isAvailable() ? 'd2-status-active' : 'd2-status-draft' }}">
-                                {{ $item->isAvailable() ? 'Open' : 'Closed' }}
+                                {{ $item->isAvailable() ? 'Buka' : 'Tutup' }}
                             </span>
                         </td>
                         <td>{{ $item->sort_order }}</td>
                         <td>
                             <div class="d2-actions">
                                 <a href="{{ route('admin.destinations.edit', $item) }}" class="d2-act-edit">
-                                    <i class="fa-solid fa-pen"></i> Edit
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i> Ubah
                                 </a>
                                 <form method="POST" action="{{ route('admin.destinations.destroy', $item) }}"
-                                      onsubmit="admConfirmSubmit(event, 'Delete this destination ticket?', 'Delete')" style="margin:0;">
+                                      onsubmit="admConfirmSubmit(event, 'Hapus destinasi ini?', 'Hapus')" style="margin:0;">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="d2-act-del">
-                                        <i class="fa-solid fa-trash"></i> Delete
+                                        <i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus
                                     </button>
                                 </form>
                             </div>
@@ -163,7 +163,7 @@
                 @empty
                     <tr>
                         <td colspan="10" style="text-align:center;padding:40px;color:var(--adm-text-muted);">
-                            No destinations found.
+                            Tidak ada destinasi yang ditemukan.
                         </td>
                     </tr>
                 @endforelse

@@ -93,7 +93,7 @@ class UserController extends Controller
             'is_active' => $data['is_active'],
         ]);
 
-        return redirect()->route('admin.users.administrators')->with('success', 'User berhasil ditambahkan.');
+        return redirect()->route('admin.users.administrators')->with('success', 'Admin berhasil ditambahkan.');
     }
 
     public function edit(User $user)
@@ -111,7 +111,7 @@ class UserController extends Controller
 
         if ($user->id === auth()->id()
             && ($request->input('role', User::ROLE_ADMIN) !== User::ROLE_ADMIN || ! $request->boolean('is_active', true))) {
-            return back()->with('error', 'Tidak bisa mengubah role atau menonaktifkan akun sendiri.');
+            return back()->with('error', 'Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.');
         }
         $data = $this->validated($request, creating: false, user: $user);
 
@@ -138,14 +138,14 @@ class UserController extends Controller
             AccountSession::refresh($request);
         }
 
-        return redirect()->route('admin.users.administrators')->with('success', 'User berhasil diperbarui.');
+        return redirect()->route('admin.users.administrators')->with('success', 'Data admin berhasil diperbarui.');
     }
 
     public function destroy(User $user)
     {
         abort_unless($user->isAdmin(), 403);
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Tidak bisa menghapus akun sendiri.');
+            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
         }
 
         $removed = $this->changeAccount($user, function (User $locked): bool {
@@ -161,14 +161,14 @@ class UserController extends Controller
             return back()->with('error', __('review.account_history_preserved'));
         }
 
-        return redirect()->route('admin.users.administrators')->with('success', 'User dihapus.');
+        return redirect()->route('admin.users.administrators')->with('success', 'Admin berhasil dihapus.');
     }
 
     public function toggleActive(User $user)
     {
         abort_unless($user->isAdmin(), 403);
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Tidak bisa menonaktifkan akun sendiri.');
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
         }
 
         $this->changeAccount($user, function (User $locked): void {
@@ -176,7 +176,7 @@ class UserController extends Controller
             $locked->update(['is_active' => ! $locked->is_active]);
         });
 
-        return back()->with('success', 'Status user diperbarui.');
+        return back()->with('success', 'Status admin berhasil diperbarui.');
     }
 
     private function changeAccount(User $target, callable $change): mixed

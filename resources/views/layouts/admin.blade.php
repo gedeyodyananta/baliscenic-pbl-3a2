@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="@yield('document_lang', 'en')">
+<html lang="@yield('document_lang', 'id')">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,14 +20,14 @@
     <div class="adm-main">
         <header class="adm-topbar">
             <div class="adm-topbar-start">
-                <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Open admin menu" aria-expanded="false" aria-controls="adm-sidebar">
+                <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Buka menu admin" aria-expanded="false" aria-controls="adm-sidebar">
                     <i class="fa-solid fa-bars" aria-hidden="true"></i>
                 </button>
-                <h1 class="adm-topbar-title">@yield('page_title', 'Dashboard')</h1>
+                <h1 class="adm-topbar-title">@yield('page_title', 'Dasbor')</h1>
             </div>
             <div class="adm-topbar-actions">
                 <a href="{{ url('/') }}" class="adm-btn adm-btn-outline adm-btn-sm" target="_blank" rel="noopener">
-                    <i class="fa-solid fa-globe"></i> View Website
+                    <i class="fa-solid fa-globe" aria-hidden="true"></i> Lihat Situs
                 </a>
                 @yield('top_actions')
             </div>
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             backdrop?.classList.toggle('show', shouldOpen);
             toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
-            toggle.setAttribute('aria-label', shouldOpen ? 'Close admin menu' : 'Open admin menu');
+            toggle.setAttribute('aria-label', shouldOpen ? 'Tutup menu admin' : 'Buka menu admin');
 
             if (shouldOpen) {
                 sidebar.querySelector('a[href], button:not([disabled])')?.focus();

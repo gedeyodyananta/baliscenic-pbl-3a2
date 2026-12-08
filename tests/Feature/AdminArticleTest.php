@@ -65,8 +65,8 @@ class AdminArticleTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/articles?status=published&search=Forest')
             ->assertOk()
-            ->assertSee('Forest Walk')
-            ->assertDontSee('Draft Notes');
+            ->assertSee('Jalan Hutan')
+            ->assertDontSee('Catatan Draf');
     }
 
     public function test_draft_allows_incomplete_bilingual_content_but_published_requires_both(): void
@@ -95,8 +95,9 @@ class AdminArticleTest extends TestCase
             ->assertSee('id="title_id-error"', false)
             ->assertSee('aria-describedby="title_id-error"', false)
             ->assertSee('id="content_id-error"', false)
+            ->assertSee('type="datetime-local" id="published_at" name="published_at" class="adm-form-control" lang="id"', false)
             ->assertSee('document.querySelector(\'[aria-invalid="true"]\')?.focus()', false)
-            ->assertSee('Please fix the form errors below.')
+            ->assertSee('Perbaiki kesalahan pada formulir berikut.')
             ->assertSee('id="admConfirmModal"', false);
     }
 

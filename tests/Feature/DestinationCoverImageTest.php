@@ -41,7 +41,7 @@ class DestinationCoverImageTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.destinations.edit', $destination))
             ->assertOk()
-            ->assertSee('Destination Cover Image')
+            ->assertSee('Gambar sampul destinasi')
             ->assertSee('name="cover_image"', false);
 
         $firstCover = UploadedFile::fake()->image('cover-first.jpg');
@@ -157,7 +157,7 @@ class DestinationCoverImageTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.destinations.create'))
             ->assertOk()
-            ->assertSee('Destination Cover Image')
+            ->assertSee('Gambar sampul destinasi')
             ->assertSee('name="cover_image"', false);
 
         $this->actingAs($this->admin)

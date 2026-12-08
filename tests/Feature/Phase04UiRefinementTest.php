@@ -148,7 +148,7 @@ class Phase04UiRefinementTest extends TestCase
         $this->assertStringContainsString('canvas', $content);
     }
 
-    public function test_mq14_admin_pages_declare_english_lang_attribute()
+    public function test_mq14_admin_pages_declare_indonesian_lang_attribute()
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
 
@@ -158,9 +158,8 @@ class Phase04UiRefinementTest extends TestCase
         $dashboardResponse->assertOk();
         $reviewsResponse->assertOk();
 
-        // MQ-14: Admin layout should declare lang="en"
-        $dashboardResponse->assertSee('<html lang="en">', false);
-        $reviewsResponse->assertSee('<html lang="en">', false);
+        $dashboardResponse->assertSee('<html lang="id">', false);
+        $reviewsResponse->assertSee('<html lang="id">', false);
     }
 
     public function test_mobile_home_page_completes_without_overflow()

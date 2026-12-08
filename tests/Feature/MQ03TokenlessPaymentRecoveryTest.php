@@ -179,8 +179,8 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
         $this->get(route('admin.bookings.show', $booking))
             ->assertOk()
             ->assertSee(__('app.booking_payment_reconciliation.tokenless_unresolved'))
-            ->assertSee('Verify with Midtrans')
-            ->assertSee('Mark Attempt Failed');
+            ->assertSee('Verifikasi melalui Midtrans')
+            ->assertSee('Tandai percobaan gagal');
     }
 
     public function test_concurrency_lock_skips_in_flight_attempt_without_duplicate_gateway_calls(): void

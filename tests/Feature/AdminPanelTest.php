@@ -40,8 +40,60 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('Bali Scenic')
+            ->assertSee('<html lang="id">', false)
+            ->assertSee('Masuk Admin')
             ->assertSee('name="username"', false)
             ->assertSee('noindex', false);
+    }
+
+    public function test_admin_locale_is_indonesian_without_overwriting_public_locale(): void
+    {
+        $this->withSession(['locale' => 'en'])
+            ->get('/admin/login')
+            ->assertOk()
+            ->assertSee('<html lang="id">', false)
+            ->assertSee('Masuk Admin')
+            ->assertDontSee('Admin Sign In');
+
+        $this->withSession(['locale' => 'en'])
+            ->get('/')
+            ->assertOk()
+            ->assertSee('<html lang="en">', false);
+
+        $this->actingAs($this->admin);
+        foreach ([
+            '/admin/dashboard',
+            '/admin/destinasi',
+            '/admin/pemesanan',
+            '/admin/ulasan',
+            '/admin/review-reports',
+            '/admin/review-audit',
+            '/admin/review-moderation',
+            '/admin/system-feedback',
+            '/admin/articles',
+            '/admin/users',
+            '/admin/users/administrators',
+        ] as $path) {
+            $this->withSession(['locale' => 'en'])
+                ->get($path)
+                ->assertOk()
+                ->assertSee('<html lang="id">', false);
+        }
+
+        $this->get('/admin/system-feedback')
+            ->assertOk()
+            ->assertSeeText('Masukan Situs')
+            ->assertDontSeeText('Masukan Sistem')
+            ->assertSee('type="date" name="from" lang="id"', false)
+            ->assertSee('type="date" name="to" lang="id"', false);
+    }
+
+    public function test_payment_attempt_labels_are_indonesian(): void
+    {
+        $this->assertSame('Berhasil', PaymentAttempt::adminStatusLabel('settlement'));
+        $this->assertSame('Menunggu pembayaran', PaymentAttempt::adminStatusLabel('pending'));
+        $this->assertSame('Transfer bank', PaymentAttempt::adminPaymentMethodLabel('bank_transfer'));
+        $this->assertSame('Metode lainnya (provider_code)', PaymentAttempt::adminPaymentMethodLabel('provider_code'));
     }
 
     public function test_admin_can_sign_in_with_username(): void
@@ -59,14 +111,14 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin);
 
         $paths = [
-            '/admin/dashboard' => 'Dashboard Overview',
-            '/admin/destinasi' => 'Destinations',
-            '/admin/destinasi/tambah' => 'Add Destination',
-            '/admin/pemesanan' => 'Bookings Management',
-            '/admin/ulasan' => 'Review Moderation',
-            '/admin/articles' => 'Article Management',
-            '/admin/users' => 'Customer Management',
-            '/admin/users/tambah' => 'Add administrator',
+            '/admin/dashboard' => 'Ringkasan Dasbor',
+            '/admin/destinasi' => 'Destinasi',
+            '/admin/destinasi/tambah' => 'Tambah Destinasi',
+            '/admin/pemesanan' => 'Kelola Pemesanan',
+            '/admin/ulasan' => 'Moderasi Ulasan',
+            '/admin/articles' => 'Kelola Artikel',
+            '/admin/users' => 'Pengelolaan Pelanggan',
+            '/admin/users/tambah' => 'Tambah admin',
         ];
 
         foreach ($paths as $path => $title) {
@@ -82,26 +134,26 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/pemesanan')
             ->assertOk()
-            ->assertSee('aria-label="Search bookings"', false)
-            ->assertSee('aria-label="Filter bookings by status"', false)
-            ->assertSee('aria-label="Apply booking filters"', false);
+            ->assertSee('aria-label="Cari pemesanan"', false)
+            ->assertSee('aria-label="Filter pemesanan berdasarkan status"', false)
+            ->assertSee('aria-label="Terapkan filter pemesanan"', false);
 
         $this->get('/admin/articles')
             ->assertOk()
-            ->assertSee('aria-label="Search articles"', false)
-            ->assertSee('aria-label="Filter articles by status"', false)
-            ->assertSee('aria-label="Apply article filters"', false);
+            ->assertSee('aria-label="Cari artikel"', false)
+            ->assertSee('aria-label="Filter artikel berdasarkan status"', false)
+            ->assertSee('aria-label="Terapkan filter artikel"', false);
 
         $this->get('/admin/users')
             ->assertOk()
-            ->assertSee('aria-label="Search by name, username, or email"', false)
-            ->assertSee('aria-label="Search accounts"', false);
+            ->assertSee('aria-label="Cari berdasarkan nama, nama pengguna, atau email"', false)
+            ->assertSee('aria-label="Cari akun"', false);
 
         $this->get(route('admin.reviews.index'))
             ->assertOk()
             ->assertSee('for="reviewDestination"', false)
             ->assertSee('id="reviewDestination"', false)
-            ->assertSeeTextInOrder(['Destination', 'All Destinations', 'No reviews found.']);
+            ->assertSeeTextInOrder(['Destinasi', 'Semua Destinasi', 'Tidak ada ulasan.']);
     }
 
     public function test_destination_upload_and_status_controls_have_accessible_names(): void
@@ -116,7 +168,7 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/destinasi')
             ->assertOk()
-            ->assertSee('aria-label="Deactivate ' . e($destination->name) . '"', false);
+            ->assertSee('aria-label="Sembunyikan ' . e($destination->name) . '"', false);
     }
 
     public function test_dashboard_shows_destination_ticket_booking_metrics(): void
@@ -214,7 +266,7 @@ class AdminPanelTest extends TestCase
             ->get(route('admin.destinations.index', ['search' => 'no-matching-destination']))
             ->assertOk()
             ->assertSee('colspan="10"', false)
-            ->assertSee('No destinations found.');
+            ->assertSee('Tidak ada destinasi yang ditemukan.');
     }
 
     public function test_payment_account_routes_are_retired(): void
@@ -269,7 +321,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.users.edit', $customer))
             ->assertRedirect(route('admin.users.details', $customer));
-        $this->get(route('admin.users.index'))->assertOk()->assertSeeText('View Details')
+        $this->get(route('admin.users.index'))->assertOk()->assertSeeText('Lihat detail')
             ->assertDontSee(route('admin.users.edit', $customer), false);
         $this->get(route('admin.users.administrators'))->assertOk()->assertDontSeeText($customer->email);
         $this->withSession(['locale' => 'id'])->get(route('admin.users.details', $customer))
@@ -300,7 +352,7 @@ class AdminPanelTest extends TestCase
                 'is_active' => 0,
             ])
             ->assertRedirect()
-            ->assertSessionHas('error', 'Tidak bisa mengubah role atau menonaktifkan akun sendiri.');
+            ->assertSessionHas('error', 'Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.');
 
         $this->assertDatabaseHas('users', [
             'id' => $this->admin->id,
@@ -337,7 +389,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/pemesanan/'.$booking->id)
             ->assertOk()
-            ->assertSee('payment is verified')
+            ->assertSee('pembayaran terverifikasi')
             ->assertDontSee('value="completed"', false);
 
         $this->post('/admin/pemesanan/'.$booking->id.'/status', [
@@ -442,7 +494,7 @@ class AdminPanelTest extends TestCase
 
         $response = $this->get(route('admin.bookings.export', $filters))
             ->assertOk()
-            ->assertDownload('bookings-' . now()->format('Y-m-d') . '.csv');
+            ->assertDownload('pemesanan-' . now()->format('Y-m-d') . '.csv');
         $content = ltrim($response->streamedContent(), "\xEF\xBB\xBF");
 
         $this->assertStringContainsString($matchingCancelled->booking_code, $content);
@@ -495,7 +547,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.bookings.show', $booking))
             ->assertOk()
-            ->assertSee('Refund issued manually via Midtrans')
+            ->assertSee('Pengembalian dana diproses secara manual melalui Midtrans')
             ->assertDontSee('value="awaiting_payment"', false);
 
         $this->post(route('admin.bookings.status', $booking), [
@@ -519,12 +571,12 @@ class AdminPanelTest extends TestCase
 
         $this->get(route('admin.bookings.index'))
             ->assertOk()
-            ->assertSee('Refunded');
+            ->assertSee('Dana dikembalikan');
 
         $this->get(route('admin.bookings.show', $booking))
             ->assertOk()
-            ->assertSee('Refund Status:')
-            ->assertSee('Issued');
+            ->assertSee('Status pengembalian dana:')
+            ->assertSee('Sudah diproses');
     }
 
     public function test_admin_can_approve_and_unpublish_review(): void
@@ -571,9 +623,16 @@ class AdminPanelTest extends TestCase
             ->assertSee(route('admin.reviews.reject', $review), false)
             ->assertDontSee(route('admin.reviews.unpublish', $review), false);
 
+        $this->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSeeText('Menunggu');
+
         $this->post(route('admin.reviews.approve', $review))->assertRedirect();
 
         $this->assertSame(Review::STATUS_APPROVED, $review->fresh()->status);
+        $this->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSeeText('Disetujui');
 
         $this->get(route('admin.reviews.index', ['status' => Review::STATUS_APPROVED]))
             ->assertOk()
@@ -584,6 +643,9 @@ class AdminPanelTest extends TestCase
 
         $this->post(route('admin.reviews.unpublish', $review))->assertRedirect();
         $this->assertSame(Review::STATUS_PENDING, $review->fresh()->status);
+        $this->get(route('admin.bookings.show', $booking))
+            ->assertOk()
+            ->assertSeeText('Publikasi ditarik');
     }
 
     public function test_only_admin_can_delete_review(): void
