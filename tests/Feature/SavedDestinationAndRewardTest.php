@@ -317,8 +317,8 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->get(route('admin.system-feedback.index', $filters))->assertOk()
             ->assertViewHas('trend', fn ($rows) => $rows->first()->day === '2026-12-04' && (int) $rows->first()->total === 1);
         $csv = $this->withSession(['locale' => 'en'])->get($url)->assertOk()->streamedContent();
-        $this->assertSame(['Date (WITA)', 'Rating', 'Status', 'Feedback'], str_getcsv(strtok($csv, "\n"), escape: ''));
-        $this->assertStringContainsString(',New,', $csv);
+        $this->assertSame(['Tanggal (WITA)', 'Penilaian', 'Status', 'Masukan'], str_getcsv(strtok($csv, "\n"), escape: ''));
+        $this->assertStringContainsString(',Baru,', $csv);
         $this->assertStringContainsString("'=1+1", $csv);
         $this->assertStringNotContainsString('Previous WITA day', $csv);
         $this->assertStringNotContainsString($first->booking_code, $csv);
@@ -424,7 +424,7 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->assertDatabaseCount('vouchers', 0);
 
         $this->actingAs($this->customer)->get(route('profile.bookings'))
-            ->assertSeeText('Edit & Kirim Ulang')->assertSeeText('Please clarify which trail you visited.');
+            ->assertSeeText('Ubah dan kirim ulang')->assertSeeText('Please clarify which trail you visited.');
         $this->get(route('reviews.create', ['booking_code' => $booking->booking_code]))
             ->assertSeeText('A critical review.')->assertDontSeeText('A critical private response.');
         $feedback = $booking->systemFeedback()->firstOrFail();

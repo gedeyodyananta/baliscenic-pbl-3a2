@@ -98,7 +98,7 @@ class ReviewModerationBackendTest extends TestCase
             'previous_state' => 'pending', 'new_state' => 'approved', 'reason' => 'no_rules_matched',
         ]);
         $this->withSession(['locale' => 'en'])->get(route('admin.review-audit.index'))->assertOk()
-            ->assertSeeText('Pending → Approved')->assertSeeText('No moderation rules matched.');
+            ->assertSeeText('Menunggu → Disetujui')->assertSeeText('Tidak ada aturan moderasi yang cocok.');
         $this->withSession(['locale' => 'id'])->get(route('admin.review-audit.index'))->assertOk()
             ->assertSeeText('Menunggu → Disetujui')->assertSeeText('Tidak ada aturan moderasi yang cocok.')
             ->assertDontSeeText('no_rules_matched');

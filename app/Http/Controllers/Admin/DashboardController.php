@@ -44,7 +44,7 @@ class DashboardController extends Controller
             'awaitingVerification' => $awaitingVerification,
             'pendingReviewCount' => $pendingReviewCount,
             'selectedMonth' => $monthStart->format('Y-m'),
-            'selectedMonthLabel' => $monthStart->format('F Y'),
+            'selectedMonthLabel' => $monthStart->locale('id')->translatedFormat('F Y'),
             'destinations' => Destination::orderBy('name')->get(['id', 'name']),
             'statuses' => Booking::allStatuses(),
             'selectedDestinationId' => $filters['destinationId'],
@@ -61,7 +61,7 @@ class DashboardController extends Controller
             $filters['destinationId'],
             $filters['status']
         );
-        $monthLabel = $monthStart->format('F Y');
+        $monthLabel = $monthStart->locale('id')->translatedFormat('F Y');
 
         return response()->streamDownload(function () use ($analytics, $monthLabel): void {
             $handle = fopen('php://output', 'w');
@@ -70,24 +70,24 @@ class DashboardController extends Controller
             }
 
             fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, ['Month', 'Section', 'Item', 'Bookings', 'Revenue (IDR)'], escape: '');
+            fputcsv($handle, ['Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pendapatan (Rp)'], escape: '');
 
             $summaryRows = [
-                ['Bookings', $analytics['stats']['total_bookings'], ''],
-                ['Revenue', '', $analytics['stats']['total_revenue']],
-                ['Website commission after discounts', '', $analytics['stats']['website_net_income']],
-                ['Destination revenue', '', $analytics['stats']['destination_revenue']],
-                ['Voucher discounts', '', $analytics['stats']['total_discounts']],
-                ['Previous month revenue', '', $analytics['revenuePrevMonth']],
-                ['Active destinations', $analytics['stats']['active_destinations'], ''],
-                ['Pending reviews', $analytics['stats']['pending_reviews'], ''],
-                ['Customers', $analytics['stats']['total_customers'], ''],
+                ['Pemesanan', $analytics['stats']['total_bookings'], ''],
+                ['Pendapatan', '', $analytics['stats']['total_revenue']],
+                ['Komisi Bali Scenic setelah potongan', '', $analytics['stats']['website_net_income']],
+                ['Pendapatan destinasi', '', $analytics['stats']['destination_revenue']],
+                ['Potongan voucher', '', $analytics['stats']['total_discounts']],
+                ['Pendapatan bulan sebelumnya', '', $analytics['revenuePrevMonth']],
+                ['Destinasi aktif', $analytics['stats']['active_destinations'], ''],
+                ['Ulasan menunggu', $analytics['stats']['pending_reviews'], ''],
+                ['Pelanggan', $analytics['stats']['total_customers'], ''],
             ];
 
             foreach ($summaryRows as [$item, $bookings, $revenue]) {
                 fputcsv($handle, [
                     \App\Support\CsvCell::sanitize($monthLabel),
-                    'Summary',
+                    'Ringkasan',
                     \App\Support\CsvCell::sanitize($item),
                     $bookings,
                     $revenue,
@@ -97,7 +97,7 @@ class DashboardController extends Controller
             foreach ($analytics['destLabels'] as $index => $destination) {
                 fputcsv($handle, [
                     \App\Support\CsvCell::sanitize($monthLabel),
-                    'Destination',
+                    'Destinasi',
                     \App\Support\CsvCell::sanitize($destination),
                     '',
                     $analytics['destRevenue'][$index],
@@ -107,7 +107,7 @@ class DashboardController extends Controller
             foreach ($analytics['weeklyLabels'] as $index => $week) {
                 fputcsv($handle, [
                     \App\Support\CsvCell::sanitize($monthLabel),
-                    'Week',
+                    'Minggu',
                     \App\Support\CsvCell::sanitize($week),
                     $analytics['weeklyVolume'][$index],
                     $analytics['weeklyRevenue'][$index],
@@ -115,7 +115,7 @@ class DashboardController extends Controller
             }
 
             fclose($handle);
-        }, 'dashboard-summary-'.$monthStart->format('Y-m').'.csv', [
+        }, 'ringkasan-dasbor-'.$monthStart->format('Y-m').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
@@ -128,12 +128,12 @@ class DashboardController extends Controller
         }
 
         if (! is_string($value) || preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/D', $value) !== 1) {
-            abort(422, 'The month must use the YYYY-MM format.');
+            abort(422, 'Format bulan harus YYYY-MM.');
         }
 
         $monthStart = CarbonImmutable::createFromFormat('!Y-m', $value, BaliTime::TIMEZONE);
         if ($monthStart === false) {
-            abort(422, 'The selected month is invalid.');
+            abort(422, 'Bulan yang dipilih tidak sesuai.');
         }
 
         return $monthStart;
@@ -259,7 +259,7 @@ class DashboardController extends Controller
 
         for ($day = $monthStart; $day->lessThanOrEqualTo($mtdEnd); $day = $day->addDay()) {
             $key              = $day->format('Y-m-d');
-            $weeklyLabels[]   = $day->format('d M');
+            $weeklyLabels[]   = $day->locale('id')->translatedFormat('d M');
             $weeklyRevenue[]  = $revenueByDay[$key] ?? 0.0;
             $weeklyVolume[]   = $volumeByDay[$key]  ?? 0;
         }

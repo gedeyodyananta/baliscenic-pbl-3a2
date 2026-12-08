@@ -4835,6 +4835,7 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
     flex-wrap: wrap;
 }
 .dash-filter-month {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 2px;
@@ -4862,13 +4863,32 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
     background: transparent;
     font-family: var(--adm-font-sans);
     font-size: 13px;
-    color: var(--adm-text);
+    color: transparent;
+    -webkit-text-fill-color: transparent;
     padding: 7px 6px;
     min-height: 36px;
     min-width: 0;
     cursor: pointer;
 }
 .dash-month-input:focus { outline: none; }
+.dash-month-input:focus-visible {
+    outline: 2px solid var(--adm-primary);
+    outline-offset: 1px;
+    border-radius: 3px;
+}
+.dash-month-label {
+    position: absolute;
+    left: 45px;
+    right: 12px;
+    overflow: hidden;
+    color: var(--adm-text);
+    font-family: var(--adm-font-sans);
+    font-size: 13px;
+    line-height: 1.2;
+    pointer-events: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .dash-filter-label-wrap { display: flex; align-items: center; }
 .dash-filter-select {
     appearance: none;

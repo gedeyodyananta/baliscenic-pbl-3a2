@@ -126,11 +126,11 @@ class BrowserBrandingTest extends TestCase
     public function test_admin_pages_use_branded_titles_and_the_shared_favicon_links(): void
     {
         $login = $this->get('/admin/login')->assertOk();
-        $this->assertBranding($login, 'Admin Sign In | Bali Scenic');
+        $this->assertBranding($login, 'Masuk Admin | Bali Scenic');
 
         $admin = $this->createAdmin();
         $dashboard = $this->actingAs($admin)->get('/admin/dashboard')->assertOk();
-        $this->assertBranding($dashboard, 'Dashboard | Bali Scenic');
+        $this->assertBranding($dashboard, 'Dasbor | Bali Scenic');
     }
 
     public function test_supplied_brand_assets_are_grouped_under_the_branding_directory(): void

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', $destination->exists ? 'Edit Destination' : 'Add Destination')
-@section('page_title', $destination->exists ? 'Edit Destination' : 'Add Destination')
+@section('title', $destination->exists ? 'Ubah Destinasi' : 'Tambah Destinasi')
+@section('page_title', $destination->exists ? 'Ubah Destinasi' : 'Tambah Destinasi')
 
 @section('styles')
 <style>
@@ -105,7 +105,7 @@
 @section('content')
 <div class="bk-page-header">
     <div>
-        <p class="bk-page-desc">Configure destination details, ticket pricing, photos, and availability.</p>
+        <p class="bk-page-desc">Atur informasi destinasi, harga tiket, foto, dan ketersediaan.</p>
     </div>
 </div>
 
@@ -128,54 +128,54 @@
     @endif
 
     <div class="adm-card">
-        <div class="adm-card-head"><h3>Destination Ticket Details</h3></div>
+        <div class="adm-card-head"><h3>Informasi destinasi dan tiket</h3></div>
         <div class="adm-card-body padded">
             <div class="adm-form-grid">
                 <div class="adm-form-group">
-                    <label for="name">Name (Indonesian) *</label>
+                    <label for="name">Nama destinasi (bahasa Indonesia) *</label>
                     <input id="name" name="name" class="adm-form-control" required maxlength="150"
                            value="{{ old('name', $destination->name) }}">
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="name_en">Name (English)</label>
+                    <label for="name_en">Nama destinasi (bahasa Inggris)</label>
                     <input id="name_en" name="name_en" class="adm-form-control" maxlength="150"
                            value="{{ old('name_en', $destination->name_en) }}"
-                           placeholder="Optional English name">
+                           placeholder="Nama bahasa Inggris (opsional)">
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="location">Location</label>
+                    <label for="location">Lokasi</label>
                     <input id="location" name="location" class="adm-form-control" maxlength="255"
                            value="{{ old('location', $destination->location) }}">
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="category">Type</label>
+                    <label for="category">Kategori</label>
                     <input id="category" name="category" class="adm-form-control" maxlength="50"
                            value="{{ old('category', $destination->category) }}"
-                           placeholder="Beach, Waterfall, Mountain...">
+                           placeholder="Pantai, air terjun, gunung...">
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="ticket_price">Ticket Price (IDR) *</label>
+                    <label for="ticket_price">Harga tiket (Rp) *</label>
                     <input id="ticket_price" type="number" step="1" min="0" name="ticket_price"
                            class="adm-form-control" required
                            value="{{ old('ticket_price', $destination->ticket_price !== null ? (int) $destination->ticket_price : '') }}">
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="sort_order">Display Order</label>
+                    <label for="sort_order">Urutan tampilan</label>
                     <input id="sort_order" type="number" min="0" name="sort_order" class="adm-form-control"
                            value="{{ old('sort_order', $destination->sort_order ?? 0) }}">
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="availability_status">Availability *</label>
+                    <label for="availability_status">Ketersediaan *</label>
                     <select id="availability_status" name="availability_status" class="adm-form-control" required>
                         @php $currentAvailability = old('availability_status', $destination->availability_status ?? 'available'); @endphp
-                        <option value="available" @selected($currentAvailability === 'available')>Available</option>
-                        <option value="temporarily_closed" @selected($currentAvailability === 'temporarily_closed')>Temporarily Closed</option>
+                        <option value="available" @selected($currentAvailability === 'available')>Tersedia</option>
+                        <option value="temporarily_closed" @selected($currentAvailability === 'temporarily_closed')>Ditutup sementara</option>
                     </select>
                 </div>
 
@@ -184,58 +184,58 @@
                         <input type="hidden" name="is_active" value="0">
                         <input type="checkbox" name="is_active" value="1"
                                @checked(old('is_active', $destination->is_active ?? true))>
-                        Visible on the public site
+                        Tampilkan di situs publik
                     </label>
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="description">Description (Indonesian)</label>
+                    <label for="description">Deskripsi (bahasa Indonesia)</label>
                     <textarea id="description" name="description" class="adm-form-control" rows="5">{{ old('description', $destination->description) }}</textarea>
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="description_en">Description (English)</label>
-                    <textarea id="description_en" name="description_en" class="adm-form-control" rows="5" placeholder="Manual English translation">{{ old('description_en', $destination->description_en) }}</textarea>
+                    <label for="description_en">Deskripsi (bahasa Inggris)</label>
+                    <textarea id="description_en" name="description_en" class="adm-form-control" rows="5" placeholder="Terjemahan bahasa Inggris">{{ old('description_en', $destination->description_en) }}</textarea>
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="additional_information">Additional Information (Indonesian)</label>
+                    <label for="additional_information">Informasi tambahan (bahasa Indonesia)</label>
                     <textarea id="additional_information" name="additional_information" class="adm-form-control" rows="4">{{ old('additional_information', $destination->additional_information) }}</textarea>
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="additional_information_en">Additional Information (English)</label>
-                    <textarea id="additional_information_en" name="additional_information_en" class="adm-form-control" rows="4" placeholder="Manual English translation">{{ old('additional_information_en', $destination->additional_information_en) }}</textarea>
+                    <label for="additional_information_en">Informasi tambahan (bahasa Inggris)</label>
+                    <textarea id="additional_information_en" name="additional_information_en" class="adm-form-control" rows="4" placeholder="Terjemahan bahasa Inggris">{{ old('additional_information_en', $destination->additional_information_en) }}</textarea>
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="cover_image">Destination Cover Image</label>
+                    <label for="cover_image">Gambar sampul destinasi</label>
                     @if($destination->cover_image)
                         @php $coverImageExists = \Illuminate\Support\Facades\Storage::disk('public')->exists($destination->cover_image); @endphp
                         @if($coverImageExists)
                             <img id="destCoverPreview" class="dest-cover-preview"
                                  src="{{ asset('storage/' . $destination->cover_image) }}"
-                                 alt="Current cover image for {{ $destination->localizedName() }}">
+                                 alt="Gambar sampul saat ini untuk {{ $destination->localizedName() }}">
                         @endif
                     @endif
                     <input id="cover_image" type="file" name="cover_image"
                            accept="image/jpeg,image/png,image/webp" class="adm-form-control">
-                    <div class="dest-upload-hint" style="margin-top:6px;">Choose a JPG, PNG, or WEBP image (max 5 MB). Uploading a new image replaces the current cover.</div>
+                    <div class="dest-upload-hint" style="margin-top:6px;">Pilih gambar JPG, PNG, atau WEBP (maks. 5 MB). Gambar baru akan menggantikan sampul saat ini.</div>
                     <div class="dest-upload-files" id="destCoverFileName" aria-live="polite"></div>
                     @if($destination->cover_image)
                         <label style="display:flex;align-items:center;gap:8px;margin-top:10px;">
                             <input type="checkbox" name="remove_cover_image" value="1">
-                            Remove current cover image
+                            Hapus gambar sampul saat ini
                         </label>
                     @endif
                 </div>
 
                 <div class="adm-form-group full">
-                    <label for="new_photos">Upload Photos</label>
+                    <label for="new_photos">Unggah foto</label>
                     <label for="new_photos" class="dest-upload-box" style="display:block;">
                         <div class="dest-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-                        <div class="dest-upload-title">Click to select destination photos</div>
-                        <div class="dest-upload-hint">JPG, JPEG, PNG, or WEBP (max 5 MB per image, multiple selection supported)</div>
+                        <div class="dest-upload-title">Pilih foto destinasi</div>
+                        <div class="dest-upload-hint">JPG, JPEG, PNG, atau WEBP (maks. 5 MB per gambar; dapat memilih beberapa)</div>
                         <div class="dest-upload-files" id="destUploadFileList"></div>
                     </label>
                     <input id="new_photos" class="adm-visually-hidden-input" type="file" name="new_photos[]" accept="image/*" multiple>
@@ -243,7 +243,7 @@
             </div>
 
             @if($destination->exists && $destination->photos->count() > 0)
-                <h3 style="margin:24px 0 12px;font-size:14px;color:var(--adm-primary);">Existing Photos</h3>
+                <h3 style="margin:24px 0 12px;font-size:14px;color:var(--adm-primary);">Foto saat ini</h3>
                 <div class="dest-photo-grid">
                     @foreach($destination->photos as $photo)
                         @php
@@ -259,18 +259,18 @@
                                          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                                     <div class="dest-photo-placeholder" style="display:none;">
                                         <i class="fa-solid fa-image"></i>
-                                        <span>Image unavailable</span>
+                                        <span>Gambar tidak tersedia</span>
                                     </div>
                                 @else
                                     <div class="dest-photo-placeholder">
                                         <i class="fa-solid fa-image"></i>
-                                        <span>Image unavailable</span>
+                                        <span>Gambar tidak tersedia</span>
                                     </div>
                                 @endif
                             </div>
                             <span class="dest-photo-delete">
                                 <input type="checkbox" name="delete_photos[]" value="{{ $photo->id }}">
-                                Delete photo
+                                Hapus foto
                             </span>
                         </label>
                     @endforeach
@@ -278,8 +278,8 @@
             @endif
 
             <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
-                <button type="submit" class="adm-btn adm-btn-primary">Save Destination</button>
-                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline">Cancel</a>
+                <button type="submit" class="adm-btn adm-btn-primary">Simpan destinasi</button>
+                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline">Batal</a>
             </div>
         </div>
     </div>
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
             var names = Array.from(input.files).map(function (file) { return file.name; });
-            list.textContent = names.length + ' file(s) selected: ' + names.join(', ');
+            list.textContent = names.length + ' berkas dipilih: ' + names.join(', ');
         });
     }
 
@@ -307,7 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (coverInput && coverFileName) {
         coverInput.addEventListener('change', function () {
             var file = coverInput.files && coverInput.files[0];
-            coverFileName.textContent = file ? 'Selected: ' + file.name : '';
+            coverFileName.textContent = file ? 'Dipilih: ' + file.name : '';
 
             if (!file) return;
             var preview = document.getElementById('destCoverPreview');
@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 preview = document.createElement('img');
                 preview.id = 'destCoverPreview';
                 preview.className = 'dest-cover-preview';
-                preview.alt = 'Selected destination cover image preview';
+                preview.alt = 'Pratinjau gambar sampul destinasi yang dipilih';
                 coverFileName.insertAdjacentElement('afterend', preview);
             }
             if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);

@@ -14,6 +14,12 @@ class SetLocale
 
     public function handle(Request $request, Closure $next)
     {
+        if ($request->is('admin', 'admin/*')) {
+            App::setLocale('id');
+
+            return $next($request);
+        }
+
         $valid = self::VALID;
 
         // ── Determine authoritative locale ───────────────────────────────────

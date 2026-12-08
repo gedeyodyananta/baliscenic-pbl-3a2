@@ -44,7 +44,7 @@ class SystemFeedbackController extends Controller
                 ], escape: '');
             }
             fclose($output);
-        }, 'system-feedback.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
+        }, 'masukan-situs.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
     }
 
     public function update(Request $request, SystemFeedback $feedback)

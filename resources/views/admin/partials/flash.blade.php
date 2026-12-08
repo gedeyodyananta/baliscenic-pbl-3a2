@@ -2,14 +2,14 @@
     <div class="adm-alert adm-alert-success adm-alert-auto" role="alert">
         <i class="fa-solid fa-circle-check"></i>
         {{ session('success') }}
-        <button type="button" onclick="this.parentElement.remove()" class="adm-alert-close" aria-label="Close">&times;</button>
+        <button type="button" onclick="this.parentElement.remove()" class="adm-alert-close" aria-label="Tutup">&times;</button>
     </div>
 @endif
 @if(session('error'))
     <div class="adm-alert adm-alert-error adm-alert-auto" role="alert">
         <i class="fa-solid fa-circle-xmark"></i>
         {{ session('error') }}
-        <button type="button" onclick="this.parentElement.remove()" class="adm-alert-close" aria-label="Close">&times;</button>
+        <button type="button" onclick="this.parentElement.remove()" class="adm-alert-close" aria-label="Tutup">&times;</button>
     </div>
 @endif
 @if($errors->any())

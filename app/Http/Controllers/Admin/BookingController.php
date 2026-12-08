@@ -129,7 +129,7 @@ class BookingController extends Controller
 
         $lock = Cache::lock("midtrans_attempt_reconcile:{$attempt->id}", 30);
         if (! $lock->get()) {
-            return back()->with('error', 'Verification for this payment attempt is already running. Please try again.');
+            return back()->with('error', 'Verifikasi pembayaran ini sedang berlangsung. Coba lagi sebentar.');
         }
 
         try {
@@ -150,10 +150,10 @@ class BookingController extends Controller
             ]);
 
             if ($status['attempt_status'] === 'pending') {
-                return back()->with('success', 'Midtrans reports this payment attempt is still pending (' . $status['transaction_status'] . ').');
+                return back()->with('success', 'Midtrans masih mencatat pembayaran ini sebagai menunggu ('.PaymentAttempt::adminStatusLabel($status['transaction_status'] ?? null).').');
             }
 
-            return back()->with('success', 'Payment attempt verified with Midtrans (' . $freshAttempt->status . ').');
+            return back()->with('success', 'Status pembayaran berhasil diperiksa melalui Midtrans: '.PaymentAttempt::adminStatusLabel($freshAttempt->transaction_status ?? $freshAttempt->status).'.');
         } catch (HttpException $exception) {
             Log::warning('Admin verification failed: Midtrans error.', [
                 'admin_user_id' => auth()->id(),
@@ -165,10 +165,10 @@ class BookingController extends Controller
             ]);
 
             if ($exception->getStatusCode() === 404) {
-                return back()->with('error', 'Midtrans returned 404 (transaction not found). Attempt remains pending until verified or resolved.');
+                return back()->with('error', 'Transaksi tidak ditemukan di Midtrans (404). Pembayaran tetap menunggu verifikasi atau penyelesaian.');
             }
 
-            return back()->with('error', 'Midtrans verification failed (HTTP ' . $exception->getStatusCode() . '). Attempt remains unchanged.');
+            return back()->with('error', 'Verifikasi Midtrans gagal (HTTP '.$exception->getStatusCode().'). Status pembayaran tidak berubah.');
         } finally {
             $lock->release();
         }
@@ -180,7 +180,7 @@ class BookingController extends Controller
 
         $lock = Cache::lock("midtrans_attempt_reconcile:{$attempt->id}", 30);
         if (! $lock->get()) {
-            return back()->with('error', 'Reconciliation for this payment attempt is already running. Please try again.');
+            return back()->with('error', 'Pemeriksaan pembayaran ini sedang berlangsung. Coba lagi sebentar.');
         }
 
         try {
@@ -228,7 +228,7 @@ class BookingController extends Controller
                     'has_transaction_id' => $attempt->transaction_id !== null,
                 ]);
 
-                return back()->with('error', 'This payment attempt cannot be manually resolved because it is no longer an unresolved tokenless attempt.');
+                return back()->with('error', 'Percobaan pembayaran ini tidak dapat diselesaikan secara manual karena statusnya sudah berubah.');
             }
 
             Log::info('Admin manually resolved unverified tokenless payment attempt.', [
@@ -241,7 +241,7 @@ class BookingController extends Controller
                 'attempt_status_after' => 'failed',
             ] + $resolution);
 
-            return back()->with('success', 'Unresolved payment attempt marked failed and any ended booking voucher reservation released.');
+            return back()->with('success', 'Percobaan pembayaran ditandai gagal dan reservasi voucher pemesanan yang berakhir telah dilepas.');
         } finally {
             $lock->release();
         }
@@ -249,7 +249,7 @@ class BookingController extends Controller
 
     public function export(Request $request)
     {
-        $filename = 'bookings-'.now()->format('Y-m-d').'.csv';
+        $filename = 'pemesanan-'.now()->format('Y-m-d').'.csv';
         $bookings = $this->filteredBookings($request)
             ->with('destination')
             ->orderBy('id');
@@ -257,7 +257,7 @@ class BookingController extends Controller
         return response()->streamDownload(function () use ($bookings): void {
             $handle = fopen('php://output', 'w');
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, ['Code', 'Name', 'Email', 'Phone', 'Destination', 'Visit Date', 'Tickets', 'Subtotal', 'Discount', 'Destination Revenue', 'Commission', 'Total', 'Status', 'Created'], escape: '');
+            fputcsv($handle, ['Kode', 'Nama', 'Email', 'Telepon', 'Destinasi', 'Tanggal kunjungan', 'Jumlah tiket', 'Subtotal', 'Potongan', 'Pendapatan destinasi', 'Komisi Bali Scenic', 'Total pembayaran', 'Status', 'Tanggal dibuat'], escape: '');
 
             $bookings->chunk(100, function ($chunk) use ($handle): void {
                 foreach ($chunk as $booking) {

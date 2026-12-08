@@ -23,8 +23,8 @@
             @endfor
         </select></label>
         <label>{{ __('review.search') }}<input class="adm-form-control" type="search" name="search" maxlength="100" value="{{ $filters['search'] ?? '' }}"></label>
-        <label>{{ __('review.from_date') }}<input class="adm-form-control" type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
-        <label>{{ __('review.to_date') }}<input class="adm-form-control" type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
+        <label>{{ __('review.from_date') }}<input class="adm-form-control" type="date" name="from" lang="id" value="{{ $filters['from'] ?? '' }}"></label>
+        <label>{{ __('review.to_date') }}<input class="adm-form-control" type="date" name="to" lang="id" value="{{ $filters['to'] ?? '' }}"></label>
         <div class="sf-status sf-filter-actions">
             <button class="adm-btn adm-btn-primary" type="submit">{{ __('review.filter') }}</button>
             <a class="adm-btn adm-btn-outline" href="{{ route('admin.system-feedback.export', $filters) }}">{{ __('review.export') }}</a>

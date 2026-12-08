@@ -6,6 +6,39 @@ use Illuminate\Database\Eloquent\Model;
 
 class PaymentAttempt extends Model
 {
+    public static function adminStatusLabel(?string $status): string
+    {
+        return match (strtolower((string) $status)) {
+            'settlement', 'capture', 'paid' => 'Berhasil',
+            'pending' => 'Menunggu pembayaran',
+            'deny', 'failure', 'failed' => 'Gagal',
+            'cancel', 'cancelled' => 'Dibatalkan',
+            'expire', 'expired' => 'Kedaluwarsa',
+            'refund' => 'Dana dikembalikan',
+            'partial_refund' => 'Pengembalian dana sebagian',
+            'authorize', 'authorized' => 'Diotorisasi',
+            '' => 'Tidak diketahui',
+            default => 'Status lainnya ('.strtolower($status).')',
+        };
+    }
+
+    public static function adminPaymentMethodLabel(?string $method): string
+    {
+        return match (strtolower((string) $method)) {
+            'bank_transfer' => 'Transfer bank',
+            'credit_card' => 'Kartu kredit',
+            'gopay' => 'GoPay',
+            'qris' => 'QRIS',
+            'echannel' => 'Virtual account Mandiri',
+            'cstore' => 'Gerai pembayaran',
+            'akulaku' => 'Akulaku',
+            'shopeepay', 'shopee_pay' => 'ShopeePay',
+            'permata_va' => 'Virtual account Permata',
+            '' => '—',
+            default => 'Metode lainnya ('.strtolower($method).')',
+        };
+    }
+
     protected static function booted(): void
     {
         static::creating(function (PaymentAttempt $attempt): void {

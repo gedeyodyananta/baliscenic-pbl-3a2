@@ -81,7 +81,7 @@ class ArticleController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('admin.articles.index')->with('success', 'Article created.');
+        return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil dibuat.');
     }
 
     public function edit(Article $article)
@@ -128,7 +128,7 @@ class ArticleController extends Controller
             Storage::disk('public')->delete($previousCover);
         }
 
-        return redirect()->route('admin.articles.index')->with('success', 'Article updated.');
+        return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil diperbarui.');
     }
 
     public function destroy(Article $article)
@@ -139,7 +139,7 @@ class ArticleController extends Controller
 
         $article->delete();
 
-        return redirect()->route('admin.articles.index')->with('success', 'Article deleted.');
+        return redirect()->route('admin.articles.index')->with('success', 'Artikel berhasil dihapus.');
     }
 
     private function validated(Request $request, ?int $ignoreId = null): array

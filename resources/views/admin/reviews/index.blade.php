@@ -129,7 +129,7 @@
                     <div class="rv-action-menu">
                         <button type="button" class="rv-action-trigger" aria-haspopup="true" aria-expanded="false"
                                 aria-label="{{ __('review.action') }} for {{ $review->booking?->user?->name ?? $review->id }}">
-                            Actions <i class="fa-solid fa-chevron-down rv-action-chevron" aria-hidden="true"></i>
+                            Tindakan <i class="fa-solid fa-chevron-down rv-action-chevron" aria-hidden="true"></i>
                         </button>
                         <div class="rv-action-dropdown" role="menu" hidden>
                             {{-- Approve --}}
