@@ -6,6 +6,10 @@
             <p class="bs-footer__compact-copyright">
                 &copy; {{ date('Y') }} BALI SCENIC. {{ __('app.footer_rights') }}
             </p>
+            <nav class="bs-footer__legal bs-footer__legal--compact" aria-label="{{ __('app.footer_terms') }}, {{ __('app.footer_privacy') }}">
+                <a href="{{ route('terms') }}">{{ __('app.footer_terms') }}</a>
+                <a href="{{ route('privacy') }}">{{ __('app.footer_privacy') }}</a>
+            </nav>
         </div>
     @else
         <div class="container bs-footer__container">
@@ -55,6 +59,10 @@
                 <p class="bs-footer__copyright">
                     &copy; {{ date('Y') }} BALI SCENIC. {{ __('app.footer_rights') }}
                 </p>
+                <nav class="bs-footer__legal" aria-label="{{ __('app.footer_terms') }}, {{ __('app.footer_privacy') }}">
+                    <a href="{{ route('terms') }}">{{ __('app.footer_terms') }}</a>
+                    <a href="{{ route('privacy') }}">{{ __('app.footer_privacy') }}</a>
+                </nav>
                 <div class="bs-footer__language">
                     <span class="bs-footer__language-label" id="bs-footer-language-label">{{ __('app.footer_language') }}</span>
                     <div class="bs-footer__language-options" role="group" aria-labelledby="bs-footer-language-label">
