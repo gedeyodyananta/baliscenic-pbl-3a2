@@ -1,0 +1,553 @@
+@startuml 15-class-diagram
+title Class Diagram — Sistem Bali Scenic\n(Model, Service, Controller, Middleware)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #333333
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+  ArrowColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+package "app\Models" {
+
+  class User <<Entity>> {
+    +ROLE_CUSTOMER : String = "customer"
+    +ROLE_ADMIN : String = "admin"
+    --
+    id : bigint PK
+    name : varchar(100)
+    username : varchar(50) nullable UNIQUE
+    email : varchar(100) nullable UNIQUE
+    password : varchar(255) hashed
+    role : enum(customer, admin)
+    is_active : boolean
+    photo : varchar nullable
+    auth_version : uuid nullable
+    remember_token : varchar
+    --
+    +isAdmin() : bool
+    +isCustomer() : bool
+    +bookings() : HasMany<Booking>
+    +savedDestinations() : BelongsToMany<Destination>
+    +vouchers() : HasMany<Voucher>
+    +userNotifications() : HasMany<UserNotification>
+    +unreadUserNotifications() : HasMany
+    +booted() : void [rotates auth_version on credential change]
+  }
+
+  class Destination <<Entity>> {
+    +AVAILABILITY_AVAILABLE : String
+    +AVAILABILITY_TEMPORARILY_CLOSED : String
+    --
+    id : bigint PK
+    name / name_en : varchar(150)
+    description / description_en : text
+    location : varchar(255)
+    category : varchar(50)
+    additional_information / _en : text
+    ticket_price : decimal(12,2)
+    ticket_description_id / _en : text
+    slug : varchar UNIQUE
+    is_active : boolean
+    availability_status : enum
+    cover_image : varchar
+    sort_order : int
+    opening_hours / open_days : varchar(100)
+    address / address_en : varchar(500)
+    maps_url : varchar(1000)
+    facilities / facilities_en : text
+    visitor_guidelines / _en : text
+    --
+    +makeSlug(name) : String
+    +isAvailable() : bool
+    +isTemporarilyClosed() : bool
+    +localizedName() : String
+    +getAverageRatingAttribute() : float
+    +hasVisitorInformation() : bool
+    +photos() : HasMany<DestinationPhoto>
+    +bookings() : HasMany<Booking>
+    +reviews() : HasMany<Review>
+    +approvedReviews() : HasMany
+    +verifiedApprovedReviews() : HasMany
+    +savedByUsers() : BelongsToMany<User>
+  }
+
+  class DestinationPhoto <<Entity>> {
+    id : bigint PK
+    destination_id : FK
+    image_path : varchar(255)
+    sort_order : int
+    --
+    +url() : String
+    +fileExists() : bool
+  }
+
+  class Booking <<Entity>> {
+    +STATUS_AWAITING_PAYMENT : String
+    +STATUS_AWAITING_VERIFICATION : String
+    +STATUS_PAID : String
+    +STATUS_COMPLETED : String
+    +STATUS_EXPIRED : String
+    +STATUS_CANCELLED : String
+    +REVIEW_STATE_ELIGIBLE : String
+    +REVIEW_STATE_SUBMITTED : String
+    +REVIEW_STATE_UPCOMING : String
+    +REVIEW_STATE_UNAVAILABLE : String
+    --
+    id : bigint PK
+    booking_code : varchar(20) UNIQUE
+    user_id : FK users
+    destination_id : FK destinations
+    voucher_id : FK vouchers nullable
+    customer_name : varchar(100)
+    address : varchar(255) nullable
+    phone : varchar(20)
+    email : varchar(100)
+    visit_date : date
+    ticket_quantity : int
+    total_amount : decimal(12,2)
+    subtotal_amount : decimal(12,2)
+    discount_amount : decimal(12,2)
+    destination_revenue_amount : decimal(12,2)
+    commission_amount : decimal(12,2)
+    status : varchar(30)
+    payment_deadline : datetime
+    reason : text nullable
+    refund_issued : bool
+    refunded_at : datetime nullable
+    is_demo : bool
+    --
+    +isExpired() : bool
+    +canReview() : bool
+    +reviewEligibilityState() : String
+    +hasReviewPaymentEvidence() : bool
+    +canBeCancelledByCustomer() : bool
+    +allowedAdminStatuses() : array
+    +isRefundEligible() : bool
+    +generateCode() : String
+    +user() : BelongsTo<User>
+    +destination() : BelongsTo<Destination>
+    +voucher() : BelongsTo<Voucher>
+    +payments() : HasMany<Payment>
+    +paymentAttempts() : HasMany<PaymentAttempt>
+    +review() : HasOne<Review>
+    +systemFeedback() : HasOne<SystemFeedback>
+    +earnedVoucher() : HasOne<Voucher>
+    +userNotifications() : HasMany
+    +releaseVoucherReservation() : bool
+  }
+
+  class Payment <<Entity>> {
+    +STATUS_PENDING : String = "menunggu"
+    +STATUS_VALID : String = "valid"
+    +STATUS_INVALID : String = "tidak_valid"
+    --
+    id : bigint PK
+    booking_id : FK
+    payment_account_id : FK
+    transfer_proof : varchar(255)
+    uploaded_at : datetime
+    verification_status : enum
+    rejection_reason : text nullable
+    verified_at : datetime nullable
+    --
+    +booking() : BelongsTo<Booking>
+    +paymentAccount() : BelongsTo<PaymentAccount>
+  }
+
+  class PaymentAccount <<Entity>> {
+    id : bigint PK
+    type : enum(bank, qris)
+    bank_name : varchar(50)
+    account_number : varchar(30)
+    account_holder : varchar(100)
+    qr_code_image : varchar(255)
+    is_active : boolean
+    --
+    +payments() : HasMany<Payment>
+  }
+
+  class PaymentAttempt <<Entity>> {
+    id : bigint PK
+    booking_id : FK bookings
+    order_id : varchar(100) UNIQUE
+    gross_amount : decimal(12,2)
+    subtotal_amount / discount_amount /\ndestination_revenue_amount /\ncommission_amount : decimal
+    snap_token : varchar(255) nullable
+    snap_redirect_url : varchar(255) nullable
+    transaction_id : varchar(100) UNIQUE nullable
+    transaction_status : varchar(30)
+    payment_type : varchar(50)
+    fraud_status : varchar(30)
+    status : varchar(30) default pending
+    settlement_time : datetime
+    notified_at : datetime
+    notification_payload : json
+    reconciliation_issue : varchar(40) nullable
+    --
+    +adminStatusLabel(status) : String
+    +adminPaymentMethodLabel(type) : String
+    +booking() : BelongsTo<Booking>
+    +scopeNeedsReconciliation() : Builder
+  }
+
+  class Review <<Entity>> {
+    +STATUS_PENDING : String = "menunggu"
+    +STATUS_APPROVED : String = "disetujui"
+    --
+    id : bigint PK
+    booking_id : FK UNIQUE
+    destination_id : FK
+    rating : tinyint
+    comment : text
+    status : varchar
+    rejection_reason : text nullable
+    locale : varchar(2)
+    unpublished_at : timestamp nullable
+    is_demo : bool
+    deleted_at : timestamp (soft delete)
+    --
+    +moderationState() : String\n(approved/rejected/unpublished/pending)
+    +scopeApproved() : Builder
+    +scopePending() : Builder
+    +booking() : BelongsTo<Booking>
+    +destination() : BelongsTo<Destination>
+    +rewardVoucher() : HasOne<Voucher>
+  }
+
+  class Voucher <<Entity>> {
+    +DISCOUNT_BASIS_POINTS : int = 300
+    --
+    id : bigint PK
+    user_id : FK users
+    review_id : FK reviews UNIQUE
+    source_booking_id : FK bookings UNIQUE
+    current_booking_id : FK nullable UNIQUE
+    code : varchar(24) UNIQUE
+    discount_basis_points : smallint
+    expires_at : timestamp
+    reserved_at / redeemed_at : timestamp nullable
+    --
+    +isAvailable() : bool
+    +isRevoked() : bool
+    +generateCode() : String
+    +user() : BelongsTo<User>
+    +review() : BelongsTo<Review>
+    +sourceBooking() : BelongsTo<Booking>
+    +currentBooking() : BelongsTo<Booking>
+  }
+
+  class SavedDestination <<Pivot Entity>> {
+    id : bigint PK
+    user_id : FK
+    destination_id : FK
+    [unique(user_id, destination_id)]
+  }
+
+  class SystemFeedback <<Entity>> {
+    +STATUSES : array\n(new, in_progress, resolved, archived)
+    --
+    id : bigint PK
+    booking_id : FK UNIQUE
+    rating : tinyint
+    comment : text nullable
+    status : varchar(16) default new
+    --
+    +booking() : BelongsTo<Booking>
+  }
+
+  class UserNotification <<Entity>> {
+    id : bigint PK
+    user_id : FK
+    booking_id : FK
+    title / message : varchar/text
+    is_read : bool
+    is_duplicate : bool
+    translation : json
+    completion_booking_id : bigint
+    review_invitation_booking_id : bigint
+    --
+    +forBooking(booking, type, values) : void
+    +inviteForReview(booking) : void
+    +localizedText() : array
+    +user() : BelongsTo<User>
+  }
+
+  class ReviewReport <<Entity>> {
+    +CATEGORIES : array\n(spam, offensive, irrelevant, fraud, other)
+    --
+    id : bigint PK
+    review_id : FK
+    reporter_id : FK users nullable
+    category : varchar(32)
+    comment : text
+    status : varchar(12) default pending
+    resolution_reason : text
+    resolved_by : FK
+    resolved_at : timestamp
+    review_snapshot : json
+    --
+    +review() : BelongsTo<Review>
+  }
+
+  class Article <<Entity>> {
+    +STATUS_DRAFT / STATUS_PUBLISHED
+    --
+    id : bigint PK
+    slug : varchar UNIQUE
+    title_id / title_en : varchar
+    excerpt_id / excerpt_en : text
+    content_id / content_en : longtext
+    category_id / category_en : varchar
+    cover_image : varchar
+    status : enum(draft, published)
+    is_important : bool
+    published_at : datetime
+    user_id : FK (author)
+    --
+    +scopePublished() : Builder
+    +localizedTitle(locale) : String
+    +localizedContent(locale) : String
+    +author() : BelongsTo<User>
+  }
+}
+
+package "app\Services" {
+
+  class BookingPriceCalculator <<Service>> {
+    +calculate(unitPrice, quantity, voucher) : array\n{subtotal, discount, total,\ndestination_revenue, commission}
+  }
+
+  class MidtransPaymentStatus <<Service>> {
+    +amountMatches(amount, expected) : bool
+    +fetch(attempt) : array\n[order_id, transaction_id,\ntransaction_status, fraud_status,\nattempt_status]
+  }
+
+  class ReconcileMidtransPayment <<Service>> {
+    +TOKENLESS_RECOVERY_ISSUE : String
+    +MAX_TOKENLESS_RETRIES : int = 3
+    --
+    +apply(attempt, status) : void
+    +retryReleasedReservations(gateway) : void
+    +recoverTokenlessPendingAttempts(gateway) : int
+    -applySettlement(booking) : ?String
+    -redeemVoucher(booking) : bool
+  }
+
+  class ReviewModeration <<Service>> {
+    -SHORTENERS : array
+    --
+    +decideAndRecord(review) : array\n{decision, source, reason,\nrule_version, matched_rules}
+    +evaluate(text, settings, recent) : array
+    -normalize(text) : String
+    -matchRules(text, rules, recent) : array
+    -hasProfanity(text, words, rule) : bool
+    -externalLinks(text) : array
+    -isRepetitive(words, threshold) : bool
+  }
+
+  class ModerationRules <<Service>> {
+    +DEFAULTS : array\n{profanity, promotion, links,\nrepetition, duplicates}
+    +validationRules() : array
+    +merge(base, overrides) : array
+  }
+
+  class ModerationSettings <<Service>> {
+    +current() : array
+    +update(data, actorId) : array
+  }
+
+  class ReviewLifecycle <<Service>> {
+    -audit : ReviewAudit
+    -rewards : ReviewRewards
+    -notifications : ReviewNotifications
+    --
+    +moderate(review, actor, action, reason) : String
+    +approveLocked(review, booking, source, actor, version) : String
+    -reject(...) / unpublish(...) / remove(...)
+  }
+
+  class ReviewRewards <<Service>> {
+    +issueForApproval(review, booking, source, actor) : ?Voucher
+    +revoke(voucher, actor, category, reason) : void
+    -recordIssuance(voucher, source) : void
+  }
+
+  class ReviewAudit <<Service>> {
+    +record(review, action, source, actor, previous, ...next) : Object
+  }
+
+  class ReviewNotifications <<Service>> {
+    +queue(event, booking, review, type, key, values) : void
+    +deliverPending() : void
+  }
+}
+
+package "app\Http\Controllers" {
+
+  class BookingController <<Controller>> {
+    +create(request) : View
+    +store(request) : RedirectResponse
+    +show(code) : View
+    +status(code, gateway, reconciler) : JsonResponse
+    +createPaymentToken(code) : JsonResponse
+    +midtransNotification(request, gateway, reconciler) : JsonResponse
+    +cancel(code) : RedirectResponse
+    -expireBookingIfNeeded(id) : Booking
+    -hasValidPaymentReservation(booking) : bool
+  }
+
+  class DestinationsController <<Controller>> {
+    +SORT_OPTIONS : array
+    +index(request) : View [search, category, sort]
+    +show(slug) : View [detail, reviews, related]
+  }
+
+  class User\\ReviewController <<Controller>> {
+    +create(request) : View
+    +store(request, moderation, lifecycle, audit, notifications) : Redirect
+  }
+
+  class Admin\\BookingController <<Controller>> {
+    +index / show / updateStatus
+    +verifyAttempt(booking, attempt, ...)
+    +resolveAttempt(booking, attempt)
+    +export(request) : StreamedResponse [CSV]
+  }
+
+  class Admin\\ReviewController <<Controller>> {
+    +index / approve / reject /\nunpublish / destroy
+  }
+
+  class Admin\\UserController <<Controller>> {
+    +index / showCustomer /\nupdateCustomerAccess
+    +create / store / edit / update /\ndestroy / toggleActive
+  }
+
+  class Admin\\DestinationTicketController <<Controller>> {
+    +index / create / store /\nedit / update / destroy /\ntoggleActive
+  }
+
+  class Admin\\DashboardController <<Controller>> {
+    +index(request) : View
+    +exportSummary(request) : CSV
+    -monthlyAnalytics(...) : array
+  }
+}
+
+package "app\Http\Middleware" {
+  class AdminMiddleware <<Middleware>> {
+    +handle(request, next) : Response\n[abort 403 jika bukan admin]
+  }
+  class AuthUserMiddleware <<Middleware>> {
+    +handle(request, next) : Response\n[abort 403 jika bukan customer]
+  }
+  class AuthenticateAccountSession <<Middleware>> {
+    +handle(request, next) : Response\n[logout jika snapshot berbeda]
+  }
+  class SetLocale <<Middleware>> {
+    +handle(request, next) : Response
+  }
+}
+
+package "app\Support" {
+  class AccountSession <<Support>> {
+    +refresh(request, remember) : void
+    +snapshot(user) : String [hashed]
+  }
+  class BaliTime <<Support>> {
+    +TIMEZONE : String = "Asia/Makassar"
+    +today() : String
+  }
+  class PhotoUpload <<Support>> {
+    +store(file, prefix) : String
+  }
+  class Rupiah <<Support>> {
+    +format(amount) : String
+  }
+  class HtmlSanitizer <<Support>> {
+    +sanitize(html) : String
+  }
+}
+
+package "app\Actions" {
+  class CompleteEligibleBookings <<Action>> {
+    +execute() : int
+    +completeIfEligible(booking) : Booking
+    -process(id, today) : bool
+  }
+}
+
+package "app\Console\Commands" {
+  class AutoCompleteBookings <<Command>> {
+    signature : bookings:auto-complete
+    +handle(action) : int
+  }
+  class ProvisionAdministrator <<Command>> {
+    signature : admin:provision
+    +handle() : int
+  }
+}
+
+' ===== Relationships =====
+
+User "1" --> "*" Booking : membuat
+User "1" --> "*" Voucher : memiliki
+User "1" --> "*" UserNotification : menerima
+User "1" <-- "0..*" SavedDestination
+Destination "1" --> "0..*" DestinationPhoto : memiliki
+Destination "1" --> "0..*" Booking : dipesan
+Destination "1" --> "0..*" Review : diulas
+Destination "0..*" <-- "0..*" User : saved_destinations (pivot)
+Booking "1" --> "0..*" Payment : legacy manual
+Booking "1" --> "0..*" PaymentAttempt : midtrans
+Booking "1" --> "0..1" Review : menghasilkan
+Booking "1" --> "0..1" SystemFeedback : memiliki
+Booking "0..1" --> "0..1" Voucher : menggunakan
+Voucher "0..1" --> "1" Review : reward untuk
+Payment "0..*" --> "1" PaymentAccount : via
+ReviewReport "0..*" --> "1" Review : melaporkan
+ReviewReport "0..*" --> "1" User : reporter
+Article "0..*" --> "1" User : ditulis oleh
+
+BookingController ..> Booking : uses
+BookingController ..> Voucher : uses
+BookingController ..> BookingPriceCalculator : calls
+BookingController ..> MidtransPaymentStatus : calls
+BookingController ..> ReconcileMidtransPayment : calls
+BookingController ..> UserNotification : creates
+DestinationsController ..> Destination : uses
+User\\ReviewController ..> ReviewModeration : calls
+User\\ReviewController ..> ReviewLifecycle : calls
+Admin\\ReviewController ..> ReviewLifecycle : calls
+ReviewLifecycle ..> ReviewRewards : calls
+ReviewLifecycle ..> ReviewAudit : calls
+ReviewLifecycle ..> ReviewNotifications : calls
+ReviewRewards ..> Voucher : creates
+CompleteEligibleBookings ..> Booking : updates
+CompleteEligibleBookings ..> UserNotification : invites
+AutoCompleteBookings ..> CompleteEligibleBookings : dispatches
+AdminMiddleware ..> User : checks role
+AuthUserMiddleware ..> User : checks role
+AuthenticateAccountSession ..> AccountSession : uses
+ReconcileMidtransPayment ..> Voucher : redeems / releases
+ReconcileMidtransPayment ..> PaymentAttempt : updates
+ReconcileMidtransPayment ..> Booking : updates status
+ReviewModeration ..> ModerationSettings : loads
+ModerationSettings ..> ModerationRules : validates
+
+BookingController ..> BaliTime : uses
+User\\ReviewController ..> BaliTime : uses
+Admin\\DestinationTicketController ..> PhotoUpload : uses
+Admin\\DestinationTicketController ..> Destination : CRUD
+Admin\\UserController ..> AccountSession : refresh
+Admin\\BookingController ..> MidtransPaymentStatus : verify
+Admin\\BookingController ..> ReconcileMidtransPayment : apply
+
+@enduml

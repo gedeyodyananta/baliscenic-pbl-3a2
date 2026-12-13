@@ -1,0 +1,99 @@
+@startuml 17-state-booking
+title State Machine Diagram — Siklus Hidup Pemesanan\n(Booking Status Transitions)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam state {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+[*] --> awaiting_payment : BookingController.store()\n[deadline 24 jam / voucher expiry]
+
+state "awaiting_payment\n(Menunggu Pembayaran)" as awaiting_payment {
+  awaiting_payment : booking_code = BS-XXXXXXXX
+  awaiting_payment : payment_deadline set
+  awaiting_payment : voucher reserved (opsional)
+}
+
+state "awaiting_verification\n(Menunggu Verifikasi)\n[legacy manual]" as awaiting_verification {
+  awaiting_verification : Status jalur manual;
+  awaiting_verification : admin upload bukti transfer;
+  awaiting_verification : (jarang dipakai sejak Midtrans)
+}
+
+state "paid\n(Dibayar)" as paid {
+  paid : set oleh ReconcileMidtrans\n hanya setelah webhook\nterverifikasi + Status API
+  paid : voucher redeemed
+}
+
+state "completed\n(Selesai)" as completed {
+  completed : visit_date < hari ini (WITA)
+  completed : CompleteEligibleBookings
+  completed : (auto tiap 1 menit)
+  completed : kirim undangan ulasan
+}
+
+state "expired\n(Kedaluwarsa)" as expired {
+  expired : payment_deadline lewat
+  expired : voucher dirilis
+  expired : (kecuali ada pending\npayment attempt ambiguous)
+}
+
+state "cancelled\n(Dibatalkan)" as cancelled {
+  cancelled : oleh customer (hanya\nsaat awaiting_payment)
+  cancelled : atau oleh admin
+  cancelled : refund_issued (opsional)
+  cancelled : refund_issued, refunded_at
+}
+
+awaiting_payment --> paid : Midtrans settlement\nterverifikasi\n(ReconcileMidtransPayment)
+awaiting_payment --> awaiting_verification : [jalur legacy manual\nadmin verifikasi bukti]
+awaiting_verification --> paid : admin verifikasi\nvalid
+awaiting_verification --> cancelled : admin tolak\nbukti
+
+awaiting_payment --> expired : deadline lewat\n(expireBookingIfNeeded\natau scheduler)
+awaiting_verification --> expired : deadline lewat
+
+awaiting_payment --> cancelled : customer cancel\n(canBeCancelledByCustomer)\natau admin cancel
+
+paid --> completed : visit_date lewat\n+ payment evidence\n(auto-complete)
+paid --> cancelled : admin cancel\n[refund opsional,\nreversed Midtrans]
+completed --> cancelled : admin cancel\n[refund opsional]
+
+expired --> [*]
+cancelled --> [*]
+completed --> [*]
+
+note right of paid
+  Status "paid" TIDAK dapat
+  diset manual oleh admin.
+  AdminBookingController
+  memblokir transisi
+  paid dari UI; hanya
+  notifikasi Midtrans
+  terverifikasi yang
+  dapat mengesetnya.
+end note
+
+note bottom of completed
+  Setelah completed:
+  - review eligibility aktif
+    (visit date lewat)
+  - voucher reward dapat
+    diterbitkan saat ulasan
+    disetujui
+end note
+
+note right of cancelled
+  Midtrans "reversed"
+  (refund/chargeback) juga
+  mengeset cancelled dengan
+  refund_issued = true.
+end note
+
+@enduml

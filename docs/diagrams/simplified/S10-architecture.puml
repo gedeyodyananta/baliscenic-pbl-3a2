@@ -1,0 +1,54 @@
+@startuml S10-architecture
+title Diagram Arsitektur Sistem — Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam monochrome true
+skinparam ArrowColor #000000
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam database {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+
+actor "Pengguna\n(Wisatawan / Customer / Admin)" as User
+
+node "Browser" {
+  [Antarmuka Web] as UI
+}
+
+node "Aplikasi Web\n(Laravel)" {
+  [Halaman Publik\n& Customer] as AppPublic
+  [Panel Admin] as AppAdmin
+  [Penjadwal Tugas] as Sched
+}
+
+database "Database\n(MySQL)" as DB
+
+rectangle "Layanan Eksternal" {
+  [Midtrans\n(Payment Gateway)] as MT
+  [Server Email] as Mail
+}
+
+User       -->  UI
+UI         -->  AppPublic
+UI         -->  AppAdmin
+AppPublic  -->  DB
+AppAdmin   -->  DB
+AppPublic  -->  MT  : permintaan pembayaran
+MT         -->  AppPublic : konfirmasi pembayaran
+AppPublic  -->  Mail : kirim email
+Sched      -->  DB
+
+@enduml

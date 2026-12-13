@@ -1,0 +1,83 @@
+@startuml 11-sequence-booking
+title Sequence Diagram — Pemesanan Tiket (Booking)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #333333
+skinparam LifeLineBorderColor #333333
+skinparam participant {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+actor "Pelanggan" as Customer
+participant "Browser" as Browser
+participant "BookingController" as Ctrl
+participant "BookingPriceCalculator" as Calc
+participant "Voucher\n(Model)" as Voucher
+participant "Booking\n(Model)" as Booking
+participant "UserNotification" as Notif
+database "DB" as DB
+
+Customer -> Browser : Klik "Pesan Tiket"\ndi /destinations/{slug}
+Browser -> Ctrl : GET /pesan?destination_id=N
+Ctrl -> DB : Cek destinasi active,\navailability_status
+DB --> Ctrl : destinasi
+Ctrl --> Browser : Render bookings.create\n(daftar destinasi, voucher count)
+
+Customer -> Browser : Isi form\n(nama, telepon, tanggal,\njumlah tiket, voucher opt)
+Browser -> Ctrl : POST /pesan\n(auth.user middleware)
+Ctrl -> Ctrl : Validasi input\n(visit_date >= today WITA,\nquantity 1-20, terms)
+
+Ctrl -> DB : BEGIN TRANSACTION\n(lockForUpdate user)
+alt Gunakan voucher
+  Ctrl -> Voucher : availableForCheckout()\n.orderBy expires_at
+  Voucher --> Ctrl : voucher terdekat / null
+  alt Voucher ada
+    Ctrl -> Calc : calculate(price, qty, voucher)
+    Calc --> Ctrl : subtotal, discount 3%,\ntotal, revenue 90/10
+    Ctrl -> Voucher : reserve\n(current_booking_id, reserved_at)
+  else Voucher tidak ada
+    Ctrl --> Browser : Error "Voucher tidak tersedia"
+  end
+else Tanpa voucher
+  Ctrl -> Calc : calculate(price, qty, null)
+  Calc --> Ctrl : subtotal, discount 0,\ntotal, revenue 90/10
+end
+
+Ctrl -> Booking : generateCode()\n(BS-XXXXXXXX, cek unik)
+Ctrl -> Booking : create()\nstatus = awaiting_payment,\npayment_deadline = min(24 jam,\nvoucher expiry)
+Booking -> DB : INSERT bookings\n(+ subtotal, discount,\nrevenue, commission)
+DB --> Booking : booking id
+
+Ctrl -> Notif : forBooking(booking, 'created')
+Notif -> DB : INSERT user_notifications\n(translation JSON)
+Ctrl -> DB : COMMIT
+Ctrl --> Browser : 302 → /pesan/{booking_code}\n(flash: Pemesanan dibuat)
+
+Customer -> Browser : Lihat detail pemesanan
+Browser -> Ctrl : GET /pesan/{code}
+Ctrl -> Booking : where booking_code,\nuser_id = auth
+Ctrl -> Ctrl : isExpired()? →\nexpireBookingIfNeeded()
+Ctrl --> Browser : Render bookings.show\n(dengan tombol Bayar,\npayment deadline countdown)
+
+== Pembatalan (opsional) ==
+
+Customer -> Browser : Klik "Batalkan"
+Browser -> Ctrl : POST /pesan/{code}/batalkan
+Ctrl -> Booking : canBeCancelledByCustomer()?\n(status = awaiting_payment)
+alt Bisa dibatalkan
+  Ctrl -> DB : BEGIN, lockForUpdate
+  Ctrl -> Booking : update status = cancelled,\nreason = "Dibatalkan oleh pelanggan"
+  Ctrl -> Voucher : releaseVoucherReservation()\n(current_booking_id = null,\nreserved_at = null)
+  Ctrl -> Notif : forBooking('cancelled')
+  Ctrl --> Browser : 302 → /profile/bookings\n(flash: Berhasil dibatalkan)
+else Tidak bisa
+  Ctrl --> Browser : Back error\n"Pembatalan tidak tersedia"
+end
+
+@enduml

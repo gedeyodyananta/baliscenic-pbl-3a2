@@ -1,0 +1,46 @@
+@startuml 04-activity-login
+title Activity Diagram — Login\n(Pelanggan & Admin)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #333333
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+start
+:Buka halaman /login\n(pelanggan) atau /admin/login (admin);
+:Masukkan email dan kata sandi;
+:Submit form;
+:Middleware throttle\n(customer-sign-in / admin-sign-in);
+:Validasi kredensial\nterbasis database;
+if (Kredensial valid?) then (ya)
+else (tidak)
+  :Tampilkan pesan error\n"Email atau kata sandi salah";
+  :Kembalikan input email;
+  stop
+endif
+:Ambil data user\ndari database;
+if (is_active = true?) then (ya)
+else (tidak)
+  :Logout paksa;
+  :Invalidasi session;
+  :Tampilkan pesan\n"Akun dinonaktifkan";
+  stop
+endif
+:Regenerate session ID;
+:Simpan snapshot\nsession (auth_version,\npassword hash, role, is_active);
+if (role = admin?) then (ya)
+  :Redirect ke /admin/dashboard;
+  stop
+else (tidak, role = customer)
+  :Redirect ke /profile\natau URL asal (checkout, dsb.);
+  :AuthenticateAccountSession\nmiddleware memverifikasi\nsnapshot pada request berikutnya;
+  stop
+endif
+
+@enduml

@@ -1,0 +1,47 @@
+@startuml S02-flowmap-system
+title Flowmap Proses Usulan — Sistem Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #000000
+skinparam swimlaneTitleFontSize 12
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+skinparam monochrome true
+
+|Wisatawan / Customer|
+start
+:Mengakses situs Bali Scenic;
+:Menelusuri dan memilih destinasi;
+if (Sudah punya akun?) then (tidak)
+  :Mendaftar akun baru;
+endif
+:Login ke sistem;
+:Mengisi form pemesanan\n(destinasi, tanggal, jumlah tiket);
+:Melakukan pembayaran\nvia Midtrans;
+
+|Sistem Bali Scenic|
+:Menerima konfirmasi pembayaran\ndari Midtrans;
+:Memperbarui status pemesanan\nmenjadi Dibayar;
+:Mengirim notifikasi\nkepada customer;
+:Menandai pemesanan Selesai\nsetelah tanggal kunjungan;
+:Mengirim undangan ulasan;
+
+|Wisatawan / Customer|
+:Menerima notifikasi;
+:Menulis ulasan dan penilaian;
+
+|Sistem Bali Scenic|
+:Memproses moderasi ulasan\n(otomatis / manual);
+:Menerbitkan ulasan\nyang disetujui;
+
+|Admin|
+:Memantau dasbor\ndan laporan;
+:Mengelola destinasi,\npemesanan, dan pengguna;
+stop
+
+@enduml

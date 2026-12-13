@@ -1,0 +1,130 @@
+@startuml 06-activity-payment
+title Activity Diagram — Pembayaran (Midtrans Snap)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #333333
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+start
+:Customer membuka /pesan/{code}\ndetail pemesanan;
+:Frontend polling /pesan/{code}/status\n(cek apakah booking expired / paid);
+:Customer klik tombol "Bayar";
+:POST /pesan/{code}/payment/token;
+
+partition "Server: createPaymentToken" {
+  :Buka transaksi DB;\nlockForUpdate pada booking;
+  if (Booking expired?) then (ya)
+    :Update status = expired;
+    :Lepas reservasi voucher\n(jika tidak ada attempt pending);
+    :Return 422\n"Batas waktu pembayaran habis";
+    stop
+  else (tidak)
+  endif
+  if (Status != awaiting_payment?) then (ya)
+    :Return 422\n"Pemesanan tidak menunggu pembayaran";
+    stop
+  else (tidak)
+  endif
+  if (Sudah ada attempt\nstatus = paid?) then (ya)
+    :Return 409\n"Menunggu review pembayaran";
+    stop
+  else (tidak)
+  endif
+  if (Voucher reservation valid?) then (ya)
+  else (tidak)
+    :Return 409\n"Kuotasi pembayaran tidak tersedia";
+    stop
+  endif
+  if (Ada pending attempt\nsebelumnya?) then (ya)
+    if (Snap token sudah ada?) then (ya)
+      :Return snap_token +\nredirect_url (reuse);
+      stop
+    else (tidak)
+      :Return 409\n"Pembayaran sedang diproses";
+      stop
+    endif
+  else (tidak)
+  endif
+  :Validasi konfigurasi Midtrans\n(server_key, client_key,\nprefix env sandbox/production);
+  :Buat order_id unik\n(BS-... + random 10 char);
+  :Simpan PaymentAttempt\n(status = pending);
+  :Panggil Midtrans Snap API\nPOST /snap/v1/transactions;
+  if (Token diterima?) then (ya)
+    :Simpan snap_token &\nsnap_redirect_url;
+    :Return snap_token ke frontend;
+  else (tidak)
+    if (Definitive rejection\n(400/401/403/404/422)?) then (ya)
+      :Tandai attempt failed\n(unless notified_at set);
+    else (tidak)
+      :Log error, biarkan\nattempt pending;
+    endif
+    :Return 502\n"Layanan pembayaran tidak tersedia";
+    stop
+  endif
+}
+
+:Frontend membuka Snap popup\ndengan snap_token;
+:Customer memilih metode bayar\n(VA bank, QRIS, e-wallet, kartu, dll);
+:Customer menyelesaikan pembayaran\ndi UI Midtrans;
+
+partition "Midtrans Webhook" {
+  :Midtrans POST\n/midtrans/notification\n(order_id, status_code,\ngross_amount, signature_key, ...);
+  :Verifikasi signature\nSHA512(order_id + status_code +\ngross_amount + signature_key);
+  if (Signature valid?) then (ya)
+  else (tidak)
+    :Return 401 "Invalid signature";
+    detach
+  endif
+  :Cari PaymentAttempt\nby order_id;
+  if (Attempt ditemukan?) then (ya)
+  else (tidak)
+    :Return 404 "Unknown order";
+    detach
+  endif
+  if (Gross amount cocok?) then (ya)
+  else (tidak)
+    :Return 422 "Invalid gross amount";
+    detach
+  endif
+  :Panggil Midtrans Status API\n(v2/{order_id}/status)\nsebagai double-check;
+  if (Status API valid?) then (ya)
+    :Apply ReconcileMidtransPayment;
+    if (attempt_status = paid?) then (ya)
+      :Redeem voucher\n(current_booking_id, redeemed_at);
+      :Update status booking\nmenjadi PAID;
+      :Kirim notifikasi\n"Pembayaran terverifikasi";
+    else (expired / cancelled / reversed)
+      :Update attempt status;
+      if (Status booking masih\nawaiting_payment dan\ntidak ada attempt pending?) then (ya)
+        :Update booking status\n(expired / cancelled);
+        :Lepas reservasi voucher;
+      else (tidak)
+      endif
+    endif
+    :Return 200 "ok";
+  else (tidak)
+    :Return 4xx/5xx dari Status API;
+    detach
+  endif
+}
+
+:Midtrans redirect customer\nkembali ke /pesan/{code}\n(callback finish);
+:Frontend polling status\n(/pesan/{code}/status)\nsetiap beberapa detik;
+if (Status = PAID?) then (ya)
+  :Tampilkan konfirmasi\n"Pembayaran berhasil";
+  :Customer menerima notifikasi;
+  stop
+else (belum)
+  :Lanjut polling atau\nreturn 502/409;
+  :Scheduler (tiap 5 menit)\nreconcile released vouchers\n& recover tokenless attempts;
+  stop
+endif
+
+@enduml

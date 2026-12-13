@@ -1,0 +1,86 @@
+@startuml 07-activity-review
+title Activity Diagram — Ulasan dan Moderasi\n(Review & Moderation)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #333333
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+start
+partition "Trigger: Booking Completed" {
+  :Scheduler / akses halaman\nmenjalankan CompleteEligibleBookings;
+  :Cek booking status = paid,\nvisit_date < hari ini (WITA),\npayment evidence terverifikasi,\ntidak refund;
+  :Update status booking\nmenjadi COMPLETED;
+  :Kirim notifikasi\n"Undangan menulis ulasan";
+}
+
+:Customer klik notifikasi\natau buka /ulasan/tulis?booking_code=...;
+:Server cek reviewEligibilityState();
+if (Status = ELIGIBLE?) then (ya)
+  :Tampilkan form ulasan\n(rating 1-5, komentar max 2000,\nwebsite_rating 1-5, website_comment);
+else (tidak eligible)
+  if (Status = SUBMITTED?) then (ya)
+    :Error "Ulasan sudah dikirim";
+    stop
+  elseif (Status = UPCOMING?) then (ya)
+    :Error "Belum bisa ulasan\nsebelum tanggal kunjungan";
+    stop
+  else (UNAVAILABLE)
+    :Error "Ulasan tidak tersedia";
+    stop
+  endif
+endif
+
+:Customer isi form dan submit;
+:Server validasi booking_id\n(user_id = auth, lockForUpdate);
+:Save / update Review\n(status = pending,\nrejection_reason = null,\nunpublished_at = null,\nlocale = app locale);
+:Save / update SystemFeedback\n(rating website, komentar,\nstatus = new);
+:Record audit event\n"review_submitted" / "review_resubmitted";
+
+partition "Auto-Moderation (ReviewModeration)" {
+  :Load review_moderation_settings\n(mode: hybrid / manual, rules);
+  if (Mode = manual?) then (ya)
+    :Decision = FLAG\n(manual review);
+  else (hybrid)
+    :Normalisasi teks\n(NFKD, lowercase,\nstrip diacritics);
+    :Evaluasi rules:\n- profanity (ID/EN, leet-speak)\n- promotion keywords (threshold 2)\n- external links (threshold 2)\n- repetition (threshold 6)\n- duplicates (threshold 2, butuh\n  co-signal promo/link);
+    if (Ada rule match?) then (ya)
+      :Decision = FLAG\n(rules_matched);
+    else (tidak)
+      :Decision = APPROVE\n(no_rules_matched);
+    endif
+  endif
+  :Record audit event\n"moderation_decision_*";
+}
+
+if (Decision = APPROVE?) then (ya)
+  partition "ReviewLifecycle.approveLocked" {
+    :Cek previous state\n(bukan rejected / pending);
+    :Cek booking user_id\n& reviewVisitState = ELIGIBLE;
+    :Update review\nstatus = approved,\nunpublished_at = null;
+    :ReviewRewards.issueForApproval;
+    if (Syarat reward terpenuhi?\n(bukan demo, belum pernah reward,\nSystemFeedback ada, event history\nbersih, booking ELIGIBLE)) then (ya)
+      :Buat Voucher\n(REVIEW-XXXXXXXXXX, 3%,\nexpires 30 hari);
+      :Record issuance di\nreview_reward_issuances;
+      :Record audit event\n"reward_issued";
+    else (tidak)
+    endif
+    :Record audit event\n"review_approved" / "review_reapproved";
+    :Queue notifikasi ke customer\n("approved" / "reward_issued");
+  }
+  :Redirect ke /profile/bookings\n"Ulasan otomatis disetujui";
+  stop
+else (FLAG)
+  :Review tetap PENDING\n(menunggu moderasi manual);
+  :Queue notifikasi ke customer\n"pending_notice";
+  :Redirect "Ulasan berhasil dikirim";
+  stop
+endif
+
+@enduml

@@ -1,0 +1,49 @@
+@startuml S04-activity-booking-payment
+title Activity Diagram — Pemesanan dan Pembayaran
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #000000
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+skinparam monochrome true
+
+start
+:Customer membuka halaman pemesanan;
+:Mengisi form\n(destinasi, tanggal kunjungan,\njumlah tiket, data pemesan);
+:Konfirmasi dan submit pemesanan;
+:Sistem membuat pemesanan\n(status: Menunggu Pembayaran);
+:Customer membuka halaman pembayaran;
+:Memilih metode bayar\ndi antarmuka Midtrans\n(transfer bank VA, QRIS,\ne-wallet, kartu kredit);
+:Menyelesaikan pembayaran;
+
+fork
+  :Midtrans mengirim konfirmasi\nkepada sistem (webhook);
+fork again
+  :Customer kembali ke halaman\ndetail pemesanan;
+end fork
+
+:Sistem memverifikasi pembayaran\nke Midtrans;
+if (Pembayaran berhasil?) then (ya)
+  :Status pemesanan diperbarui\nmenjadi Dibayar;
+  :Notifikasi dikirim ke customer;
+  :Setelah tanggal kunjungan lewat\nstatus menjadi Selesai;
+  :Customer diundang\nmenulis ulasan;
+  stop
+else (tidak / gagal / kedaluwarsa)
+  :Pembayaran tidak dikonfirmasi;
+  if (Batas waktu bayar habis?) then (ya)
+    :Status menjadi Kedaluwarsa;
+    stop
+  else (tidak)
+    :Customer dapat mencoba\nbayar ulang;
+    stop
+  endif
+endif
+
+@enduml

@@ -1,0 +1,121 @@
+@startuml 14-sequence-destination
+title Sequence Diagram — Manajemen Destinasi (Admin CRUD)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #333333
+skinparam LifeLineBorderColor #333333
+skinparam participant {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+actor "Admin" as Admin
+participant "Browser" as Browser
+participant "Admin\\\DestinationTicketController" as Ctrl
+participant "Destination\n(Model)" as Dest
+participant "PhotoUpload\n(Support)" as Photo
+participant "Storage\n(public disk)" as Storage
+database "DB" as DB
+
+== List ==
+
+Admin -> Browser : Buka /admin/destinasi
+Browser -> Ctrl : GET (middleware admin)
+Ctrl -> Dest : withCount(bookings, reviews)\nsearch nama/lokasi, paginate 15
+Dest -> DB : SELECT destinations\n+ counts
+DB --> Dest : collection
+Ctrl --> Browser : Render index +\npagination + search
+
+== Create ==
+
+Admin -> Browser : Klik "Tambah"
+Browser -> Ctrl : GET /admin/destinasi/tambah
+Ctrl --> Browser : Render form (kosong)
+
+Admin -> Browser : Isi semua field,\nupload cover & foto galeri
+Browser -> Ctrl : POST /admin/destinasi\n(multipart)
+Ctrl -> Ctrl : Validasi:\nname required max 150,\nticket_price numeric min 0,\ncover_image image max 5120KB,\nphotos[] image max 5120KB,\nmaps_url url, dll.
+Ctrl -> Dest : makeSlug(nama)\n[cek unik, append -1, -2, ...]
+Ctrl -> Photo : store(cover, "destination-covers")
+Photo -> Storage : Simpan file\nhashed name
+Photo --> Ctrl : path
+loop setiap foto galeri
+  Ctrl -> Photo : store(foto, "destinasi")
+  Photo -> Storage : Simpan file
+  Photo --> Ctrl : path
+end
+Ctrl -> DB : BEGIN
+Ctrl -> Dest : fill(data + slug).save()
+Dest -> DB : INSERT destinations
+loop setiap gallery path
+  Dest -> DB : INSERT destination_photos\n(sort_order incremental)
+end
+Ctrl -> DB : COMMIT
+Ctrl --> Browser : 302 index\n"Destinasi berhasil ditambahkan"
+
+== Update ==
+
+Admin -> Browser : Klik "Edit"
+Browser -> Ctrl : GET /admin/destinasi/{id}/edit
+Ctrl -> Dest : load photos
+Ctrl --> Browser : Render form\n(prefilled)
+
+Admin -> Browser : Ubah field, upload\nfoto baru, centang\nhapus foto existing
+Browser -> Ctrl : PUT /admin/destinasi/{id}
+Ctrl -> Ctrl : Validasi (sama seperti create)
+alt Nama berubah
+  Ctrl -> Dest : Regenerate slug\n(kecuali id sendiri)
+end
+loop foto baru
+  Ctrl -> Photo : store → path
+end
+Ctrl -> DB : BEGIN
+Ctrl -> Dest : fill(data).save()
+Dest -> DB : UPDATE destinations
+loop foto baru
+  Dest -> DB : INSERT destination_photos
+end
+Ctrl -> DB : COMMIT
+
+loop delete_photos (centangan)
+  Ctrl -> Storage : delete(image_path)
+  Ctrl -> DB : DELETE destination_photos\nWHERE id = ?
+end
+
+alt Cover berubah
+  Ctrl -> Storage : delete(previous_cover)
+end
+Ctrl --> Browser : 302 index\n"Destinasi berhasil diperbarui"
+
+== Delete ==
+
+Admin -> Browser : Klik "Hapus"
+Browser -> Ctrl : DELETE /admin/destinasi/{id}
+Ctrl -> Dest : bookings()->exists()
+Dest -> DB : SELECT EXISTS\nbookings WHERE destination_id
+alt Ada booking
+  Ctrl --> Browser : Back error\n"Destinasi tidak dapat dihapus\nkarena memiliki data pemesanan"
+else Tidak ada booking
+  loop setiap photo
+    Ctrl -> Storage : delete(image_path)
+  end
+  Ctrl -> Dest : delete()
+  Dest -> DB : DELETE FROM destinations
+  Ctrl -> Storage : delete(cover_path)\n[security: hanya prefix\ndestination-covers/ basename]
+  Ctrl --> Browser : 302 index\n"Destinasi berhasil dihapus"
+end
+
+== Toggle Active ==
+
+Admin -> Browser : Klik toggle aktif/nonaktif
+Browser -> Ctrl : POST /admin/destinasi/{id}/toggle
+Ctrl -> Dest : update(is_active = !is_active)
+Dest -> DB : UPDATE destinations
+Ctrl --> Browser : Back\n"Status destinasi diperbarui"
+
+@enduml

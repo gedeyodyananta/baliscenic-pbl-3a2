@@ -1,0 +1,60 @@
+@startuml S11-navigation
+title Struktur Navigasi — Situs Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam monochrome true
+skinparam ArrowColor #000000
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+
+rectangle "Halaman Publik" as pub {
+  rectangle "Beranda" as home
+  rectangle "Daftar Destinasi" as dlist
+  rectangle "Detail Destinasi" as ddetail
+  rectangle "Artikel Informasi" as info
+  rectangle "Tentang & Kontak" as about
+  rectangle "Login / Daftar" as auth
+}
+
+rectangle "Halaman Customer\n(wajib login)" as cust {
+  rectangle "Profil & Akun" as profile
+  rectangle "Riwayat Pemesanan" as bookings
+  rectangle "Pemesanan & Bayar" as booking
+  rectangle "Notifikasi" as notif
+  rectangle "Tulis Ulasan" as review
+}
+
+rectangle "Panel Admin\n(wajib login admin)" as adm {
+  rectangle "Dasbor" as dash
+  rectangle "Kelola Destinasi" as adest
+  rectangle "Kelola Pemesanan" as abook
+  rectangle "Kelola Ulasan" as arev
+  rectangle "Kelola Pengguna\n& Artikel" as auser
+}
+
+home  --> dlist
+home  --> info
+home  --> about
+home  --> auth
+dlist --> ddetail
+ddetail --> booking : Pesan Tiket
+auth  --> profile
+
+profile  --> bookings
+profile  --> notif
+bookings --> booking
+notif    --> booking
+booking  --> review
+
+dash --> adest
+dash --> abook
+dash --> arev
+dash --> auser
+
+@enduml

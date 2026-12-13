@@ -1,0 +1,41 @@
+@startuml S05-activity-review
+title Activity Diagram — Ulasan dan Moderasi
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #000000
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+skinparam monochrome true
+
+start
+:Pemesanan berstatus Selesai\n(tanggal kunjungan telah lewat);
+:Customer menerima undangan ulasan\nvia notifikasi;
+:Customer membuka form ulasan;
+:Mengisi rating (1-5 bintang)\ndan komentar;
+:Submit ulasan;
+
+:Sistem menjalankan\nmoderasi otomatis;
+if (Lulus moderasi otomatis?) then (ya)
+  :Ulasan langsung ditampilkan\ndi halaman destinasi;
+  :Customer menerima\nvoucher diskon reward\n(jika memenuhi syarat);
+  stop
+else (perlu tinjauan)
+  :Ulasan masuk antrian\nmoderasi manual admin;
+  :Admin meninjau ulasan;
+  if (Admin menyetujui?) then (ya)
+    :Ulasan ditampilkan\ndi halaman destinasi;
+    stop
+  else (tolak)
+    :Customer diberitahu\nalasan penolakan;
+    :Customer dapat\nmenulis ulang ulasan;
+    stop
+  endif
+endif
+
+@enduml

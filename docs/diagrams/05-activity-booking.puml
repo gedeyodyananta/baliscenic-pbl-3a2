@@ -1,0 +1,78 @@
+@startuml 05-activity-booking
+title Activity Diagram — Pemesanan Tiket (Booking)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #333333
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+start
+:Customer membuka /pesan\n(atau klik "Pesan" dari halaman destinasi);
+if (Destinasi ada parameter\ndestination_id?) then (ya)
+  :Cek destinasi active &\navailability_status;
+  if (Temporarily closed?) then (ya)
+    :Redirect ke detail destinasi\n dengan pesan error;
+    stop
+  else (tidak)
+  endif
+else (tidak)
+  :Tampilkan dropdown semua\ndestinasi aktif & available;
+endif
+:Isi form: nama, alamat, telepon,\ntanggal kunjungan (>= hari ini WITA),\njumlah tiket (1-20);
+if (Voucher tersedia & ingin dipakai?) then (ya)
+  :Centang "gunakan voucher";
+  note right
+    Sistem otomatis memilih
+    voucher terdekat expiry
+    (availableForCheckout)
+  end note
+else (tidak)
+endif
+:Submit form;
+:Server validasi input\n(required, date_format, min:1, max:20, terms accepted);
+if (Validasi lolos?) then (ya)
+else (tidak)
+  :Kembali dengan error\nvalidasi;
+  stop
+endif
+:Buka transaksi DB\n(lockForUpdate pada user);
+if (Voucher dipakai?) then (ya)
+  :Cek ketersediaan voucher\n(availableForCheckout,\nbelum reserved, belum redeemed,\nbelum dicabut, belum expired);
+  if (Voucher tersedia?) then (ya)
+    :Hitung diskon 3%\n(300 basis points);
+    :Reservasi voucher\n(current_booking_id = booking.id,\nreserved_at = now());
+  else (tidak)
+    :Error "Voucher tidak tersedia";
+    stop
+  endif
+else (tidak)
+  :Diskon = 0;
+endif
+:Hitung subtotal, total,\ndestination_revenue (90%),\ncommission (10%);
+:Tentukan payment_deadline\n(24 jam, atau expiry voucher\njika lebih dekat);
+:Simpan booking\n(status = awaiting_payment,\nbooking_code = BS-XXXXXXXX);
+:Kirim notifikasi\n"Pemesanan dibuat";
+:Redirect ke /pesan/{booking_code};
+if (Customer klik "Batalkan"?) then (ya)
+  if (Status masih\nawaiting_payment?) then (ya)
+    :Update status = cancelled;
+    :Lepas reservasi voucher;
+    :Kirim notifikasi cancel;
+    :Redirect ke /profile/bookings;
+    stop
+  else (tidak)
+    :Tampilkan error\n"Pembatalan tidak tersedia";
+    stop
+  endif
+else (tidak)
+  :Lanjut ke Activity Diagram Payment;
+  stop
+endif
+
+@enduml

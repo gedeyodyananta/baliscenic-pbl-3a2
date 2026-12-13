@@ -1,0 +1,47 @@
+@startuml S06-sequence-booking-payment
+title Sequence Diagram — Pemesanan dan Pembayaran
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam monochrome true
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #000000
+skinparam LifeLineBorderColor #000000
+skinparam participant {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+
+actor "Customer" as C
+participant "Aplikasi\nBali Scenic" as App
+participant "Midtrans" as MT <<external>>
+database "Database" as DB
+
+C -> App : Isi form pemesanan\n(destinasi, tanggal, tiket)
+App -> DB : Simpan pemesanan\n(status: Menunggu Pembayaran)
+App --> C : Halaman detail pemesanan
+
+C -> App : Klik "Bayar"
+App -> MT : Minta token pembayaran\n(nominal, data pemesan)
+MT --> App : Token Snap
+App --> C : Tampilkan antarmuka\npembayaran Midtrans
+
+C -> MT : Selesaikan pembayaran\n(pilih metode, konfirmasi)
+MT --> C : Konfirmasi kepada customer
+
+MT -> App : Notifikasi pembayaran\n(webhook terverifikasi)
+App -> MT : Verifikasi ulang status\npembayaran (Status API)
+MT --> App : Konfirmasi berhasil
+
+App -> DB : Perbarui status\nmenjadi Dibayar
+App --> C : Notifikasi\n"Pembayaran berhasil"
+
+...setelah tanggal kunjungan lewat...
+
+App -> DB : Status menjadi Selesai
+App --> C : Undangan menulis ulasan
+
+@enduml

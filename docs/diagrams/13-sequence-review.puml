@@ -1,0 +1,106 @@
+@startuml 13-sequence-review
+title Sequence Diagram — Ulasan, Auto-Moderasi,\ndan Penerbitan Reward
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #333333
+skinparam LifeLineBorderColor #333333
+skinparam participant {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+actor "Pelanggan" as Customer
+participant "Browser" as Browser
+participant "User\\ReviewController" as Ctrl
+participant "ReviewModeration\n(Service)" as Mod
+participant "ModerationSettings\n(Service)" as Settings
+participant "ReviewLifecycle\n(Service)" as Lifecycle
+participant "ReviewRewards\n(Service)" as Rewards
+participant "ReviewAudit\n(Service)" as Audit
+participant "ReviewNotifications\n(Service)" as Notify
+participant "Review\n(Model)" as Review
+participant "SystemFeedback\n(Model)" as Feedback
+participant "Voucher\n(Model)" as Voucher
+database "DB" as DB
+
+== Submit Ulasan ==
+
+Customer -> Browser : Buka /ulasan/tulis?booking_code=BS-...
+Browser -> Ctrl : GET (auth.user)
+Ctrl -> Review : Cek reviewableBookings\n(completed, refund null,\nvisit_date <= today,\nreview null atau rejected)
+Ctrl --> Browser : Render user.reviews.create\n(form rating, komentar,\nwebsite feedback)
+
+Customer -> Browser : Isi rating, komentar,\nwebsite rating & submit
+Browser -> Ctrl : POST /ulasan\n(throttle review-submissions)
+Ctrl -> DB : BEGIN, lockForUpdate booking\n(user_id = auth)
+
+Ctrl -> Review : firstOrNew(booking_id)
+Review -> DB : INSERT/UPDATE reviews\n(status = pending,\nrejection_reason = null,\nunpublished_at = null,\nlocale = app locale)
+Ctrl -> Feedback : save/update system_feedback\n(rating, comment,\nstatus = new)
+Ctrl -> Audit : record(previous,\n"review_submitted"\n/ "review_resubmitted")
+
+== Auto-Moderation ==
+
+Ctrl -> Mod : decideAndRecord(review)
+Mod -> Settings : current()\n(mode, rules, rule_version)
+Settings -> DB : SELECT\nreview_moderation_settings
+Settings --> Mod : { mode: hybrid,\nrules: {...} }
+
+alt Mode = manual
+  Mod --> Ctrl : { decision: "flag",\nsource: "manual" }
+else Mode = hybrid
+  Mod -> Mod : Normalisasi NFKD,\nlowercase, strip diacritics,\nleet-speak substitution
+  Mod -> DB : SELECT recent reviews\n(same user, 30 hari)\n[untuk duplicates]
+  Mod -> Mod : matchRules:\n- profanity\n- promotion (threshold 2)\n- links (threshold 2,\nwhitelist baliscenic)\n- repetition (threshold 6)\n- duplicates (threshold 2,\nco-signal promo/link)
+  alt Ada rule match
+    Mod --> Ctrl : { decision: "flag",\nmatched_rules: [...] }
+  else Tidak ada match
+    Mod --> Ctrl : { decision: "approve",\nreason: "no_rules_matched" }
+  end
+end
+Mod -> DB : INSERT\nreview_moderation_events\n(action: moderation_decision_*)
+
+== Branch: Approve Otomatis ==
+
+alt Decision = approve
+  Ctrl -> Lifecycle : approveLocked(review,\nbooking, source = "automatic")
+  Lifecycle -> Review : update status =\napproved, unpublished_at = null
+  Lifecycle -> Rewards : issueForApproval
+  Rewards -> DB : Cek: bukan demo,\nbelum ada issuance,\nevent history bersih,\nSystemFeedback ada,\nbooking ELIGIBLE
+  alt Reward layak
+    Rewards -> Voucher : create(REVIEW-XXXXXXXXXX,\n300bp, expires 30 hari)
+    Voucher -> DB : INSERT vouchers\n(user_id, review_id,\nsource_booking_id)
+    Rewards -> DB : INSERT\nreview_reward_issuances\n(decision_source: automatic)
+    Rewards -> Audit : record "reward_issued"
+  else Tidak layak
+    Rewards --> Lifecycle : null
+  end
+  Lifecycle -> Audit : record "review_approved"\n(voucherId jika ada)
+  Lifecycle -> Notify : queue(event, booking,\nreview, "approved",\n"reward_issued")
+  Ctrl --> Browser : 302 /profile/bookings\n"Ulasan otomatis disetujui"
+else Decision = flag
+  Ctrl -> Notify : queue(event, booking,\nreview, "submitted",\n"pending_notice")
+  Ctrl --> Browser : 302 /profile/bookings\n"Ulasan berhasil dikirim"
+end
+
+Ctrl -> DB : COMMIT
+
+== Delivery (Scheduler 5 menit) ==
+
+Notify -> DB : SELECT\nnotification_outbox\n(pending)
+Notify -> DB : INSERT user_notifications\n(deduplicated,\ntranslation JSON)
+Notify -> DB : UPDATE\nnotification_outbox\n(delivered_at)
+
+== Customer Report Ulasan (opsional) ==
+
+Customer -> Browser : Klik "Laporkan"\ndi halaman destinasi
+Browser -> Ctrl : POST /ulasan/{review}/laporan\n(throttle review-reports)
+Ctrl -> DB : INSERT review_reports\n(review_id, reporter_id,\ncategory, comment,\nreview_snapshot,\nstatus = pending)\n[unique(review, reporter)]
+Ctrl --> Browser : Back\n"Laporan dikirim"
+
+@enduml

@@ -1,0 +1,139 @@
+@startuml S09-erd-core
+title ERD Inti — Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam monochrome true
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam ArrowColor #000000
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+
+hide circle
+skinparam linetype ortho
+
+' Tabel inti berdasarkan skema MySQL Bali Scenic.
+
+entity "users" {
+  * id : bigint unsigned PK
+  --
+  name : varchar(100)
+  email : varchar(100) NULL UNIQUE
+  role : enum('customer','admin')
+  is_active : tinyint(1)
+}
+
+entity "destinations" {
+  * id : bigint unsigned PK
+  --
+  name : varchar(150)
+  slug : varchar(255) UNIQUE
+  category : varchar(50) NULL
+  ticket_price : decimal(12,2)
+  is_active : tinyint(1)
+  availability_status : varchar(32)
+}
+
+entity "destination_photos" {
+  * id : bigint unsigned PK
+  --
+  # destination_id : FK (cascade)
+  image_path : varchar(255)
+  sort_order : int unsigned
+}
+
+entity "bookings" {
+  * id : bigint unsigned PK
+  --
+  booking_code : varchar(20) UNIQUE
+  # user_id : FK (cascade)
+  # destination_id : FK (restrict)
+  # voucher_id : FK NULL (nullOnDelete)
+  visit_date : date
+  ticket_quantity : int unsigned
+  total_amount : decimal(12,2)
+  status : varchar(30)
+  payment_deadline : datetime NULL
+}
+
+entity "payment_attempts" {
+  * id : bigint unsigned PK
+  --
+  # booking_id : FK (cascade)
+  order_id : varchar(100) UNIQUE
+  gross_amount : decimal(12,2)
+  snap_token : varchar(255) NULL
+  transaction_id : varchar(100) NULL UNIQUE
+  payment_type : varchar(50) NULL
+  status : varchar(30)
+}
+
+entity "reviews" {
+  * id : bigint unsigned PK
+  --
+  # booking_id : FK UNIQUE (restrict)
+  # destination_id : FK (restrict)
+  rating : tinyint unsigned
+  comment : text NULL
+  status : enum('menunggu','disetujui')
+  locale : varchar(2) NULL
+  rejection_reason : text NULL
+  deleted_at : timestamp NULL
+}
+
+entity "vouchers" {
+  * id : bigint unsigned PK
+  --
+  # user_id : FK (cascade)
+  # review_id : FK UNIQUE (restrict)
+  # source_booking_id : FK UNIQUE (restrict)
+  # current_booking_id : FK UNIQUE NULL (nullOnDelete)
+  code : varchar(24) UNIQUE
+  discount_basis_points : smallint unsigned
+  expires_at : timestamp
+  reserved_at : timestamp NULL
+  redeemed_at : timestamp NULL
+}
+
+entity "articles" {
+  * id : bigint unsigned PK
+  --
+  slug : varchar(255) UNIQUE
+  title_id : varchar(255)
+  title_en : varchar(255)
+  status : varchar(20)
+  is_important : tinyint(1)
+  published_at : timestamp NULL
+  # user_id : FK NULL (nullOnDelete)
+}
+
+entity "user_notifications" {
+  * id : bigint unsigned PK
+  --
+  # user_id : FK
+  # booking_id : FK NULL
+  title : varchar(150)
+  message : text
+  is_read : tinyint(1)
+}
+
+users        ||--o{ bookings           : membuat
+users        ||--o{ vouchers           : memiliki
+users        ||--o{ user_notifications : menerima
+users        |o--o{ articles           : menulis
+destinations ||--o{ destination_photos : memiliki
+destinations ||--o{ bookings           : dipesan
+destinations ||--o{ reviews            : diulas
+bookings     ||--o{ payment_attempts   : proses
+bookings     ||--o| reviews            : menghasilkan
+bookings     |o--o{ user_notifications : terkait
+vouchers     |o--o{ bookings           : voucher_id
+bookings     ||--o| vouchers           : source_booking_id
+bookings     |o--o| vouchers           : current_booking_id
+reviews      ||--o| vouchers           : reward
+
+@enduml

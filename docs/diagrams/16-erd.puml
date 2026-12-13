@@ -1,0 +1,474 @@
+@startuml 16-erd
+title Entity Relationship Diagram (ERD)\nSkema Database Bali Scenic\n(27 tabel MySQL)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam ArrowColor #333333
+skinparam entity {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+hide circle
+skinparam minClassWidth 150
+
+' =============== INTI ===============
+
+entity "users" as users {
+  * id : bigint unsigned PK
+  --
+  name : varchar(100)
+  username : varchar(50) NULL UNIQUE
+  email : varchar(100) NULL UNIQUE
+  password : varchar(255)
+  role : enum('customer','admin')
+  is_active : tinyint(1)
+  photo : varchar(255) NULL
+  remember_token : varchar(100) NULL
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  auth_version : char(36) NULL
+}
+
+entity "destinations" as destinations {
+  * id : bigint unsigned PK
+  --
+  name : varchar(150)
+  name_en : varchar(150) NULL
+  description : text NULL
+  description_en : text NULL
+  location : varchar(255) NULL
+  category : varchar(50) NULL
+  additional_information : text NULL
+  additional_information_en : text NULL
+  opening_hours : varchar(100) NULL
+  open_days : varchar(100) NULL
+  address : varchar(500) NULL
+  address_en : varchar(500) NULL
+  maps_url : varchar(1000) NULL
+  facilities : text NULL
+  facilities_en : text NULL
+  visitor_guidelines : text NULL
+  visitor_guidelines_en : text NULL
+  ticket_price : decimal(12,2)
+  slug : varchar(255) UNIQUE
+  is_active : tinyint(1)
+  availability_status : varchar(32)
+  sort_order : int unsigned
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  cover_image : varchar(255) NULL
+  ticket_description_id : text NULL
+  ticket_description_en : text NULL
+}
+
+entity "destination_photos" as destination_photos {
+  * id : bigint unsigned PK
+  --
+  # destination_id : bigint unsigned FK
+  image_path : varchar(255)
+  sort_order : int unsigned
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+}
+
+entity "bookings" as bookings {
+  * id : bigint unsigned PK
+  --
+  booking_code : varchar(20) UNIQUE
+  # user_id : bigint unsigned FK
+  # destination_id : bigint unsigned FK
+  # voucher_id : bigint unsigned NULL FK
+  customer_name : varchar(100)
+  address : varchar(255) NULL
+  phone : varchar(20)
+  email : varchar(100)
+  visit_date : date
+  ticket_quantity : int unsigned
+  total_amount : decimal(12,2)
+  subtotal_amount : decimal(12,2)
+  discount_amount : decimal(12,2)
+  destination_revenue_amount : decimal(12,2)
+  commission_amount : decimal(12,2)
+  status : varchar(30)
+  payment_deadline : datetime NULL
+  reason : text NULL
+  refund_issued : tinyint(1)
+  refunded_at : datetime NULL
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  is_demo : tinyint(1)
+}
+
+entity "vouchers" as vouchers {
+  * id : bigint unsigned PK
+  --
+  # user_id : bigint unsigned FK
+  # review_id : bigint unsigned UNIQUE FK
+  # source_booking_id : bigint unsigned UNIQUE FK
+  # current_booking_id : bigint unsigned NULL UNIQUE FK
+  code : varchar(24) UNIQUE
+  discount_basis_points : smallint unsigned
+  expires_at : timestamp
+  reserved_at : timestamp NULL
+  redeemed_at : timestamp NULL
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+}
+
+entity "saved_destinations" as saved_destinations {
+  * id : bigint unsigned PK
+  --
+  # user_id : bigint unsigned FK
+  # destination_id : bigint unsigned FK
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  UNIQUE(user_id, destination_id)
+}
+
+' =============== PEMBAYARAN ===============
+
+entity "payment_accounts" as payment_accounts {
+  * id : bigint unsigned PK
+  --
+  type : enum('bank','qris')
+  bank_name : varchar(50) NULL
+  account_number : varchar(30) NULL
+  account_holder : varchar(100) NULL
+  qr_code_image : varchar(255) NULL
+  is_active : tinyint(1)
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+}
+
+entity "payments" as payments {
+  * id : bigint unsigned PK
+  --
+  # booking_id : bigint unsigned FK
+  # payment_account_id : bigint unsigned FK
+  transfer_proof : varchar(255)
+  uploaded_at : datetime
+  verification_status : enum('menunggu','valid','tidak_valid')
+  rejection_reason : text NULL
+  verified_at : datetime NULL
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+}
+
+entity "payment_attempts" as payment_attempts {
+  * id : bigint unsigned PK
+  --
+  # booking_id : bigint unsigned FK
+  order_id : varchar(100) UNIQUE
+  gross_amount : decimal(12,2)
+  subtotal_amount : decimal(12,2)
+  discount_amount : decimal(12,2)
+  destination_revenue_amount : decimal(12,2)
+  commission_amount : decimal(12,2)
+  snap_token : varchar(255) NULL
+  snap_redirect_url : varchar(255) NULL
+  transaction_id : varchar(100) NULL UNIQUE
+  transaction_status : varchar(30) NULL
+  payment_type : varchar(50) NULL
+  fraud_status : varchar(30) NULL
+  status : varchar(30)
+  settlement_time : datetime NULL
+  notified_at : datetime NULL
+  notification_payload : json NULL
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  reconciliation_issue : varchar(40) NULL
+}
+
+' =============== ULASAN ===============
+
+entity "reviews" as reviews {
+  * id : bigint unsigned PK
+  --
+  # booking_id : bigint unsigned UNIQUE FK
+  # destination_id : bigint unsigned FK
+  rating : tinyint unsigned
+  comment : text NULL
+  status : enum('menunggu','disetujui')
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  rejection_reason : text NULL
+  locale : varchar(2) NULL
+  deleted_at : timestamp NULL
+  unpublished_at : timestamp NULL
+  is_demo : tinyint(1)
+}
+
+entity "review_reports" as review_reports {
+  * id : bigint unsigned PK
+  --
+  # review_id : bigint unsigned FK
+  # reporter_id : bigint unsigned NULL FK
+  category : varchar(32)
+  comment : text NULL
+  status : varchar(12)
+  resolution_reason : text NULL
+  # resolved_by : bigint unsigned NULL FK
+  resolved_at : timestamp NULL
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  review_snapshot : json NULL
+  UNIQUE(review_id, reporter_id)
+}
+
+entity "system_feedback" as system_feedback {
+  * id : bigint unsigned PK
+  --
+  # booking_id : bigint unsigned UNIQUE FK
+  rating : tinyint unsigned
+  comment : text NULL
+  status : varchar(16)
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+}
+
+' =============== MODERASI & AUDIT ===============
+
+entity "review_moderation_events" as review_moderation_events {
+  * id : bigint unsigned PK
+  --
+  review_id : bigint unsigned NULL
+  booking_id : bigint unsigned NULL
+  report_id : bigint unsigned NULL
+  voucher_id : bigint unsigned NULL
+  actor_id : bigint unsigned NULL
+  action : varchar(32)
+  decision_source : varchar(16)
+  previous_state : varchar(16) NULL
+  new_state : varchar(16) NULL
+  reason : text NULL
+  matched_rules : json NULL
+  rule_version : int unsigned NULL
+  created_at : timestamp
+  settings_changes : json NULL
+}
+
+entity "review_moderation_settings" as review_moderation_settings {
+  * id : tinyint unsigned PK
+  --
+  mode : varchar(12)
+  rules : json NULL
+  rule_version : int unsigned
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+}
+
+entity "review_reward_issuances" as review_reward_issuances {
+  * id : bigint unsigned PK
+  --
+  # booking_id : bigint unsigned UNIQUE FK
+  voucher_id : bigint unsigned UNIQUE
+  review_id : bigint unsigned NULL
+  decision_source : varchar(16)
+  issued_at : timestamp NULL
+  expires_at : timestamp
+  revoked_at : timestamp NULL
+  revoked_by : bigint unsigned NULL
+  revocation_reason : text NULL
+}
+
+entity "customer_access_events" as customer_access_events {
+  * id : bigint unsigned PK
+  --
+  # customer_id : bigint unsigned FK
+  actor_id : bigint unsigned
+  is_active : tinyint(1)
+  reason : text
+  created_at : timestamp
+}
+
+' =============== NOTIFIKASI ===============
+
+entity "user_notifications" as user_notifications {
+  * id : bigint unsigned PK
+  --
+  # user_id : bigint unsigned FK
+  # booking_id : bigint unsigned NULL FK
+  title : varchar(150)
+  message : text
+  is_read : tinyint(1)
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  review_event_id : bigint unsigned NULL UNIQUE
+  translation : json NULL
+  completion_booking_id : bigint unsigned NULL UNIQUE
+  is_duplicate : tinyint(1)
+  review_invitation_booking_id : bigint unsigned NULL UNIQUE
+}
+
+entity "review_notification_outbox" as review_notification_outbox {
+  * event_id : bigint unsigned PK
+  --
+  # user_id : bigint unsigned FK
+  # booking_id : bigint unsigned NULL FK
+  title : varchar(255)
+  message : text
+  delivered_at : timestamp NULL
+  translation : json NULL
+}
+
+' =============== ARTIKEL ===============
+
+entity "articles" as articles {
+  * id : bigint unsigned PK
+  --
+  slug : varchar(255) UNIQUE
+  title_en : varchar(255)
+  title_id : varchar(255)
+  excerpt_en : text NULL
+  excerpt_id : text NULL
+  content_en : longtext NULL
+  content_id : longtext NULL
+  category_en : varchar(60)
+  category_id : varchar(60)
+  cover_image : varchar(255) NULL
+  status : varchar(20)
+  published_at : timestamp NULL
+  # user_id : bigint unsigned NULL FK
+  created_at : timestamp NULL
+  updated_at : timestamp NULL
+  is_important : tinyint(1)
+}
+
+' =============== INFRASTRUKTUR LARAVEL ===============
+
+entity "cache" as cache {
+  * key : varchar(255) PK
+  --
+  value : mediumtext
+  expiration : int
+}
+
+entity "cache_locks" as cache_locks {
+  * key : varchar(255) PK
+  --
+  owner : varchar(255)
+  expiration : int
+}
+
+entity "failed_jobs" as failed_jobs {
+  * id : bigint unsigned PK
+  --
+  uuid : varchar(255) UNIQUE
+  connection : text
+  queue : text
+  payload : longtext
+  exception : longtext
+  failed_at : timestamp
+}
+
+entity "job_batches" as job_batches {
+  * id : varchar(255) PK
+  --
+  name : varchar(255)
+  total_jobs : int
+  pending_jobs : int
+  failed_jobs : int
+  failed_job_ids : longtext
+  options : mediumtext NULL
+  cancelled_at : int NULL
+  created_at : int
+  finished_at : int NULL
+}
+
+entity "jobs" as jobs {
+  * id : bigint unsigned PK
+  --
+  queue : varchar(255)
+  payload : longtext
+  attempts : tinyint unsigned
+  reserved_at : int unsigned NULL
+  available_at : int unsigned
+  created_at : int unsigned
+}
+
+entity "migrations" as migrations {
+  * id : int unsigned PK
+  --
+  migration : varchar(255)
+  batch : int
+}
+
+entity "password_reset_tokens" as password_reset_tokens {
+  * email : varchar(255) PK
+  --
+  token : varchar(255)
+  created_at : timestamp NULL
+}
+
+entity "sessions" as sessions {
+  * id : varchar(255) PK
+  --
+  user_id : bigint unsigned NULL
+  ip_address : varchar(45) NULL
+  user_agent : text NULL
+  payload : longtext
+  last_activity : int
+}
+
+' =============== FOREIGN KEY ===============
+
+users |o--o{ articles : user_id (SET NULL)
+vouchers |o--o{ bookings : voucher_id (SET NULL)
+destinations ||--o{ bookings : destination_id (RESTRICT)
+users ||--o{ bookings : user_id (CASCADE)
+users ||--o{ customer_access_events : customer_id (RESTRICT)
+destinations ||--o{ destination_photos : destination_id (CASCADE)
+bookings ||--o{ payment_attempts : booking_id (CASCADE)
+bookings ||--o{ payments : booking_id (CASCADE)
+payment_accounts ||--o{ payments : payment_account_id (RESTRICT)
+bookings |o--o{ review_notification_outbox : booking_id (SET NULL)
+users ||--o{ review_notification_outbox : user_id (CASCADE)
+users |o--o{ review_reports : reporter_id (SET NULL)
+users |o--o{ review_reports : resolved_by (SET NULL)
+reviews ||--o{ review_reports : review_id (RESTRICT)
+bookings ||--o| review_reward_issuances : booking_id (RESTRICT)
+destinations ||--o{ reviews : destination_id (RESTRICT)
+bookings ||--o| reviews : booking_id (RESTRICT)
+destinations ||--o{ saved_destinations : destination_id (CASCADE)
+users ||--o{ saved_destinations : user_id (CASCADE)
+bookings ||--o| system_feedback : booking_id (RESTRICT)
+bookings |o--o{ user_notifications : booking_id (SET NULL)
+users ||--o{ user_notifications : user_id (CASCADE)
+bookings |o--o| vouchers : current_booking_id (SET NULL)
+reviews ||--o| vouchers : review_id (RESTRICT)
+bookings ||--o| vouchers : source_booking_id (RESTRICT)
+users ||--o{ vouchers : user_id (CASCADE)
+
+note bottom of users
+  Role database hanya dua:
+  customer dan admin.
+  Tamu (guest) tidak
+  memiliki record di
+  tabel ini.
+end note
+
+note right of payments
+  Legacy manual path:
+  bukti transfer diupload
+  pelanggan, verifikasi
+  manual oleh admin.
+  Jalur utama kini
+  melalui Midtrans
+  (payment_attempts).
+end note
+
+note right of vouchers
+  discount_basis_points = 300
+  (= 3% dari subtotal).
+  Expires 30 hari sejak
+  terbit. Reserved saat
+  checkout, redeemed saat
+  settlement Midtrans.
+end note
+
+@enduml

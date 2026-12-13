@@ -1,0 +1,95 @@
+@startuml 02-flowmap-system
+title Flowmap Proses Usulan — Sistem Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam swimlaneBorderColor #666666
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+|Tamu (Belum Login)|
+start
+:Mengakses baliscenic.web.id;
+:Menelusuri daftar destinasi\n(/destinations);
+:Melihat detail destinasi,\nharga tiket, ulasan pengunjung;
+if (Ingin memesan?) then (ya)
+  :Menuju halaman login/daftar;
+else (tidak)
+  :Lanjut menelusuri atau\nmengisi form kontak;
+  stop
+endif
+
+|Pelanggan (Sudah Login)|
+:Login atau registrasi akun;
+:Membuka form pemesanan (/pesan)\ndengan memilih destinasi, tanggal,\njumlah tiket;
+if (Gunakan voucher reward?) then (ya)
+  :Sistem mengecek ketersediaan\nvoucher dan mereservasinya;
+endif
+:Konfirmasi & submit form pemesanan;
+:Sistem membuat pemesanan\n(status: awaiting_payment)\ndengan batas waktu 24 jam;
+:Menerima notifikasi pemesanan\ndibuat;
+:Membuka halaman detail pemesanan\n(/pesan/{kode});
+:Klik "Bayar" — meminta\nSnap token ke server;
+
+|Midtrans (Sistem Eksternal)|
+:Menerima permintaan transaksi\ndari server Bali Scenic;
+:Mengembalikan snap_token\ndan redirect_url;
+
+|Pelanggan (Sudah Login)|
+:Menyelesaikan pembayaran\ndi antarmuka Midtrans\n(transfer bank VA / QRIS /\ne-wallet / kartu kredit / dll);
+
+|Midtrans (Sistem Eksternal)|
+:Mengirim notifikasi webhook\nke /midtrans/notification\n(SHA512 signature);
+
+|Sistem Bali Scenic|
+:Memverifikasi signature webhook;
+:Mengambil status dari\nMidtrans Status API\n(double-check);
+if (Pembayaran berhasil?) then (ya)
+  :Update status pemesanan\nmenjadi PAID;
+  :Meredem voucher (jika ada);
+  :Kirim notifikasi ke pelanggan\n"Pembayaran terverifikasi";
+else (tidak)
+  :Update status attempt\n(expired/cancelled);
+  :Lepas reservasi voucher\n(jika tidak ada attempt\nambiguous);
+endif
+
+|Pelanggan (Sudah Login)|
+:Memantau status di\n/pesan/{kode}/status;
+:Menunggu tanggal kunjungan;
+:Berkunjung ke destinasi;
+
+|Sistem Bali Scenic|
+:Scheduler harian mengecek\npemesanan PAID dengan\ntanggal kunjungan lewat;
+:Update status menjadi COMPLETED;
+:Kirim undangan ulasan\nvia notifikasi;
+
+|Pelanggan (Sudah Login)|
+:Menerima undangan menulis ulasan;
+:Membuka /ulasan/tulis;
+:Mengisi rating (1-5), komentar,\ndan penilaian website;
+:Submit ulasan;
+
+|Sistem Bali Scenic|
+:Menjalankan auto-moderasi\n(profanity, promosi, link, dll);
+if (Lulus otomatis?) then (ya)
+  :Status ulasan: APPROVED;
+  :Terbitkan voucher reward 3%\n(jika memenuhi syarat);
+else (tidak)
+  :Status ulasan: PENDING\n(antri moderasi manual);
+endif
+
+|Admin|
+:Login ke /admin/dashboard;
+:Memonitor pemesanan, ulasan,\ndan pendapatan;
+if (Ulasan perlu ditinjau?) then (ya)
+  :Setujui / tolak / unpublish\nulasan;
+  :Kirim notifikasi ke pelanggan;
+endif
+:Kelola destinasi, artikel,\ndan pengguna;
+stop
+
+@enduml

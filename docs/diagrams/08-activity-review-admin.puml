@@ -1,0 +1,59 @@
+@startuml 08-activity-review-admin
+title Activity Diagram — Moderasi Manual Ulasan (Admin)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #333333
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+start
+:Admin login /admin/login;
+:Middleware admin\n(role = admin);
+:Buka /admin/ulasan;
+:Filter status (pending / rejected /\nunpublished / approved)\n& destinasi;
+:Klik action pada review;
+
+switch (Aksi admin?)
+case (Approve)
+  :ReviewLifecycle.moderate\n(action = approve);
+  :Cek previous state\n(bukan rejected → awaiting_resubmission);
+  :Cek booking user_id &\nreviewVisitState = ELIGIBLE\n(jika tidak → approval_ineligible);
+  :Update review status = approved;
+  :ReviewRewards.issueForApproval\n(buat voucher 3% jika syarat terpenuhi);
+  :Record audit event\nreview_approved / review_reapproved;
+  :Queue notifikasi ke customer\n"approved" / "reward_issued";
+case (Reject)
+  :Input alasan penolakan\n(reason, required, max 1000);
+  :ReviewLifecycle.moderate\n(action = reject, reason);
+  :Update review\nstatus = pending,\nrejection_reason = reason;
+  :Record audit event\n"review_rejected";
+  :Queue notifikasi ke customer\n"rejected_notice" + reason;
+  note right
+    Customer dapat resubmit
+    ulasan setelah ditolak
+    (form menampilkan booking
+    dengan rejection_reason).
+  end note
+case (Unpublish)
+  :ReviewLifecycle.moderate\n(action = unpublish);
+  :Cek previous = approved;
+  :Update review\nstatus = pending,\nunpublished_at = now();
+  :Record audit event\n"review_unpublished";
+case (Remove)
+  :ReviewLifecycle.moderate\n(action = remove);
+  :Soft delete review\n(deleted_at = now());
+  :Record audit event\n"review_removed"\n(next_state = removed);
+endswitch
+
+:Admin kembali ke daftar ulasan;
+:Scheduler review-notifications\n(tiap 5 menit) mengirim\nnotifikasi dari outbox;
+:Customer menerima notifikasi\nhasil moderasi;
+stop
+
+@enduml

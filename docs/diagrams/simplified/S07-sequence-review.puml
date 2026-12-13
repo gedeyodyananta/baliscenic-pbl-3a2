@@ -1,0 +1,46 @@
+@startuml S07-sequence-review
+title Sequence Diagram — Ulasan dan Moderasi
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam monochrome true
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #000000
+skinparam LifeLineBorderColor #000000
+skinparam participant {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+
+actor "Customer" as C
+actor "Admin" as A
+participant "Aplikasi\nBali Scenic" as App
+database "Database" as DB
+
+C -> App : Buka form ulasan\n(dari notifikasi undangan)
+App --> C : Form rating dan komentar
+
+C -> App : Submit ulasan\n(rating 1-5, komentar)
+App -> App : Periksa kelayakan\n(pemesanan selesai,\ntanggal kunjungan lewat)
+App -> App : Jalankan moderasi otomatis\n(cek konten)
+
+alt Lulus moderasi otomatis
+  App -> DB : Simpan ulasan\n(status: Disetujui)
+  App --> C : Notifikasi ulasan diterima\n+ voucher diskon (jika syarat terpenuhi)
+else Perlu ditinjau manual
+  App -> DB : Simpan ulasan\n(status: Menunggu)
+  App --> C : Notifikasi ulasan sedang\nditinjau
+  A -> App : Tinjau ulasan di panel admin
+  alt Admin menyetujui
+    App -> DB : Perbarui status: Disetujui
+    App --> C : Notifikasi ulasan diterima
+  else Admin menolak
+    App -> DB : Simpan alasan penolakan
+    App --> C : Notifikasi beserta alasan
+  end
+end
+
+@enduml

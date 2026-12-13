@@ -1,0 +1,98 @@
+@startuml 12-sequence-payment
+title Sequence Diagram — Pembayaran Midtrans\n(Snap Token, Webhook, Reconciliation)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #333333
+skinparam LifeLineBorderColor #333333
+skinparam participant {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+actor "Pelanggan" as Customer
+participant "Browser" as Browser
+participant "BookingController" as Ctrl
+participant "Midtrans\nSnap API" as Snap <<external>>
+participant "Midtrans\nWebhook" as Webhook <<external>>
+participant "MidtransPaymentStatus\n(Service)" as Status
+participant "ReconcileMidtransPayment\n(Service)" as Reconcile
+participant "Voucher\n(Model)" as Voucher
+participant "Booking\n(Model)" as Booking
+participant "UserNotification" as Notif
+database "DB" as DB
+
+== Buat Snap Token ==
+
+Customer -> Browser : Klik "Bayar Sekarang"
+Browser -> Ctrl : POST /pesan/{code}/payment/token
+Ctrl -> DB : BEGIN, lockForUpdate booking
+Ctrl -> Ctrl : Cek: status =\nawaiting_payment, tidak expired,\ntidak ada paid attempt,\nvoucher reservation valid
+Ctrl -> Ctrl : Generate order_id unik
+Ctrl -> DB : INSERT payment_attempts\n(status = pending)
+Ctrl -> Snap : POST /snap/v1/transactions\n(Basic Auth: server_key,\norder_id, gross_amount,\ncustomer_details)
+Snap --> Ctrl : token, redirect_url
+Ctrl -> DB : UPDATE payment_attempts\nSET snap_token, snap_redirect_url
+Ctrl --> Browser : JSON { snap_token, redirect_url }
+
+Customer -> Browser : Snap popup terbuka
+Customer -> Snap : Pilih metode &\nselesaikan pembayaran
+Snap --> Customer : Konfirmasi pembayaran
+Snap -> Customer : Redirect ke /pesan/{code}\n(callback finish)
+
+== Webhook (async, dari Midtrans) ==
+
+Webhook -> Ctrl : POST /midtrans/notification\n(order_id, status_code,\ngross_amount, transaction_status,\nsignature_key, ...)
+Ctrl -> Ctrl : Verifikasi signature\nSHA512(order_id + status_code +\ngross_amount + signature_key)
+alt Signature invalid
+  Ctrl --> Webhook : 401 Invalid signature
+else Signature valid
+  Ctrl -> DB : Cari payment_attempt\nby order_id
+  Ctrl -> Ctrl : amountMatches(gross_amount)
+  Ctrl -> Status : fetch(attempt)\nGET v2/{order_id}/status\n(Basic Auth: server_key)
+  Snap -> Status : [Midtrans internal]
+  Status --> Ctrl : transaction_status,\ntransaction_id, fraud_status\n(attempt_status: paid /\nexpired / cancelled / reversed)
+  Ctrl -> Reconcile : apply(attempt, status)
+  Reconcile -> DB : BEGIN, lockForUpdate\nbooking & attempt
+  Reconcile -> Ctrl : Cek transaction_id\nkonsisten (anti replay / duplikat)
+
+  alt attempt_status = paid
+    Reconcile -> Voucher : redeemVoucher\n(redeemed_at = now)\n(atau: voucher_unavailable\njika tidak bisa)
+    Reconcile -> Booking : update status = PAID\n(atau additional_payment\njika sudah pernah paid)
+    Reconcile -> Notif : forBooking('payment_verified')
+    Reconcile -> DB : UPDATE attempt\nstatus = paid, notified_at\nCOMMIT
+  else attempt_status = expired / cancelled
+    Reconcile -> Booking : Cek booking masih\nawaiting_payment &\ntidak ada pending attempt
+    Reconcile -> Booking : update status\n(expired / cancelled)
+    Reconcile -> Voucher : releaseVoucherReservation
+    Reconcile -> DB : UPDATE attempt\nCOMMIT
+  else attempt_status = reversed\n(refund / chargeback)
+    Reconcile -> Booking : update status =\ncancelled, refund_issued = true,\nrefunded_at = now
+    Reconcile -> Voucher : releaseVoucherReservation
+    Reconcile -> DB : UPDATE attempt\nstatus = cancelled,\nreconciliation_issue =\npayment_reversed\nCOMMIT
+  end
+
+  Ctrl --> Webhook : 200 { status: "ok" }
+end
+
+== Polling (frontend) ==
+
+Browser -> Ctrl : GET /pesan/{code}/status\n(berulang, cache 10 detik)
+Ctrl -> Status : fetch(pendingAttempt)\n[fallback jika missed webhook]
+Ctrl -> Reconcile : apply(attempt, status)\n[jika terminal]
+Ctrl --> Browser : JSON { status, payment_confirmed,\nterminal }
+
+== Scheduler (background) ==
+
+== = Setiap 5 menit = ==
+
+note over Reconcile, Status
+  1. retryReleasedReservations:\n     paid attempts dengan issue\n     "voucher_unavailable" →\n     cek voucher kosong → apply
+  2. recoverTokenlessPendingAttempts:\n     pending tanpa snap_token →\n     fetch Status API (max 3 retry,\n     cooldown 300s) →\n     resolve atau escalate\n     "tokenless_unresolved"
+end note
+
+@enduml

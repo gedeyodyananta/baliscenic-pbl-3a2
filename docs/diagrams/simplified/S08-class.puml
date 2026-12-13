@@ -1,0 +1,107 @@
+@startuml S08-class
+title Class Diagram — Model Utama Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+}
+skinparam ArrowColor #000000
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+
+' Verified against app/Models/*.php and database/migrations/
+
+class User {
+  id : bigint
+  name : varchar(100)
+  email : varchar(100)
+  role : enum(customer, admin)
+  is_active : boolean
+  --
+  isAdmin() : bool
+  isCustomer() : bool
+}
+
+class Destination {
+  id : bigint
+  name : varchar(150)
+  location : varchar(255)
+  category : varchar(50)
+  ticket_price : decimal(12,2)
+  is_active : boolean
+  availability_status : enum
+  --
+  isAvailable() : bool
+  localizedName() : string
+}
+
+class Booking {
+  id : bigint
+  booking_code : varchar(20)
+  visit_date : date
+  ticket_quantity : int
+  total_amount : decimal(12,2)
+  status : varchar(30)
+  payment_deadline : datetime
+  --
+  canReview() : bool
+  canBeCancelledByCustomer() : bool
+  isExpired() : bool
+}
+
+class PaymentAttempt {
+  id : bigint
+  order_id : varchar(100)
+  gross_amount : decimal(12,2)
+  status : varchar(30)
+  snap_token : varchar(255)
+  transaction_id : varchar(100)
+  payment_type : varchar(50)
+}
+
+class Review {
+  id : bigint
+  rating : tinyint
+  comment : text
+  status : enum(menunggu, disetujui)
+  locale : varchar(2)
+  --
+  moderationState() : string
+}
+
+class Voucher {
+  id : bigint
+  code : varchar(24)
+  discount_basis_points : smallint
+  expires_at : timestamp
+  reserved_at : timestamp
+  redeemed_at : timestamp
+  --
+  isAvailable() : bool
+  isRevoked() : bool
+}
+
+class Article {
+  id : bigint
+  title_id : varchar
+  title_en : varchar
+  status : varchar(20)
+  is_important : boolean
+  published_at : timestamp
+}
+
+User        "1" --o{ Booking      : membuat
+User        "1" --o{ Voucher      : memiliki
+Destination "1" --o{ Booking      : dipesan
+Destination "1" --o{ Review       : menerima
+Booking     "1" --o{ PaymentAttempt : memproses
+Booking     "1" --o|  Review      : menghasilkan
+Review      "1" --o|  Voucher     : reward untuk
+User        "1" --o{ Article      : menulis
+
+@enduml

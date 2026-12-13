@@ -3599,3 +3599,289 @@ Craftsmanship and Quality Locks:
 - R-31 PASS: The month label's purpose and native-control trade-off are recorded above.
 
 Not tested with users.
+
+
+## Mobile Information article card background
+
+| # | Where | Before | After |
+| --- | --- | --- | --- |
+| 1 ✓ | `public/css/information.css` | The global footer rule painted article footers cream (`#FAF6F0`). | The shared article footer is transparent at the existing mobile breakpoint (640px and below). The article content and footer paint the same `#FBFBF9` surface. |
+
+### Detail
+
+- Chromium compared before and after styles and geometry for all three published cards at each whole-pixel width from 320px to 430px in English and Indonesian. The separator, button, spacing, typography, layout, and nine-dot navigation matched.
+- Screenshot pixels matched across the separator for all three cards at 320, 375, 390, 393, and 430px. The RYUX contact sheet was inspected at those widths and at 1280px. The desktop style was confirmed at 641px and 1280px.
+- The source scan reported two existing palette warnings for the journal separator and hero. The page scan reported 22 warnings about existing type sizes, footer links, and potential FAQ overlaps outside the card footer. All FAQ items were collapsed in the default view. Both scans reported zero failures.
+- The Information feature suite passed 19 tests with 56 assertions. The Vite production build and scoped whitespace check passed.
+
+### Delivery Gate
+
+```text
+PRODUCT        N/A · Existing presentation fix · evidence Strong · modules read UI, unslop, responsive, design system, frontend, accessibility, QA
+UX             PASS · Story link opened its article and card layout matched the before state
+CONTENT        N/A · Existing copy
+UI             PASS · Article content and action row use the same painted background at all sampled widths · directions skipped for a one-component fix
+DESIGN SYSTEM  PASS · Existing article surface, separator, and button styles
+ACCESSIBILITY  PASS · Reading-time contrast is 8.97:1 and button text contrast is 10.51:1 in the default state. The 48px button showed keyboard focus.
+RESPONSIVE     PASS · Every whole-pixel width from 320px through 430px in both site languages
+EDGE CASES     N/A · The change applies only when an article card is rendered
+CODE QUALITY   PASS · Vite build, Information feature tests, and scoped diff check
+VISUAL QA      PASS · Chromium screenshot pixels and RYUX contact sheet verified. Source and URL scans reported zero failures, with existing warnings documented above.
+UNSLOP         PASS · The action row uses the same surface as the surrounding article
+FINAL          PASS
+```
+
+## Mobile profile and authentication notifications
+
+| # | Where | Before | After |
+| --- | --- | --- | --- |
+| 1 ✓ | Public layout and authentication forms | Registration rendered an in-flow banner with navigation clearance and alert margins. It displaced the profile by 178px at 393px and stayed until another request. Password recovery used an in-flow auth-card alert. | Mobile flash notices use fixed positioning and the existing alert colors and type. Success clears at 4 seconds. Users can dismiss flashes manually, and mobile flashes are removed on page departure. Input validation stays attached to its fields. |
+| 2 ✓ | Shared account navigation | With the site script delayed, the mobile nav painted expanded and the 393px profile heading moved from 422px to 150px on initialization. | The scripted mobile nav paints collapsed and retains its keyboard interaction. The server-rendered links remain available with JavaScript disabled. |
+| 3 ✓ | Profile edit and change-password forms | Success markup in each form could duplicate the shared layout message. | The shared layout renders the success message once. Current-password feedback remains inline and associated with its input. |
+
+### Changed files
+
+- Notifications and styling — `public/js/notifications.js`, `public/js/site.js`, `resources/css/app.css`, `resources/views/components/flash-notice.blade.php`, `resources/views/layouts/partials/notification-script.blade.php`.
+- Layout and account disclosure — `resources/views/layouts/app.blade.php`, `resources/views/layouts/auth.blade.php`, `public/css/customer-area.css`, `resources/views/user/profile/_sidebar.blade.php`.
+- Form feedback — `resources/views/auth/forgot-password.blade.php`, `resources/views/auth/login.blade.php`, `resources/views/auth/register.blade.php`, `resources/views/user/profile/edit.blade.php`, `resources/views/user/profile/change-password.blade.php`.
+- Regression tests — `tests/Feature/ContextAwareAuthenticationTest.php`, `tests/Feature/PasswordResetTest.php`.
+
+### Detail
+
+- Playwright ran against a local Laravel instance with an isolated SQLite database and in-memory mail. Chromium checked the registration and reset-request success states at all 111 whole-pixel widths from 320px to 430px. Profile and form geometry matched before and after dismissal at each width, and success was present at 3,999 ms and removed at 4,000 ms.
+- The browser exercised registration and reset validation, profile editing, password change, password reset completion, failed sign-in, sign-out, touch and keyboard dismissal, refresh, browser Back, delayed JavaScript, the JavaScript-disabled menu fallback, and the nine-dot menu. The 1280px check reproduced the existing inline flash behavior and sticky account sidebar. Active-notice screenshots were captured at 320, 375, 390, 393, and 430px.
+- Vite production build, 160 focused feature tests (1,810 assertions), 24 JavaScript tests, and the scoped whitespace check passed. RYUX source scan recorded zero failures and existing token, type, and motion warnings. Auth page scans were clear at 320, 390, 430, and 1280px. The profile scan flagged two existing contrast findings on the decorative avatar initial at 390px and 430px and eight existing page-style warnings. The requested changes preserve the portrait and surrounding styles.
+
+```text
+PRODUCT        N/A · Existing account and authentication behavior · evidence Strong · modules read Analyze, Build, QA, interaction, responsive, accessibility, frontend, design system, UI, edge cases, unslop
+UX             PASS · Mobile notices are dismissible, and the account menu works with keyboard and without JavaScript
+CONTENT        N/A · Existing messages and localized dismissal labels
+UI             PASS · Existing alert and account styling verified in Chromium · directions skipped for a targeted fix
+DESIGN SYSTEM  PASS · Existing alert variants, close-button style, account layout, and nine-dot navigation
+ACCESSIBILITY  PASS · Scoped tap and keyboard dismissal, account menu keyboard behavior, and field-error associations verified
+RESPONSIVE     PASS · Registration and reset-request notices checked at every whole-pixel width from 320px to 430px, with desktop checked at 1280px
+EDGE CASES     PASS · Failed validation, manual dismissal, browser Back, refresh, and delayed or disabled JavaScript tested
+CODE QUALITY   PASS · Build, focused feature suite, JavaScript suite, and whitespace check
+VISUAL QA      PASS · Scoped Playwright renders and measurements pass. Broad RYUX profile findings are documented above.
+UNSLOP         PASS · Existing notification surfaces and profile composition
+FINAL          PASS
+```
+
+## Mobile account navigation removal
+
+| Changed file | Verification result |
+| --- | --- |
+| `public/css/customer-area.css` | At the existing 860px breakpoint, the sidebar takes no layout space in the interactive mobile view. The profile hero and account headings start 24px below the fixed nine-dot control throughout the requested width range. |
+| `resources/views/user/profile/_sidebar.blade.php` | The dropdown trigger is gone. At 1280px all eight pages retain the six desktop links, their active state, and Sign Out. Plain account links appear below mobile content when JavaScript is disabled. |
+| `resources/views/user/profile/index.blade.php` | Account Settings now supplies the mobile paths to Saved Destinations, My Vouchers, and Notifications. The unread badge was announced in the accessible link name and cleared after visiting Notifications. |
+| `public/js/site.js`, `resources/views/layouts/app.blade.php` | The retired account disclosure has no script hooks. The existing nine-dot menu opened by touch and keyboard, routed to Profile, and completed Sign Out. |
+
+### Detail
+
+- Before removing the dropdown, Playwright reached every original destination at 393px using the existing nine-dot Profile route and the Profile links. Profile contains Personal details, Password, Saved Destinations, My Vouchers, and Notifications in Account Settings, with Booking history on its existing card. Sign Out completed from the nine-dot menu.
+- After removal, Chromium checked all eight layouts at each whole CSS-pixel width from 320px to 430px, for 888 layout checks. All headings or heroes start at 88px, the sidebar contributes zero height in the interactive view, and there was no horizontal overflow. All six destinations were opened from Profile at the two endpoints. The Indonesian shortcuts and the mobile JavaScript-disabled fallback were also verified.
+- At 1280px the desktop Profile layout and styles matched the baseline, and all eight desktop sidebars retained their prior links and active states. The Vite production build, 151 feature tests (1,744 assertions), 24 JavaScript tests, and whitespace check passed.
+- RYUX source scan reported zero failures. The Profile, Personal details, and My Bookings contact sheet was inspected at 320, 390, 430, and 1280px. The page scan repeated the existing decorative avatar contrast findings at 390px and 430px and reported existing typography, footer, and background warnings on protected surfaces.
+
+```text
+PRODUCT        N/A · Existing account functions · evidence Strong · modules read Analyze, Build, QA, responsive, interaction, design system, accessibility, content, unslop
+UX             PASS · Every original destination and Sign Out reached before and after removal
+CONTENT        PASS · Existing English and Indonesian account labels
+UI             PASS · Heading clearance and original card styles verified · directions skipped for a targeted navigation change
+DESIGN SYSTEM  PASS · Existing settings rows, badge, desktop sidebar, and nine-dot menu
+ACCESSIBILITY  PASS · Scoped keyboard navigation, unread announcement, and JavaScript-disabled access verified
+RESPONSIVE     PASS · Eight layouts at 111 mobile widths and desktop comparison at 1280px
+EDGE CASES     PASS · Unread and read notifications, empty review and bookings states, and JavaScript-disabled navigation
+CODE QUALITY   PASS · Build, focused feature suite, JavaScript suite, and whitespace check
+VISUAL QA      PASS · Scoped Playwright checks and RYUX render review, with pre-existing broader findings documented above
+UNSLOP         PASS · Removed the repeated mobile control and reused the existing settings card
+FINAL          PASS
+```
+
+## Comprehensive system audit and final refinement
+
+The local browser pass cleared the reproduced layout and notification issues. Live Midtrans Sandbox settlement remains unverified. The Sandbox token endpoint returned 200 and the Snap dialog opened. Card submission returned HTTP 401 from the Sandbox provider, and the application kept the e-ticket unavailable.
+
+### Findings and fixes
+
+| Severity | Where | Before | After |
+| --- | --- | --- | --- |
+| High | Transient feedback across public, auth, account, booking, payment, and admin | Separate banners, toasts and inline action messages had different lifecycles. Desktop registration stayed visible after 4.3 seconds, admin alerts shifted content, and some errors automatically disappeared. | The shared notification region renders server flashes and client feedback with one surface, position, close control and motion treatment. It supports success, information, warning and error. |
+| High | Fixed nine-dot menu | Collision detection checked controls and missed rendered text while scrolling. Playwright found 89 overlaps in the sampled positions. | The collision check includes actual text rectangles while keeping the resting position and drawer behavior. The same audit found zero overlaps after the update. |
+| Medium | Payment and session feedback | Payment polling and account actions had separate feedback, and followed fetch redirects could consume the sign-in message before a person saw it. | Payment and account feedback use the shared region. Background fetches preserve the sign-in redirect until navigation. The payment UI still waits for verified server status before opening an e-ticket. |
+| Medium | Admin dashboard | The absolutely positioned accessible table header escaped the table’s scrolling container. The page measured 341px at a 320px viewport. | The scrolling table contains its label and can receive keyboard focus. The viewport sweep found no document-level overflow. |
+| Medium | Keyboard focus and sidebar contrast | Admin focus used forest green on deep forest and two sidebar labels had low contrast. Save controls drew focus only around the icon. | Admin focus and labels use the existing ivory, save focus surrounds the full control, and the nine-dot focus ring uses the same forest-and-ivory treatment as the existing Information page. The decorative profile initial uses 24px text with its existing colors. |
+| Low | Account settings and compact footer | A heading border and first-row border created two dividers. Row actions mixed “Manage” and arrows, and compact legal links sat left of the centered copyright. | Settings use a single heading separator and centered arrow actions. The mobile compact footer centers its legal links. The earlier mobile account dropdown removal and access paths continue to work. |
+
+### Notification coverage
+
+- Server-rendered flashes share one Blade component, style sheet and runtime across the public, auth, staff sign-in and admin layouts. The renderer consumes each flash once. Booking creation retains the payment instructions as the notice detail.
+- Saved destinations, payment callbacks and polling, e-ticket download and copy, and moderation settings saves use the same runtime. Booking confirmation and expiration carry one verified-status notice to the next view. The customer notification inbox, booking status cards, form errors, moderation preview results, and confirmation dialogs retain their existing roles.
+- Non-critical notices begin dismissal at four seconds when idle. Hover and keyboard focus pause that timer. Critical messages wait for acknowledgement. The stack supports simultaneous messages, wraps long text, respects safe areas and reduced motion, and clears on page departure. Playwright verified manual dismissal, keyboard dismissal, deduplication, stacking, no content shift, and no replay after refresh.
+- Midtrans callbacks supply interface feedback. Ticket access still follows the server’s payment status check. This behavior was verified with simulated callback outcomes and an isolated settlement fixture. [Midtrans callback guidance](https://docs.midtrans.com/reference/js-callback) and [Sandbox testing guide](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
+
+### Verification
+
+- Chromium rendered 77 page and locale combinations at 320, 360, 375, 390, 414, 430, 768, 1024, 1280, and 1440px. All 770 viewport checks passed without document-level overflow or uncaught page errors. Public and customer routes were exercised in English and Indonesian. Admin remained Indonesian as designed. The two moderation settings and history API endpoints were checked separately as JSON.
+- Real local browser flows covered registration and validation, sign-in, sign-out in Indonesian and admin sign-out, password recovery and change, profile editing with a long name, account suspension, expired sessions, saved destinations, review submission and approval, voucher checkout, booking creation and cancellation, payment expiration, e-ticket copy and download, admin article create/update/delete, moderation settings and preview, FAQ interaction, and contact submission with the isolated mail driver. Browser keyboard checks confirmed nine-dot opening, focus containment, Escape, and focus restoration at five widths.
+- The direct rendered destination hero measurements resolved the scan’s background assumptions. Sampled Sign In and navigation text contrast ranged from 7.49:1 to 11.82:1, and the search underline measured 8.29:1 to 8.76:1 against its surrounding hero background at 320, 390, and 1280px. The repeated admin scan cleared the sidebar contrast and focus failures. The automated hero flags remained because the tool used the input or transparent header’s computed surface instead of the visible form underline and photo background. Advisory styling warnings remain in the wider scan.
+- PHPUnit passed 437 tests with 4,038 assertions. The JavaScript suite passed all 24 tests, including the welcome animation and fade policy checks. The Vite production build and whitespace check passed.
+
+### Before and after
+
+- Registration and admin notifications (local QA capture)
+- Nine-dot navigation at the same scroll position (local QA capture)
+- Account settings and compact footer (local QA capture)
+- Admin sidebar contrast and keyboard focus (local QA capture)
+
+### Changed files
+
+- Shared notification implementation — `public/js/notifications.js`, `public/css/site-notifications.css`, `resources/views/components/site-notice.blade.php`, `resources/views/components/site-notifications.blade.php`.
+- Layouts and forms — `resources/views/layouts/app.blade.php`, `resources/views/layouts/auth.blade.php`, `resources/views/layouts/admin.blade.php`, `resources/views/auth/login.blade.php`, `resources/views/auth/register.blade.php`, `resources/views/auth/forgot-password.blade.php`, `resources/views/admin/auth/login.blade.php`, `resources/views/admin/dashboard/index.blade.php`, `resources/views/admin/reviews/settings.blade.php`, `resources/views/bookings/show.blade.php`, `resources/views/contact.blade.php`, `resources/views/user/profile/index.blade.php`, `resources/views/user/profile/change-password.blade.php`.
+- Server flash and localized copy — `app/Http/Controllers/Auth/LoginController.php`, `app/Http/Controllers/BookingController.php`, `app/Http/Controllers/User/ProfileController.php`, `app/Http/Middleware/AdminMiddleware.php`, `app/Http/Middleware/AuthenticateAccountSession.php`, `lang/en/app.php`, `lang/id/app.php`.
+- Existing interface and feedback styles — `public/js/site.js`, `public/js/booking-payment.js`, `public/js/eticket-actions.js`, `public/js/review-moderation-settings.js`, `public/js/saved-destinations.js`, `resources/css/app.css`, `public/css/admin.css`, `public/css/auth.css`, `public/css/contact.css`, `public/css/customer-area.css`, `public/css/eticket.css`, `public/css/home-navigation.css`, `public/css/payment-page.css`, `public/css/public-base.css`, `public/css/public-theme.css`.
+- Retired flash templates — `resources/views/components/flash-notice.blade.php`, `resources/views/layouts/partials/notification-script.blade.php`, `resources/views/layouts/partials/logout-toast.blade.php`, `resources/views/admin/partials/flash.blade.php`.
+- Regression tests — `tests/Feature/SiteNotificationsTest.php`, `tests/Feature/BookingFlowTest.php`, `tests/Feature/ContextAwareAuthenticationTest.php`, `tests/Feature/CustomerReviewEligibilityTest.php`, `tests/Feature/ETicketExperienceTest.php`, `tests/Feature/PasswordResetTest.php`.
+
+### Delivery Gate
+
+```text
+PRODUCT        PASS · Existing booking rules, authorization, payment verification, and account destinations retained · evidence Strong · modules read Analyze, Build, Critique, QA, interaction, responsive, accessibility, content, design system, frontend, UI, edge cases and unslop
+UX             PASS · Real browser account, booking, support and admin workflows exercised in isolated data
+CONTENT        PASS · Shared localized notices use the app’s existing customer and admin language rules
+UI             PASS · Natural Editorial surfaces, imagery and card styles retained · directions skipped for targeted refinement
+DESIGN SYSTEM  PASS · One transient notification component and consistent account row actions
+ACCESSIBILITY  PASS · Scoped text contrast, keyboard focus, status announcements and reduced-motion behavior verified
+RESPONSIVE     PASS · 770 viewport checks across all ten requested widths
+EDGE CASES     NOT VERIFIED · Live Sandbox settlement returned HTTP 401. Callback and verified-status handoff exercised with isolated fixtures.
+CODE QUALITY   PASS · 437 PHPUnit tests, 24 JavaScript tests, production build, whitespace check
+VISUAL QA      PASS · Browser before-and-after sheets and RYUX renders reviewed. Remaining automated hero flags were assessed against rendered contrast.
+UNSLOP         PASS · Existing palette, type and surfaces reused for the shared notification
+FINAL          NOT VERIFIED · Live Sandbox settlement remains open
+```
+
+## Destination photography audit, 13 December 2026
+
+The local database now references 38 photos across eight destinations, up from 16. All eight existing covers and gallery rows retained their paths and file hashes. The additive import created 22 rows and produced the same database inventory on a second run. The [photo source ledger](public/images/destinations/SOURCES.md) lists counts, bytes, original photo pages, photographers, licensing, and location evidence for every import.
+
+Air Terjun Nungnung has three photographs, including its cover. Two more could not be sourced with verified reuse terms and location. Hutan Mangrove Ngurah Rai displays five photos. Its existing Pexels cover has a verified publisher and license with Bali-level location information. Its existing photo of moored boats lacks verified provenance. The three new mangrove photographs have documented location and reuse evidence.
+
+### Detail
+
+- The image order follows the existing sort order and appends by destination. New assets use portable local paths. Local storage is 13,825,172 bytes across all current covers, primary gallery files, and 20 smaller variants.
+- The existing carousel uses the new photo dimensions, per-image cropping, lazy loading, and descriptive alt text in both locales. The compact photo credits disclose the license and conversion. The expanded credits use native keyboard controls.
+- Playwright Chromium verified all eight galleries at 320, 360, 390, 414, 430, 1280, and 1440px. All eight also passed in Indonesian at 390px. The checks covered image loads, ordering, local responsive variants, stable card dimensions, alt text, arrow controls, keyboard navigation, and expanded credit links. At 320px, a delayed image preserved geometry before and after decoding. Touch swipe and arrow taps passed after the slide settled. At 1280px, default-motion navigation and keyboard credit activation passed.
+- The rendered contact sheets covered all eight destinations at 320, 390, and 1280px. The repeated RYUX scan on Sekumpul returned zero failures. Its 18 advisories concern existing labels, type scale, and link target sizes. The credits’ hidden-content geometry advisories cleared after the collapsed list was excluded from layout.
+- Destination and public-site tests passed, 66 tests with 843 assertions. The final gallery and cover subset passed, 8 tests with 93 assertions. Pint on the new PHP files, the whitespace check, and the Vite production build passed.
+
+```text
+PRODUCT        PASS · Eight existing destinations audited and the Nungnung shortage disclosed · evidence Thin · RYUX MCP reference screens unavailable; evidence from DESIGN.md, source pages, live database, and browser · modules read Analyze, QA, imagery, UI, design system, accessibility, responsive, content, frontend, edge cases, and unslop
+UX             PASS · Existing gallery navigation and the original cover position carried through the larger galleries · no pricing
+CONTENT        NOT VERIFIED · All imports sourced and licensed; two retained legacy mangrove photos lack exact location verification and one lacks reuse information · open rules on screen none
+UI             PASS · Existing Natural Editorial gallery with photos of the named destinations · directions skipped for the requested refinement · 22 sourced photographs · product proof photo
+DESIGN SYSTEM  PASS · Existing gallery, dark surface, type, and focus tokens used; credits use native disclosure
+ACCESSIBILITY  PASS · Localized alt text, named controls, keyboard disclosure, focus and reduced motion checked in the gallery scope
+RESPONSIVE     PASS · Eight galleries at all seven widths with no document overflow
+EDGE CASES     PASS · Loading: delayed image keeps its dimensions. Empty: existing gallery visibility and cover fallback covered by tests. Error: missing files filtered and staged files validated. Success: all local assets decoded and repeat import added zero rows.
+CODE QUALITY   PASS · 66 focused PHPUnit tests, final 8-test subset, Pint, Vite build and diff check
+VISUAL QA      PASS · Chromium contact sheets reviewed at 320, 390 and 1280px; RYUX scan zero fails and 18 inherited advisories outside the gallery change
+UNSLOP         PASS · Each added image has an editorial purpose; the only added control exposes required attribution
+FINAL          NOT VERIFIED · Two retained mangrove images still need complete source verification
+```
+
+## Desktop destination navigation, 13 December 2026
+
+The destination-detail overrides added solid green backgrounds to the desktop link group and Sign In action. The desktop header now uses the original transparent styles and active underline. A neutral gradient on the existing hero scrim supports contrast and reaches full transparency at 210px. The peak opacity was calibrated against the bright crop behind Sign In at 993 × 1050px on Hutan Mangrove Ngurah Rai.
+
+### Detail
+
+- Before and after on all eight covers (local QA capture), captured at 1280 × 900px. A pixel comparison of those captures found identical hero rendering from 212px to the bottom of the 500px capture.
+- Playwright Chromium checked all covers across 14 desktop viewport sizes from 993px to 2560px in English and at two sizes in Indonesian. The minimum measured contrast was 4.69:1 for text and 4.33:1 behind the keyboard focus outline. The samples use the pixels behind each label and its focus ring with the foreground hidden.
+- All 32 mobile and tablet captures matched the originals pixel for pixel at 320, 390, 430, and 992px. The nine-dot trigger matched its original geometry and fixed positioning. Opening the drawer and closing it with Escape passed.
+- The RYUX scan at 320, 390, and 1280px reported two desktop contrast failures by sampling an ivory surface instead of the rendered cover. The screenshot pixel measurements above covered both reported elements. Fifteen advisories concern existing page labels, type scale, and footer link target sizes.
+- The two focused PHPUnit suites passed, with 37 tests and 522 assertions. The Vite production build and whitespace check passed.
+
+```text
+PRODUCT        PASS · Existing desktop destination navigation restored · evidence Thin · DESIGN.md, runtime screenshots, and stylesheet history
+UX             PASS · Destinations remains marked as current and the fixed drawer opens and closes with Escape · no pricing
+CONTENT        N/A · Existing labels reused in both languages
+UI             PASS · Transparent desktop navigation and a vertical hero fade · directions skipped for the requested refinement · existing cover photographs
+DESIGN SYSTEM  PASS · Existing styles, active indicator, and focus colors reused
+ACCESSIBILITY  PASS · Rendered text and focus contrast pass direct pixel sampling in both languages
+RESPONSIVE     PASS · Eight covers checked at 14 desktop sizes and four smaller sizes
+EDGE CASES     PASS · Bright and dark cover crops and the desktop breakpoint checked
+CODE QUALITY   PASS · Focused PHPUnit suites, Vite build, and diff check
+VISUAL QA      PASS · All eight before and after pairs reviewed; direct pixel checks resolved incorrect surface sampling in the RYUX scan
+UNSLOP         PASS · Transparent controls and one localized gradient
+FINAL          PASS
+```
+
+## Shared hero navigation across viewports, 13 December 2026
+
+The earlier desktop refinement left a destination-only rule that restored the solid green Sign In background at 992px and below. The shared layout now declares the hero surface. Shared header styles supply transparent controls, an active underline, and keyboard focus at every width. Destination covers use the approved top fade through 210px. Contact uses a lighter version where its existing scrim needed additional contrast. About, the destination listing, and the Information masthead retain their existing photography treatment. The solid and in-flow non-hero navigation styles keep their existing surfaces.
+
+### Detail
+
+- Chromium captured 231 public renders across 21 routes and 11 widths. This covers all eight destination detail pages, Home, Destinations, About, Information, Contact, three article detail pages, legal pages, and guest authentication. Responsive screenshot sheets (local QA capture)
+- The public text contrast minimum on the requested viewports was 4.75:1 and the focus contrast minimum was 4.47:1. An additional 84 hero renders covered both sides of the main responsive boundaries at 680, 681, 720, 721, 767, 992, and 993px. The boundary samples reached at least 4.72:1 for text and 4.10:1 for the focus outline.
+- An isolated customer session passed 220 checks across the same widths, including the account dropdown, profile, booking creation, payment, and e-ticket headers. The account label’s lowest measured contrast was 4.69:1. The checks used fixture bookings and exercised navigation only.
+- The nine-dot trigger kept its dimensions, position, and fixed behavior in the before-and-after comparisons. The browser checks exercised hover, keyboard focus, touch, Escape, backdrop dismissal, focus restoration, Sign In navigation, browser back, and the language switch. The regular and reduced-motion menu states were exercised.
+- The RYUX scan at 320, 390, and 1280px flagged six header contrast checks by reading the ivory surface behind the transparent layer. Pixel sampling of the actual covers confirmed the text and focus ratios. The other 15 advisories concern existing page typography and footer targets.
+- The focused Laravel suites passed 57 tests with 610 assertions. All 24 JavaScript tests and the Vite production build passed.
+
+```text
+PRODUCT        PASS · Shared navigation behavior verified across public and customer layouts · evidence Thin · DESIGN.md, source history, and runtime renders
+UX             PASS · Shared keyboard and touch interactions complete across the requested widths · no pricing
+CONTENT        N/A · Existing localized navigation labels reused
+UI             PASS · Existing transparent navigation and cover art with local fades where contrast required them · directions skipped for the requested refinement
+DESIGN SYSTEM  PASS · Shared hero surface and focus styles with existing light and dark tokens
+ACCESSIBILITY  PASS · Rendered label, focus, and dot contrast measured over the actual backgrounds
+RESPONSIVE     PASS · 231 public and 220 customer renders at 11 widths and 84 additional boundary checks
+EDGE CASES     PASS · Bright photography, layout boundaries, signed-in and guest controls, and compact booking layouts exercised
+CODE QUALITY   PASS · Laravel and JavaScript suites, production build, and whitespace check
+VISUAL QA      PASS · Playwright screenshot sheets reviewed; direct measurements resolved incorrect surface sampling by RYUX
+UNSLOP         PASS · Existing imagery and navigation design reused with no added controls
+FINAL          PASS
+```
+
+## Information article card refinements · 13 December 2026
+
+- A global footer selector applied its cream background and padding to article footers. The listing now uses a transparent article footer with one divider, a single date and reading-time stack, and a localized text link with a right arrow.
+- Playwright verified English and Indonesian at 15 widths from 320px to 1920px. The matrix added both sides of the 640px and 900px responsive boundaries. An isolated SQLite fixture exercised the two highlighted variants absent from the live listing. Rendered before-and-after samples were visually reviewed.
+- The production build and 46 Laravel tests with 370 assertions passed. The RYUX scan returned 13 existing advisories outside the article cards.
+
+```text
+PRODUCT        PASS · Existing Information page and article routes retained · evidence Thin · DESIGN.md, source, and rendered cards
+UX             PASS · Editorial links and metadata consistent across variants
+CONTENT        PASS · English and Indonesian labels, dates, and reading times verified
+UI             PASS · Existing asymmetric layout, imagery, and palette retained
+DESIGN SYSTEM  PASS · Shared card footer and existing journal colors
+ACCESSIBILITY  PASS · 44px link targets and visible keyboard focus checked
+RESPONSIVE     PASS · 15 mobile, tablet, desktop, and boundary widths
+EDGE CASES     PASS · Both highlighted variants verified with isolated fixtures
+CODE QUALITY   PASS · Production build and targeted Laravel tests
+VISUAL QA      PASS · Before-and-after Playwright screenshots inspected
+UNSLOP         PASS · Existing photography and editorial hierarchy retained
+FINAL          PASS
+```
+
+## Repository cleanup navigation QA · 14 December 2026
+
+### Detail
+
+Consolidated the shared public and customer header menu, sign-in wrapper, and responsive rules. Chromium compared rendered styles at 13 widths across 234 public and 130 signed-in combinations. The comparisons covered the default, hover, keyboard, and open drawer states when present. Eighteen screenshot pairs matched byte for byte, and mobile, tablet, and desktop samples were visually inspected. The RYUX scan at 320, 390, and 1280px returned zero failures and 13 existing Information page advisories for footer targets, typography, and collapsed FAQ geometry. [Cleanup report](docs/testing/REPOSITORY_CLEANUP.md)
+
+```text
+PRODUCT        N/A · CSS maintenance
+UX             PASS · Drawer opening, keyboard focus, and Escape verified
+CONTENT        N/A · Existing labels retained
+UI             PASS · Identical screenshots for the sampled public and account headers
+DESIGN SYSTEM  PASS · Existing selectors and values shared across layouts
+ACCESSIBILITY  PASS · Navigation hover and keyboard focus styles matched the baseline
+RESPONSIVE     PASS · Playwright desktop, tablet, mobile, and breakpoint comparisons
+EDGE CASES     PASS · Destination, article, account, and booking headers compared
+CODE QUALITY   PASS · PHP and JavaScript suites and Vite build passed
+VISUAL QA      PASS · Rendered screenshot comparisons and RYUX scan checked
+UNSLOP         PASS · Existing navigation presentation retained
+FINAL          PASS
+```

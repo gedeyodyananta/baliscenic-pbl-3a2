@@ -1,0 +1,50 @@
+@startuml S01-flowmap-manual
+title Flowmap Proses Manual (Sebelum Sistem)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam swimlaneBorderColor #000000
+skinparam swimlaneTitleFontSize 12
+skinparam titleFontSize 13
+skinparam titleFontStyle bold
+skinparam monochrome true
+
+|Wisatawan|
+start
+:Mencari informasi wisata\n(media sosial / brosur);
+:Menghubungi pengelola\n(WhatsApp / telepon);
+:Menanyakan harga dan\nketersediaan tiket;
+
+|Pengelola Wisata|
+:Mengecek ketersediaan\nsecara manual;
+if (Tiket tersedia?) then (ya)
+  :Menyampaikan harga\ndan jadwal;
+else (tidak)
+  :Menolak permintaan;
+  stop
+endif
+
+|Wisatawan|
+:Sepakat tanggal dan\njumlah tiket;
+:Melakukan transfer bank;
+:Mengirim bukti transfer\nvia WhatsApp;
+
+|Pengelola Wisata|
+:Mengecek rekening\nbank secara manual;
+if (Pembayaran valid?) then (ya)
+  :Konfirmasi pemesanan\nvia WhatsApp;
+else (tidak)
+  :Meminta ulang bukti;
+  stop
+endif
+
+|Wisatawan|
+:Datang ke lokasi\npada tanggal yang disepakati;
+:Menunjukkan konfirmasi\nkepada petugas;
+stop
+
+@enduml

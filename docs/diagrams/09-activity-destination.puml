@@ -1,0 +1,63 @@
+@startuml 09-activity-destination
+title Activity Diagram — Manajemen Destinasi (Admin)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam DiamondBackgroundColor #FFFFFF
+skinparam DiamondBorderColor #333333
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+start
+:Admin login /admin/login;
+:Middleware admin (role = admin);
+:Buka /admin/destinasi;
+:List destinasi dengan count\nbookings & reviews, search\n(nama, lokasi);
+
+switch (Aksi admin?)
+case (Tambah)
+  :Klik "Tambah" →\n/admin/destinasi/tambah;
+  :Isi form: nama (ID/EN), deskripsi,\nlokasi, kategori, harga tiket,\nticket_description (ID/EN),\njam buka, hari buka, alamat,\nmaps_url, fasilitas,\nvisitor_guidelines;
+  :Upload cover image\n(jpg/png/webp, max 5 MB)\ndan foto galeri;
+  :Pilih availability_status\n(available / temporarily_closed)\ndan is_active;
+  :Submit;
+  :Server generate slug unik\n(dari nama, cek duplikat);
+  :Simpan destinasi +\nphotos (sort_order incremental);
+  :Redirect ke list\n"Destinasi berhasil ditambahkan";
+case (Edit)
+  :Klik "Edit" →\n/admin/destinasi/{id}/edit;
+  :Load destinasi + photos;
+  :Ubah field / upload foto baru /\nHapus foto existing / ganti cover;
+  :Submit;
+  if (Nama berubah?) then (ya)
+    :Regenerate slug unik\n(kecuali id sendiri);
+  else (tidak)
+  endif
+  :Update destinasi;
+  :Hapus photos yang dicentang\n(dari storage & DB);
+  :Ganti cover (hapus file lama);
+  :Redirect "Destinasi berhasil\ndiperbarui";
+case (Hapus)
+  :Klik "Hapus";
+  if (Ada booking terkait?) then (ya)
+    :Error "Destinasi tidak dapat\ndihapus karena memiliki\ndata pemesanan";
+    stop
+  else (tidak)
+  endif
+  :Hapus semua file photos\ndari storage;
+  :Hapus cover image;
+  :Delete record destinasi;
+  :Redirect "Destinasi\nberhasil dihapus";
+case (Toggle Active)
+  :Klik toggle;
+  :Update is_active = !is_active;
+  :Destinasi langsung muncul /\nhilang dari listing publik;
+endswitch
+
+stop
+
+@enduml

@@ -1434,5 +1434,5 @@ All primary acceptance criteria met:
 | **Backup/Restore & Host Ops (`MQ-12`)** | **PARTIAL** | Isolated MySQL `mysqldump`/restore (`28/28` tables, `26/26` FKs, `0` hash mismatches) & upload copy (`14/14`, `0` hash mismatches) PASS. **Blocker:** Host cron, queue worker, log rotation, and staging restore `NOT VERIFIED`. |
 
 ### Verdict
-- **Local Release Candidate:** **GO (PASS)** — Ready to package/commit once untracked local artifacts (`anti-slop/`, `MY_BOOKINGS_UI_REFINEMENT.md`, `storage/framework/customer-account-browser-audit.sqlite`, `.claude/`) are triaged and `bookings.blade.php:84` whitespace is trimmed if desired.
+- **Local Release Candidate:** **GO (PASS)** — Ready to package/commit once untracked local artifacts (`anti-slop/`, `docs/testing/MY_BOOKINGS_UI_REFINEMENT.md`, `storage/framework/customer-account-browser-audit.sqlite`, `.claude/`) are triaged and `bookings.blade.php:84` whitespace is trimmed if desired.
 - **Production Deployment:** **NO-GO** — Do not deploy to production until the owner gates (`MQ-08` legal approval, `MQ-05`/`MQ-02` key rotation & live webhook check, `MQ-11` accounting sign-off) and staging operational gates (`MQ-12` cron/queue/log rotation/restore, physical-device & screen-reader smoke tests) are completed.

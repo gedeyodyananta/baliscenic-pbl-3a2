@@ -1,0 +1,133 @@
+@startuml 19-navigation
+title Navigation Structure Diagram — Struktur Navigasi\nSitus Bali Scenic
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #333333
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+rectangle "Publik (Semua Pengunjung)" as public_group #FFFFFF {
+  rectangle "/" as home
+  rectangle "/destinations" as destinations
+  rectangle "/destinations/{slug}" as destination_detail
+  rectangle "/information" as information
+  rectangle "/information/{slug}" as article
+  rectangle "/about" as about
+  rectangle "/contact" as contact
+  rectangle "/terms" as terms
+  rectangle "/privacy" as privacy
+  rectangle "/login" as login
+  rectangle "/daftar" as register
+  rectangle "/forgot-password" as forgot
+}
+
+rectangle "Pelanggan (auth.user middleware)" as customer_group #F8F8F8 {
+  rectangle "/pesan\n(booking create)" as booking_create
+  rectangle "/pesan/{code}\n(booking detail + bayar)" as booking_detail
+  rectangle "/profile" as profile
+  rectangle "/profile/edit" as profile_edit
+  rectangle "/profile/bookings" as profile_bookings
+  rectangle "/profile/change-password" as profile_password
+  rectangle "/saved-destinations" as saved
+  rectangle "/my-vouchers" as vouchers_page
+  rectangle "/ulasan/tulis" as review_create
+  rectangle "/notifications" as notifications
+}
+
+rectangle "Admin (admin middleware, prefix /admin)" as admin_group #FCFCFC {
+  rectangle "/admin/dashboard" as admin_dashboard
+  rectangle "/admin/destinasi\n(+tambah, /{id}/edit)" as admin_destinations
+  rectangle "/admin/pemesanan\n(+/{id}, export CSV)" as admin_bookings
+  rectangle "/admin/ulasan" as admin_reviews
+  rectangle "/admin/review-reports" as admin_reports
+  rectangle "/admin/review-audit" as admin_audit
+  rectangle "/admin/review-moderation\n(settings, preview,\nhistory)" as admin_moderation
+  rectangle "/admin/system-feedback\n(+export)" as admin_feedback
+  rectangle "/admin/users\n(customers)" as admin_users
+  rectangle "/admin/users/administrators\n(+tambah, /{id}/edit)" as admin_admins
+  rectangle "/admin/articles\n(+create, /{id}/edit)" as admin_articles
+}
+
+rectangle "/admin/login" as admin_login
+
+' ===== Publik navigation =====
+home --> destinations : "Destinasi"
+home --> information : "Informasi"
+home --> about : "Tentang"
+home --> contact : "Kontak"
+destinations --> destination_detail : klik kartu destinasi
+destination_detail --> booking_create : "Pesan Tiket"\n[login required]
+destination_detail --> saved : "Simpan Destinasi"\n[login required]
+destination_detail --> review_create : "Tulis Ulasan"\n[via notifikasi / profile]
+information --> article : klik artikel
+home --> login : "Masuk"
+home --> register : "Daftar"
+login --> forgot : "Lupa kata sandi?"
+login --> profile : submit valid\n[customer]
+login --> admin_dashboard : submit valid\n[admin → /admin/login]
+
+' ===== Customer navigation =====
+profile --> profile_edit : sidebar
+profile --> profile_bookings : sidebar
+profile --> profile_password : sidebar
+profile --> saved : sidebar
+profile --> vouchers_page : sidebar
+profile --> notifications : ikon bel\n[header]
+booking_detail --> profile_bookings : setelah cancel
+profile_bookings --> booking_detail : klik pemesanan
+profile_bookings --> review_create : "Tulis Ulasan"\n[eligible]
+notifications --> booking_detail : klik notifikasi
+vouchers_page --> booking_create : "Pakai Voucher"\n[apply di checkout]
+booking_create --> booking_detail : submit
+
+' ===== Admin navigation =====
+admin_login --> admin_dashboard : submit valid
+admin_dashboard --> admin_bookings : sidebar
+admin_dashboard --> admin_destinations : sidebar
+admin_dashboard --> admin_reviews : sidebar
+admin_dashboard --> admin_users : sidebar
+admin_dashboard --> admin_articles : sidebar
+admin_dashboard --> admin_feedback : sidebar
+admin_reviews --> admin_reports : tab
+admin_reviews --> admin_audit : tab
+admin_reviews --> admin_moderation : tab
+admin_bookings --> admin_feedback : cross-link
+admin_users --> admin_admins : toggle view
+
+note bottom of public_group
+  Semua halaman publik dapat
+  diakses tanpa autentikasi.
+  Terdapat 301 redirect dari
+  path legacy Indonesia:
+  /beranda → /
+  /destinasi → /destinations
+  /tentang → /about
+  /informasi → /information
+  /kontak → /contact
+  /profil → /profile
+end note
+
+note right of customer_group
+  Middleware auth.user:
+  hanya role customer.
+  Admin mendapat 403.
+  Bahasa dapat diganti
+  (ID/EN) via POST
+  /bahasa/{locale}
+  di semua halaman.
+end note
+
+note bottom of admin_group
+  Middleware admin: hanya
+  role admin. robots.txt
+  disallow /admin/ dari
+  indeks mesin pencari.
+end note
+
+@enduml

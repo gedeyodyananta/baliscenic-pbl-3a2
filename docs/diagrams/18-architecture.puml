@@ -1,0 +1,167 @@
+@startuml 18-architecture
+title System Architecture Diagram — Bali Scenic\n(Arsitektur Sistem)
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam node {
+  BackgroundColor #FAFAFA
+  BorderColor #666666
+}
+skinparam database {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+actor "Tamu\n(Guest)" as Guest
+actor "Pelanggan\n(Customer)" as Customer
+actor "Admin" as Admin
+
+node "Browser / Client" {
+  [Browser Web\n(Blade + Vite +\nTailwind CSS)] as WebUI
+  [Midtrans Snap Popup\n(JS Widget)] as SnapUI
+}
+
+node "Web Server (Laravel 12, PHP 8.2)" {
+  package "Routes" {
+    [routes/web.php\n(publik + pelanggan)] as WebRoutes
+    [routes/admin.php\n(prefix /admin)] as AdminRoutes
+    [routes/console.php\n(scheduler)] as SchedRoutes
+  }
+
+  package "HTTP Middleware" {
+    [SetLocale\n(ID/EN)] as MwLocale
+    [AuthUserMiddleware\n(role customer)] as MwUser
+    [AdminMiddleware\n(role admin)] as MwAdmin
+    [AuthenticateAccountSession\n(session snapshot)] as MwSession
+    [Throttle (login, contact,\nreview, report, password)] as MwThrottle
+  }
+
+  package "Controllers" {
+    [Public:\nHome, Destinations,\nAbout, Information,\nContact, Lang] as PubCtrl
+    [Auth:\nLogin, Register,\nPasswordReset] as AuthCtrl
+    [Customer:\nBooking, Profile, Review,\nSavedDest, Voucher,\nNotification] as UserCtrl
+    [Admin:\nDashboard, Booking,\nDestination, Review,\nUser, Article,\nModeration, Feedback] as AdminCtrl
+  }
+
+  package "Services (Domain Logic)" {
+    [BookingPriceCalculator\n(90/10 revenue split)] as PriceSvc
+    [MidtransPaymentStatus\n(Status API client)] as StatusSvc
+    [ReconcileMidtransPayment\n(webhook apply, recovery)] as ReconSvc
+    [Moderation package:\nReviewModeration, ModerationRules,\nModerationSettings, ReviewLifecycle,\nReviewRewards, ReviewAudit,\nReviewNotifications] as ModSvc
+  }
+
+  package "Support" {
+    [AccountSession] as SupSession
+    [BaliTime (Asia/Makassar)] as SupTime
+    [PhotoUpload, Media] as SupPhoto
+    [Rupiah, CsvCell,\nHtmlSanitizer] as SupUtil
+  }
+
+  package "Scheduled Tasks\n(console.php)" {
+    [bookings:auto-complete\n(tiap 1 menit)] as Sched1
+    [review-notifications\n(tiap 5 menit)] as Sched2
+    [midtrans-reconcile\nreleased-vouchers (5 m)] as Sched3
+    [midtrans-recover\ntokenless-attempts (5 m)] as Sched4
+  }
+
+  [Artisan Commands\nadmin:provision\nbookings:auto-complete] as Artisan
+}
+
+node "External Services" {
+  [Midtrans Snap API\nPOST /snap/v1/transactions] as MidtransSnap
+  [Midtrans Status API\nGET /v2/{order}/status] as MidtransStatus
+  [Midtrans Webhook\n→ /midtrans/notification] as MidtransWebhook
+  [SMTP Mailer\n(contact form)] as Mail
+}
+
+database "Database\n(MySQL 8.4 / SQLite dev)\nusers, destinations, bookings,\npayment_attempts, payments,\nreviews, vouchers, dll." as DB
+
+' ===== Flows =====
+Guest --> WebUI
+Customer --> WebUI
+Admin --> WebUI
+
+WebUI --> WebRoutes : HTTP
+WebUI --> SnapUI : bayar
+
+WebRoutes --> MwLocale
+WebRoutes --> MwUser : /pesan, /profile, dll.
+WebRoutes --> MwSession
+AdminRoutes --> MwAdmin
+
+MwLocale --> PubCtrl
+MwUser --> UserCtrl
+MwSession --> UserCtrl
+MwSession --> AdminCtrl
+MwAdmin --> AdminCtrl
+MwThrottle --> AuthCtrl
+AuthCtrl --> SupSession
+
+UserCtrl --> PriceSvc
+UserCtrl --> StatusSvc
+UserCtrl --> ReconSvc
+UserCtrl --> ModSvc
+AdminCtrl --> ModSvc
+AdminCtrl --> StatusSvc
+AdminCtrl --> ReconSvc
+UserCtrl --> SupTime
+AdminCtrl --> SupPhoto
+
+UserCtrl --> MidtransSnap : createPaymentToken\n(HTTPS Basic Auth server_key)
+MidtransSnap --> UserCtrl : token + redirect_url
+SnapUI --> MidtransSnap : customer pays
+MidtransWebhook --> PubCtrl : POST notification\n(SHA512 signature)
+UserCtrl --> MidtransStatus : fetch /v2/status\n(double-check)
+MidtransStatus --> ReconSvc
+
+ReconSvc --> DB : update booking,\nattempt, voucher
+PriceSvc --> DB
+ModSvc --> DB
+PubCtrl --> DB
+UserCtrl --> DB
+AdminCtrl --> DB
+
+PubCtrl --> Mail : ContactInquiry
+
+Sched1 --> Sched1 : CompleteEligible\nBookings
+Sched2 --> ModSvc
+Sched3 --> ReconSvc
+Sched4 --> ReconSvc
+Sched1 --> DB
+Sched2 --> DB
+Sched3 --> StatusSvc
+Sched4 --> StatusSvc
+
+Artisan --> DB
+
+note bottom of MidtransWebhook
+  Keamanan: signature
+  SHA512(order_id +
+  status_code +
+  gross_amount +
+  signature_key).
+  Setiap webhook
+  diverifikasi ulang
+  via Status API
+  sebelum transisi
+  status.
+end note
+
+note bottom of DB
+  Zona waktu bisnis:
+  Asia/Makassar (WITA).
+  Semua penjadwalan
+  scheduler berjalan
+  dalam timezone ini.
+end note
+
+@enduml

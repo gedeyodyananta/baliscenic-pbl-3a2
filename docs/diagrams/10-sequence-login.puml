@@ -1,0 +1,70 @@
+@startuml 10-sequence-login
+title Sequence Diagram — Login
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlignment center
+skinparam ArrowColor #333333
+skinparam LifeLineBorderColor #333333
+skinparam participant {
+  BackgroundColor #F5F5F5
+  BorderColor #333333
+}
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+actor "Pelanggan / Admin" as User
+participant "Browser\n(Frontend)" as Browser
+participant "LoginController\n/ AuthController" as Ctrl
+participant "AuthUserMiddleware /\nAdminMiddleware" as MW
+participant "AccountSession" as Session
+database "DB\n(users, sessions)" as DB
+participant "Session Guard\n(Laravel)" as Guard
+
+== Pelanggan ==
+
+User -> Browser : Buka /login
+Browser -> Ctrl : GET /login
+Ctrl -> Browser : Render auth.login\n(redirect jika sudah login,\nremember redirect target)
+
+User -> Browser : Isi email + password
+Browser -> Ctrl : POST /login\n(middleware: throttle customer-sign-in)
+Ctrl -> Guard : Auth::attempt(email, password)
+Guard -> DB : SELECT * FROM users\nWHERE email = ?
+DB --> Guard : user record
+Guard -> Guard : hash check password
+alt Kredensial salah
+  Guard --> Ctrl : false
+  Ctrl --> Browser : Back dengan error\n"Email atau kata sandi salah"\n(input email dipertahankan)
+else Kredensial benar
+  Guard --> Ctrl : user
+  Ctrl -> Ctrl : Cek is_active
+  alt is_active = false
+    Ctrl -> Guard : Auth::logout()
+    Ctrl -> Session : invalidate()\nregenerateToken()
+    Ctrl --> Browser : Error "Akun dinonaktifkan"
+  else is_active = true
+    Ctrl -> Session : refresh(request, remember)\n→ regenerate session\n→ store snapshot\n(id, password, auth_version, role, is_active)
+    alt role = admin
+      Ctrl --> Browser : 302 → /admin/dashboard
+    else role = customer
+      Ctrl --> Browser : 302 → /profile\n(atau intended redirect:\ncheckout, ulasan, dsb.)
+    end
+  end
+end
+
+== Setiap request berikutnya ==
+
+Browser -> MW : Request (dengan cookie session)
+MW -> Session : Ambil snapshot\naccount_session
+MW -> Guard : hash_equals(snapshot(user), stored)
+alt Snapshot cocok & is_active
+  MW --> Browser : Request diproses
+else Snapshot berbeda / user disabled
+  MW -> Guard : logoutCurrentDevice()
+  MW -> Session : invalidate()
+  MW --> Browser : User dipaksa logout\n(terjadi jika admin mengubah\npassword / role / is_active)
+end
+
+@enduml

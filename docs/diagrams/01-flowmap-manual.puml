@@ -1,0 +1,60 @@
+@startuml 01-flowmap-manual
+title Flowmap Proses Manual (Sebelum Sistem)\nPemesanan Tiket Wisata Bali
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #333333
+skinparam ActivityBorderColor #333333
+skinparam ActivityBackgroundColor #F5F5F5
+skinparam swimlaneBorderColor #666666
+skinparam titleFontSize 14
+skinparam titleFontStyle bold
+
+|Wisatawan|
+start
+:Mencari informasi destinasi wisata\n(media sosial, referensi, brosur);
+:Menghubungi pengelola/agen wisata\n(telepon, WhatsApp, datang langsung);
+:Menanyakan ketersediaan tiket\ndan harga;
+
+|Pengelola Destinasi / Agen|
+:Mengecek ketersediaan tiket\nsecara manual;
+if (Tiket tersedia?) then (ya)
+  :Menyampaikan harga dan\njadwal kunjungan;
+else (tidak)
+  :Menyampaikan ketidaktersediaan;
+  stop
+endif
+
+|Wisatawan|
+:Menyepakati tanggal kunjungan\ndan jumlah tiket;
+:Melakukan pembayaran\n(tunai / transfer bank manual);
+
+|Wisatawan|
+:Mengirim bukti transfer\n(foto/scan via WhatsApp);
+
+|Pengelola Destinasi / Agen|
+:Mengecek rekening bank\nsecara manual;
+if (Pembayaran valid?) then (ya)
+  :Mengkonfirmasi pemesanan\nvia WhatsApp/telepon;
+  :Menyiapkan tiket fisik\natau kode konfirmasi;
+else (tidak)
+  :Meminta ulang bukti transfer\natau pembayaran ulang;
+  stop
+endif
+
+|Wisatawan|
+:Menerima konfirmasi pemesanan;
+:Datang ke lokasi wisata\npada tanggal yang disepakati;
+:Menunjukkan tiket/konfirmasi\nkepada petugas;
+
+|Pengelola Destinasi / Agen|
+:Memverifikasi kedatangan\nwisatawan secara manual;
+:Mencatat kunjungan\ndalam buku/spreadsheet;
+
+|Wisatawan|
+:Menikmati wisata;
+:Memberikan ulasan\n(media sosial / Google Maps);
+stop
+
+@enduml
