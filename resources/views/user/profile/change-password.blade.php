@@ -18,24 +18,6 @@
 
             <div class="usr-card" aria-labelledby="usr-account-page-title">
 
-                @if(session('success'))
-                    <div class="usr-alert usr-alert-success">
-                        <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="usr-alert usr-alert-error" id="current-password-feedback" role="alert">
-                        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> {{ session('error') }}
-                    </div>
-                @endif
-                @if($errors->any())
-                    <div class="usr-alert usr-alert-error" role="alert">
-                        <ul>
-                            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 <form method="POST" action="{{ route('profile.password.update') }}" class="usr-form">
                     @csrf
 
@@ -43,11 +25,9 @@
                         <label for="current_password">{{ __('app.account_current_password') }}</label>
                         <input type="password" id="current_password" name="current_password"
                                autocomplete="current-password" required
-                               aria-invalid="{{ $errors->has('current_password') || session()->has('error') ? 'true' : 'false' }}"
-                               @if(session()->has('error')) aria-describedby="current-password-feedback"
-                               @elseif($errors->has('current_password')) aria-describedby="current-password-error" @endif
-                               @if(session()->has('error') || $errors->has('current_password')) autofocus @endif>
-                        @error('current_password')<span class="usr-error" id="current-password-error">{{ $message }}</span>@enderror
+                               aria-invalid="{{ $errors->has('current_password') ? 'true' : 'false' }}"
+                               @if($errors->has('current_password')) aria-describedby="current-password-feedback" autofocus @endif>
+                        @error('current_password')<span class="usr-error" id="current-password-feedback" role="alert">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="usr-form-group">

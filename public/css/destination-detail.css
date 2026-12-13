@@ -312,6 +312,33 @@
     font-variant-numeric: tabular-nums;
 }
 
+.page-destination-detail .dest-detail-gallery__credits {
+    width: min(100% - 4rem, 1280px);
+    margin: .6rem auto 0;
+    font: 500 .875rem/1.5 var(--font-sans);
+}
+
+.page-destination-detail .dest-detail-gallery__credits summary {
+    width: fit-content;
+    min-height: 44px;
+    padding-block: .65rem;
+    cursor: pointer;
+}
+
+.page-destination-detail .dest-detail-gallery__credits:not([open]) ul {
+    display: none;
+}
+
+.page-destination-detail .dest-detail-gallery__credits a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.page-destination-detail .dest-detail-gallery__credits :focus-visible {
+    outline: 3px solid var(--bs-secondary);
+    outline-offset: 4px;
+}
+
 .page-destination-detail .dest-detail-gallery {
     display: flex;
     gap: clamp(.8rem, 1.8vw, 1.6rem);
@@ -364,18 +391,13 @@
 }
 
 .page-destination-detail .dest-detail-information__inner {
-    display: grid;
     width: min(100%, 1280px);
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 5vw, 5.5rem);
-    align-items: start;
     margin-inline: auto;
 }
 
+/* ── About story ─────────────────────────────────────────────── */
 .page-destination-detail .dest-detail-story {
-    grid-column: 1 / span 7;
-    min-width: 0;
-    padding-top: 0.6rem;
+    max-width: 72ch;
 }
 
 .page-destination-detail .dest-detail-story__heading p {
@@ -387,7 +409,6 @@
 }
 
 .page-destination-detail .dest-detail-story__heading h2,
-.page-destination-detail .dest-detail-notes h2,
 .page-destination-detail .dest-detail-reviews h2,
 .page-destination-detail .dest-detail-related h2 {
     margin: 0;
@@ -397,34 +418,198 @@
 }
 
 .page-destination-detail .dest-detail-story__copy {
-    max-width: 54rem;
+    max-width: 68ch;
     margin-top: clamp(1.5rem, 3vw, 2.6rem);
 }
 
-.page-destination-detail .dest-detail-story__copy p,
-.page-destination-detail .dest-detail-notes p {
+.page-destination-detail .dest-detail-story__copy p {
     margin: 0;
     color: var(--bs-on-surface);
     font: 400 clamp(1rem, 1.2vw, 1.12rem)/1.9 var(--font-sans);
     white-space: pre-line;
 }
 
-.page-destination-detail .dest-detail-notes {
-    grid-column: 9 / span 4;
-    margin-top: 4.5rem;
-    padding: clamp(1.5rem, 3vw, 2.6rem);
-    border-top: 2px solid var(--bs-secondary);
-    background: var(--bs-surface-ivory);
+/* ── Visitor Information section ─────────────────────────────── */
+.page-destination-detail .dest-visitor-section {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--bs-outline);
 }
 
-.page-destination-detail .dest-detail-notes h2 {
-    font-size: clamp(1.7rem, 2.5vw, 2.3rem);
+.page-destination-detail .dest-visitor-section__title {
+    margin: 0 0 clamp(1.6rem, 3vw, 2.4rem);
+    color: var(--bs-primary-dark);
+    font: 600 clamp(1.5rem, 3vw, 2.4rem)/1.2 var(--font-serif);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
 }
 
-.page-destination-detail .dest-detail-notes p {
-    margin-top: 1.15rem;
+/* Three-column grid: primary (hours+address), facilities, guidelines */
+.page-destination-detail .dest-visitor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 4rem);
+    align-items: start;
+}
+
+@media (max-width: 1024px) {
+    .page-destination-detail .dest-visitor-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .page-destination-detail .dest-visitor-col--primary {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .page-destination-detail .dest-visitor-grid {
+        grid-template-columns: 1fr;
+        gap: 1.8rem;
+    }
+    .page-destination-detail .dest-visitor-col--primary {
+        grid-column: auto;
+    }
+}
+
+/* ── Individual info items (hours, address) ──────────────────── */
+.page-destination-detail .dest-vi-item {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+}
+
+.page-destination-detail .dest-vi-item + .dest-vi-item {
+    margin-top: 1.4rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--bs-outline);
+}
+
+.page-destination-detail .dest-vi-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding-top: 0.1rem;
+    color: var(--bs-primary);
+    font-size: 1.1rem;
+}
+
+.page-destination-detail .dest-vi-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.page-destination-detail .dest-vi-label {
+    margin: 0 0 0.3rem;
+    color: var(--bs-charcoal-muted);
+    font: 700 0.7rem/1.4 var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.page-destination-detail .dest-vi-value {
+    margin: 0;
+    color: var(--bs-on-surface);
+    font: 400 0.95rem/1.65 var(--font-sans);
+}
+
+.page-destination-detail .dest-vi-value--strong {
+    font-weight: 600;
+    color: var(--bs-primary-dark);
+    font-size: 1rem;
+}
+
+.page-destination-detail .dest-vi-maps-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+    padding: 0.45rem 0.9rem;
+    background: var(--bs-primary);
+    color: var(--bs-on-primary);
+    border-radius: var(--bs-radius);
+    font: 600 0.82rem/1.4 var(--font-sans);
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+.page-destination-detail .dest-vi-maps-btn:hover {
+    background: var(--bs-primary-dark);
+    color: var(--bs-on-primary);
+}
+
+.page-destination-detail .dest-vi-maps-btn i {
+    font-size: 0.8rem;
+}
+
+/* ── Column labels (Facilities, Guidelines) ─────────────────── */
+.page-destination-detail .dest-vi-col-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+    color: var(--bs-primary-dark);
+    font: 700 0.7rem/1.4 var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.page-destination-detail .dest-vi-col-label i {
     font-size: 0.95rem;
-    line-height: 1.8;
+    color: var(--bs-primary);
+}
+
+/* ── Facilities chip grid ─────────────────────────────────────── */
+.page-destination-detail .dest-vi-facility-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.55rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.page-destination-detail .dest-vi-facility-grid li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--bs-outline-strong);
+    border-radius: var(--bs-radius-pill);
+    color: var(--bs-on-surface-var);
+    font: 400 0.82rem/1.4 var(--font-sans);
+    white-space: nowrap;
+}
+
+/* ── Guidelines list ──────────────────────────────────────────── */
+.page-destination-detail .dest-vi-guidelines-list {
+    margin: 0;
+    padding: 0 0 0 1.1rem;
+    list-style: disc;
+}
+
+.page-destination-detail .dest-vi-guidelines-list li {
+    color: var(--bs-on-surface);
+    font: 400 0.9rem/1.7 var(--font-sans);
+    padding-left: 0.2rem;
+}
+
+.page-destination-detail .dest-vi-guidelines-list li + li {
+    margin-top: 0.35rem;
+}
+
+/* ── Additional Information note ─────────────────────────────── */
+.page-destination-detail .dest-vi-notes {
+    margin-top: 1.8rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--bs-outline);
+    max-width: 68ch;
+}
+
+.page-destination-detail .dest-vi-notes p {
+    margin: 0;
+    color: var(--bs-on-surface);
+    font: 400 0.95rem/1.8 var(--font-sans);
+    white-space: pre-line;
 }
 
 .page-destination-detail .dest-detail-reviews {
@@ -668,14 +853,6 @@
         column-gap: 2rem;
     }
 
-    .page-destination-detail .dest-detail-story {
-        grid-column: 1 / span 7;
-    }
-
-    .page-destination-detail .dest-detail-notes {
-        grid-column: 9 / span 4;
-        padding: 1.35rem;
-    }
 }
 
 @media (max-width: 640px) {
@@ -689,6 +866,10 @@
         object-position: center;
     }
 
+    .page-destination-detail .dest-detail-hero--kelingking .dest-detail-hero__image {
+        object-position: 22% center;
+    }
+
     .page-destination-detail .dest-detail-hero__scrim {
         background: linear-gradient(0deg, rgba(0, 20, 12, 0.88) 0%, rgba(0, 20, 12, 0.32) 58%, rgba(0, 20, 12, 0.1) 100%);
     }
@@ -696,6 +877,10 @@
     .page-destination-detail .dest-detail-hero h1 {
         max-width: 10ch;
         font-size: clamp(3.35rem, 15vw, 5.5rem);
+    }
+
+    .page-destination-detail .dest-detail-hero--kelingking h1 {
+        font-size: clamp(2.75rem, 15vw, 5.5rem);
     }
 
     .page-destination-detail .dest-detail-hero__location {
@@ -783,6 +968,10 @@
         margin-bottom: 1.2rem;
     }
 
+    .page-destination-detail .dest-detail-gallery__credits {
+        width: calc(100% - 2rem);
+    }
+
     .page-destination-detail .dest-detail-gallery__heading h2 {
         font-size: clamp(2.3rem, 10vw, 3.6rem);
     }
@@ -817,16 +1006,6 @@
         padding: 3.75rem 1.25rem;
     }
 
-    .page-destination-detail .dest-detail-information__inner {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 2.3rem;
-    }
-
-    .page-destination-detail .dest-detail-story,
-    .page-destination-detail .dest-detail-notes {
-        grid-column: 1;
-    }
-
     .page-destination-detail .dest-detail-story__heading h2 {
         font-size: clamp(2.2rem, 11vw, 3.5rem);
     }
@@ -835,15 +1014,9 @@
         margin-top: 1.25rem;
     }
 
-    .page-destination-detail .dest-detail-story__copy p,
-    .page-destination-detail .dest-detail-notes p {
+    .page-destination-detail .dest-detail-story__copy p {
         font-size: 0.98rem;
         line-height: 1.8;
-    }
-
-    .page-destination-detail .dest-detail-notes {
-        margin-top: 0;
-        padding: 1.5rem 1.25rem;
     }
 
     .page-destination-detail .dest-detail-reviews,

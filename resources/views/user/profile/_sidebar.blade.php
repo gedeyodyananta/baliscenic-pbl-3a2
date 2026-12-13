@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    <nav class="usr-nav" aria-label="{{ __('app.account_navigation') }}">
+    <nav id="customerAccountNav" class="usr-nav" aria-label="{{ __('app.account_navigation') }}">
         <a href="{{ route('profile.index') }}"
            class="usr-nav-link {{ $active === 'profile' ? 'usr-nav-active' : '' }}"
            @if($active === 'profile') aria-current="page" @endif>

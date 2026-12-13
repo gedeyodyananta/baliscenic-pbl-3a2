@@ -7,8 +7,9 @@
     <meta name="theme-color" content="#123C24">
     @include('layouts.partials.branding-head', ['brandingTabTitle' => 'Masuk Admin'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <x-stylesheet file="site-notifications.css" />
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -128,14 +129,6 @@
             line-height: 1.5;
         }
 
-        .al-alert-success {
-            background: #f0fdf4;
-            border-color: #bbf7d0;
-        }
-        .al-alert-success .al-alert-icon { background: #16a34a; }
-        .al-alert-success .al-alert-title { color: #15803d; }
-        .al-alert-success .al-alert-text { color: #166534; }
-
         .al-form {
             width: 100%;
             display: flex;
@@ -183,18 +176,26 @@
             box-shadow: 0 0 0 3px rgba(18, 60, 36, 0.12);
         }
 
+        #password { padding-right: 48px; }
+
         .al-input-eye {
             position: absolute;
-            right: 12px;
+            right: 1px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
             background: none;
             border: none;
             color: #6b7280;
             cursor: pointer;
-            padding: 4px;
-            font-size: 14px;
+            padding: 0;
         }
 
         .al-input-eye:hover { color: #123C24; }
+        .al-input-eye:focus-visible { outline: 2px solid #123C24; outline-offset: -3px; }
 
         .al-meta-row {
             display: flex;
@@ -253,7 +254,7 @@
 </head>
 <body>
 
-<div class="al-wrapper">
+<main class="al-wrapper">
     <div class="al-inner">
 
         <div class="al-brand">
@@ -263,22 +264,12 @@
         <h1 class="al-title">Masuk Admin</h1>
         <p class="al-subtitle">Masuk untuk mengelola Bali Scenic.</p>
 
-        @if(session('error') || $errors->any())
+        @if($errors->any())
         <div class="al-alert" role="alert">
             <div class="al-alert-icon"><i class="fa-solid fa-exclamation"></i></div>
             <div class="al-alert-body">
                 <div class="al-alert-title">Gagal Masuk</div>
-                <div class="al-alert-text">{{ session('error') ?: $errors->first() }}</div>
-            </div>
-        </div>
-        @endif
-
-        @if(session('success'))
-        <div class="al-alert al-alert-success" role="status">
-            <div class="al-alert-icon"><i class="fa-solid fa-check"></i></div>
-            <div class="al-alert-body">
-                <div class="al-alert-title">Berhasil</div>
-                <div class="al-alert-text">{{ session('success') }}</div>
+                <div class="al-alert-text">{{ $errors->first() }}</div>
             </div>
         </div>
         @endif
@@ -316,9 +307,7 @@
                            autocorrect="off"
                            spellcheck="false"
                            required>
-                    <button type="button" class="al-input-eye" onclick="toggleAdminPw()" aria-label="Tampilkan kata sandi" data-show-label="Tampilkan kata sandi" data-hide-label="Sembunyikan kata sandi">
-                        <i class="fa-regular fa-eye" id="adminEyeIcon"></i>
-                    </button>
+                    <x-password-visibility target="password" class="al-input-eye" />
                 </div>
             </div>
 
@@ -339,24 +328,10 @@
         </a>
 
     </div>
-</div>
+</main>
 
-<script>
-function toggleAdminPw() {
-    const input = document.getElementById('password');
-    const icon = document.getElementById('adminEyeIcon');
-    const toggle = document.querySelector('.al-input-eye');
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.className = 'fa-regular fa-eye-slash';
-        toggle.setAttribute('aria-label', toggle.dataset.hideLabel);
-    } else {
-        input.type = 'password';
-        icon.className = 'fa-regular fa-eye';
-        toggle.setAttribute('aria-label', toggle.dataset.showLabel);
-    }
-}
-</script>
+<x-site-notifications />
+<script src="{{ asset('js/password-visibility.js') }}?v={{ hash_file('sha256', public_path('js/password-visibility.js')) }}" defer></script>
 
 </body>
 </html>

@@ -464,7 +464,7 @@ class BookingFlowTest extends TestCase
             ->assertDontSee('class="container navbar"', false)
             ->assertDontSee('id="navMenu"', false)
             ->assertSee('id="payment-instructions"', false)
-            ->assertSee('id="payment-feedback"', false);
+            ->assertSee('data-site-notices', false);
     }
 
     public function test_payment_summary_uses_destination_cover_when_gallery_is_empty(): void
@@ -550,7 +550,8 @@ class BookingFlowTest extends TestCase
             ->assertSee('Payment pending confirmation')
             ->assertSee('Midtrans has marked this payment as pending.')
             ->assertSee('id="payWithMidtrans"', false)
-            ->assertDontSee('Payment verified');
+            ->assertDontSee('data-site-notice data-type="success"', false)
+            ->assertDontSee('id="download-ticket"', false);
     }
 
     public function test_customer_can_create_booking(): void
@@ -581,18 +582,18 @@ class BookingFlowTest extends TestCase
             ->assertSee($booking->booking_code)
             ->assertSee('booking-flow__intro-code', false)
             ->assertSee('booking-flow__intro-created', false)
-            ->assertSee('data-logout-toast', false)
+            ->assertSee('data-site-notice data-type="success"', false)
             ->assertSee('Booking created successfully!')
             ->assertSee('Complete your payment to confirm your reservation and receive your e-ticket.')
-            ->assertSee('aria-label="Dismiss booking notification"', false)
+            ->assertSee('aria-label="Close notification"', false)
             ->assertDontSee('class="alert alert-success"', false);
 
-        $this->assertSame(1, substr_count($paymentPage->getContent(), 'data-logout-toast'));
+        $this->assertSame(1, substr_count($paymentPage->getContent(), 'data-site-notice data-type="success"'));
         $this->assertSame(1, substr_count($paymentPage->getContent(), 'Booking created successfully!'));
 
         $this->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertDontSee('data-logout-toast', false);
+            ->assertDontSee('Booking created successfully!');
     }
 
     public function test_booking_creation_toast_uses_indonesian_copy(): void
@@ -623,7 +624,7 @@ class BookingFlowTest extends TestCase
             ->assertSee('WITA')
             ->assertSee('Pemesanan berhasil dibuat!')
             ->assertSee('Selesaikan pembayaran untuk mengonfirmasi reservasi dan menerima e-tiket.')
-            ->assertSee('aria-label="Tutup notifikasi pemesanan"', false)
+            ->assertSee('aria-label="Tutup notifikasi"', false)
             ->assertDontSee('class="alert alert-success"', false);
     }
 

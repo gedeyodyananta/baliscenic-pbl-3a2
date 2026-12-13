@@ -100,7 +100,7 @@ class Booking extends Model
         return match ($status) {
             self::STATUS_AWAITING_PAYMENT => 'Menunggu Pembayaran',
             self::STATUS_AWAITING_VERIFICATION => 'Menunggu Verifikasi',
-            self::STATUS_PAID => 'Dibayar',
+            self::STATUS_PAID => 'Sudah Dibayar',
             self::STATUS_COMPLETED => 'Selesai',
             self::STATUS_EXPIRED => 'Kedaluwarsa',
             self::STATUS_CANCELLED => 'Dibatalkan',

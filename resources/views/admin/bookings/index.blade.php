@@ -11,7 +11,7 @@
 @section('content')
 <div class="bk-page-header">
     <div>
-        <p class="bk-page-desc">Periksa pemesanan masuk, status pembayaran Midtrans, dan tiket pengunjung.</p>
+        <p class="bk-page-desc">Kelola pemesanan pelanggan, status pembayaran Midtrans, dan tiket wisata.</p>
     </div>
 </div>
 
@@ -21,7 +21,7 @@
             <div class="bk-search-wrap">
                 <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
                 <input type="text" name="search" class="bk-search-input"
-                       placeholder="Cari kode pemesanan, nama pengunjung, atau email..."
+                       placeholder="Cari kode pemesanan, nama pelanggan, atau email..."
                        aria-label="Cari pemesanan"
                        value="{{ request('search') }}">
             </div>
@@ -49,12 +49,12 @@
             @endif
         </form>
 
-        <div class="bk-table-wrap">
-            <table class="bk-table bk-table--bookings">
+        <div class="bk-table-wrap adm-priority-list">
+            <table class="bk-table bk-table--bookings" role="table">
                 <thead>
                     <tr>
                         <th>Kode pemesanan</th>
-                        <th>Pengunjung</th>
+                        <th>Pelanggan</th>
                         <th>Tanggal kunjungan</th>
                         <th>Jumlah tiket</th>
                         <th>Total pembayaran</th>
@@ -76,9 +76,9 @@
                             <div class="bk-visitor-name">{{ $booking->customer_name }}</div>
                             <div class="bk-visitor-email">{{ $booking->email }}</div>
                         </td>
-                        <td>{{ $booking->visit_date->locale('id')->translatedFormat('d M Y') }}</td>
+                        <td><span class="adm-compact-label">Tanggal kunjungan</span>{{ $booking->visit_date->locale('id')->translatedFormat('d M Y') }}</td>
                         <td>{{ $booking->ticket_quantity }}</td>
-                        <td><strong>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></td>
+                        <td><span class="adm-compact-label">Total pembayaran</span><strong>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></td>
                         <td>
                             <span class="adm-status-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
                                 background:{{ \App\Models\Booking::statusBg($booking->status) }};
@@ -94,7 +94,7 @@
                         </td>
                         <td>{{ $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale('id')->translatedFormat('d M Y') }}</td>
                         <td>
-                            <a href="{{ route('admin.bookings.show', $booking->id) }}" class="adm-btn adm-btn-sm adm-btn-outline">Lihat detail</a>
+                            <a href="{{ route('admin.bookings.show', $booking->id) }}" class="adm-btn adm-btn-sm adm-btn-outline" aria-label="Lihat detail {{ $booking->booking_code }}">Lihat detail</a>
                         </td>
                     </tr>
                     @empty
@@ -108,32 +108,7 @@
 
         @if($bookings->hasPages())
             <div class="adm-pagination-wrap">
-                {{-- Previous --}}
-                @if($bookings->onFirstPage())
-                    <span class="adm-page-btn adm-page-btn--disabled">&laquo; Sebelumnya</span>
-                @else
-                    <a href="{{ $bookings->previousPageUrl() }}" class="adm-page-btn">&laquo; Sebelumnya</a>
-                @endif
-
-                {{-- Page numbers --}}
-                @foreach($bookings->getUrlRange(max(1, $bookings->currentPage()-2), min($bookings->lastPage(), $bookings->currentPage()+2)) as $page => $url)
-                    @if($page == $bookings->currentPage())
-                        <span class="adm-page-btn adm-page-btn--active">{{ $page }}</span>
-                    @else
-                        <a href="{{ $url }}" class="adm-page-btn">{{ $page }}</a>
-                    @endif
-                @endforeach
-
-                {{-- Next --}}
-                @if($bookings->hasMorePages())
-                    <a href="{{ $bookings->nextPageUrl() }}" class="adm-page-btn">Berikutnya &raquo;</a>
-                @else
-                    <span class="adm-page-btn adm-page-btn--disabled">Berikutnya &raquo;</span>
-                @endif
-
-                <span class="adm-page-info">
-                    {{ $bookings->firstItem() }}–{{ $bookings->lastItem() }} dari {{ $bookings->total() }}
-                </span>
+                @include('admin.partials.pagination', ['paginator' => $bookings])
             </div>
         @endif
     </div>

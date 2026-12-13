@@ -59,7 +59,6 @@
                             <span>{{ __('app.account_update_profile_description') }}</span>
                         </span>
                         <span class="usr-account-setting-action">
-                            {{ __('app.account_manage') }}
                             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </span>
                     </a>
@@ -69,10 +68,27 @@
                             <span>{{ __('app.account_password_description') }}</span>
                         </span>
                         <span class="usr-account-setting-action">
-                            {{ __('app.account_manage') }}
                             <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </span>
                     </a>
+                    @foreach([
+                        'saved-destinations.index' => 'app.saved_destinations_title',
+                        'vouchers.index' => 'app.vouchers_title',
+                        'notifications.index' => 'app.nav_notifications',
+                    ] as $route => $label)
+                        <a href="{{ route($route) }}" class="usr-account-setting-link usr-account-setting-link--mobile">
+                            <span class="usr-account-setting-copy"><strong>{{ __($label) }}</strong></span>
+                            <span class="usr-account-setting-action">
+                                @if($route === 'notifications.index' && $unreadNotificationCount > 0)
+                                    <span class="usr-nav-badge" aria-hidden="true">{{ $unreadNotificationCount }}</span>
+                                    <span class="sr-only">
+                                        {{ $unreadNotificationCount }} {{ app()->getLocale() === 'id' ? 'notifikasi belum dibaca' : 'unread notifications' }}
+                                    </span>
+                                @endif
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </span>
+                        </a>
+                    @endforeach
                 </div>
             </section>
 

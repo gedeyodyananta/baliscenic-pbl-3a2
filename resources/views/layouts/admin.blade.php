@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <x-stylesheet file="admin.css" />
+    <x-stylesheet file="site-notifications.css" />
     @yield('styles')
 </head>
 <body class="adm-body">
@@ -34,11 +35,24 @@
         </header>
 
         <main class="adm-content" id="adm-main-content">
-            @include('admin.partials.flash')
+            @if($errors->any())
+                <div class="adm-alert adm-alert-error" role="alert">
+                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <div>
+                        <p>{{ __('review.correct_form') }}</p>
+                        <ul>
+                            @foreach($errors->all() as $message)
+                                <li>{{ $message }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @endif
             @yield('content')
         </main>
     </div>
 </div>
+<x-site-notifications />
 @stack('scripts')
 <dialog class="adm-confirm-overlay" id="admConfirmModal" aria-labelledby="admConfirmTitle" aria-describedby="admConfirmMessage">
     <div class="adm-confirm-modal">
@@ -46,7 +60,7 @@
         <h3 id="admConfirmTitle">{{ __('review.confirm_action') }}</h3>
         <p id="admConfirmMessage">{{ __('review.confirm_help') }}</p>
         <div class="adm-confirm-actions">
-            <button type="button" class="adm-btn adm-btn-outline" id="admConfirmCancel">{{ __('review.cancel') }}</button>
+            <button type="button" class="adm-btn adm-btn-outline" id="admConfirmCancel" autofocus>{{ __('review.cancel') }}</button>
             <button type="button" class="adm-btn adm-btn-danger" id="admConfirmContinue" data-default-label="{{ __('review.continue') }}">{{ __('review.continue') }}</button>
         </div>
     </div>
@@ -98,14 +112,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmCancel = document.getElementById('admConfirmCancel');
     const confirmContinue = document.getElementById('admConfirmContinue');
     let confirmForm = null;
+    let confirmTrigger = null;
 
     window.admConfirmSubmit = function (event, message, continueLabel = confirmContinue.dataset.defaultLabel) {
         event.preventDefault();
+        if (confirmModal.open) return;
         confirmForm = event.currentTarget.form || event.currentTarget;
+        confirmTrigger = event.submitter || (event.currentTarget === confirmForm ? document.activeElement : event.currentTarget);
         confirmMessage.textContent = message;
         confirmContinue.textContent = continueLabel;
-        if (!confirmModal.open) confirmModal.showModal();
-        confirmContinue.focus();
+        confirmModal.showModal();
+        confirmCancel.focus();
     };
 
     confirmCancel?.addEventListener('click', () => {
@@ -125,18 +142,15 @@ document.addEventListener('DOMContentLoaded', function () {
             confirmForm = null;
         }
     });
-    confirmModal?.addEventListener('cancel', () => {
+    confirmModal?.addEventListener('close', () => {
         confirmForm = null;
+        confirmTrigger?.focus();
+        confirmTrigger = null;
     });
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
 
-        if (confirmModal?.open) {
-            event.preventDefault();
-            confirmModal.close();
-            confirmForm = null;
-            return;
-        }
+        if (confirmModal?.open) return;
 
         if (mobileNav.matches && sidebar?.classList.contains('open')) {
             setSidebarOpen?.(false);

@@ -30,9 +30,7 @@ final class AuthenticateAccountSession
         Auth::logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        if (! $user->is_active) {
-            $request->session()->flash('error', __('app.auth_account_disabled'));
-        }
+        $request->session()->flash('error', __($user->is_active ? 'app.auth_session_ended' : 'app.auth_account_disabled'));
 
         return $next($request);
     }

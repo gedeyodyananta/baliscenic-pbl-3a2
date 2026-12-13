@@ -11,7 +11,5 @@
     @endif
     @if($isContact)
         @include('information.partials.article-date')
-    @elseif($variant === 'listing')
-        @include('information.partials.article-date', ['dateClass' => 'information-article-mobile-date'])
     @endif
 </div>

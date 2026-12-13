@@ -161,7 +161,6 @@
                     ? 'Unduhan menyimpan salinan HTML yang dapat dibuka dan dicetak.'
                     : 'Download saves an HTML copy you can open and print.' }}
             </p>
-            <p class="eticket-action-feedback" id="ticket-action-feedback" role="status" aria-live="polite"></p>
             <script src="{{ asset('js/eticket-actions.js') }}?v={{ filemtime(public_path('js/eticket-actions.js')) }}" defer></script>
         @else
             <div class="booking-flow__layout booking-flow__layout--payment">
@@ -252,7 +251,6 @@
                                 <span>{{ app()->getLocale() === 'id' ? 'Lanjutkan ke pembayaran' : 'Continue to payment' }}</span>
                                 <span class="payment-loading-indicator" aria-hidden="true" hidden></span>
                             </button>
-                            <p class="payment-feedback" id="payment-feedback" role="status" aria-live="polite" hidden></p>
 
                             @if($booking->canBeCancelledByCustomer())
                                 <form method="POST" action="{{ route('bookings.cancel', $booking->booking_code) }}" class="booking-cancel-form" onsubmit="return confirm('{{ app()->getLocale() === 'id' ? 'Batalkan pemesanan ini?' : 'Cancel this booking?' }}')">
@@ -368,7 +366,13 @@
         'bookingUrl' => route('bookings.show', $booking->booking_code),
         'bookingStatusUrl' => route('bookings.status', $booking->booking_code),
         'snapLanguage' => app()->getLocale() === 'id' ? 'id' : 'en',
+        'terminalMessages' => [
+            \App\Models\Booking::STATUS_EXPIRED => __('app.booking_expired_notice'),
+            \App\Models\Booking::STATUS_CANCELLED => __('app.booking_cancelled_notif_title'),
+        ],
         'messages' => [
+            'verified' => __('app.booking_payment_verified_notif_title'),
+            'sessionEnded' => __('app.auth_session_ended'),
             'startFailed' => app()->getLocale() === 'id' ? 'Midtrans Snap tidak dapat dibuka. Periksa koneksi Anda, lalu coba lagi.' : 'Midtrans Snap could not be opened. Check your connection and try again.',
             'configurationFailed' => app()->getLocale() === 'id' ? 'Pembayaran tidak tersedia karena konfigurasi lingkungan belum sesuai. Silakan hubungi pengelola.' : 'Payments are unavailable because the configured Midtrans environment does not match. Please contact support.',
             'snapUnavailable' => app()->getLocale() === 'id' ? 'Formulir pembayaran aman tidak dapat dimuat. Periksa koneksi atau pemblokir konten di browser Anda, lalu coba lagi.' : 'The secure payment form could not load. Check your connection or browser content blocker, then try again.',

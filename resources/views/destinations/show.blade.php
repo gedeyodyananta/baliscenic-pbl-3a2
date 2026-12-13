@@ -19,14 +19,23 @@
         : null;
     $heroSrc = $dedicatedCoverUrl ?? $photos->first()?->url ?? ($localDestinationImages[$destination->slug] ?? null);
     $galleryPhotos = $dedicatedCoverUrl ? $photos : $photos->skip(1)->values();
+    $photography = config('destination_photography.' . $destination->slug, []);
+    $photoDetails = ($photography['existing'] ?? []) + ($photography['additions'] ?? []);
+    $coverFile = $dedicatedCoverUrl ? $destination->cover_image : ($photos->first()?->image_path ?? $heroSrc);
+    $coverDetails = $photoDetails[pathinfo($coverFile ?? '', PATHINFO_FILENAME)] ?? [];
+    $locale = app()->getLocale();
+    $credits = $photos->map(fn ($photo) => $photoDetails[pathinfo($photo->image_path, PATHINFO_FILENAME)] ?? [])
+        ->filter(fn ($details) => isset($details['source']));
+    $creditNotice = $credits->pluck('notice')->filter()->unique()->implode(', ');
 @endphp
 
-<section class="dest-show-hero dest-detail-hero" aria-labelledby="destination-title">
+<section @class(['dest-show-hero dest-detail-hero', 'dest-detail-hero--kelingking' => $destination->slug === 'pantai-kelingking']) aria-labelledby="destination-title">
     @if($heroSrc)
-        <img src="{{ $heroSrc }}" alt="{{ $destination->localizedName() }}"
-             class="dest-detail-hero__image" width="1600" height="900" fetchpriority="high" decoding="async">
+        <img src="{{ $heroSrc }}" alt="{{ $coverDetails['alt'][$locale] ?? $destination->localizedName() }}"
+             class="dest-detail-hero__image" width="{{ $coverDetails['size'][0] ?? 1600 }}"
+             height="{{ $coverDetails['size'][1] ?? 900 }}" fetchpriority="high" decoding="async">
     @endif
-    <div class="dest-detail-hero__scrim" aria-hidden="true"></div>
+    <div class="dest-detail-hero__scrim hero-navigation-shade" aria-hidden="true"></div>
 
     <div class="dest-detail-hero__content">
         @if($destination->category)
@@ -100,48 +109,79 @@
         </div>
     </section>
 
-    @if($galleryPhotos->isNotEmpty())
+    @if($galleryPhotos->isNotEmpty() || $credits->isNotEmpty())
         <section class="dest-detail-gallery-section">
-            <header class="dest-detail-gallery__heading">
-                <p>{{ __('app.dest_gallery_label') }}</p>
-                <h2>{{ $destination->localizedName() }}</h2>
-                <div class="dest-detail-gallery__controls" role="group" aria-label="{{ __('app.dest_gallery_controls') }}">
-                    @if($galleryPhotos->count() > 1)
-                        <button type="button" data-gallery-previous aria-label="{{ __('app.dest_gallery_previous') }}">
-                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                        </button>
-                    @endif
-                    <span class="dest-detail-gallery__counter" aria-live="polite" aria-atomic="true"
-                          data-gallery-counter data-label-of="{{ __('app.dest_gallery_of') }}">
-                        1 {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}
-                    </span>
-                    @if($galleryPhotos->count() > 1)
-                        <button type="button" data-gallery-next aria-label="{{ __('app.dest_gallery_next') }}">
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                        </button>
-                    @endif
+            @if($galleryPhotos->isNotEmpty())
+                <header class="dest-detail-gallery__heading">
+                    <p>{{ __('app.dest_gallery_label') }}</p>
+                    <h2>{{ $destination->localizedName() }}</h2>
+                    <div class="dest-detail-gallery__controls" role="group" aria-label="{{ __('app.dest_gallery_controls') }}">
+                        @if($galleryPhotos->count() > 1)
+                            <button type="button" data-gallery-previous aria-label="{{ __('app.dest_gallery_previous') }}">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            </button>
+                        @endif
+                        <span class="dest-detail-gallery__counter" aria-live="polite" aria-atomic="true"
+                              data-gallery-counter data-label-of="{{ __('app.dest_gallery_of') }}">
+                            1 {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}
+                        </span>
+                        @if($galleryPhotos->count() > 1)
+                            <button type="button" data-gallery-next aria-label="{{ __('app.dest_gallery_next') }}">
+                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </button>
+                        @endif
+                    </div>
+                </header>
+                <div class="dest-detail-gallery" data-gallery-track role="region" aria-roledescription="carousel"
+                     aria-label="{{ __('app.dest_gallery_label') }}" tabindex="0">
+                    @foreach($galleryPhotos as $idx => $photo)
+                        @php
+                            $file = pathinfo($photo->image_path, PATHINFO_FILENAME);
+                            $details = $photoDetails[$file] ?? [];
+                            $desktopSize = ['min(76vw, 1020px)', 'min(58vw, 760px)', 'min(68vw, 900px)'][$idx % 3];
+                        @endphp
+                        <figure class="dest-detail-gallery__item" role="group"
+                                aria-label="{{ $idx + 1 }} {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}">
+                            <img src="{{ $photo->url }}"
+                                 @isset($details['small'])
+                                     srcset="{{ asset('images/destinations/gallery/' . $file . '-640.webp') }} {{ $details['small'] }}w, {{ $photo->url }} {{ $details['size'][0] }}w"
+                                     sizes="(max-width: 640px) min(82vw, 460px), {{ $desktopSize }}"
+                                 @endisset
+                                 @isset($details['position'])
+                                     style="object-position: {{ $details['position'] }}"
+                                 @endisset
+                                 alt="{{ $details['alt'][$locale] ?? $destination->localizedName() }}"
+                                 width="{{ $details['size'][0] ?? ($idx === 0 ? 1600 : 1200) }}"
+                                 height="{{ $details['size'][1] ?? ($idx === 0 ? 1000 : 800) }}"
+                                 loading="lazy" decoding="async">
+                        </figure>
+                    @endforeach
                 </div>
-            </header>
-            <div class="dest-detail-gallery" data-gallery-track role="region" aria-roledescription="carousel"
-                 aria-label="{{ __('app.dest_gallery_label') }}" tabindex="0">
-                @foreach($galleryPhotos as $idx => $photo)
-                    <figure class="dest-detail-gallery__item" role="group"
-                            aria-label="{{ $idx + 1 }} {{ __('app.dest_gallery_of') }} {{ $galleryPhotos->count() }}">
-                        <img src="{{ $photo->url }}"
-                             alt="{{ $destination->localizedName() }}"
-                             width="{{ $idx === 0 ? 1600 : 1200 }}"
-                             height="{{ $idx === 0 ? 1000 : 800 }}"
-                             loading="lazy" decoding="async">
-                    </figure>
-                @endforeach
-            </div>
+            @endif
+            @if($credits->isNotEmpty())
+                <details class="dest-detail-gallery__credits">
+                    <summary>{{ __('app.dest_gallery_credits') }}{{ $creditNotice ? ' · ' . $creditNotice : '' }}</summary>
+                    <ul>
+                        @foreach($credits as $credit)
+                            <li>
+                                <a href="{{ $credit['source'] }}">{{ $credit['title'] }}</a>
+                                · {{ $credit['notice'] ?? $credit['author'] }}
+                                · <a href="{{ $credit['license_url'] }}">{{ $credit['license'] }}</a>
+                                · {{ __($credit['change'] ?? 'app.dest_gallery_credit_resized') }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endif
         </section>
     @endif
 
     <section class="dest-detail-information" aria-label="{{ $destination->localizedName() }}">
         <div class="dest-detail-information__inner">
-            <article class="dest-detail-story">
-                @if($destination->localizedDescription())
+
+            {{-- About --}}
+            @if($destination->localizedDescription())
+                <article class="dest-detail-story">
                     <header class="dest-detail-story__heading">
                         @if($destination->category)
                             <p>{{ $destination->localizedCategory() }}</p>
@@ -151,15 +191,135 @@
                     <div class="dest-detail-story__copy">
                         <p>{{ $destination->localizedDescription() }}</p>
                     </div>
-                @endif
-            </article>
-
-            @if($destination->localizedAdditionalInformation())
-                <aside class="dest-detail-notes">
-                    <h2>{{ __('app.dest_additional') }}</h2>
-                    <p>{{ $destination->localizedAdditionalInformation() }}</p>
-                </aside>
+                </article>
             @endif
+
+            {{-- Visitor Information (full-width, below story) --}}
+            @if($destination->hasVisitorInformation() || $destination->localizedAdditionalInformation())
+                <section class="dest-visitor-section" aria-labelledby="dest-visitor-heading">
+                    <h2 id="dest-visitor-heading" class="dest-visitor-section__title">
+                        {{ $destination->hasVisitorInformation() ? __('app.dest_visitor_info') : __('app.dest_additional') }}
+                    </h2>
+
+                    @if($destination->hasVisitorInformation())
+                        <div class="dest-visitor-grid">
+
+                            {{-- Hours + Address column --}}
+                            @if($destination->opening_hours || $destination->open_days || $destination->localizedAddress() || $destination->maps_url)
+                                <div class="dest-visitor-col dest-visitor-col--primary">
+
+                                    @if($destination->opening_hours || $destination->open_days)
+                                        <div class="dest-vi-item">
+                                            <span class="dest-vi-icon" aria-hidden="true">
+                                                <i class="fa-regular fa-clock"></i>
+                                            </span>
+                                            <div class="dest-vi-body">
+                                                <p class="dest-vi-label">{{ __('app.dest_opening_hours') }}</p>
+                                                @php
+                                                    $displayDays  = $destination->localizedOpenDays();
+                                                    $displayHours = $destination->localizedOpeningHours();
+                                                @endphp
+                                                <p class="dest-vi-value dest-vi-value--strong">
+                                                    @if($displayDays && $displayHours)
+                                                        {{ $displayDays }}<br>{{ $displayHours }}
+                                                    @elseif($displayDays)
+                                                        {{ $displayDays }}
+                                                    @else
+                                                        {{ $displayHours }}
+                                                    @endif
+                                                </p>
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    @if($destination->localizedAddress())
+                                        <div class="dest-vi-item">
+                                            <span class="dest-vi-icon" aria-hidden="true">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                            </span>
+                                            <div class="dest-vi-body">
+                                                <p class="dest-vi-label">{{ __('app.dest_address') }}</p>
+                                                <p class="dest-vi-value">{{ $destination->localizedAddress() }}</p>
+                                                @if($destination->maps_url)
+                                                    <a href="{{ $destination->maps_url }}" target="_blank" rel="noopener noreferrer"
+                                                       class="dest-vi-maps-btn">
+                                                        <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i>
+                                                        {{ __('app.dest_get_directions') }}
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @elseif($destination->maps_url)
+                                        <div class="dest-vi-item">
+                                            <span class="dest-vi-icon" aria-hidden="true">
+                                                <i class="fa-solid fa-diamond-turn-right"></i>
+                                            </span>
+                                            <div class="dest-vi-body">
+                                                <a href="{{ $destination->maps_url }}" target="_blank" rel="noopener noreferrer"
+                                                   class="dest-vi-maps-btn">
+                                                    {{ __('app.dest_get_directions') }}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+
+                            {{-- Facilities column --}}
+                            @if($destination->localizedFacilities())
+                                @php
+                                    $facilityItems = array_values(array_filter(array_map('trim', explode("\n", $destination->localizedFacilities()))));
+                                @endphp
+                                <div class="dest-visitor-col">
+                                    <p class="dest-vi-col-label">
+                                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                        {{ __('app.dest_facilities') }}
+                                    </p>
+                                    <ul class="dest-vi-facility-grid" aria-label="{{ __('app.dest_facilities') }}">
+                                        @foreach($facilityItems as $item)
+                                            <li>{{ $item }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            {{-- Guidelines column --}}
+                            @if($destination->localizedVisitorGuidelines())
+                                @php
+                                    $guidelineItems = array_values(array_filter(array_map('trim', explode("\n", $destination->localizedVisitorGuidelines()))));
+                                @endphp
+                                <div class="dest-visitor-col">
+                                    <p class="dest-vi-col-label">
+                                        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                                        {{ __('app.dest_visitor_guidelines') }}
+                                    </p>
+                                    <ul class="dest-vi-guidelines-list" aria-label="{{ __('app.dest_visitor_guidelines') }}">
+                                        @foreach($guidelineItems as $item)
+                                            <li>{{ $item }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                        </div>{{-- /.dest-visitor-grid --}}
+
+                        {{-- Additional Information (not duplicated if it's part of visitor info) --}}
+                        @if($destination->localizedAdditionalInformation())
+                            <div class="dest-vi-notes">
+                                <p>{{ $destination->localizedAdditionalInformation() }}</p>
+                            </div>
+                        @endif
+
+                    @else
+                        {{-- Fallback: only additional information, no structured visitor info --}}
+                        <div class="dest-vi-notes">
+                            <p>{{ $destination->localizedAdditionalInformation() }}</p>
+                        </div>
+                    @endif
+
+                </section>
+            @endif
+
         </div>
     </section>
 
@@ -181,7 +341,7 @@
             </header>
 
             <div class="dest-detail-reviews__list">
-                @forelse($reviews->concat($demoReviews) as $u)
+                @forelse($reviews as $u)
                     @php
                         $reviewer = $u->is_demo ? __('review.demo_review') : ($u->booking?->user?->name ?? __('app.dest_visitor'));
                     @endphp
@@ -217,6 +377,22 @@
                     <p class="dest-detail-reviews__empty">{{ __('app.dest_no_reviews') }}</p>
                 @endforelse
             </div>
+            @if($reviews->hasPages())
+                <div class="dest-explore-pagination">
+                    <nav aria-label="{{ __('app.dest_pagination_label') }}">
+                        @if($reviews->onFirstPage())
+                            <span aria-disabled="true"><span>{!! __('pagination.previous') !!}</span></span>
+                        @else
+                            <a href="{{ $reviews->previousPageUrl() }}" rel="prev">{!! __('pagination.previous') !!}</a>
+                        @endif
+                        @if($reviews->hasMorePages())
+                            <a href="{{ $reviews->nextPageUrl() }}" rel="next">{!! __('pagination.next') !!}</a>
+                        @else
+                            <span aria-disabled="true"><span>{!! __('pagination.next') !!}</span></span>
+                        @endif
+                    </nav>
+                </div>
+            @endif
         </div>
     </section>
 

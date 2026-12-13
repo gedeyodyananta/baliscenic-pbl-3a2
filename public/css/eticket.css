@@ -295,22 +295,13 @@ body.page-eticket .eticket-action:disabled {
     cursor: not-allowed;
 }
 
-body.page-eticket .eticket-actions__note,
-body.page-eticket .eticket-action-feedback {
+body.page-eticket .eticket-actions__note {
     max-width: 920px;
     margin: 0 auto 8px;
     color: var(--flow-muted);
     font-size: 13px;
     line-height: 1.5;
     text-align: center;
-}
-
-body.page-eticket .eticket-action-feedback:empty {
-    display: none;
-}
-
-body.page-eticket .eticket-action-feedback[data-state='error'] {
-    color: #7a241e;
 }
 
 @media (max-width: 760px) {
@@ -421,8 +412,7 @@ body.page-eticket .eticket-action-feedback[data-state='error'] {
 
 @media print {
     body.page-eticket .eticket-actions,
-    body.page-eticket .eticket-actions__note,
-    body.page-eticket .eticket-action-feedback {
+    body.page-eticket .eticket-actions__note {
         display: none !important;
     }
 

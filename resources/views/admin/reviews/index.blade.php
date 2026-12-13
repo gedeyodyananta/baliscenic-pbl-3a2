@@ -62,7 +62,8 @@
             </select>
         </div>
         @if(request()->hasAny(['status', 'destination_id']))
-            <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm" style="color:#dc2626;">
+            <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm bk-filter-btn--clear"
+               title="Hapus filter" aria-label="Hapus filter ulasan">
                 <i class="fa-solid fa-xmark"></i> {{ __('review.reset') }}
             </a>
         @endif
@@ -77,8 +78,8 @@
             <strong>{{ __('review.no_reviews') }}</strong>
         </div>
     @else
-    <div class="bk-table-wrap">
-    <table class="rv-table">
+    <div class="bk-table-wrap adm-priority-list">
+    <table class="rv-table" role="table">
         <thead>
             <tr>
                 @foreach(['customer', 'destination', 'rating', 'comment', 'status', 'date', 'action'] as $column)
@@ -128,7 +129,7 @@
                 <td>
                     <div class="rv-action-menu">
                         <button type="button" class="rv-action-trigger" aria-haspopup="true" aria-expanded="false"
-                                aria-label="{{ __('review.action') }} for {{ $review->booking?->user?->name ?? $review->id }}">
+                                aria-label="{{ __('review.action') }} untuk {{ $review->booking?->user?->name ?? $review->id }}">
                             Tindakan <i class="fa-solid fa-chevron-down rv-action-chevron" aria-hidden="true"></i>
                         </button>
                         <div class="rv-action-dropdown" role="menu" hidden>
@@ -254,11 +255,15 @@
             }
             return;
         }
-        closeAll();
+        if (!e.target.closest('.rv-action-dropdown')) closeAll();
     });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') closeAll();
+        if (e.key !== 'Escape' || document.getElementById('admConfirmModal')?.open) return;
+        const trigger = document.querySelector('.rv-action-trigger[aria-expanded="true"]');
+        if (!trigger) return;
+        closeAll();
+        trigger.focus();
     });
 }());
 </script>

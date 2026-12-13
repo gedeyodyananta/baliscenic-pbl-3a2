@@ -3,9 +3,7 @@
     const code = document.getElementById('booking-code');
     const downloadButton = document.getElementById('download-ticket');
     const copyButton = document.getElementById('copy-booking-code');
-    const feedback = document.getElementById('ticket-action-feedback');
-
-    if (!ticket || !code || !downloadButton || !copyButton || !feedback) return;
+    if (!ticket || !code || !downloadButton || !copyButton) return;
 
     const exportStyles = `
         * { box-sizing: border-box; }
@@ -48,10 +46,7 @@
         @media print { body { padding: 0; background: #fff; } .bk-eticket { border-radius: 0; } }
     `;
 
-    const announce = (message, state = 'success') => {
-        feedback.textContent = message;
-        feedback.dataset.state = state;
-    };
+    const announce = (message, type = 'success') => window.BaliScenicNotifications?.show({ message, type });
 
     ticket.querySelectorAll('.bk-eticket-thumb').forEach((image) => {
         const removeBrokenImage = () => {

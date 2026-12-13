@@ -81,10 +81,6 @@ body.page-informations {
 .information-article-title a:hover { color: var(--journal-green); }
 .information-article-card--feature .information-article-title { font-size: clamp(30px, 3.1vw, 42px); }
 .information-article-excerpt { margin: 13px 0 22px; color: var(--journal-muted); font-size: 14px; line-height: 1.75; }
-.information-article-meta { display: flex; width: auto; align-items: center; justify-content: flex-start; gap: 12px; margin-top: 0; padding-top: 0; color: var(--journal-muted); font-size: 12px; }
-.information-article-meta time { line-height: 1.5; }
-.information-article-meta a { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: var(--journal-green); font-size: 12px; font-weight: 700; text-decoration: none; }
-.information-article-meta a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .information-article-card :is(a, summary):focus-visible,
 .journal-empty-state a:focus-visible { outline: 3px solid var(--journal-green); outline-offset: 4px; }
 .journal-hero__link:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
@@ -242,10 +238,11 @@ body.page-informations {
 }
 
 .page-informations .information-article-card .information-article-labels {
-    margin-bottom: 0.75rem;
+    margin-bottom: 12px;
 }
 
 .page-informations .information-article-title {
+    margin: 0;
     font-size: 25px;
     line-height: 1.24;
 }
@@ -256,12 +253,7 @@ body.page-informations {
 
 .page-informations .information-article-excerpt {
     flex: 0 1 auto;
-}
-
-.page-informations .information-article-meta {
-    margin: 0;
-    padding: 0;
-    border: 0;
+    margin: 10px 0 0;
 }
 
 @media (max-width: 900px) {
@@ -399,21 +391,6 @@ body.page-informations {
     padding-inline: clamp(26px, 4vw, 54px);
 }
 
-.information-article-meta__details {
-    display: grid;
-    gap: 4px;
-    color: var(--journal-muted);
-}
-
-.information-article-meta__details > span {
-    font-size: 12px;
-    letter-spacing: .04em;
-}
-
-.information-article-mobile-date {
-    display: none;
-}
-
 @media (max-width: 720px) {
     .page-informations .journal-hero {
         min-height: 660px;
@@ -462,66 +439,43 @@ body.page-informations {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 20px;
-    margin-top: auto;
-    padding-top: 18px;
+    gap: 4px 16px;
+    margin-top: 18px;
+    padding: 12px 0 0;
     border-top: 1px solid var(--journal-line);
+    background: transparent;
 }
 
 .page-informations .information-article-meta {
-    width: auto;
-    margin-top: 0;
+    display: grid;
+    gap: 3px;
+    color: var(--journal-muted);
+    font: 500 13px/1.5 var(--font-sans);
 }
 
 .page-informations .information-article-card .information-article-cta {
     display: inline-flex;
-    min-height: 48px;
+    min-height: 44px;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 0 18px;
-    border-radius: var(--bs-radius);
-    background: var(--journal-green);
-    color: var(--bs-on-primary);
+    gap: 6px;
+    padding-inline: 5px;
+    color: var(--journal-green);
     font-size: 13px;
     font-weight: 700;
     line-height: 1.3;
     text-decoration: none;
-    transition: background-color .18s ease, transform .18s ease;
+    text-underline-offset: 4px;
 }
 
-.page-informations .information-article-card .information-article-cta:hover {
-    background: var(--color-bali-deep-forest);
-    color: var(--bs-on-primary);
-    text-decoration: none;
+.page-informations .information-article-card .information-article-cta:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
+.information-article-card .information-article-cta:focus-visible {
+    outline-offset: -1px;
 }
 
 .page-informations .information-article-card .information-article-cta span {
     font-size: 16px;
     line-height: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .page-informations .information-article-card .information-article-cta {
-        transform: none;
-        transition: none;
-    }
-}
-
-@media (max-width: 640px) {
-    .page-informations .information-article-card .information-article-labels {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .page-informations .information-article-mobile-date {
-        display: block;
-        color: var(--journal-muted);
-        font-size: 12px;
-        line-height: 1.5;
-    }
-
-    .page-informations .information-article-footer .information-article-meta time {
-        display: none;
-    }
 }

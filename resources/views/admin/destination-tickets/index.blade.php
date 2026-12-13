@@ -76,14 +76,15 @@
             <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cari
         </button>
         @if(request()->filled('search'))
-            <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">Atur ulang</a>
+            <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm"
+               title="Hapus filter" aria-label="Hapus filter destinasi">Atur ulang</a>
         @endif
     </form>
 </div>
 
 <div class="d2-panel">
-    <div class="d2-table-wrap">
-        <table class="d2-table">
+    <div class="d2-table-wrap adm-priority-list">
+        <table class="d2-table" role="table">
             <thead>
                 <tr>
                     <th>Foto</th>
@@ -127,8 +128,8 @@
                             <span class="d2-badge">{{ $item->localizedCategory() ?? '-' }}</span>
                         </td>
                         <td><strong>Rp {{ number_format((float) $item->ticket_price, 0, ',', '.') }}</strong></td>
-                        <td>{{ $item->bookings_count }}</td>
-                        <td>{{ $item->reviews_count }}</td>
+                        <td><span class="adm-compact-label">Pemesanan</span>{{ $item->bookings_count }}</td>
+                        <td><span class="adm-compact-label">Ulasan</span>{{ $item->reviews_count }}</td>
                         <td>
                             <form method="POST" action="{{ route('admin.destinations.toggle', $item) }}" style="display:inline;">
                                 @csrf
@@ -143,7 +144,7 @@
                                 {{ $item->isAvailable() ? 'Buka' : 'Tutup' }}
                             </span>
                         </td>
-                        <td>{{ $item->sort_order }}</td>
+                        <td><span class="adm-compact-label">Urutan</span>{{ $item->sort_order }}</td>
                         <td>
                             <div class="d2-actions">
                                 <a href="{{ route('admin.destinations.edit', $item) }}" class="d2-act-edit">

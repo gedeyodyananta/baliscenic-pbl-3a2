@@ -39,7 +39,7 @@
             <div class="dash-attn-block__header">
                 <span class="dash-attn-block__label">
                     <i class="fa-regular fa-star" aria-hidden="true"></i>
-                    Ulasan menunggu
+                    Ulasan menunggu moderasi
                 </span>
                 <span class="dash-attn-block__count">{{ $pendingReviewCount }}</span>
             </div>
@@ -167,7 +167,7 @@
         @if($recentBookings->isEmpty())
             <p class="dash-empty-state">Belum ada pemesanan bulan ini.</p>
         @else
-        <div class="dash-table-wrap">
+        <div class="dash-table-wrap" role="region" aria-labelledby="dash-recent-bookings-title" tabindex="0">
             <table class="dash-table">
                 <thead>
                     <tr>
@@ -224,7 +224,7 @@
                         @endfor
                     </span>
                     <span class="dash-review__badge {{ $isPending ? 'dash-review__badge--pending' : 'dash-review__badge--approved' }}">
-                        {{ $isPending ? 'Menunggu' : 'Disetujui' }}
+                        {{ $isPending ? 'Menunggu moderasi' : 'Disetujui' }}
                     </span>
                 </div>
                 <p class="dash-review__dest">{{ $review->destination?->name ?? '—' }}</p>

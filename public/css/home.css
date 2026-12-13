@@ -45,8 +45,7 @@ body.page-home {
 .welcome-intro[hidden] { display: none; }
 
 html.welcome-intro-pending .welcome-intro,
-html.welcome-intro-active .welcome-intro,
-html.welcome-intro-closing .welcome-intro { visibility: visible; }
+html.welcome-intro-active .welcome-intro { visibility: visible; }
 
 .welcome-intro__logo {
     display: block;
@@ -85,6 +84,9 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
 .hp-reveal-ready .hp-reveal-d3 { transition-delay: 135ms; }
 
 @media (prefers-reduced-motion: reduce) {
+    html .welcome-intro {
+        display: none;
+    }
     .hp-reveal-ready .hp-reveal {
         opacity: 1;
         transform: none;

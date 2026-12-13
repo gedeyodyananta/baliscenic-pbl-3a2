@@ -21,7 +21,7 @@
     <img class="contact-hero__image"
          src="{{ asset('images/destinations/mount-batur-clouds.webp') }}"
          alt="" width="1920" height="1280" fetchpriority="high" decoding="async">
-    <div class="contact-hero__scrim" aria-hidden="true"></div>
+    <div class="contact-hero__scrim hero-navigation-shade" aria-hidden="true"></div>
     <div class="contact-shell contact-hero__content">
 
         <h1 id="contact-hero-title">{{ __('app.contact_hero_title') }}</h1>
@@ -65,23 +65,6 @@
         </div>
 
         <div class="contact-form-panel">
-            @if(session('success'))
-                <div class="contact-alert contact-alert--success" role="status" aria-live="polite">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="contact-alert contact-alert--error" role="alert">
-                    {{ session('error') }}
-                    <p>
-                        <a href="mailto:{{ $supportEmail }}">{{ $supportEmail }}</a>
-                        <span aria-hidden="true"> · </span>
-                        <a href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                    </p>
-                </div>
-            @endif
-
             @if($errors->any())
                 <div class="contact-alert contact-alert--error" id="contact-error-summary" role="alert" aria-labelledby="contact-error-title">
                     <p id="contact-error-title">{{ __('app.contact_form_error_summary') }}</p>

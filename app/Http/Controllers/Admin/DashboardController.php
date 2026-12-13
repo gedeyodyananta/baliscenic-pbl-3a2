@@ -216,8 +216,8 @@ class DashboardController extends Controller
             ->when($destinationId !== null, fn ($q) => $q->where('bookings.destination_id', $destinationId))
             ->when($status !== null, fn ($q) => $q->where('bookings.status', $status))
             ->whereIn('bookings.status', $paidStatuses)
-            ->selectRaw("COALESCE(destinations.name, 'Other') as dest_name, COALESCE(SUM(bookings.total_amount), 0) as revenue_sum, COALESCE(SUM(bookings.commission_amount), 0) as commission_sum")
-            ->groupByRaw("COALESCE(destinations.name, 'Other')")
+            ->selectRaw("COALESCE(destinations.name, 'Lainnya') as dest_name, COALESCE(SUM(bookings.total_amount), 0) as revenue_sum, COALESCE(SUM(bookings.commission_amount), 0) as commission_sum")
+            ->groupByRaw("COALESCE(destinations.name, 'Lainnya')")
             ->orderByDesc('revenue_sum')
             ->limit(5)
             ->get();

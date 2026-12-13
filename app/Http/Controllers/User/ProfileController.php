@@ -82,7 +82,7 @@ class ProfileController extends Controller
 
         $user = auth()->user();
         if (! Hash::check($request->current_password, $user->password)) {
-            return back()->with('error', __('app.account_current_password_incorrect'));
+            return back()->withErrors(['current_password' => __('app.account_current_password_incorrect')]);
         }
 
         $user->forceFill(['password' => Hash::make($request->password)])->save();

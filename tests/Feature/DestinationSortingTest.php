@@ -53,6 +53,42 @@ class DestinationSortingTest extends TestCase
         ]);
     }
 
+    public function test_destination_review_pages_keep_the_full_verified_average_and_exclude_pending_reviews(): void
+    {
+        $destination = $this->createDestination();
+        $user = User::factory()->create(['role' => 'customer']);
+
+        foreach (range(1, 13) as $index) {
+            $booking = $this->createBookingFor($destination, $user, Booking::STATUS_COMPLETED);
+            if ($index <= 12) {
+                $this->recordReviewPayment($booking);
+            }
+            Review::create([
+                'booking_id' => $booking->id,
+                'destination_id' => $destination->id,
+                'rating' => $index === 1 ? 1 : 5,
+                'comment' => "Unique review {$index}.",
+                'status' => $index === 13 ? Review::STATUS_PENDING : Review::STATUS_APPROVED,
+            ]);
+        }
+
+        $url = route('destinations.show', $destination->slug);
+        $this->get($url)->assertOk()
+            ->assertSee('Unique review 12.')
+            ->assertDontSee('Unique review 1.')
+            ->assertDontSee('Unique review 13.')
+            ->assertSee('reviews_page=2#destination-reviews', false)
+            ->assertViewHas('reviewCount', 12);
+
+        $this->withSession(['locale' => 'id'])->get($url.'?reviews_page=2')->assertOk()
+            ->assertSee('Unique review 1.')
+            ->assertDontSee('Unique review 12.')
+            ->assertSee('Navigasi halaman')
+            ->assertSee('Sebelumnya')
+            ->assertViewHas('reviewCount', 12)
+            ->assertViewHas('averageRating', fn ($average) => abs($average - 56 / 12) < 0.001);
+    }
+
     public function test_recommended_sort_orders_by_sort_order_then_id_and_falls_back_for_invalid_sort(): void
     {
         $second = $this->createDestination(['name_en' => 'Sort Two', 'sort_order' => 2]);
@@ -193,7 +229,8 @@ class DestinationSortingTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('Urutkan destinasi')
-            ->assertSee('Harga: Terendah ke Tertinggi')
+            ->assertSee('Harga terendah')
+            ->assertSee('Harga tertinggi')
             ->assertSeeInOrder([$cheapWaterfall->name, $expensiveWaterfall->name])
             ->assertDontSee($mountain->name);
     }

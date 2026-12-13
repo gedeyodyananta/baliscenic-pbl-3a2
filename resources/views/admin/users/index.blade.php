@@ -31,8 +31,8 @@
         @endif
     </form>
 
-    <div class="bk-table-wrap">
-        <table class="bk-table">
+    <div class="bk-table-wrap adm-priority-list">
+        <table class="bk-table" role="table">
             <thead>
                 <tr>
                     @foreach(['name', 'email', 'status', 'actions'] as $column)

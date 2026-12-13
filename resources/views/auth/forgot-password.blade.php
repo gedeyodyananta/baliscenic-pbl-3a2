@@ -23,13 +23,6 @@
             <p class="auth-subtitle">{{ __('app.password_reset_request_subtitle') }}</p>
         </div>
 
-        @if (session('status'))
-            <div class="auth-alert auth-alert-success" role="status" aria-live="polite">
-                <i class="fa-solid fa-circle-check" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>
-                <span>{{ session('status') }}</span>
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('password.email') }}" class="auth-form" novalidate>
             @csrf
 

@@ -147,6 +147,7 @@ class PublicSiteTest extends TestCase
             ->assertOk()
             ->assertSee('images/destinations/bali-mountain-mist.webp', false)
             ->assertSee('id="siteHeader" class="public-site-header header-transparent" data-tone="forest"', false)
+            ->assertSee('data-hero-navigation="light"', false)
             ->assertSee('js/site.js?v=', false);
         preg_match(
             '/<button\b(?=[^>]*id="homeNavigationTrigger")(?=[^>]*data-tone="forest")[^>]*>/s',
@@ -234,6 +235,8 @@ class PublicSiteTest extends TestCase
                     'Contact Us',
                     'WhatsApp support',
                     'Email support',
+                    'Terms of Travel',
+                    'Privacy Policy',
                 ],
                 'language' => 'Language',
             ],
@@ -251,6 +254,8 @@ class PublicSiteTest extends TestCase
                     'Hubungi Kami',
                     'Dukungan WhatsApp',
                     'Dukungan email',
+                    'Ketentuan Perjalanan',
+                    'Kebijakan Privasi',
                 ],
                 'language' => 'Bahasa',
             ],
@@ -299,11 +304,13 @@ class PublicSiteTest extends TestCase
                 route('contact'),
                 'https://wa.me/62881081111791',
                 'mailto:baliscenic1@gmail.com',
+                route('terms'),
+                route('privacy'),
             ], $hrefMatches[1]);
 
             $this->assertStringContainsString('action="' . route('lang.switch', 'en') . '"', $footer);
             $this->assertStringContainsString('action="' . route('lang.switch', 'id') . '"', $footer);
-            $this->assertStringNotContainsString('Privacy Policy', $footerText);
+            $this->assertGreaterThan(0, strpos($footer, 'href="' . route('privacy') . '"'));
             $this->assertStringNotContainsString('Terms & Conditions', $footerText);
         }
     }
@@ -330,6 +337,7 @@ class PublicSiteTest extends TestCase
             $visibleNav = Str::squish(strip_tags($navMatch[1] ?? ''));
 
             $response
+                ->assertSee('data-hero-navigation="dark"', false)
                 ->assertSee('id="homeNavigationTrigger"', false)
                 ->assertSee('id="homeNavigationPanel"', false)
                 ->assertDontSee('class="home-navigation-wordmark"', false)

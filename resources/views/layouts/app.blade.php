@@ -33,6 +33,7 @@
     <x-stylesheet file="field-notes.css" />
     @yield('styles')
     <x-stylesheet file="home-navigation.css" />
+    <x-stylesheet file="site-notifications.css" />
 </head>
 @php
     $uri = request()->path();
@@ -50,7 +51,12 @@
     $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact', 'terms', 'privacy');
     $hasDestinationSearch = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.index', 'information.show', 'contact');
     $isPublicHomepage = request()->routeIs('home');
-    $usesIvoryNavigation = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'contact');
+    $heroNavigation = match (true) {
+        request()->routeIs('destinations.*', 'about', 'contact') => 'dark',
+        request()->routeIs('information.index') => 'light',
+        default => null,
+    };
+    $usesIvoryNavigation = $isPublicHomepage || $heroNavigation === 'dark';
     $navigationTone = $usesIvoryNavigation ? 'ivory' : 'forest';
     $hasNavbar = !$isPublicHomepage && !$isTransactionalPage && !$isCustomerAccountPage;
     $drawerLinks = [
@@ -62,7 +68,8 @@
     ];
 @endphp
 <body class="{{ $isPublicNavigation ? 'public-navigation-page ' : '' }}{{ $isCustomerAccountPage ? 'customer-account-page ' : '' }}@yield('body_class')"
-      data-toast-close-label="{{ __('app.toast_close') }}"
+      data-login-url="{{ route('login') }}"
+      data-session-ended="{{ __('app.auth_session_ended') }}"
       data-saved-destination-error="{{ __('app.saved_destination_error') }}">
 
 
@@ -70,7 +77,7 @@
 
 
 {{-- ═══ HEADER ═══ --}}
-<header id="siteHeader" class="{{ $isPublicNavigation ? 'public-site-header header-transparent' : '' }}" data-tone="{{ $navigationTone }}">
+<header id="siteHeader" class="{{ $isPublicNavigation ? 'public-site-header header-transparent' : '' }}" data-tone="{{ $navigationTone }}" @if($heroNavigation) data-hero-navigation="{{ $heroNavigation }}" @endif>
     <div class="home-navigation-backdrop" id="homeNavigationBackdrop" aria-hidden="true"></div>
     <div class="home-navigation">
         <button type="button" class="home-navigation-trigger" id="homeNavigationTrigger"
@@ -231,36 +238,15 @@
     @endif
 </header>
 
-@php
-    $isBookingCreatedToast = request()->routeIs('bookings.show')
-        && session('success') === __('app.booking_created_success');
-@endphp
-@include('layouts.partials.logout-toast', ['isBookingCreatedToast' => $isBookingCreatedToast])
-
 {{-- ═══ MAIN ═══ --}}
 <main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;" tabindex="-1">
-    @if(session('success') && !session('logout_notice') && !$isBookingCreatedToast && !request()->routeIs('contact'))
-        <div class="container app-flash-container">
-            <div class="alert alert-success">
-                <i class="fa-solid fa-circle-check" style="margin-right:8px;"></i>
-                {{ session('success') }}
-            </div>
-        </div>
-    @endif
-    @if(session('error') && !request()->routeIs('contact', 'profile.password'))
-        <div class="container app-flash-container">
-            <div class="alert alert-error">
-                <i class="fa-solid fa-circle-xmark" style="margin-right:8px;"></i>
-                {{ session('error') }}
-            </div>
-        </div>
-    @endif
     @yield('content')
 </main>
 
 {{-- ═══ FOOTER ═══ --}}
 <x-site-footer :compact="$isTransactionalPage || $isCustomerAccountPage" />
 
+<x-site-notifications />
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 <script src="{{ asset('js/saved-destinations.js') }}?v={{ filemtime(public_path('js/saved-destinations.js')) }}" defer></script>
 @yield('scripts')

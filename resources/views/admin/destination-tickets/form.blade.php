@@ -283,6 +283,88 @@
             </div>
         </div>
     </div>
+
+    {{-- Visitor Information --}}
+    <div class="adm-card" style="margin-top:20px;">
+        <div class="adm-card-head"><h3>Informasi pengunjung</h3></div>
+        <div class="adm-card-body padded">
+            <p style="margin:0 0 20px;font-size:13px;color:var(--adm-text-muted);">Semua kolom bersifat opsional. Kosongkan jika informasi belum tersedia.</p>
+            <div class="adm-form-grid">
+
+                <div class="adm-form-group">
+                    <label for="opening_hours">Jam operasional</label>
+                    <input id="opening_hours" name="opening_hours" class="adm-form-control" maxlength="100"
+                           value="{{ old('opening_hours', $destination->opening_hours) }}"
+                           placeholder="mis. 08.00–18.00 WITA">
+                    <span style="font-size:11px;color:var(--adm-text-muted);">Contoh: 08.00–18.00 WITA atau 24 jam</span>
+                </div>
+
+                <div class="adm-form-group">
+                    <label for="open_days">Hari operasional</label>
+                    <input id="open_days" name="open_days" class="adm-form-control" maxlength="100"
+                           value="{{ old('open_days', $destination->open_days) }}"
+                           placeholder="mis. Senin–Minggu atau Setiap hari">
+                    <span style="font-size:11px;color:var(--adm-text-muted);">Contoh: Senin–Minggu atau Setiap hari</span>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="address">Alamat (bahasa Indonesia)</label>
+                    <input id="address" name="address" class="adm-form-control" maxlength="500"
+                           value="{{ old('address', $destination->address) }}"
+                           placeholder="mis. Jl. Raya Sekumpul, Lemukih, Sawan, Buleleng, Bali">
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="address_en">Alamat (bahasa Inggris)</label>
+                    <input id="address_en" name="address_en" class="adm-form-control" maxlength="500"
+                           value="{{ old('address_en', $destination->address_en) }}"
+                           placeholder="e.g. Jl. Raya Sekumpul, Lemukih, Sawan, Buleleng, Bali">
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="maps_url">Tautan Google Maps</label>
+                    <input id="maps_url" type="url" name="maps_url" class="adm-form-control" maxlength="1000"
+                           value="{{ old('maps_url', $destination->maps_url) }}"
+                           placeholder="https://maps.google.com/?q=...">
+                    <span style="font-size:11px;color:var(--adm-text-muted);">Tempel tautan berbagi dari Google Maps.</span>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="facilities">Fasilitas tersedia (bahasa Indonesia)</label>
+                    <textarea id="facilities" name="facilities" class="adm-form-control" rows="3"
+                              placeholder="Satu fasilitas per baris, mis.&#10;Toilet umum&#10;Tempat parkir&#10;Warung makan">{{ old('facilities', $destination->facilities) }}</textarea>
+                    <span style="font-size:11px;color:var(--adm-text-muted);">Satu fasilitas per baris.</span>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="facilities_en">Fasilitas tersedia (bahasa Inggris)</label>
+                    <textarea id="facilities_en" name="facilities_en" class="adm-form-control" rows="3"
+                              placeholder="One facility per line, e.g.&#10;Public restroom&#10;Parking area&#10;Food stall">{{ old('facilities_en', $destination->facilities_en) }}</textarea>
+                    <span style="font-size:11px;color:var(--adm-text-muted);">One facility per line.</span>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="visitor_guidelines">Panduan pengunjung (bahasa Indonesia)</label>
+                    <textarea id="visitor_guidelines" name="visitor_guidelines" class="adm-form-control" rows="4"
+                              placeholder="Satu panduan per baris, mis.&#10;Pakai pakaian sopan saat masuk pura&#10;Dilarang membuang sampah sembarangan">{{ old('visitor_guidelines', $destination->visitor_guidelines) }}</textarea>
+                    <span style="font-size:11px;color:var(--adm-text-muted);">Satu panduan per baris.</span>
+                </div>
+
+                <div class="adm-form-group full">
+                    <label for="visitor_guidelines_en">Panduan pengunjung (bahasa Inggris)</label>
+                    <textarea id="visitor_guidelines_en" name="visitor_guidelines_en" class="adm-form-control" rows="4"
+                              placeholder="One guideline per line, e.g.&#10;Wear modest clothing when entering temples&#10;Do not litter">{{ old('visitor_guidelines_en', $destination->visitor_guidelines_en) }}</textarea>
+                    <span style="font-size:11px;color:var(--adm-text-muted);">One guideline per line.</span>
+                </div>
+
+            </div>
+
+            <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="adm-btn adm-btn-primary">Simpan destinasi</button>
+                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline">Batal</a>
+            </div>
+        </div>
+    </div>
 </form>
 @endsection
 

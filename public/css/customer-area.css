@@ -380,33 +380,31 @@
     }
     .usr-account-page .usr-wrap {
         grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
     }
     .usr-account-page .usr-sidebar {
-        position: static;
+        display: none;
     }
     .usr-account-page .usr-sidebar-identity {
-        flex-direction: row;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-    }
-    .usr-account-page .usr-avatar {
-        width: 52px;
-        height: 52px;
-        margin: 0;
-        flex-shrink: 0;
-    }
-    .usr-account-page .usr-sidebar-name,
-    .usr-account-page .usr-sidebar-email {
-        text-align: left;
+        display: none;
     }
     .usr-account-page .usr-nav {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
+        padding-block: 8px;
     }
     .usr-account-page .usr-nav form {
         grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 860px) and (scripting: none) {
+    .usr-account-page .usr-sidebar {
+        display: block;
+        position: static;
+        grid-row: 2;
+        padding: 0 12px;
     }
 }
 
@@ -1795,14 +1793,19 @@
     gap: 20px;
     min-width: 0;
     padding: 16px 4px;
-    border-top: 1px solid rgba(18, 60, 36, 0.14);
     color: #303030;
     text-decoration: none;
     transition: color 0.18s ease, transform 0.18s ease;
 }
+.usr-account-setting-link + .usr-account-setting-link {
+    border-top: 1px solid rgba(18, 60, 36, 0.14);
+}
 .usr-account-setting-link:hover {
     transform: translateX(4px);
     color: var(--bs-primary);
+}
+.usr-account-setting-link--mobile {
+    display: none;
 }
 .usr-account-setting-copy,
 .usr-account-bookings-link > span {
@@ -2230,6 +2233,9 @@
     .usr-account-intro {
         padding: 24px;
     }
+    .usr-account-setting-link--mobile {
+        display: flex;
+    }
 }
 
 @media (max-width: 560px) {
@@ -2242,16 +2248,11 @@
         width: 54px;
         height: 54px;
         flex-basis: 54px;
-        font-size: 23px;
+        font-size: 24px;
     }
     .usr-account-setting-link {
-        align-items: flex-start;
         gap: 10px;
         padding: 15px 0;
-    }
-    .usr-account-setting-action {
-        gap: 5px;
-        font-size: 12px;
     }
     .usr-account-bookings-link {
         padding: 18px;

@@ -74,12 +74,18 @@
                                 {{ \App\Models\Destination::translateCategory($category) }}
                             </a>
                         @endforeach
+                        @if(request()->filled('category'))
+                            <a href="{{ route('destinations.index') }}" class="dest-explore-reset dest-explore-reset--mobile" data-destination-reset>
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                {{ __('app.dest_reset') }}
+                            </a>
+                        @endif
                     </nav>
                 @endif
 
                 <div class="dest-explore-controls__meta">
                     @if(request()->hasAny(['search', 'category']) || ($sort ?? 'recommended') !== 'recommended')
-                        <a href="{{ route('destinations.index') }}" class="dest-explore-reset" data-destination-reset>
+                        <a href="{{ route('destinations.index') }}" @class(['dest-explore-reset', 'dest-explore-reset--desktop']) data-destination-reset>
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             {{ __('app.dest_reset') }}
                         </a>
@@ -116,7 +122,7 @@
         @if($destinations->isEmpty())
             <div class="dest-explore-empty" role="status">
                 <p>{{ __('app.dest_not_found') }}</p>
-                <a href="{{ route('destinations.index') }}" data-destination-reset>{{ __('app.dest_reset') }}</a>
+                <a href="{{ route('destinations.index') }}" @class(['dest-explore-reset--desktop' => ! request()->filled('category')]) data-destination-reset>{{ __('app.dest_reset') }}</a>
             </div>
         @else
             <div class="dest-explore-list">

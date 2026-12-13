@@ -44,8 +44,8 @@
         @endif
     </form>
 
-    <div class="bk-table-wrap">
-        <table class="bk-table bk-table--articles">
+    <div class="bk-table-wrap adm-priority-list">
+        <table class="bk-table bk-table--articles" role="table">
             <thead>
                 <tr>
                     <th>Judul (Inggris / Indonesia)</th>
@@ -75,14 +75,12 @@
                         @endif
                     </td>
                     <td>
-                        <span class="adm-status-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
-                            background:{{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? '#d1fae5' : '#fef3cd' }};
-                            color:{{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? '#065f46' : '#92400e' }};">
+                        <span class="adm-status-badge {{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? 'adm-status-badge--published' : 'adm-status-badge--draft' }}">
                             {{ $article->status === \App\Models\Article::STATUS_PUBLISHED ? 'Terbit' : 'Draf' }}
                         </span>
                     </td>
                     <td>{{ $article->published_at?->timezone(\App\Support\BaliTime::TIMEZONE)->locale('id')->translatedFormat('d M Y H:i') ?? '-' }}</td>
-                    <td>{{ $article->author?->name ?? '-' }}</td>
+                    <td><span class="adm-compact-label">Penulis</span>{{ $article->author?->name ?? '-' }}</td>
                     <td>
                         <div class="adm-actions">
                             <a href="{{ route('admin.articles.edit', $article->id) }}" class="adm-btn adm-btn-sm adm-btn-outline">Ubah</a>
@@ -94,7 +92,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--adm-text-muted);">Belum ada artikel.</td></tr>
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--adm-text-muted);">Tidak ada artikel yang ditemukan.</td></tr>
                 @endforelse
             </tbody>
         </table>

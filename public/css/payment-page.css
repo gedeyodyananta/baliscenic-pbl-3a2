@@ -145,27 +145,6 @@ html body.page-payment button:focus-visible {
     animation: payment-spin .8s linear infinite;
 }
 
-.page-payment .payment-feedback {
-    padding: 13px 15px;
-    margin: 16px 0 0;
-    border: 1px solid var(--color-error);
-    border-radius: 8px;
-    background: var(--color-error-container);
-    color: var(--color-on-error-container);
-    font-size: 14px;
-    line-height: 1.55;
-}
-
-.page-payment .payment-feedback[data-state='closed'] {
-    border-color: var(--flow-border);
-    background: var(--flow-beige);
-    color: var(--flow-deep-forest);
-}
-
-.page-payment .payment-feedback[hidden] {
-    display: none;
-}
-
 .page-payment .payment-instructions {
     padding-top: 24px;
     margin-top: 26px;

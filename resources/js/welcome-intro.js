@@ -1,3 +1,4 @@
+import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
 import {
     getWelcomeIntroOpacity,
     shouldPlayWelcomeIntro,
@@ -10,59 +11,38 @@ const canvas = intro?.querySelector('[data-welcome-intro-canvas]');
 
 if (intro && canvas) {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const loading = new AbortController();
     let player = null;
     let dismissed = false;
-    let pageWasHidden = false;
-    let closingTimer = null;
-    let closingAnimationFrame = null;
+    let closing = null;
 
-    function cleanupIntro(preserveOpacity = false) {
-        window.clearTimeout(closingTimer);
-        closingTimer = null;
-
-        if (closingAnimationFrame !== null) {
-            window.cancelAnimationFrame(closingAnimationFrame);
-            closingAnimationFrame = null;
-        }
-
+    function cleanupIntro() {
+        loading.abort();
         window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('pagehide', handlePageHide);
         motionPreference.removeEventListener('change', handleMotionPreferenceChange);
+        intro.hidden = true;
+        canvas.hidden = true;
+        closing?.cancel();
         player?.destroy();
         player = null;
-        canvas.hidden = true;
-        intro.hidden = true;
-        intro.style.removeProperty('transition');
-        if (!preserveOpacity) intro.style.removeProperty('opacity');
-        root.classList.remove('welcome-intro-pending', 'welcome-intro-active', 'welcome-intro-playing', 'welcome-intro-closing');
+        root.classList.remove('welcome-intro-pending', 'welcome-intro-active', 'welcome-intro-playing');
     }
 
     function dismissIntro(immediate = false) {
-        if (dismissed) {
-            if (immediate) cleanupIntro();
-            return;
-        }
-
+        if (dismissed && !immediate) return;
         dismissed = true;
-        window.removeEventListener('scroll', handleScroll);
-
-        if (immediate || motionPreference.matches) {
+        loading.abort();
+        if (immediate || motionPreference.matches || intro.hidden) {
             cleanupIntro();
             return;
         }
 
-        intro.style.opacity = window.getComputedStyle(intro).opacity;
-        intro.style.transition = `opacity ${WELCOME_INTRO_FADE_DURATION_MS}ms var(--ease-standard)`;
-        root.classList.remove('welcome-intro-active');
-        root.classList.add('welcome-intro-closing');
-        closingAnimationFrame = window.requestAnimationFrame(() => {
-            closingAnimationFrame = null;
-
-            if (intro.hidden) return;
-
-            intro.style.opacity = '0';
-            closingTimer = window.setTimeout(cleanupIntro, WELCOME_INTRO_FADE_DURATION_MS);
-        });
+        closing = intro.animate([
+            { opacity: getComputedStyle(intro).opacity },
+            { opacity: 0 },
+        ], { duration: WELCOME_INTRO_FADE_DURATION_MS, easing: 'ease-out', fill: 'forwards' });
+        closing.finished.then(cleanupIntro, () => {});
     }
 
     function handleScroll() {
@@ -70,7 +50,6 @@ if (intro && canvas) {
     }
 
     function handlePageHide() {
-        pageWasHidden = true;
         dismissIntro(true);
     }
 
@@ -80,14 +59,12 @@ if (intro && canvas) {
 
     function handleFirstFrame() {
         if (dismissed) return;
-
         root.classList.add('welcome-intro-playing');
         player?.removeEventListener('render', handleFirstFrame);
     }
 
     function handleAnimationFrame(event) {
         if (dismissed || !player) return;
-
         const opacity = getWelcomeIntroOpacity({
             currentFrame: event.currentFrame,
             totalFrames: player.totalFrames,
@@ -95,25 +72,16 @@ if (intro && canvas) {
         });
 
         if (opacity === null) {
-            console.error('Unable to synchronize the Welcome intro fade with the Lottie timeline.');
             dismissIntro(true);
-            return;
+        } else if (opacity !== 1) {
+            intro.style.opacity = String(opacity);
         }
-
-        if (opacity === 1) {
-            intro.style.removeProperty('opacity');
-            return;
-        }
-
-        intro.style.opacity = String(opacity);
     }
 
     function handleAnimationComplete() {
         if (dismissed) return;
-
-        dismissed = true;
         intro.style.opacity = '0';
-        cleanupIntro(true);
+        dismissIntro(true);
     }
 
     function handleAnimationError(event) {
@@ -121,58 +89,44 @@ if (intro && canvas) {
         dismissIntro(true);
     }
 
-    async function startIntro(persisted) {
-        if (pageWasHidden) {
-            cleanupIntro();
+    async function startIntro() {
+        const navigationType = performance.getEntriesByType('navigation')[0]?.type ?? 'navigate';
+        if (!shouldPlayWelcomeIntro({ scrollY: window.scrollY, navigationType, reducedMotion: motionPreference.matches })) {
+            dismissIntro(true);
             return;
         }
 
-        const navigationType = window.performance.getEntriesByType('navigation')[0]?.type ?? 'navigate';
-        const eligible = shouldPlayWelcomeIntro({
-            scrollY: window.scrollY,
-            navigationType,
-            reducedMotion: motionPreference.matches,
-            persisted,
-        });
-
-        if (!eligible) {
-            cleanupIntro();
-            return;
-        }
-
-        intro.hidden = false;
-        canvas.hidden = false;
-        root.classList.remove('welcome-intro-pending');
-        root.classList.add('welcome-intro-active');
+        root.classList.replace('welcome-intro-pending', 'welcome-intro-active');
         window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('pagehide', handlePageHide);
         motionPreference.addEventListener('change', handleMotionPreferenceChange);
 
         try {
-            const [{ DotLottie }, { default: wasmUrl }] = await Promise.all([
-                import('@lottiefiles/dotlottie-web'),
-                import('@lottiefiles/dotlottie-web/dotlottie-player.wasm?url'),
+            const [DotLottie, data] = await Promise.all([
+                import('@lottiefiles/dotlottie-web').then(async ({ DotLottie }) => {
+                    DotLottie.setWasmUrl(wasmUrl);
+                    await DotLottie.preload();
+                    return DotLottie;
+                }),
+                fetch(canvas.dataset.src, { signal: loading.signal }).then((response) => {
+                    if (!response.ok) throw new Error(`Welcome asset returned HTTP ${response.status}`);
+                    return response.arrayBuffer();
+                }),
             ]);
 
-            if (dismissed || motionPreference.matches) {
-                dismissIntro(true);
-                return;
-            }
-
-            DotLottie.setWasmUrl(wasmUrl);
-            const devicePixelRatio = window.devicePixelRatio || 1;
+            if (dismissed) return;
             const renderConfig = { autoResize: true };
-
-            if (window.matchMedia('(max-width: 640px)').matches && devicePixelRatio > 2) {
+            if (window.matchMedia('(max-width: 640px)').matches && window.devicePixelRatio > 2) {
                 renderConfig.devicePixelRatio = 2;
             }
 
             player = new DotLottie({
                 canvas,
-                src: canvas.dataset.src,
+                data,
                 autoplay: true,
                 loop: false,
-                layout: { fit: 'contain', align: [0.5, 0.5] },
                 renderConfig,
+                layout: { fit: 'contain', align: [0.5, 0.5] },
             });
             player.addEventListener('render', handleFirstFrame);
             player.addEventListener('frame', handleAnimationFrame);
@@ -180,11 +134,9 @@ if (intro && canvas) {
             player.addEventListener('loadError', handleAnimationError);
             player.addEventListener('renderError', handleAnimationError);
         } catch (error) {
-            console.error('Unable to initialize the Welcome intro.', error);
-            dismissIntro(true);
+            if (!dismissed) handleAnimationError(error);
         }
     }
 
-    window.addEventListener('pagehide', handlePageHide);
-    startIntro(false);
+    startIntro();
 }

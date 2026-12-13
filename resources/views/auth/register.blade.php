@@ -35,14 +35,6 @@
             </p>
         </div>
 
-        {{-- Flash / validation alerts --}}
-        @if(session('error'))
-            <div class="auth-alert auth-alert-error" role="alert">
-                <i class="fa-solid fa-circle-xmark" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
         @if($errors->any())
             <div class="auth-alert auth-alert-error" role="alert">
                 <i class="fa-solid fa-circle-xmark" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>

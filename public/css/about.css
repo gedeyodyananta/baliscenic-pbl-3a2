@@ -10,51 +10,6 @@ body.page-about {
 .main-about { padding-top: 0 !important; }
 .about-page { overflow: clip; color: var(--about-ink); }
 
-body.page-about #siteHeader.public-site-header,
-body.page-about #siteHeader.public-site-header.header-transparent,
-body.page-about #siteHeader.public-site-header.scrolled {
-    position: absolute !important;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-body.page-about #siteHeader.public-site-header::before,
-body.page-about #siteHeader.public-site-header::after,
-body.page-about #siteHeader.public-site-header .container.navbar::before,
-body.page-about #siteHeader.public-site-header .container.navbar::after,
-body.page-about #siteHeader.public-site-header .nav-menu::before,
-body.page-about #siteHeader.public-site-header .nav-menu::after,
-body.page-about #siteHeader.public-site-header .nav-signin-wrap::before,
-body.page-about #siteHeader.public-site-header .nav-signin-wrap::after,
-body.page-about #siteHeader.public-site-header .nav-utility-group::before,
-body.page-about #siteHeader.public-site-header .nav-utility-group::after {
-    content: none !important;
-    display: none !important;
-}
-
-body.page-about #siteHeader.public-site-header .container.navbar,
-body.page-about #siteHeader.public-site-header .nav-menu,
-body.page-about #siteHeader.public-site-header .nav-signin-wrap,
-body.page-about #siteHeader.public-site-header .nav-utility-group {
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-body.page-about #siteHeader.public-site-header .nav-link,
-body.page-about #siteHeader.public-site-header .nav-lang-trigger,
-body.page-about #siteHeader.public-site-header .nav-utility-signin,
-body.page-about #siteHeader.public-site-header .nav-lang-chevron,
-body.page-about #siteHeader.public-site-header .nav-chevron,
-body.page-about #siteHeader.public-site-header .nav-link:hover,
-body.page-about #siteHeader.public-site-header .nav-link.nav-active { color: #FFFFFF !important; }
-body.page-about #siteHeader.public-site-header .nav-link::after { background: #FFFFFF !important; }
-
 .about-page .container-page { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
 .about-hero {
     position: relative;

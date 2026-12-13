@@ -14,24 +14,29 @@
     const snapLanguage = config.snapLanguage || 'en';
     const paymentMessages = config.messages || {};
 
-    const paymentFeedback = document.getElementById('payment-feedback');
     const paymentButton = document.getElementById('payWithMidtrans');
     const paymentSpinner = paymentButton?.querySelector('.payment-loading-indicator');
+    const noticeId = 'booking-payment';
+    const statusNoticeId = 'booking-status';
+    let feedbackState;
+    let statusCheckFailed = false;
 
-    function showPaymentFeedback(message, state) {
-        if (!paymentFeedback) return;
-        if (!paymentFeedback.hidden && paymentFeedback.textContent === message && paymentFeedback.dataset.state === state) return;
-
-        paymentFeedback.textContent = message;
-        paymentFeedback.dataset.state = state;
-        paymentFeedback.hidden = false;
+    function showPaymentFeedback(message, type = 'info', persistent) {
+        if (feedbackState === message) return;
+        feedbackState = message;
+        window.BaliScenicNotifications?.show({ message, type, persistent, id: noticeId });
     }
 
     function clearPaymentFeedback() {
-        if (!paymentFeedback) return;
-        paymentFeedback.hidden = true;
-        paymentFeedback.textContent = '';
-        delete paymentFeedback.dataset.state;
+        feedbackState = undefined;
+        window.BaliScenicNotifications?.dismiss(noticeId);
+    }
+
+    function reportStatusFailure(reason) {
+        if (statusCheckFailed) return;
+        statusCheckFailed = true;
+        console.error('Booking status check failed.', reason);
+        window.BaliScenicNotifications?.show({ message: paymentMessages.statusCheckFailed, type: 'warning', id: statusNoticeId });
     }
 
     function setPaymentBusy(isBusy) {
@@ -61,7 +66,7 @@
     function showPaymentConfirmationTimeout() {
         stopPaymentStatusPolling();
         setPaymentBusy(false);
-        showPaymentFeedback(paymentMessages.confirmationTimeout, 'confirmation-timeout');
+        showPaymentFeedback(paymentMessages.confirmationTimeout, 'warning', true);
     }
 
     function startPaymentStatusPolling() {
@@ -94,22 +99,32 @@
                     'X-Requested-With': 'XMLHttpRequest'
                 },
                 cache: 'no-store',
+                redirect: 'manual',
                 signal: controller.signal
             });
 
             if (generation !== confirmationPollingGeneration || confirmationPollingStopped) return;
+            if (response.type === 'opaqueredirect' || response.status === 401 || response.status === 419) {
+                stopPaymentStatusPolling();
+                setPaymentBusy(false);
+                showPaymentFeedback(paymentMessages.sessionEnded, 'error');
+                return;
+            }
             if (!response.ok) {
-                if (paymentFeedback?.dataset.state !== 'status-error') {
-                    console.error('Booking status check failed.', response.status);
-                }
-                showPaymentFeedback(paymentMessages.statusCheckFailed, 'status-error');
+                reportStatusFailure(response.status);
             } else {
                 const data = await response.json();
                 if (generation !== confirmationPollingGeneration || confirmationPollingStopped) return;
-                if (paymentFeedback?.dataset.state === 'status-error') clearPaymentFeedback();
+                if (statusCheckFailed) {
+                    statusCheckFailed = false;
+                    window.BaliScenicNotifications?.dismiss(statusNoticeId);
+                }
 
                 if (data.payment_confirmed === true) {
                     stopPaymentStatusPolling();
+                    window.BaliScenicNotifications?.onNextPage(bookingUrl, {
+                        type: 'success', message: paymentMessages.verified,
+                    });
                     window.location.replace(bookingUrl);
                     return;
                 }
@@ -117,16 +132,16 @@
                 if (data.terminal === true) {
                     stopPaymentStatusPolling();
                     setPaymentBusy(false);
+                    window.BaliScenicNotifications?.onNextPage(bookingUrl, {
+                        type: 'warning', message: config.terminalMessages?.[data.status], persistent: true,
+                    });
                     window.location.replace(bookingUrl);
                     return;
                 }
             }
         } catch (error) {
             if (generation !== confirmationPollingGeneration || confirmationPollingStopped) return;
-            if (paymentFeedback?.dataset.state !== 'status-error') {
-                console.error('Booking status check failed.', error);
-            }
-            showPaymentFeedback(paymentMessages.statusCheckFailed, 'status-error');
+            reportStatusFailure(error);
         } finally {
             window.clearTimeout(requestTimeout);
         }
@@ -159,9 +174,16 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
                     'X-Requested-With': 'XMLHttpRequest'
-                }
+                },
+                redirect: 'manual',
             });
             responseStatus = response.status;
+            if (response.type === 'opaqueredirect' || responseStatus === 401 || responseStatus === 419) {
+                stopPaymentStatusPolling();
+                setPaymentBusy(false);
+                showPaymentFeedback(paymentMessages.sessionEnded, 'error');
+                return;
+            }
             const data = await response.json();
             if (!response.ok) {
                 if (response.status === 409) failureMessage = paymentMessages.paymentRequestPending;
@@ -183,22 +205,22 @@
                 language: snapLanguage,
                 onSuccess: function () {
                     setPaymentBusy(true);
-                    showPaymentFeedback(paymentMessages.confirmationPending, 'confirmation-pending');
+                    showPaymentFeedback(paymentMessages.confirmationPending, 'info', true);
                     startPaymentStatusPolling();
                 },
                 onPending: function () {
                     setPaymentBusy(false);
-                    showPaymentFeedback(paymentMessages.paymentPending, 'payment-pending');
+                    showPaymentFeedback(paymentMessages.paymentPending, 'info');
                     startPaymentStatusPolling();
                 },
                 onError: function () {
                     setPaymentBusy(false);
-                    showPaymentFeedback(paymentMessages.gatewayFailed, 'gateway-error');
+                    showPaymentFeedback(paymentMessages.gatewayFailed, 'error');
                     startPaymentStatusPolling();
                 },
                 onClose: function () {
                     setPaymentBusy(false);
-                    showPaymentFeedback(paymentMessages.windowClosed, 'closed');
+                    showPaymentFeedback(paymentMessages.windowClosed);
                     startPaymentStatusPolling();
                 }
             });
@@ -209,7 +231,7 @@
                 errorName: error instanceof Error ? error.name : 'UnknownError'
             });
             setPaymentBusy(false);
-            showPaymentFeedback(failureMessage, 'start-error');
+            showPaymentFeedback(failureMessage, responseStatus === 409 ? 'warning' : 'error', true);
         }
     });
 })();

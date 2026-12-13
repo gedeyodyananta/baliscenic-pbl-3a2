@@ -75,7 +75,7 @@ class ETicketExperienceTest extends TestCase
             ->assertSee('id="download-ticket"', false)
             ->assertSee('id="print-ticket"', false)
             ->assertSee('id="copy-booking-code"', false)
-            ->assertSee('id="ticket-action-feedback"', false)
+            ->assertSee('data-site-notices', false)
             ->assertDontSee('class="bk-eticket-thumb"', false)
             ->assertSee('class="public-navigation-page page-booking page-booking--show page-eticket"', false)
             ->assertSee('id="homeNavigationTrigger"', false)

@@ -157,6 +157,9 @@ function initDestinationFilters() {
             meta.querySelector('[data-destination-reset]')?.remove();
             const reset = updatedMeta.querySelector('[data-destination-reset]');
             if (reset) meta.prepend(reset);
+            filters?.querySelector('.dest-explore-reset--mobile')?.remove();
+            const mobileReset = responseDocument.querySelector('.dest-explore-reset--mobile');
+            if (mobileReset) filters?.append(mobileReset);
 
             syncSearchCategory(url);
             syncSort(url);

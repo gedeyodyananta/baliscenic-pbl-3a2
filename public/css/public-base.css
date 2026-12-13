@@ -1418,27 +1418,6 @@ textarea.form-control {
     resize: vertical;
 }
 
-/* Alert notifications */
-.alert {
-    padding: 15px 20px;
-    border-radius: 4px;
-    margin-bottom: 25px;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.alert-success {
-    background-color: #d1e7dd;
-    color: #0f5132;
-    border: 1px solid #badbcc;
-}
-
-.alert-error {
-    background-color: #f8d7da;
-    color: #842029;
-    border: 1px solid #f5c2c7;
-}
-
 /* Float WhatsApp */
 .whatsapp-float {
     position: fixed;

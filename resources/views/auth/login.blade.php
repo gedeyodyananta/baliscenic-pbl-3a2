@@ -31,21 +31,6 @@
             <p class="auth-subtitle">{{ __('app.login_subtitle') }}</p>
         </div>
 
-        {{-- Flash alerts --}}
-        @if(session('error'))
-            <div class="auth-alert auth-alert-error" role="alert">
-                <i class="fa-solid fa-circle-xmark" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
-        @if(session('success'))
-            <div class="auth-alert auth-alert-success" role="alert">
-                <i class="fa-solid fa-circle-check" aria-hidden="true" style="flex-shrink:0;margin-top:1px;"></i>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
         {{-- ── Form (all name/action/csrf preserved) ── --}}
         <form method="POST" action="{{ route('login.submit') }}" class="auth-form" novalidate>
             @csrf

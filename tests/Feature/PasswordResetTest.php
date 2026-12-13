@@ -59,6 +59,12 @@ class PasswordResetTest extends TestCase
         });
 
         $this->assertDatabaseHas('password_reset_tokens', ['email' => $user->email]);
+
+        $page = $this->get(route('password.request'))->assertOk()
+            ->assertSee('data-site-notice data-type="info"', false);
+
+        $this->assertSame(1, substr_count($page->getContent(), 'If an account matches that email'));
+        $this->get(route('password.request'))->assertOk()->assertDontSee('If an account matches that email');
     }
 
     public function test_reset_email_uses_the_configured_https_application_url(): void

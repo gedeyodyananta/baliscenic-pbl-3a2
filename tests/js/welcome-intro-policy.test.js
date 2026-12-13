@@ -68,6 +68,16 @@ test('holds the intro at full opacity until the final fade window', () => {
     assert.ok(Math.abs(opacity(192) - 0.5) < 1e-10);
 });
 
+test('the welcome uses the authored timeline without a startup or playback timer', () => {
+    const script = readFileSync(new URL('../../resources/js/welcome-intro.js', import.meta.url), 'utf8');
+    const template = readFileSync(new URL('../../resources/views/home.blade.php', import.meta.url), 'utf8');
+    const bootstrap = template.slice(template.indexOf("@section('styles')"), template.indexOf('@endsection'));
+
+    assert.match(script, /durationSeconds: player\.duration/);
+    assert.doesNotMatch(script, /setSpeed|setSegment|setFrame|setTimeout|playbackMs/);
+    assert.doesNotMatch(bootstrap, /setTimeout/);
+});
+
 test('reaches zero opacity on the animation end frame', () => {
     assert.equal(getWelcomeIntroOpacity({
         currentFrame: 204,

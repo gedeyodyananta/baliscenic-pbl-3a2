@@ -17,10 +17,15 @@ document.addEventListener('DOMContentLoaded', function () {
                     'X-Requested-With': 'XMLHttpRequest',
                 },
                 credentials: 'same-origin',
+                redirect: 'manual',
             });
 
-            if (response.status === 401 || response.redirected) {
-                window.location.assign(response.url || '/login');
+            if (response.status === 401 || response.status === 419 || response.type === 'opaqueredirect') {
+                const { loginUrl, sessionEnded } = document.body.dataset;
+                if (response.type !== 'opaqueredirect') {
+                    window.BaliScenicNotifications?.onNextPage(loginUrl, { type: 'error', message: sessionEnded });
+                }
+                window.location.assign(loginUrl);
                 return;
             }
             if (!response.ok) throw new Error('Unable to update saved destination.');
@@ -48,9 +53,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (pagination) pagination.hidden = true;
                 }
             }
-            window.BaliScenicToast?.show(data.message);
+            window.BaliScenicNotifications?.show({ message: data.message, type: 'success' });
         } catch (error) {
-            window.BaliScenicToast?.show(document.body.dataset.savedDestinationError || 'Unable to update saved destination.');
+            window.BaliScenicNotifications?.show({ message: document.body.dataset.savedDestinationError, type: 'error' });
         } finally {
             button.disabled = false;
         }

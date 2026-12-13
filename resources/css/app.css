@@ -743,38 +743,12 @@ details[open] > summary i.fa-chevron-down {
     font-size: 0.875rem;
     line-height: 1.65;
 }
-.page-informations .information-article-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: auto;
-    padding-top: 0.875rem;
-    border-top: 1px solid rgba(48, 48, 48, 0.1);
-    color: var(--color-charcoal-muted);
-    font-size: 0.8rem;
-}
-.page-informations .information-article-meta a {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    color: var(--color-primary);
-    font-weight: 700;
-    text-decoration: none;
-}
-.page-informations .information-article-meta a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-}
-.page-informations .information-article-meta a:active,
 .page-informations .information-empty-state a:hover,
 .page-informations .information-empty-state a:active {
     color: var(--color-primary-dark);
     text-decoration: underline;
     text-underline-offset: 0.2em;
 }
-.page-informations .information-article-meta a:focus-visible,
 .page-informations .information-empty-state a:focus-visible {
     outline: 3px solid var(--color-secondary);
     outline-offset: 3px;
@@ -855,117 +829,6 @@ details[open] > summary i.fa-chevron-down {
     .page-informations .information-article-card,
     .page-informations .information-article-card:hover {
         transform: none;
-        transition: none;
-    }
-}
-
-/* Elevation separates this fixed status surface without reserving page space. */
-.logout-toast {
-    position: fixed;
-    z-index: 1005;
-    top: max(1.5rem, env(safe-area-inset-top, 0px));
-    right: max(1.5rem, env(safe-area-inset-right, 0px));
-    display: flex;
-    width: min(26rem, calc(100vw - 3rem));
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
-    color: var(--color-bali-forest);
-    background: #F0EBE3;
-    border-radius: var(--radius-md, 0.75rem);
-    box-shadow: 0 0.75rem 2rem rgba(18, 60, 36, 0.14);
-    animation: logout-toast-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.logout-toast__message {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-family: var(--font-sans, 'Plus Jakarta Sans', system-ui, sans-serif);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.5;
-}
-
-.logout-toast__message--stacked {
-    display: grid;
-    gap: 0.125rem;
-}
-
-.logout-toast__message--stacked strong {
-    font-weight: 700;
-}
-
-.logout-toast__message--stacked span {
-    font-size: 0.875rem;
-}
-
-.logout-toast__close {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 0.5rem;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    font-size: 1.5rem;
-    line-height: 1;
-    transition: background-color 160ms ease;
-}
-
-@media (hover: hover) {
-    .logout-toast__close:hover {
-        background-color: rgba(18, 60, 36, 0.08);
-    }
-}
-
-.logout-toast__close:active {
-    background-color: rgba(18, 60, 36, 0.14);
-}
-
-.logout-toast__close:focus-visible {
-    outline: 2px solid var(--color-bali-forest);
-    outline-offset: 1px;
-}
-
-.logout-toast.is-dismissing {
-    animation: none;
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 160ms ease-in, transform 160ms ease-in;
-    pointer-events: none;
-}
-
-@keyframes logout-toast-enter {
-    from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@media (max-width: 639px) {
-    .logout-toast {
-        top: calc(env(safe-area-inset-top, 0px) + 5rem);
-        right: max(1rem, env(safe-area-inset-right, 0px));
-        left: max(1rem, env(safe-area-inset-left, 0px));
-        width: auto;
-        max-width: 26rem;
-        margin-left: auto;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .logout-toast,
-    .logout-toast.is-dismissing {
-        animation: none;
         transition: none;
     }
 }

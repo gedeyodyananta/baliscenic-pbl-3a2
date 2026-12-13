@@ -696,7 +696,7 @@ class CustomerReviewEligibilityTest extends TestCase
                 'password_confirmation' => 'new-password-123',
             ])
             ->assertRedirect(route('profile.password'))
-            ->assertSessionHas('error', $message);
+            ->assertSessionHasErrors(['current_password' => $message]);
 
         $response = $this->get(route('profile.password'))->assertOk();
         $content = $response->getContent();
@@ -717,7 +717,7 @@ class CustomerReviewEligibilityTest extends TestCase
                 'password_confirmation' => 'new-password-123',
             ])
             ->assertRedirect(route('profile.password'))
-            ->assertSessionHas('error', __('app.account_current_password_incorrect'));
+            ->assertSessionHasErrors(['current_password' => __('app.account_current_password_incorrect')]);
 
         $this->assertTrue(Hash::check('password123', $this->customer->fresh()->password));
 

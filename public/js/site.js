@@ -12,102 +12,6 @@ document.addEventListener('DOMContentLoaded', function () {
         window.history.replaceState(window.history.state, '', currentUrl);
     }
 
-    function initializeToast(logoutToast) {
-        const dismissButton = logoutToast.querySelector('[data-dismiss-logout-toast]');
-        let remainingTime = 4000;
-        let timerStartedAt = 0;
-        let dismissTimer = null;
-        let isDismissing = false;
-        let pointerInside = false;
-        let focusInside = logoutToast.contains(document.activeElement);
-
-        function pauseDismissal() {
-            if (dismissTimer === null) return;
-
-            window.clearTimeout(dismissTimer);
-            dismissTimer = null;
-            remainingTime = Math.max(0, remainingTime - (Date.now() - timerStartedAt));
-        }
-
-        function dismissLogoutToast() {
-            if (isDismissing) return;
-
-            isDismissing = true;
-            pauseDismissal();
-
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                logoutToast.remove();
-                return;
-            }
-
-            logoutToast.classList.add('is-dismissing');
-            window.setTimeout(function () {
-                logoutToast.remove();
-            }, 180);
-        }
-
-        function scheduleDismissal() {
-            if (dismissTimer !== null || isDismissing || pointerInside || focusInside) return;
-            if (remainingTime <= 0) {
-                dismissLogoutToast();
-                return;
-            }
-
-            timerStartedAt = Date.now();
-            dismissTimer = window.setTimeout(dismissLogoutToast, remainingTime);
-        }
-
-        dismissButton?.addEventListener('click', dismissLogoutToast);
-        logoutToast.addEventListener('pointerenter', function () {
-            pointerInside = true;
-            pauseDismissal();
-        });
-        logoutToast.addEventListener('pointerleave', function () {
-            pointerInside = false;
-            scheduleDismissal();
-        });
-        logoutToast.addEventListener('focusin', function () {
-            focusInside = true;
-            pauseDismissal();
-        });
-        logoutToast.addEventListener('focusout', function (event) {
-            if (!logoutToast.contains(event.relatedTarget)) {
-                focusInside = false;
-                scheduleDismissal();
-            }
-        });
-        scheduleDismissal();
-    }
-
-    document.querySelectorAll('[data-logout-toast]').forEach(initializeToast);
-    window.BaliScenicToast = {
-        show: function (message) {
-            document.querySelectorAll('[data-logout-toast]').forEach(function (toast) { toast.remove(); });
-            const toast = document.createElement('div');
-            toast.className = 'logout-toast';
-            toast.dataset.logoutToast = '';
-            toast.setAttribute('role', 'status');
-            toast.setAttribute('aria-live', 'polite');
-            toast.setAttribute('aria-atomic', 'true');
-
-            const text = document.createElement('p');
-            text.className = 'logout-toast__message';
-            text.textContent = message;
-            toast.appendChild(text);
-
-            const close = document.createElement('button');
-            close.className = 'logout-toast__close';
-            close.type = 'button';
-            close.dataset.dismissLogoutToast = '';
-            close.setAttribute('aria-label', document.body.dataset.toastCloseLabel || 'Close');
-            close.innerHTML = '<span aria-hidden="true">&times;</span>';
-            toast.appendChild(close);
-
-            document.body.appendChild(toast);
-            initializeToast(toast);
-        },
-    };
-
     // ── Floating dot navigation ────────────────────────────────────────────────
     const homeNavTrigger = document.getElementById('homeNavigationTrigger');
     const homeNavPanel = document.getElementById('homeNavigationPanel');
@@ -118,6 +22,136 @@ document.addEventListener('DOMContentLoaded', function () {
         const initialMenuFocus = menuFocusableElements.find(element => !element.matches('[data-destination-sidebar-search]')) || menuFocusableElements[0];
         let isOpen = false;
         let pendingMenuFocusFrame = null;
+        const floatingDotMobile = window.matchMedia('(max-width: 767px)');
+        const floatingDotReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const FLOATING_DOT_SCROLL_THRESHOLD = 24;
+        const FLOATING_DOT_TOP_THRESHOLD = 80;
+        const floatingDotTargets = 'a[href], button, input:not([type="hidden"]), select, textarea, label, summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="switch"], video[controls], audio[controls]';
+        const floatingDotTextBlocks = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,figcaption,blockquote,span,strong,small,time,div';
+        const floatingDotTextAreas = [document.getElementById('main-content'), document.querySelector('.bs-footer')].filter(Boolean);
+        const textRange = document.createRange();
+        let lastFloatingDotScrollY = Math.max(0, window.scrollY);
+        let floatingDotScrollDirection = 0;
+        let accumulatedFloatingDotScroll = 0;
+        let floatingDotFrame = null;
+
+        function showFloatingDot() {
+            homeNavTrigger.classList.remove('is-scroll-hidden');
+        }
+
+        function resetFloatingDotScroll() {
+            lastFloatingDotScrollY = Math.max(0, window.scrollY);
+            floatingDotScrollDirection = 0;
+            accumulatedFloatingDotScroll = 0;
+        }
+
+        function overlapsVisibleText(intersects) {
+            for (const area of floatingDotTextAreas) {
+                for (const block of area.querySelectorAll(floatingDotTextBlocks)) {
+                    const textNodes = Array.from(block.childNodes).filter(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
+                    if (!textNodes.length || !intersects(block.getBoundingClientRect())
+                        || block.closest('.sr-only, [inert]') || getComputedStyle(block).visibility !== 'visible') continue;
+
+                    for (const node of textNodes) {
+                        textRange.selectNodeContents(node);
+                        if (Array.from(textRange.getClientRects()).some(intersects)) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function updateFloatingDotCollision(menuOpen) {
+            const style = window.getComputedStyle(homeNavTrigger);
+            const left = parseFloat(style.left);
+            const top = parseFloat(style.top);
+            const right = left + homeNavTrigger.offsetWidth;
+            const bottom = top + homeNavTrigger.offsetHeight;
+            let isObstructing = false;
+
+            if (!menuOpen && style.position === 'fixed' && right > left && bottom > top) {
+                // Measure the resting hit area so hiding the control cannot change the result.
+                const intersects = rect => rect.width && rect.height && rect.left < right && rect.right > left
+                    && rect.top < bottom && rect.bottom > top;
+                for (const target of document.querySelectorAll(floatingDotTargets)) {
+                    if (target === homeNavTrigger || homeNavTrigger.contains(target) || homeNavPanel.contains(target)
+                        || target.matches(':disabled') || target.closest('[inert]')) continue;
+
+                    if (!Array.from(target.getClientRects()).some(intersects)) continue;
+                    const targetStyle = window.getComputedStyle(target);
+                    isObstructing = targetStyle.visibility === 'visible' && targetStyle.pointerEvents !== 'none';
+                    if (isObstructing) break;
+                }
+                isObstructing ||= overlapsVisibleText(intersects);
+            }
+
+            homeNavTrigger.classList.toggle('is-collision-hidden', isObstructing);
+        }
+
+        function updateFloatingDotVisibility() {
+            floatingDotFrame = null;
+            const currentY = Math.max(0, window.scrollY);
+            const menuOpen = isOpen || homeNavTrigger.getAttribute('aria-expanded') === 'true';
+            updateFloatingDotCollision(menuOpen);
+
+            if (
+                !document.body.classList.contains('public-navigation-page')
+                || !floatingDotMobile.matches
+                || floatingDotReducedMotion.matches
+                || currentY <= FLOATING_DOT_TOP_THRESHOLD
+                || menuOpen
+                || document.activeElement === homeNavTrigger
+            ) {
+                showFloatingDot();
+                lastFloatingDotScrollY = currentY;
+                floatingDotScrollDirection = 0;
+                accumulatedFloatingDotScroll = 0;
+                return;
+            }
+
+            const delta = currentY - lastFloatingDotScrollY;
+            lastFloatingDotScrollY = currentY;
+            if (delta === 0) return;
+
+            const direction = Math.sign(delta);
+            if (direction !== floatingDotScrollDirection) {
+                floatingDotScrollDirection = direction;
+                accumulatedFloatingDotScroll = 0;
+            }
+            accumulatedFloatingDotScroll += Math.abs(delta);
+            if (accumulatedFloatingDotScroll < FLOATING_DOT_SCROLL_THRESHOLD) return;
+
+            homeNavTrigger.classList.toggle('is-scroll-hidden', direction > 0);
+            accumulatedFloatingDotScroll = 0;
+        }
+
+        function queueFloatingDotVisibility() {
+            if (floatingDotFrame !== null) return;
+            floatingDotFrame = window.requestAnimationFrame(updateFloatingDotVisibility);
+        }
+
+        window.addEventListener('scroll', queueFloatingDotVisibility, { passive: true, capture: true });
+        window.visualViewport?.addEventListener('resize', queueFloatingDotVisibility);
+        document.addEventListener('load', queueFloatingDotVisibility, true);
+        document.addEventListener('toggle', queueFloatingDotVisibility, true);
+        document.addEventListener('transitionend', queueFloatingDotVisibility);
+        new MutationObserver(queueFloatingDotVisibility).observe(document.body, { childList: true, subtree: true });
+        new ResizeObserver(queueFloatingDotVisibility).observe(document.body);
+        document.fonts?.ready.then(queueFloatingDotVisibility);
+        queueFloatingDotVisibility();
+        window.addEventListener('resize', function () {
+            resetFloatingDotScroll();
+            showFloatingDot();
+            queueFloatingDotVisibility();
+        });
+        homeNavTrigger.addEventListener('focus', function () {
+            resetFloatingDotScroll();
+            showFloatingDot();
+        });
+        floatingDotReducedMotion.addEventListener('change', function () {
+            resetFloatingDotScroll();
+            showFloatingDot();
+        });
 
         function focusMenu() {
             pendingMenuFocusFrame = null;
@@ -145,10 +179,14 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.classList.toggle('home-navigation-open', open);
 
             if (open) {
+                showFloatingDot();
+                homeNavTrigger.classList.remove('is-collision-hidden');
+                resetFloatingDotScroll();
                 focusMenu();
             } else if (restoreFocus) {
                 homeNavTrigger.focus();
             }
+            queueFloatingDotVisibility();
         }
 
         homeNavTrigger.addEventListener('click', function() {
@@ -198,7 +236,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const siteHeader = document.getElementById('siteHeader');
         const homeHero = document.querySelector('body.page-home .hp-hero');
-        const isInformationIndex = document.body.matches('.page-informations:not(.page-information-detail)');
+        const heroNavigation = siteHeader?.dataset.heroNavigation;
 
         function positionHomepageNavigation() {
             if (!homeHero) return;
@@ -302,10 +340,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
 
-                // Keep the Information listing's required black top state from changing with its hero crop.
-                tone = isInformationIndex && window.scrollY < 2
-                    ? 'forest'
-                    : heroScrimAtTrigger ? 'ivory' : imageTone || surfaceTone || tone;
+                if (heroNavigation && window.scrollY < 2) {
+                    tone = heroNavigation === 'dark' ? 'ivory' : 'forest';
+                } else {
+                    tone = heroScrimAtTrigger ? 'ivory' : imageTone || surfaceTone || tone;
+                }
 
                 homeNavTrigger.dataset.tone = tone;
                 if (siteHeader && window.scrollY < 2) siteHeader.dataset.tone = tone;
@@ -314,7 +353,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         window.addEventListener('scroll', updateNavigationTone, { passive: true });
         window.addEventListener('resize', updateNavigationTone);
-        if (isInformationIndex) window.addEventListener('pageshow', updateNavigationTone);
+        if (heroNavigation) window.addEventListener('pageshow', updateNavigationTone);
         updateNavigationTone();
     }
 

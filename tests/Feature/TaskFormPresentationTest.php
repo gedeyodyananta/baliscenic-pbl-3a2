@@ -53,6 +53,17 @@ class TaskFormPresentationTest extends TestCase
         }
     }
 
+    public function test_admin_sign_in_uses_the_shared_password_toggle_with_local_icons(): void
+    {
+        $page = $this->get(route('admin.login'))->assertOk();
+        $dom = $this->parse($page->getContent());
+
+        $this->assertSame(1, $dom->query("//button[@data-password-visibility and @aria-controls='password' and @aria-pressed='false']")->length);
+        $this->assertSame(2, $dom->query('//button[@data-password-visibility]//*[local-name()="svg"]')->length);
+        $this->assertSame(1, $dom->query('//span[@data-password-icon="visible" and @hidden]')->length);
+        $page->assertSee('js/password-visibility.js', false);
+    }
+
     private function parse(string $html): DOMXPath
     {
         $document = new DOMDocument;

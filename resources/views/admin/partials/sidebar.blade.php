@@ -40,7 +40,7 @@
            class="adm-nav-link {{ request()->routeIs('admin.review-reports.*') ? 'is-active' : '' }}"
            @if(request()->routeIs('admin.review-reports.*')) aria-current="page" @endif>
             <i class="fa-regular fa-flag adm-nav-icon" aria-hidden="true"></i>
-            <span>Laporan Ulasan</span>
+            <span>Laporan ulasan</span>
         </a>
         <a href="{{ route('admin.articles.index') }}"
            class="adm-nav-link {{ request()->routeIs('admin.articles.*') ? 'is-active' : '' }}"
@@ -55,25 +55,25 @@
            class="adm-nav-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}"
            @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>
             <i class="fa-solid fa-users adm-nav-icon" aria-hidden="true"></i>
-            <span>Pengguna</span>
+            <span>Pelanggan</span>
         </a>
         <a href="{{ route('admin.moderation.index') }}"
            class="adm-nav-link {{ request()->routeIs('admin.moderation.*') ? 'is-active' : '' }}"
            @if(request()->routeIs('admin.moderation.*')) aria-current="page" @endif>
             <i class="fa-solid fa-sliders adm-nav-icon" aria-hidden="true"></i>
-            <span>Pengaturan Moderasi</span>
+            <span>Pengaturan moderasi</span>
         </a>
         <a href="{{ route('admin.review-audit.index') }}"
            class="adm-nav-link {{ request()->routeIs('admin.review-audit.*') ? 'is-active' : '' }}"
            @if(request()->routeIs('admin.review-audit.*')) aria-current="page" @endif>
             <i class="fa-solid fa-list-check adm-nav-icon" aria-hidden="true"></i>
-            <span>Log Audit Ulasan</span>
+            <span>Log audit ulasan</span>
         </a>
         <a href="{{ route('admin.system-feedback.index') }}"
            class="adm-nav-link {{ request()->routeIs('admin.system-feedback.*') ? 'is-active' : '' }}"
            @if(request()->routeIs('admin.system-feedback.*')) aria-current="page" @endif>
             <i class="fa-regular fa-comment-dots adm-nav-icon" aria-hidden="true"></i>
-            <span>Masukan Situs</span>
+            <span>Masukan situs</span>
         </a>
     </nav>
 

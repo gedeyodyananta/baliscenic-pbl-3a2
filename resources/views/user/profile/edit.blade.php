@@ -20,12 +20,6 @@
 
             <div class="usr-card" aria-labelledby="usr-account-page-title">
 
-                @if(session('success'))
-                    <div class="usr-alert usr-alert-success">
-                        <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-                    </div>
-                @endif
-
                 @if($errors->any())
                     <div class="usr-alert usr-alert-error" role="alert">
                         <ul style="margin:0;padding-left:16px;">

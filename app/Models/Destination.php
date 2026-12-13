@@ -31,6 +31,15 @@ class Destination extends Model
         'availability_status',
         'cover_image',
         'sort_order',
+        'opening_hours',
+        'open_days',
+        'address',
+        'address_en',
+        'maps_url',
+        'facilities',
+        'facilities_en',
+        'visitor_guidelines',
+        'visitor_guidelines_en',
     ];
 
     protected $casts = [
@@ -115,6 +124,79 @@ class Destination extends Model
         }
 
         return $this->additional_information;
+    }
+
+    public function localizedAddress(): ?string
+    {
+        if (app()->getLocale() === 'en') {
+            return filled($this->address_en) ? $this->address_en : (filled($this->address) ? $this->address : null);
+        }
+
+        return filled($this->address) ? $this->address : null;
+    }
+
+    public function localizedFacilities(): ?string
+    {
+        if (app()->getLocale() === 'en') {
+            return filled($this->facilities_en) ? $this->facilities_en : (filled($this->facilities) ? $this->facilities : null);
+        }
+
+        return filled($this->facilities) ? $this->facilities : null;
+    }
+
+    public function localizedVisitorGuidelines(): ?string
+    {
+        if (app()->getLocale() === 'en') {
+            return filled($this->visitor_guidelines_en) ? $this->visitor_guidelines_en : (filled($this->visitor_guidelines) ? $this->visitor_guidelines : null);
+        }
+
+        return filled($this->visitor_guidelines) ? $this->visitor_guidelines : null;
+    }
+
+    /** Returns true when at least one Visitor Information field has content. */
+    public function hasVisitorInformation(): bool
+    {
+        return filled($this->opening_hours)
+            || filled($this->open_days)
+            || $this->localizedAddress() !== null
+            || filled($this->maps_url)
+            || $this->localizedFacilities() !== null
+            || $this->localizedVisitorGuidelines() !== null;
+    }
+
+    /**
+     * Returns the localized operating days label.
+     * Known canonical keys (e.g. "daily") are looked up via translation.
+     * Unknown values are returned as-is (safe fallback for legacy data).
+     */
+    public function localizedOpenDays(): ?string
+    {
+        if (!filled($this->open_days)) {
+            return null;
+        }
+
+        $key = 'app.dest_open_days_' . $this->open_days;
+        $translated = __($key);
+
+        // __() returns the key string when the translation is missing
+        return $translated !== $key ? $translated : $this->open_days;
+    }
+
+    /**
+     * Returns the localized opening hours string.
+     * Known canonical keys (e.g. "24h") are looked up via translation.
+     * Time-range strings (e.g. "08.00–17.00 WITA") are locale-neutral and returned as-is.
+     */
+    public function localizedOpeningHours(): ?string
+    {
+        if (!filled($this->opening_hours)) {
+            return null;
+        }
+
+        $key = 'app.dest_hours_' . $this->opening_hours;
+        $translated = __($key);
+
+        return $translated !== $key ? $translated : $this->opening_hours;
     }
 
     public function localizedCategory(): ?string
@@ -213,5 +295,12 @@ class Destination extends Model
             ->whereHas('booking', fn ($booking) => $booking->withoutGlobalScope(ExcludeDemoRecords::class)
                 ->where('bookings.is_demo', true)
                 ->whereColumn('bookings.destination_id', 'reviews.destination_id'));
+    }
+
+    public function publicReviews()
+    {
+        return $this->approvedReviews()->withoutGlobalScope(ExcludeDemoRecords::class)
+            ->where(fn ($reviews) => $reviews->where('reviews.is_demo', false)
+                ->orWhereIn('reviews.id', $this->demoReviews()->select('reviews.id')->getQuery()));
     }
 }

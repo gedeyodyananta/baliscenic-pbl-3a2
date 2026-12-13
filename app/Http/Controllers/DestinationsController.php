@@ -94,17 +94,21 @@ class DestinationsController extends Controller
         $destination = Destination::active()
             ->where('slug', $slug)
             ->with('photos')
+            ->withCount('approvedReviews')
+            ->withAvg('verifiedApprovedReviews', 'rating')
             ->firstOrFail();
 
-        $reviews = $destination->approvedReviews()
+        $reviews = $destination->publicReviews()
             ->with(['booking.user', 'booking.paymentAttempts', 'booking.payments', 'rewardVoucher'])
+            ->orderBy('reviews.is_demo')
+            ->orderByRaw('CASE WHEN reviews.is_demo THEN reviews.locale END')
             ->latest()
-            ->get();
+            ->orderByDesc('reviews.id')
+            ->paginate(10, ['reviews.*'], 'reviews_page')
+            ->fragment('destination-reviews');
 
-        $verifiedReviews = $destination->verifiedApprovedReviews()->get();
-        $averageRating = $verifiedReviews->avg('rating') ?? 0;
-        $reviewCount = $reviews->count();
-        $demoReviews = $destination->demoReviews()->orderBy('locale')->get();
+        $averageRating = (float) ($destination->verified_approved_reviews_avg_rating ?? 0);
+        $reviewCount = $destination->approved_reviews_count;
 
         $localDestinationImages = Destination::localImageUrls();
 
@@ -134,7 +138,6 @@ class DestinationsController extends Controller
         return view('destinations.show', compact(
             'destination',
             'reviews',
-            'demoReviews',
             'averageRating',
             'reviewCount',
             'relatedDestinations',

@@ -13,14 +13,25 @@
     const isEligibleFirstPaint = (navigation?.type ?? 'navigate') === 'navigate'
         && window.scrollY === 0
         && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (isEligibleFirstPaint) {
-        document.documentElement.classList.add('welcome-intro-pending');
-    }
-
     const clearPendingIntro = () => {
         document.documentElement.classList.remove('welcome-intro-pending');
     };
+
+    if (isEligibleFirstPaint) {
+        document.documentElement.classList.add('welcome-intro-pending');
+        const preload = (url) => {
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'fetch';
+            link.crossOrigin = 'anonymous';
+            link.href = url;
+            document.head.append(link);
+        };
+        preload(@js(asset('assets/branding/baliscenic-intro-single.lottie')));
+        @unless(\Illuminate\Support\Facades\Vite::isRunningHot())
+            preload(@js(\Illuminate\Support\Facades\Vite::asset('node_modules/@lottiefiles/dotlottie-web/dist/dotlottie-player.wasm')));
+        @endunless
+    }
 
     window.addEventListener('pagehide', clearPendingIntro, { once: true });
     window.addEventListener('load', clearPendingIntro, { once: true });
@@ -30,6 +41,7 @@
 <link rel="preload" as="image" href="{{ asset('images/home-hero-coastal-landscape.webp') }}" fetchpriority="high">
 <link rel="preload" as="image" href="{{ asset('assets/branding/baliscenic-dark.svg') }}" fetchpriority="high">
 <x-stylesheet file="home.css" />
+@vite(['resources/js/welcome-intro.js'])
 
 
 <noscript><style>.hp-reveal { opacity: 1; transform: none; }</style></noscript>
@@ -343,7 +355,6 @@
 @endsection
 
 @section('scripts')
-@vite(['resources/js/welcome-intro.js'])
 <script>
 (function() {
     document.documentElement.classList.add('hp-reveal-ready');

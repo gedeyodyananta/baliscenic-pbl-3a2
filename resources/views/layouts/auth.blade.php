@@ -18,6 +18,7 @@
     <x-stylesheet file="task-controls.css" />
     <x-stylesheet file="public-theme.css" />
     <x-stylesheet file="auth.css" />
+    <x-stylesheet file="site-notifications.css" />
     <script src="{{ asset('js/password-visibility.js') }}?v={{ hash_file('sha256', public_path('js/password-visibility.js')) }}" defer></script>
 
     <style>
@@ -30,5 +31,6 @@
     <main id="main-content">
         @yield('content')
     </main>
+    <x-site-notifications />
 </body>
 </html>

@@ -23,16 +23,14 @@
 
         <footer class="information-article-footer">
             <div class="information-article-meta">
-                <div class="information-article-meta__details">
-                    @include('information.partials.article-date')
-                    <span>{{ __('app.info_read_time', ['minutes' => $readingMinutes]) }}</span>
-                </div>
+                @include('information.partials.article-date')
+                <span>{{ __('app.info_read_time', ['minutes' => $readingMinutes]) }}</span>
             </div>
             <a class="information-article-cta"
                href="{{ route('information.show', $article->slug) }}"
                aria-label="{{ __('app.info_read_story') }}: {{ $article->localizedTitle() }}">
                 {{ __('app.info_read_story') }}
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true">→</span>
             </a>
         </footer>
     </div>

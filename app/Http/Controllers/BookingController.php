@@ -133,7 +133,8 @@ class BookingController extends Controller
         ]);
 
         return redirect()->route('bookings.show', $booking->booking_code)
-            ->with('success', __('app.booking_created_success', ['code' => $booking->booking_code]));
+            ->with('success', __('app.booking_created_success'))
+            ->with('notification_detail', __('app.booking_created_success_body'));
     }
 
     public function show(string $code)
