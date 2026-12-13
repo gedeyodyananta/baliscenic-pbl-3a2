@@ -1,8 +1,8 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -30,5 +30,9 @@ Thumbs.db
 /test-results/
 /*.png
 /.claude/
-/.env.testing.mysql
-/storage/framework/customer-account-browser-audit.sqlite
+/.freebuff/
+/storage/framework/*.sqlite*
+/storage/test-run-*.txt
+/storage/screenshots/
+/screenshots/
+/docs/testing/local-evidence/
