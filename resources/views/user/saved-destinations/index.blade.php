@@ -35,9 +35,9 @@
                                 </a>
                                 <div class="usr-saved-copy">
                                     <div class="usr-saved-details">
+                                        <h2><a href="{{ route('destinations.show', $destination->slug) }}">{{ $destination->localizedName() }}</a></h2>
                                         <p class="destination-card-location">{{ $destination->displayLocation('Bali') }}</p>
                                         <x-destination-rating :destination="$destination" class="usr-saved-rating" />
-                                        <h2><a href="{{ route('destinations.show', $destination->slug) }}">{{ $destination->localizedName() }}</a></h2>
                                         <strong>{{ $destination->formatted_ticket_price }} {{ __('app.per_person') }}</strong>
                                     </div>
                                     <x-save-destination-button :destination="$destination" :saved="true" />

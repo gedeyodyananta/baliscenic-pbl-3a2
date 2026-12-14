@@ -30,32 +30,6 @@
     </div>
 </section>
 
-<section class="contact-support" id="contact-support" aria-labelledby="contact-support-title">
-    <div class="contact-shell contact-support__layout">
-        <div class="contact-support__intro">
-
-            <h2 id="contact-support-title">{{ __('app.contact_support_title') }}</h2>
-            <p class="contact-support__description">{{ __('app.contact_support_desc') }}</p>
-            <a class="contact-information-link" href="{{ route('information.index') }}">
-                {{ __('app.contact_information_link') }}
-            </a>
-        </div>
-
-        <div class="contact-support__channels">
-            <a class="contact-channel" href="mailto:{{ $supportEmail }}">
-                <span class="contact-channel__label">{{ __('app.contact_email_label') }}</span>
-                <span class="contact-channel__value">{{ $supportEmail }}</span>
-                <span class="contact-channel__description">{{ __('app.contact_email_desc') }}</span>
-            </a>
-            <a class="contact-channel" href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener noreferrer">
-                <span class="contact-channel__label">{{ __('app.contact_whatsapp_label') }}</span>
-                <span class="contact-channel__value">{{ $supportPhone }}</span>
-                <span class="contact-channel__description">{{ __('app.contact_whatsapp_desc') }}</span>
-            </a>
-        </div>
-    </div>
-</section>
-
 <section class="contact-form-section" id="contact-form" aria-labelledby="contact-form-title">
     <div class="contact-shell contact-form-section__layout">
         <div class="contact-form-section__intro">
@@ -168,12 +142,39 @@
                 </div>
                 @error('persetujuan')<p class="contact-field__error contact-field__error--consent" id="persetujuan-error">{{ $message }}</p>@enderror
 
-                <p class="contact-form__status" data-contact-form-status role="status" aria-live="polite" hidden></p>
+                <p class="sr-only" data-contact-form-status role="status" aria-live="polite"></p>
                 <button class="contact-submit" type="submit">
                     <span class="contact-submit__spinner" aria-hidden="true" hidden></span>
-                    <span>{{ __('app.contact_send_btn') }}</span>
+                    <span class="contact-submit__label">{{ __('app.contact_send_btn') }}</span>
+                    <span class="contact-submit__loading" aria-hidden="true">{{ __('app.contact_sending') }}</span>
                 </button>
             </form>
+        </div>
+    </div>
+</section>
+
+<section class="contact-support" id="contact-support" aria-labelledby="contact-support-title">
+    <div class="contact-shell contact-support__layout">
+        <div class="contact-support__intro">
+
+            <h2 id="contact-support-title">{{ __('app.contact_support_title') }}</h2>
+            <p class="contact-support__description">{{ __('app.contact_support_desc') }}</p>
+            <a class="contact-information-link" href="{{ route('information.index') }}">
+                {{ __('app.contact_information_link') }}
+            </a>
+        </div>
+
+        <div class="contact-support__channels">
+            <a class="contact-channel" href="mailto:{{ $supportEmail }}">
+                <span class="contact-channel__label">{{ __('app.contact_email_label') }}</span>
+                <span class="contact-channel__value">{{ $supportEmail }}</span>
+                <span class="contact-channel__description">{{ __('app.contact_email_desc') }}</span>
+            </a>
+            <a class="contact-channel" href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener noreferrer">
+                <span class="contact-channel__label">{{ __('app.contact_whatsapp_label') }}</span>
+                <span class="contact-channel__value">{{ $supportPhone }}</span>
+                <span class="contact-channel__description">{{ __('app.contact_whatsapp_desc') }}</span>
+            </a>
         </div>
     </div>
 </section>

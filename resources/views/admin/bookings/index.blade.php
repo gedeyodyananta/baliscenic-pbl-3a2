@@ -39,12 +39,10 @@
                 </select>
             </div>
 
-            <button type="submit" class="bk-filter-btn" title="Cari" aria-label="Terapkan filter pemesanan">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
+            <button type="submit" class="bk-filter-btn" aria-label="Cari pemesanan">Cari</button>
             @if(request()->hasAny(['search','status']))
                 <a href="{{ route('admin.bookings.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Hapus filter" aria-label="Hapus filter pemesanan">
-                    <i class="fa-solid fa-xmark"></i>
+                    Hapus filter
                 </a>
             @endif
         </form>

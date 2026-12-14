@@ -24,7 +24,7 @@
                 <li class="dash-attn-item">
                     <span class="dash-attn-item__ref">{{ $b->booking_code }}</span>
                     <span class="dash-attn-item__name">{{ $b->customer_name }}</span>
-                    <span class="dash-attn-item__dest">{{ Str::limit($b->destination?->name ?? '—', 24) }}</span>
+                    <span class="dash-attn-item__dest">{{ $b->destination?->name ?? '—' }}</span>
                     <a href="{{ route('admin.bookings.show', $b) }}" class="dash-attn-item__action">
                         Tinjau <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
@@ -44,8 +44,7 @@
                 <span class="dash-attn-block__count">{{ $pendingReviewCount }}</span>
             </div>
             <div class="dash-attn-block__body">
-                <p class="dash-attn-block__desc">{{ $pendingReviewCount }} ulasan menunggu moderasi.</p>
-                <a href="{{ route('admin.reviews.index', ['status' => 'pending']) }}" class="dash-attn-cta">
+                <a href="{{ route('admin.reviews.index', ['status' => \App\Models\Review::STATUS_PENDING]) }}" class="dash-attn-cta">
                     Tinjau ulasan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
@@ -237,7 +236,7 @@
                             <i class="fa-solid fa-check" aria-hidden="true"></i> Setujui
                         </button>
                     </form>
-                    <a href="{{ route('admin.reviews.index', ['status' => 'pending']) }}" class="dash-review__see-all">
+                    <a href="{{ route('admin.reviews.index', ['status' => \App\Models\Review::STATUS_PENDING]) }}" class="dash-review__see-all">
                         Lihat semua yang menunggu
                     </a>
                 </div>

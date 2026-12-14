@@ -30,7 +30,8 @@ return [
 
     // ── Auth ──────────────────────────────────────────────────────────────────
     'login_title'      => 'Masuk ke Akun Anda',
-    'login_subtitle'   => 'Masuk untuk mengelola pemesanan & wishlist Anda',
+    'login_subtitle'   => 'Lihat pemesanan dan destinasi tersimpan Anda.',
+    'register_password_requirement' => 'Gunakan minimal 8 karakter.',
     'login_email'      => 'Email',
     'login_password'   => 'Kata sandi',
     'login_remember'   => 'Ingat saya',
@@ -136,6 +137,8 @@ return [
     'dest_about'       => 'Tentang Destinasi Ini',
     'dest_additional'  => 'Informasi Tambahan',
     'dest_visitor_info'       => 'Informasi Pengunjung',
+    'dest_plan_visit'         => 'Rencanakan Kunjungan',
+    'dest_getting_there'      => 'Cara Menuju Lokasi',
     'dest_opening_hours'      => 'Jam Operasional',
     'dest_open_days_daily'    => 'Setiap hari',
     'dest_open_days_weekdays' => 'Senin – Jumat',
@@ -151,8 +154,6 @@ return [
     'dest_login_book'  => 'Masuk untuk Memesan',
     'dest_no_account'  => 'Belum punya akun?',
     'dest_register'    => 'Daftar di sini',
-    'dest_pay_24h'     => 'Pembayaran dalam 24 jam',
-    'dest_pay_verified'=> 'Terverifikasi admin',
 
     // Halaman Destinations hero
     'dest_hero_title'    => 'Bali, lebih dari yang biasa dikenal',
@@ -172,7 +173,6 @@ return [
     'dest_pagination_label' => 'Navigasi halaman',
 
     // Bagian Destinations
-    'dest_section_eyebrow' => 'SEMUA DESTINASI',
     'dest_section_title'   => 'Temukan tempat untuk dikunjungi di Bali',
     'dest_section_desc'    => 'Bandingkan lokasi, kategori, harga tiket, dan status ketersediaan sebelum melihat detail destinasi.',
 
@@ -520,6 +520,10 @@ return [
     'booking_waiting_note'    => 'Pemesanan akan menunggu konfirmasi admin. Setelah dikonfirmasi, kamu akan mendapat notifikasi dan instruksi pembayaran.',
     'booking_submit'          => 'Kirim Pemesanan',
     'booking_cancel_btn'      => 'Batal',
+    'booking_cancel_action'   => 'Batalkan pemesanan',
+    'booking_payment_ticket_after_confirmation' => 'E-tiket tersedia di halaman ini setelah pembayaran dikonfirmasi.',
+    'booking_payment_temporarily_unavailable' => 'Pembayaran sementara tidak tersedia. Anda dapat membuka kembali pemesanan ini dari Riwayat Pemesanan.',
+    'booking_payment_contact_support' => 'Hubungi layanan pelanggan',
 
     // ── General ───────────────────────────────────────────────────────────────
     'lang_switch'      => 'English',

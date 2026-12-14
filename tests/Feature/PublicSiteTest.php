@@ -46,7 +46,8 @@ class PublicSiteTest extends TestCase
 
     public function test_home_featured_and_more_destinations_do_not_repeat(): void
     {
-        $response = $this->get('/')->assertOk();
+        $response = $this->get('/')->assertOk()
+            ->assertDontSee('field-notes-chapter', false);
         preg_match_all('/data-featured-destination="([^"]+)"/', $response->getContent(), $featured);
         preg_match_all('/data-discover-destination="([^"]+)"/', $response->getContent(), $more);
 
@@ -410,6 +411,10 @@ class PublicSiteTest extends TestCase
         $destination->update([
             'description_en' => 'A real destination description for this test.',
             'additional_information_en' => 'Real additional destination information.',
+            'opening_hours' => '08.10–17.40 WITA',
+            'address_en' => 'A destination address for this test.',
+            'maps_url' => 'https://example.com/directions',
+            'facilities_en' => 'Visitor parking',
             'cover_image' => 'destination-covers/detail-test.webp',
         ]);
         $destination->photos()->createMany([
@@ -431,6 +436,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('dest-detail-booking', false)
             ->assertSee('A real destination description for this test.')
             ->assertSee('Real additional destination information.')
+            ->assertSeeInOrder(['id="destination-booking"', 'id="dest-visit-plan-heading"', '08.10–17.40 WITA', 'https://example.com/directions', 'dest-detail-gallery-section', 'id="dest-visitor-heading"', 'Visitor parking'], false)
             ->assertSee('detail-first.webp', false)
             ->assertSee('detail-second.webp', false)
             ->assertDontSee('detail-missing.webp', false)
@@ -440,6 +446,26 @@ class PublicSiteTest extends TestCase
         $this->assertTrue(
             strpos($response->getContent(), 'detail-first.webp') < strpos($response->getContent(), 'detail-second.webp')
         );
+        $this->assertSame(1, substr_count($response->getContent(), '08.10–17.40 WITA'));
+        $this->assertSame(1, substr_count($response->getContent(), 'A destination address for this test.'));
+    }
+
+    public function test_destination_without_visit_facts_omits_the_plan_section(): void
+    {
+        $destination = Destination::active()->firstOrFail();
+        $destination->update([
+            'opening_hours' => null,
+            'open_days' => null,
+            'address' => null,
+            'address_en' => null,
+            'maps_url' => null,
+            'facilities_en' => 'Visitor parking',
+        ]);
+
+        $this->get('/destinations/'.$destination->slug)
+            ->assertOk()
+            ->assertDontSee('id="dest-visit-plan-heading"', false)
+            ->assertSee('Visitor parking');
     }
 
     public function test_unknown_destination_returns_404(): void

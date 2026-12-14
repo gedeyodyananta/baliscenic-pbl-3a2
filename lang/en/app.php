@@ -98,6 +98,8 @@ return [
     'dest_about'       => 'About This Destination',
     'dest_additional'  => 'Additional Information',
     'dest_visitor_info'       => 'Visitor Information',
+    'dest_plan_visit'         => 'Plan Your Visit',
+    'dest_getting_there'      => 'Getting There',
     'dest_opening_hours'      => 'Opening Hours',
     'dest_open_days_daily'    => 'Daily',
     'dest_open_days_weekdays' => 'Monday – Friday',
@@ -113,8 +115,6 @@ return [
     'dest_login_book'  => 'Sign In to Book',
     'dest_no_account'  => 'Don\'t have an account?',
     'dest_register'    => 'Register here',
-    'dest_pay_24h'     => 'Payment within 24h',
-    'dest_pay_verified'=> 'Admin verified',
 
     // Destinations page hero
     'dest_hero_title'    => 'Bali, beyond the familiar',
@@ -134,7 +134,6 @@ return [
     'dest_pagination_label' => 'Page navigation',
 
     // Destinations section
-    'dest_section_eyebrow' => 'ALL DESTINATIONS',
     'dest_section_title'   => 'Find a place to go in Bali',
     'dest_section_desc'    => 'Compare each destination’s location, category, ticket price, and current availability before opening its details.',
 
@@ -405,7 +404,8 @@ return [
 
     // ── Auth ──────────────────────────────────────────────────────────────────
     'login_title'      => 'Sign In to Your Account',
-    'login_subtitle'   => 'Sign in to manage your bookings & wishlist',
+    'login_subtitle'   => 'Find your bookings and saved destinations.',
+    'register_password_requirement' => 'Use at least 8 characters.',
     'login_email'      => 'Email address',
     'login_password'   => 'Password',
     'login_remember'   => 'Remember me',
@@ -520,6 +520,10 @@ return [
     'booking_waiting_note'    => 'Booking will await admin confirmation. After confirmation, you will receive a notification and payment instructions.',
     'booking_submit'          => 'Submit Booking',
     'booking_cancel_btn'      => 'Cancel',
+    'booking_cancel_action'   => 'Cancel booking',
+    'booking_payment_ticket_after_confirmation' => 'Your e-ticket will be available here after payment is confirmed.',
+    'booking_payment_temporarily_unavailable' => 'Payment is temporarily unavailable. You can return to this booking from My Bookings.',
+    'booking_payment_contact_support' => 'Contact support',
 
     // ── General ───────────────────────────────────────────────────────────────
     'lang_switch'      => 'Indonesia',

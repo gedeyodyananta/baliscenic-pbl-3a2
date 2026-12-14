@@ -27,16 +27,22 @@ class TaskFormPresentationTest extends TestCase
                 foreach ($fields as $field) {
                     $input = $dom->query("//*[@id='$field']")->item(0);
                     $this->assertSame('true', $input->getAttribute('aria-invalid'));
-                    $errorId = $input->getAttribute('aria-describedby');
-                    $this->assertSame(1, $dom->query("//*[@id='$errorId']")->length);
+                    $descriptions = explode(' ', $input->getAttribute('aria-describedby'));
+                    $this->assertContains($field.'-error', $descriptions);
+                    foreach ($descriptions as $id) {
+                        $this->assertSame(1, $dom->query("//*[@id='$id']")->length);
+                    }
                 }
                 $this->assertSame(1, $dom->query("//button[@aria-controls='password' and @aria-pressed='false']")->length);
                 $page->assertDontSee('auth-quote', false);
 
                 $clean = $this->withSession(['locale' => $locale, 'errors' => new ViewErrorBag])
                     ->get(route($route))->assertOk();
-                $this->assertSame(count($fields), $this->parse($clean->getContent())
-                    ->query("//input[@aria-invalid='false' and not(@aria-describedby)]")->length);
+                $cleanDom = $this->parse($clean->getContent());
+                $this->assertSame(count($fields), $cleanDom->query("//input[@aria-invalid='false']")->length);
+                $expectedHint = $route === 'register' ? 1 : 0;
+                $this->assertSame($expectedHint, $cleanDom->query("//input[@aria-invalid='false' and @aria-describedby]")->length);
+                $this->assertSame($expectedHint, $cleanDom->query("//input[@id='password' and @aria-describedby='password-requirement']")->length);
             }
         }
     }

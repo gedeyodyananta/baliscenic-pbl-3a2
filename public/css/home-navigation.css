@@ -834,15 +834,6 @@ body.page-home .home-navigation-trigger {
     }
 }
 
-.home-navigation-trigger.is-collision-hidden {
-    pointer-events: none;
-    transition: none;
-}
-
-.home-navigation-trigger.is-collision-hidden:not(:focus-visible) {
-    opacity: 0;
-}
-
 body.page-home .home-navigation-trigger[data-tone="ivory"] {
     color: var(--bs-surface-ivory);
 }

@@ -28,13 +28,18 @@
                             @php($text = $notif->localizedText())
                             <li class="usr-notification-item {{ $notif->is_read ? '' : 'is-unread' }}">
                                 <div class="usr-notification-content">
-                                    <p class="usr-notification-title">
-                                        @if(!$notif->is_read)
-                                            <span class="usr-notification-unread-mark" aria-hidden="true"></span>
-                                            <span class="sr-only">{{ __('app.notifications_unread') }}</span>
-                                        @endif
-                                        {{ $text['title'] }}
-                                    </p>
+                                    <header class="usr-notification-heading">
+                                        <h2 class="usr-notification-title">
+                                            @if(!$notif->is_read)
+                                                <span class="usr-notification-unread-mark" aria-hidden="true"></span>
+                                                <span class="sr-only">{{ __('app.notifications_unread') }}</span>
+                                            @endif
+                                            {{ $text['title'] }}
+                                        </h2>
+                                        <time class="usr-notification-time" datetime="{{ $notif->created_at->toIso8601String() }}">
+                                            {{ $notif->created_at->locale(app()->getLocale())->diffForHumans() }}
+                                        </time>
+                                    </header>
                                     <p class="usr-notification-message">{{ $text['message'] }}</p>
                                     @if($notif->booking)
                                         @php($invitation = $notif->review_invitation_booking_id !== null)
@@ -47,9 +52,6 @@
                                         </a>
                                     @endif
                                 </div>
-                                <time class="usr-notification-time" datetime="{{ $notif->created_at->toIso8601String() }}">
-                                    {{ $notif->created_at->locale(app()->getLocale())->diffForHumans() }}
-                                </time>
                             </li>
                         @endforeach
                     </ul>

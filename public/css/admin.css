@@ -2820,8 +2820,9 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     outline: none;
 }
 .bk-filter-btn {
-    width: 36px;
+    min-width: 44px;
     height: 36px;
+    padding-inline: 10px;
     border: 1px solid var(--adm-border);
     border-radius: 6px;
     background: #f8faf7;
@@ -2831,11 +2832,12 @@ textarea.adm-form-control { min-height: 100px; resize: vertical; }
     justify-content: center;
     cursor: pointer;
     font-size: 12px;
+    font-weight: 600;
     text-decoration: none;
     flex-shrink: 0;
 }
 .bk-filter-btn:hover { background: #e8f0e4; }
-.bk-filter-btn--clear { color: #dc2626; }
+.bk-filter-btn--clear { color: var(--adm-primary); }
 
 /* Table */
 .bk-table-wrap { overflow-x: auto; flex: 1; }
@@ -3951,9 +3953,6 @@ body.adm-body [contenteditable="true"]:focus-visible {
     body.adm-body .adm-mobile-toggle {
         min-height: 44px;
     }
-    body.adm-body .bk-filter-btn {
-        width: 44px;
-    }
     body.adm-body .bk-page-btn {
         min-width: 44px;
     }
@@ -4094,7 +4093,6 @@ body.adm-body [contenteditable="true"]:focus-visible {
     .customer-directory .adm-actions .adm-btn { min-height: 44px; }
     .customer-directory .bk-search-input,
     .customer-directory .bk-filter-btn { min-height: 44px; }
-    .customer-directory .bk-filter-btn { width: 44px; }
 }
 .sf-distribution { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:4px; margin:0; text-align:center; }
 .sf-distribution div { padding:8px 2px; border:1px solid var(--adm-border); border-radius:8px; overflow-wrap:anywhere; }
@@ -4689,6 +4687,17 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
         width: 100%;
         min-height: 44px;
     }
+    .rv-filter-form {
+        flex-wrap: wrap;
+    }
+    .rv-filter-select-wrap {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+    .rv-filter-form > a,
+    .bk-filter-bar :is(.bk-filter-btn, .bk-filter-select-wrap, .bk-search-input) {
+        min-height: 44px;
+    }
     .sf-summary-metrics {
         grid-template-columns: 1fr;
     }
@@ -4710,6 +4719,17 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
 
 .adm-compact-label {
     display: none;
+}
+
+@media (768px <= width <= 1280px) {
+    .adm-sticky-actions :is(th, td):last-child:not([colspan]) {
+        position: sticky;
+        inset-inline-end: 0;
+        border-inline-start: 1px solid var(--adm-border);
+    }
+    .adm-sticky-actions td:last-child:not([colspan]) {
+        background: #fff;
+    }
 }
 
 @media (max-width: 767px) {
@@ -4796,12 +4816,6 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
         min-height: 44px;
         min-width: 44px;
     }
-    .adm-priority-list .rv-action-dropdown:not([hidden]) {
-        position: static;
-        width: min(100%, 320px);
-        min-width: 0;
-        margin-top: 6px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4881,7 +4895,7 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
 }
 .dash-attn-item {
     display: grid;
-    grid-template-columns: auto 1fr auto auto;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
     align-items: center;
     gap: 10px;
     padding: 9px 14px;
@@ -4895,8 +4909,8 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
     white-space: nowrap;
     font-size: 12.5px;
 }
-.dash-attn-item__name { color: var(--adm-text); }
-.dash-attn-item__dest { color: var(--adm-muted); font-size: 12px; }
+.dash-attn-item__name { color: var(--adm-text); overflow-wrap: anywhere; }
+.dash-attn-item__dest { color: var(--adm-muted); font-size: 12px; overflow-wrap: anywhere; }
 .dash-attn-item__action {
     display: inline-flex;
     align-items: center;
@@ -4914,7 +4928,6 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
 .dash-attn-item__action:hover { background: var(--adm-primary); color: #FBFBF9; }
 .dash-attn-item__action:focus-visible { outline: 2px solid var(--adm-primary); outline-offset: 2px; }
 .dash-attn-block__body { padding: 14px; }
-.dash-attn-block__desc { margin: 0 0 10px; font-size: 13px; color: var(--adm-muted); }
 .dash-attn-cta {
     display: inline-flex;
     align-items: center;
@@ -5373,7 +5386,7 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
     .dash-filter-form { width: 100%; }
     .dash-attention__items { grid-template-columns: 1fr; }
     .dash-attn-item {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: auto auto;
     }
     .dash-attn-item__action { grid-column: 1 / -1; }
@@ -5396,8 +5409,7 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
 
 /* ── Review Actions Dropdown ──────────────────────────────────────────────── */
 .rv-action-menu {
-    position: relative;
-    display: inline-block;
+    min-width: 0;
 }
 .rv-action-trigger {
     display: inline-flex;
@@ -5432,19 +5444,19 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
     font-size: 10px;
     transition: transform 150ms ease;
 }
+@media (prefers-reduced-motion: reduce) {
+    .rv-action-chevron { transition: none; }
+}
 .rv-action-trigger[aria-expanded="true"] .rv-action-chevron {
     transform: rotate(180deg);
 }
 .rv-action-dropdown {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    min-width: 180px;
+    width: min(100%, 320px);
+    margin-top: 6px;
     background: #fff;
     border: 1px solid var(--adm-border);
     border-radius: 9px;
     box-shadow: 0 4px 16px rgba(5,47,32,0.10), 0 1px 4px rgba(5,47,32,0.06);
-    z-index: 200;
     overflow: hidden;
     padding: 4px 0;
 }
@@ -5462,7 +5474,7 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
     font-weight: 500;
     cursor: pointer;
     text-align: left;
-    white-space: nowrap;
+    white-space: normal;
     transition: background 120ms ease;
 }
 .rv-action-item--default {
@@ -5527,17 +5539,11 @@ body.adm-body :is(a, button, input, select, textarea, summary):focus-visible {
 .d2-col-publication { font-size: 11px; }
 .d2-col-availability { font-size: 11px; }
 
-@media (max-width: 640px) {
-    .rv-action-dropdown {
-        left: auto;
-        right: 0;
-    }
-}
 
 /* ── Phase 01 refinement: brand overrides for earlier consolidated blocks ── */
 
 /* rv-btn inside dropdown inherits dropdown item styles */
-.rv-action-dropdown .rv-btn { all: unset; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 14px; font-family: var(--adm-font-sans); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; box-sizing: border-box; }
+.rv-action-dropdown .rv-btn { all: unset; display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 14px; font-family: var(--adm-font-sans); font-size: 13px; font-weight: 500; cursor: pointer; box-sizing: border-box; }
 .rv-action-dropdown .rv-btn--approve { color: var(--adm-text); }
 .rv-action-dropdown .rv-btn--approve:hover, .rv-action-dropdown .rv-btn--approve:focus-visible { background: #f0f4ef; color: var(--adm-primary); outline: none; }
 

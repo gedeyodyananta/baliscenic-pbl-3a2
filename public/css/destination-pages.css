@@ -1158,7 +1158,7 @@ body.page-destinations {
 
 /* ── Containers: flush-edge, no inline padding ──────────────────────────── */
 .dest-explore-hero    .container-page,
-.dest-explore-controls .container-page,
+.dest-explore-discovery__inner.container-page,
 .dest-explore-results  .container-page {
     width: min(100% - 3rem, 1280px);
     margin-inline: auto;
@@ -1170,7 +1170,7 @@ body.page-destinations {
     position: relative;
     isolation: isolate;
     display: flex;
-    min-height: clamp(620px, 84svh, 900px);
+    min-height: clamp(560px, 74svh, 820px);
     align-items: flex-end;
     padding-top: 5rem;
     overflow: hidden;
@@ -1200,7 +1200,7 @@ body.page-destinations {
 .dest-explore-hero__content {
     position: relative;
     z-index: 1;
-    padding-block: 10rem clamp(4rem, 9vh, 7rem);
+    padding-block: clamp(5.5rem, 11vh, 9rem) clamp(2rem, 5vh, 4.25rem);
 }
 
 .dest-explore-hero__title {
@@ -1226,7 +1226,7 @@ body.page-destinations {
 
 .dest-explore-search-slot {
     min-height: 48px;
-    margin-top: 2rem;
+    margin-top: 1.35rem;
 }
 
 .dest-explore-search {
@@ -1338,27 +1338,20 @@ body.page-destinations {
 }
 
 .dest-explore-discovery__inner {
-    padding-block: clamp(2.75rem, 5.5vw, 4.75rem) 1.75rem;
+    padding-block: clamp(1.75rem, 3.4vw, 3rem) .25rem;
 }
 
 .dest-explore-intro {
     display: block;
-    margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+    margin-bottom: clamp(.9rem, 1.8vw, 1.5rem);
 }
 
 .dest-explore-intro__heading {
     max-width: 760px;
 }
 
-.dest-explore-eyebrow {
-    color: var(--dest-forest);
-    font: 700 12px/1.5 var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-    letter-spacing: .1em;
-    text-transform: uppercase;
-}
-
 .dest-explore-intro h2 {
-    margin: .7rem 0 0;
+    margin: 0;
     color: var(--dest-ink);
     font: 600 clamp(2.7rem, 5.2vw, 5rem)/1.02 var(--font-serif, 'Playfair Display', Georgia, serif);
     letter-spacing: -.035em;
@@ -1500,7 +1493,7 @@ body.page-destinations {
 }
 
 .dest-explore-results__inner {
-    padding-block: 1rem clamp(4rem, 8vw, 7rem);
+    padding-block: .75rem clamp(4rem, 8vw, 7rem);
 }
 
 /* ── Card grid ───────────────────────────────────────────────────────────── */
@@ -1755,31 +1748,26 @@ body.page-destinations {
 /* 900px: intro collapses to narrower two-column, containers slightly smaller */
 @media (max-width: 900px) {
     .dest-explore-hero .container-page,
-    .dest-explore-controls .container-page,
+    .dest-explore-discovery__inner.container-page,
     .dest-explore-results  .container-page {
         width: min(100% - 2.5rem, 1280px);
     }
 
     .dest-explore-hero {
-        min-height: min(760px, 78svh);
-    }
-
-    .dest-explore-intro {
-        grid-template-columns: minmax(0, 1fr) minmax(220px, .72fr);
-        gap: 2rem;
+        min-height: min(700px, 72svh);
     }
 }
 
 /* 720px: single-column list, lead loses its full-span */
 @media (max-width: 720px) {
     .dest-explore-hero .container-page,
-    .dest-explore-controls .container-page,
+    .dest-explore-discovery__inner.container-page,
     .dest-explore-results  .container-page {
         width: min(100% - 2rem, 1280px);
     }
 
     .dest-explore-hero {
-        min-height: min(760px, 88svh);
+        min-height: min(700px, 73svh);
         padding-top: 4rem;
     }
 
@@ -1792,7 +1780,7 @@ body.page-destinations {
     }
 
     .dest-explore-hero__content {
-        padding-block: 8rem 4rem;
+        padding-block: 6rem 2rem;
     }
 
     .dest-explore-hero__title {
@@ -1807,18 +1795,16 @@ body.page-destinations {
     }
 
     .dest-explore-discovery__inner {
-        padding-block: 3.5rem 1.5rem;
+        padding-block: 1.5rem .25rem;
     }
 
     .dest-explore-intro {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-        margin-bottom: 2rem;
+        margin-bottom: .75rem;
     }
 
     .dest-explore-intro h2 {
         max-width: 14ch;
-        font-size: clamp(2.5rem, 10.5vw, 3.5rem);
+        font-size: clamp(2rem, 8.2vw, 2.9rem);
     }
 
     .dest-explore-intro__copy {
@@ -1834,7 +1820,7 @@ body.page-destinations {
     .dest-explore-filter-area {
         align-items: flex-start;
         flex-direction: column;
-        gap: .5rem;
+        gap: .25rem;
     }
 
     .dest-explore-filters {

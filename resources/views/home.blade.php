@@ -138,7 +138,6 @@
     @forelse($destinations->take(3) as $i => $dest)
         @php
             $image = $dest->cardImageUrl();
-            $chapter = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
         @endphp
         <article class="hp-chapter hp-chapter-{{ $i % 2 === 0 ? 'image-first' : 'image-last' }} hp-reveal" data-featured-destination="{{ $dest->id }}">
             <a class="hp-chapter-image" href="{{ route('destinations.show', $dest->slug) }}"
@@ -149,7 +148,6 @@
                 @endif
             </a>
             <div class="hp-chapter-copy">
-                <x-field-notes.chapter :number="$chapter" tone="forest" class="hp-chapter-signature" />
                 @if($dest->category)
                     <span class="hp-chapter-category">{{ $dest->localizedCategory() }}</span>
                 @endif
@@ -374,7 +372,7 @@
                 io.unobserve(e.target);
             }
         });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.05, rootMargin: '0px 0px -16px 0px' });
 
     items.forEach(function(el) { io.observe(el); });
 })();

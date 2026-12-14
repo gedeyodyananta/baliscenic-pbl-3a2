@@ -38,10 +38,10 @@
                             <article class="usr-booking-item" aria-labelledby="booking-{{ $booking->id }}-title">
                                 <div class="usr-booking-heading">
                                     <div class="usr-booking-title">
-                                        <p class="usr-booking-code">{{ __('app.booking_code') }}: {{ $booking->booking_code }}</p>
                                         <h3 id="booking-{{ $booking->id }}-title">
-                                            {{ $booking->destination?->name ?? __('app.booking_destination_unavailable') }}
+                                            {{ $booking->destination?->localizedName() ?? __('app.booking_destination_unavailable') }}
                                         </h3>
+                                        <p class="usr-booking-code">{{ __('app.booking_code') }}: {{ $booking->booking_code }}</p>
                                     </div>
                                     <x-booking-status-badge :status="$booking->status" />
                                 </div>
@@ -77,7 +77,7 @@
 
                                 <div class="usr-booking-actions">
                                     <a href="{{ route('bookings.show', $booking->booking_code) }}"
-                                       class="usr-bookings-detail">
+                                       @class(['usr-bookings-detail', 'usr-bookings-detail--ticket' => $hasEticket])>
                                         <span>{{ $hasEticket ? __('app.booking_view_ticket') : __('app.booking_view_details') }}</span>
                                         <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                     </a>
@@ -86,14 +86,14 @@
                                         <form method="POST" action="{{ route('bookings.cancel', $booking->booking_code) }}" style="display: inline;" onsubmit="return confirm('{{ app()->getLocale() === 'id' ? 'Batalkan pemesanan ini?' : 'Cancel this booking?' }}')">
                                             @csrf
                                             <button type="submit" class="usr-booking-cancel">
-                                                {{ __('app.booking_cancel_btn') }}
+                                                {{ __('app.booking_cancel_action') }}
                                             </button>
                                         </form>
                                     @endif
                                 </div>
 
                                 @if($hasEticket || $booking->status === \App\Models\Booking::STATUS_COMPLETED)
-                                <div class="usr-booking-review">
+                                <div @class(['usr-booking-review', 'usr-booking-review--secondary' => $hasEticket])>
                                     @if($booking->review?->rejection_reason)
                                         <span class="usr-review-moderation">{{ __('review.rejected') }}</span>
                                         <p class="usr-review-state">{{ __('review.rejection_reason') }}: {{ $booking->review->rejection_reason }}</p>

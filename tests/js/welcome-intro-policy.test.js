@@ -65,7 +65,9 @@ test('holds the intro at full opacity until the final fade window', () => {
     assert.equal(WELCOME_INTRO_FADE_DURATION_MS, 400);
     assert.equal(opacity(179), 1);
     assert.equal(opacity(180), 1);
+    assert.ok(Math.abs(opacity(186) - 0.84375) < 1e-10);
     assert.ok(Math.abs(opacity(192) - 0.5) < 1e-10);
+    assert.ok(Math.abs(opacity(198) - 0.15625) < 1e-10);
 });
 
 test('the welcome uses the authored timeline without a startup or playback timer', () => {

@@ -11,7 +11,9 @@ const destinationView = readFileSync(new URL('../../resources/views/destinations
 test('floating dot auto-hide is thresholded, mobile-only, and respects menu and focus', () => {
     assert.match(site, /FLOATING_DOT_SCROLL_THRESHOLD\s*=\s*24/);
     assert.match(site, /FLOATING_DOT_TOP_THRESHOLD\s*=\s*80/);
-    assert.match(site, /homeNavTrigger\.classList\.toggle\(['"]is-scroll-hidden['"]/);
+    assert.match(site, /if \(delta < 0\) \{\s*showFloatingDot\(\)/);
+    assert.match(site, /homeNavTrigger\.classList\.add\(['"]is-scroll-hidden['"]/);
+    assert.doesNotMatch(site + navigationCss, /is-collision-hidden/);
     assert.match(site, /prefers-reduced-motion:\s*reduce/);
     assert.match(site, /document\.activeElement\s*===\s*homeNavTrigger/);
     assert.match(site, /aria-expanded['"]\)\s*===\s*['"]true/);

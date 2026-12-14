@@ -17,8 +17,8 @@ body.page-home {
     --font-serif: 'Playfair Display', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --max-w: 1280px;
-    --motion-ui: 220ms;
-    --motion-chapter: 650ms;
+    --motion-ui: 160ms;
+    --motion-chapter: 380ms;
     --ease-standard: cubic-bezier(.4, 0, .2, 1);
     --ease-enter: cubic-bezier(.16, 1, .3, 1);
 }
@@ -74,14 +74,19 @@ html.welcome-intro-playing .welcome-intro__canvas { visibility: visible; }
     opacity: 0;
     /* Keep the reveal transform from changing the browser's restored scroll anchor. */
     overflow-anchor: none;
-    transform: translateY(16px);
+    transform: translateY(8px);
     transition: opacity var(--motion-chapter) var(--ease-standard),
                 transform var(--motion-chapter) var(--ease-enter);
 }
 .hp-reveal-ready .hp-reveal.hp-visible { opacity: 1; transform: none; }
-.hp-reveal-ready .hp-reveal-d1 { transition-delay: 45ms; }
-.hp-reveal-ready .hp-reveal-d2 { transition-delay: 90ms; }
-.hp-reveal-ready .hp-reveal-d3 { transition-delay: 135ms; }
+.hp-reveal-ready .hp-reveal-d1 { transition-delay: 25ms; }
+.hp-reveal-ready .hp-reveal-d2 { transition-delay: 50ms; }
+.hp-reveal-ready .hp-reveal-d3 { transition-delay: 75ms; }
+.hp-reveal-ready .hp-reveal:focus-within {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
     html .welcome-intro {

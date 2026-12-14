@@ -19,8 +19,8 @@ html body.page-payment button:focus-visible {
 }
 
 .page-payment .booking-flow__layout--payment {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(28px, 5vw, 68px);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(24px, 3.3vw, 44px);
 }
 
 .page-payment .booking-flow__order {
@@ -67,9 +67,7 @@ html body.page-payment button:focus-visible {
 }
 
 .page-payment .payment-amount {
-    margin-bottom: 25px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid rgba(251, 249, 248, .36);
+    margin-bottom: 16px;
 }
 
 .page-payment .payment-amount__label {
@@ -102,12 +100,13 @@ html body.page-payment button:focus-visible {
 }
 
 .page-payment .booking-flow__payment-panel .bk-submit-btn {
+    position: relative;
     display: flex;
     width: 100%;
     max-width: none;
     align-items: center;
     justify-content: center;
-    gap: 11px;
+    padding-inline: 40px;
     border-color: var(--flow-ivory);
     background: var(--flow-ivory);
     color: var(--flow-deep-forest);
@@ -136,49 +135,67 @@ html body.page-payment button:focus-visible {
 }
 
 .page-payment .payment-loading-indicator {
+    position: absolute;
+    inset-inline-end: 14px;
     width: 17px;
     height: 17px;
-    flex: 0 0 auto;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
     animation: payment-spin .8s linear infinite;
 }
 
-.page-payment .payment-instructions {
-    padding-top: 24px;
-    margin-top: 26px;
-    border-top: 1px solid var(--flow-border);
-    color: var(--flow-ink);
+.page-payment .booking-flow__visitor {
+    grid-column: 1 / -1;
 }
 
-.page-payment .payment-instructions h2 {
-    margin: 0 0 13px;
+.page-payment .payment-panel .booking-flow__deadline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin: 0 0 18px;
+    border: 0;
+    border-block: 1px solid rgb(251 249 248 / .28);
+    padding: 10px 0;
+    background: transparent;
+    color: inherit;
+}
+
+.page-payment .payment-panel .booking-flow__deadline strong {
+    color: inherit;
+}
+
+.page-payment .payment-panel__feedback p:not([hidden]) {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-inline-start: 3px solid var(--bs-secondary);
+    background: var(--flow-ivory);
     color: var(--flow-deep-forest);
-    font-family: var(--flow-display);
-    font-size: 21px;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.page-payment .payment-instructions ol {
-    display: grid;
-    gap: 9px;
-    padding-left: 22px;
-    margin: 0 0 14px;
-    font-size: 15px;
-    line-height: 1.6;
-}
-
-.page-payment .payment-instructions li {
-    padding-left: 4px;
-}
-
-.page-payment .payment-instructions p {
-    margin: 0;
-    color: var(--flow-muted);
     font-size: 14px;
-    line-height: 1.55;
+    line-height: 1.5;
+}
+
+.page-payment .payment-panel__feedback p[data-type="error"] {
+    border-inline-start-color: var(--bs-error, #9b2c2c);
+}
+
+.page-payment .payment-panel__help:not([hidden]) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    color: var(--flow-ivory);
+    font-size: 14px;
+    text-underline-offset: 3px;
+}
+
+html body.page-payment .payment-panel__help:focus-visible {
+    outline-color: var(--flow-ivory);
+}
+
+.page-payment .payment-panel .booking-flow__payment-disclosure {
+    margin-top: 12px;
 }
 
 @keyframes payment-spin {
@@ -187,7 +204,7 @@ html body.page-payment button:focus-visible {
 
 @media (max-width: 900px) {
     .page-payment .booking-flow__layout--payment {
-        grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
         gap: 26px;
     }
 }

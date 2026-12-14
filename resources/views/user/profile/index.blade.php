@@ -27,6 +27,14 @@
                 </div>
             </header>
 
+            <a href="{{ route('profile.bookings') }}" class="usr-account-bookings-link">
+                <span>
+                    <strong>{{ __('app.account_booking_history') }}</strong>
+                    <span>{{ __('app.account_booking_history_description') }}</span>
+                </span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+
             <section class="usr-card usr-profile-card" aria-labelledby="usr-personal-information-title">
                 <div class="usr-card-head">
                     <h2 id="usr-personal-information-title">{{ __('app.account_personal_information') }}</h2>
@@ -47,7 +55,6 @@
                     </div>
                 </dl>
             </section>
-
             <section class="usr-card usr-account-settings" aria-labelledby="usr-account-settings-title">
                 <div class="usr-card-head">
                     <h2 id="usr-account-settings-title">{{ __('app.account_settings') }}</h2>
@@ -92,13 +99,6 @@
                 </div>
             </section>
 
-            <a href="{{ route('profile.bookings') }}" class="usr-account-bookings-link">
-                <span>
-                    <strong>{{ __('app.account_booking_history') }}</strong>
-                    <span>{{ __('app.account_booking_history_description') }}</span>
-                </span>
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
         </div>
     </div>
 </section>

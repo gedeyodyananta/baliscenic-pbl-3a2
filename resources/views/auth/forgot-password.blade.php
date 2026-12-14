@@ -4,7 +4,7 @@
 @section('meta_description', __('app.password_reset_request_subtitle'))
 
 @section('content')
-<div class="auth-page"
+<div class="auth-page auth-page--task"
      style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
     <div class="auth-card">
         <a href="{{ route('login') }}" class="auth-back">

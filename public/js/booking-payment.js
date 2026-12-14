@@ -16,6 +16,8 @@
 
     const paymentButton = document.getElementById('payWithMidtrans');
     const paymentSpinner = paymentButton?.querySelector('.payment-loading-indicator');
+    const paymentFeedback = document.querySelector('[data-payment-feedback]');
+    const paymentSupport = document.querySelector('[data-payment-support]');
     const noticeId = 'booking-payment';
     const statusNoticeId = 'booking-status';
     let feedbackState;
@@ -24,11 +26,24 @@
     function showPaymentFeedback(message, type = 'info', persistent) {
         if (feedbackState === message) return;
         feedbackState = message;
+        if (paymentFeedback) {
+            paymentFeedback.textContent = message;
+            paymentFeedback.dataset.type = type;
+            paymentFeedback.hidden = !message;
+            if (paymentSupport) paymentSupport.hidden = !message || type !== 'error';
+            return;
+        }
         window.BaliScenicNotifications?.show({ message, type, persistent, id: noticeId });
     }
 
     function clearPaymentFeedback() {
         feedbackState = undefined;
+        if (paymentFeedback) {
+            paymentFeedback.hidden = true;
+            paymentFeedback.textContent = '';
+            if (paymentSupport) paymentSupport.hidden = true;
+            return;
+        }
         window.BaliScenicNotifications?.dismiss(noticeId);
     }
 

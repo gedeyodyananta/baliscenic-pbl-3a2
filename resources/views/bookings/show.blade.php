@@ -51,7 +51,7 @@
                         </span>
                         <span class="booking-flow__intro-separator" aria-hidden="true">·</span>
                         <span class="booking-flow__intro-created">
-                            {{ __('app.booking_created') }} {{ $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y, H:i') }} WITA
+                            {{ __('app.booking_created') }} {{ $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WITA
                         </span>
                     </p>
                 @endunless
@@ -138,7 +138,7 @@
             </article>
 
             <div class="eticket-actions" role="group" aria-label="{{ app()->getLocale() === 'id' ? 'Tindakan tiket' : 'Ticket actions' }}">
-                <button type="button" class="eticket-action eticket-action--primary" id="download-ticket"
+                <button type="button" class="eticket-action eticket-action--primary" id="download-ticket" aria-describedby="ticket-download-format"
                         data-export-title="{{ app()->getLocale() === 'id' ? 'E-tiket Bali Scenic' : 'Bali Scenic e-ticket' }}"
                         data-download-message="{{ app()->getLocale() === 'id' ? 'Unduhan tiket HTML dimulai.' : 'HTML ticket download started.' }}"
                         data-download-error="{{ app()->getLocale() === 'id' ? 'Tiket tidak dapat diunduh. Silakan gunakan Cetak.' : 'The ticket could not be downloaded. Please use Print instead.' }}">
@@ -156,7 +156,7 @@
                     <span>{{ __('app.booking_code_copy') }}</span>
                 </button>
             </div>
-            <p class="eticket-actions__note">
+            <p class="eticket-actions__note" id="ticket-download-format">
                 {{ app()->getLocale() === 'id'
                     ? 'Unduhan menyimpan salinan HTML yang dapat dibuka dan dicetak.'
                     : 'Download saves an HTML copy you can open and print.' }}
@@ -164,6 +164,73 @@
             <script src="{{ asset('js/eticket-actions.js') }}?v={{ filemtime(public_path('js/eticket-actions.js')) }}" defer></script>
         @else
             <div class="booking-flow__layout booking-flow__layout--payment">
+                @if($isAwaitingPayment || $paymentUnderReview)
+                    <div class="booking-flow__payment-action">
+                        @if($paymentUnderReview)
+                            <p class="payment-pending-note" role="status">{{ __('app.booking_payment_review_pending') }}</p>
+                        @endif
+                        @if($isAwaitingPayment)
+                            <section class="booking-flow__payment-panel payment-panel" aria-labelledby="payment-panel-title">
+                                <div class="payment-amount">
+                                    <span class="payment-amount__label">{{ app()->getLocale() === 'id' ? 'Jumlah yang dibayar' : 'Amount to pay' }}</span>
+                                    <p class="payment-amount__value">{{ Rupiah::format($booking->total_amount) }}</p>
+                                </div>
+                                @if($booking->payment_deadline)
+                                    @php
+                                        $deadline = $booking->payment_deadline->timezone(\App\Support\BaliTime::TIMEZONE);
+                                    @endphp
+                                    <p class="booking-flow__deadline" id="payment-deadline">
+                                        <strong>{{ __('app.booking_payment_deadline') }}</strong>
+                                        <time datetime="{{ $deadline->toIso8601String() }}">
+                                            {{ $deadline->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WITA
+                                        </time>
+                                    </p>
+                                @endif
+                                <h2 class="booking-flow__panel-title" id="payment-panel-title">
+                                    {{ app()->getLocale() === 'id' ? 'Pembayaran melalui Midtrans Snap' : 'Pay with Midtrans Snap' }}
+                                </h2>
+                                @if($hasPendingPayment)
+                                    <p class="payment-pending-note" role="status">
+                                        {{ app()->getLocale() === 'id'
+                                            ? 'Midtrans mencatat pembayaran ini masih menunggu. Status pemesanan akan diperbarui setelah pembayaran dikonfirmasi.'
+                                            : 'Midtrans has marked this payment as pending. Your booking will update after the payment is confirmed.' }}
+                                    </p>
+                                @endif
+                                <p class="booking-flow__payment-copy">
+                                    {{ app()->getLocale() === 'id'
+                                        ? 'Pilih metode pembayaran di Midtrans Snap, lalu ikuti petunjuk yang tampil.'
+                                        : 'Choose a payment method in Midtrans Snap, then follow the instructions shown there.' }}
+                                </p>
+                                <button type="button" id="payWithMidtrans" class="bk-submit-btn" data-url="{{ route('bookings.payment.token', $booking->booking_code) }}" aria-busy="false"
+                                        @if($booking->payment_deadline) aria-describedby="payment-deadline" @endif>
+                                    <span>{{ app()->getLocale() === 'id' ? 'Lanjutkan ke pembayaran' : 'Continue to payment' }}</span>
+                                    <span class="payment-loading-indicator" aria-hidden="true" hidden></span>
+                                </button>
+
+                                <div class="payment-panel__feedback" aria-live="polite" aria-atomic="true">
+                                    <p data-payment-feedback hidden></p>
+                                </div>
+                                <a class="payment-panel__help" data-payment-support href="{{ route('contact') }}#contact-form" hidden>
+                                    {{ __('app.booking_payment_contact_support') }}
+                                </a>
+                                <p class="booking-flow__payment-disclosure" id="payment-instructions">
+                                    {{ __('app.booking_payment_ticket_after_confirmation') }}
+                                </p>
+
+                                @if($booking->canBeCancelledByCustomer())
+                                    <form method="POST" action="{{ route('bookings.cancel', $booking->booking_code) }}" class="booking-cancel-form" onsubmit="return confirm('{{ app()->getLocale() === 'id' ? 'Batalkan pemesanan ini?' : 'Cancel this booking?' }}')">
+                                        @csrf
+                                        <button type="submit" class="booking-cancel-btn">
+                                            {{ __('app.booking_cancel_action') }}
+                                        </button>
+                                    </form>
+                                @endif
+
+                            </section>
+                        @endif
+                    </div>
+                @endif
+
                 <aside class="booking-flow__order" aria-labelledby="payment-summary-title">
                     <h2 class="booking-flow__summary-title" id="payment-summary-title">
                         {{ app()->getLocale() === 'id' ? 'Ringkasan pesanan' : 'Order summary' }}
@@ -192,10 +259,10 @@
                             <span>{{ __('app.booking_num_tickets') }}</span>
                             <span>{{ $booking->ticket_quantity }}</span>
                         </div>
-                        @if($booking->destination)
+                        @if($booking->ticket_quantity > 0)
                             <div class="bk-summary-row">
                                 <span>{{ app()->getLocale() === 'id' ? 'Harga per tiket' : 'Price per ticket' }}</span>
-                                <span>{{ $booking->destination->formatted_ticket_price }}</span>
+                                <span>{{ Rupiah::format($booking->subtotal_amount / $booking->ticket_quantity) }}</span>
                             </div>
                         @endif
                         <div class="bk-summary-row">
@@ -215,83 +282,25 @@
                     </div>
                 </aside>
 
-                <div class="booking-flow__main">
-                    @if($paymentUnderReview)
-                        <p class="payment-pending-note" role="status">{{ __('app.booking_payment_review_pending') }}</p>
-                    @endif
-                    @if($isAwaitingPayment && $booking->payment_deadline)
-                        <p class="booking-flow__deadline">
-                            <strong>{{ __('app.booking_payment_deadline') }}:</strong>
-                            {{ $booking->payment_deadline->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y, H:i') }} WITA
-                        </p>
-                    @endif
-
-                    @if($isAwaitingPayment)
-                        <section class="booking-flow__payment-panel payment-panel" aria-labelledby="payment-panel-title">
-                            <div class="payment-amount">
-                                <span class="payment-amount__label">{{ app()->getLocale() === 'id' ? 'Jumlah yang dibayar' : 'Amount to pay' }}</span>
-                                <p class="payment-amount__value">{{ Rupiah::format($booking->total_amount) }}</p>
-                            </div>
-                            <h2 class="booking-flow__panel-title" id="payment-panel-title">
-                                {{ app()->getLocale() === 'id' ? 'Pembayaran melalui Midtrans Snap' : 'Pay with Midtrans Snap' }}
-                            </h2>
-                            @if($hasPendingPayment)
-                                <p class="payment-pending-note" role="status">
-                                    {{ app()->getLocale() === 'id'
-                                        ? 'Midtrans mencatat pembayaran ini masih menunggu. Status pemesanan akan diperbarui setelah pembayaran dikonfirmasi.'
-                                        : 'Midtrans has marked this payment as pending. Your booking will update after the payment is confirmed.' }}
-                                </p>
-                            @endif
-                            <p class="booking-flow__payment-copy">
-                                {{ app()->getLocale() === 'id'
-                                    ? 'Pilih metode pembayaran di Midtrans Snap, lalu ikuti petunjuk yang tampil.'
-                                    : 'Choose a payment method in Midtrans Snap, then follow the instructions shown there.' }}
-                            </p>
-                            <button type="button" id="payWithMidtrans" class="bk-submit-btn" data-url="{{ route('bookings.payment.token', $booking->booking_code) }}" aria-busy="false">
-                                <span>{{ app()->getLocale() === 'id' ? 'Lanjutkan ke pembayaran' : 'Continue to payment' }}</span>
-                                <span class="payment-loading-indicator" aria-hidden="true" hidden></span>
-                            </button>
-
-                            @if($booking->canBeCancelledByCustomer())
-                                <form method="POST" action="{{ route('bookings.cancel', $booking->booking_code) }}" class="booking-cancel-form" onsubmit="return confirm('{{ app()->getLocale() === 'id' ? 'Batalkan pemesanan ini?' : 'Cancel this booking?' }}')">
-                                    @csrf
-                                    <button type="submit" class="booking-cancel-btn">
-                                        {{ __('app.booking_cancel_btn') }}
-                                    </button>
-                                </form>
-                            @endif
-
-                        </section>
-                        <section class="payment-instructions" id="payment-instructions" aria-labelledby="payment-instructions-title">
-                            <h2 id="payment-instructions-title">{{ app()->getLocale() === 'id' ? 'Langkah pembayaran' : 'Payment steps' }}</h2>
-                            <ol>
-                                <li>{{ app()->getLocale() === 'id' ? 'Lanjutkan ke Midtrans Snap untuk melihat metode yang tersedia.' : 'Continue to Midtrans Snap to see the available methods.' }}</li>
-                                <li>{{ app()->getLocale() === 'id' ? 'Pilih metode dan ikuti petunjuk yang diberikan.' : 'Choose a method and follow its instructions.' }}</li>
-                            </ol>
-                            <p>{{ app()->getLocale() === 'id' ? 'Status pemesanan akan diperbarui setelah pembayaran dikonfirmasi.' : 'Your booking status will update after the payment is confirmed.' }}</p>
-                        </section>
-                    @endif
-
-                    <section class="booking-flow__visitor" aria-labelledby="visitor-details-title">
-                        <h2 class="booking-flow__subheading" id="visitor-details-title">
-                            {{ app()->getLocale() === 'id' ? 'Data pemesan' : 'Visitor details' }}
-                        </h2>
-                        <div class="booking-flow__visitor-grid">
-                            <div class="booking-flow__visitor-item">
-                                <span class="booking-flow__visitor-label">{{ __('app.booking_booker_name') }}</span>
-                                <span class="booking-flow__visitor-value">{{ $booking->customer_name }}</span>
-                            </div>
-                            <div class="booking-flow__visitor-item">
-                                <span class="booking-flow__visitor-label">{{ __('app.booking_email') }}</span>
-                                <span class="booking-flow__visitor-value">{{ $booking->email }}</span>
-                            </div>
-                            <div class="booking-flow__visitor-item">
-                                <span class="booking-flow__visitor-label">{{ __('app.booking_phone') }}</span>
-                                <span class="booking-flow__visitor-value">{{ $booking->phone }}</span>
-                            </div>
+                <section class="booking-flow__visitor" aria-labelledby="visitor-details-title">
+                    <h2 class="booking-flow__subheading" id="visitor-details-title">
+                        {{ app()->getLocale() === 'id' ? 'Data pemesan' : 'Visitor details' }}
+                    </h2>
+                    <div class="booking-flow__visitor-grid">
+                        <div class="booking-flow__visitor-item">
+                            <span class="booking-flow__visitor-label">{{ __('app.booking_booker_name') }}</span>
+                            <span class="booking-flow__visitor-value">{{ $booking->customer_name }}</span>
                         </div>
-                    </section>
-                </div>
+                        <div class="booking-flow__visitor-item">
+                            <span class="booking-flow__visitor-label">{{ __('app.booking_email') }}</span>
+                            <span class="booking-flow__visitor-value">{{ $booking->email }}</span>
+                        </div>
+                        <div class="booking-flow__visitor-item">
+                            <span class="booking-flow__visitor-label">{{ __('app.booking_phone') }}</span>
+                            <span class="booking-flow__visitor-value">{{ $booking->phone }}</span>
+                        </div>
+                    </div>
+                </section>
             </div>
         @endif
 
@@ -311,7 +320,7 @@
                             <p class="bk-payment-method">{{ $attempt->payment_type ?? 'Midtrans Snap' }}</p>
                             <p class="bk-payment-date">
                                 {{ app()->getLocale() === 'id' ? 'Dibuat' : 'Created' }}:
-                                {{ $attempt->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y, H:i') }} WITA
+                                {{ $attempt->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WITA
                             </p>
                             @if($attempt->transaction_id)
                                 <p class="bk-payment-reason">{{ app()->getLocale() === 'id' ? 'Transaksi' : 'Transaction' }}: {{ $attempt->transaction_id }}</p>
@@ -374,7 +383,7 @@
             'verified' => __('app.booking_payment_verified_notif_title'),
             'sessionEnded' => __('app.auth_session_ended'),
             'startFailed' => app()->getLocale() === 'id' ? 'Midtrans Snap tidak dapat dibuka. Periksa koneksi Anda, lalu coba lagi.' : 'Midtrans Snap could not be opened. Check your connection and try again.',
-            'configurationFailed' => app()->getLocale() === 'id' ? 'Pembayaran tidak tersedia karena konfigurasi lingkungan belum sesuai. Silakan hubungi pengelola.' : 'Payments are unavailable because the configured Midtrans environment does not match. Please contact support.',
+            'configurationFailed' => __('app.booking_payment_temporarily_unavailable'),
             'snapUnavailable' => app()->getLocale() === 'id' ? 'Formulir pembayaran aman tidak dapat dimuat. Periksa koneksi atau pemblokir konten di browser Anda, lalu coba lagi.' : 'The secure payment form could not load. Check your connection or browser content blocker, then try again.',
             'gatewayFailed' => app()->getLocale() === 'id' ? 'Midtrans belum dapat menyelesaikan pembayaran. Anda dapat mencoba lagi.' : 'Midtrans could not complete the payment. You can try again.',
             'windowClosed' => app()->getLocale() === 'id' ? 'Jendela pembayaran ditutup. Anda dapat membukanya kembali kapan saja.' : 'The payment window was closed. You can reopen it when you are ready.',

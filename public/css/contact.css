@@ -47,7 +47,7 @@
     position: relative;
     isolation: isolate;
     display: flex;
-    min-height: clamp(520px, 68svh, 720px);
+    min-height: clamp(455px, 61svh, 650px);
     align-items: flex-end;
     overflow: hidden;
     background: var(--contact-deep);
@@ -80,7 +80,7 @@
     position: relative;
     z-index: 1;
     padding-top: 148px;
-    padding-bottom: clamp(72px, 10vh, 118px);
+    padding-bottom: clamp(48px, 7vh, 84px);
 }
 
 
@@ -219,7 +219,8 @@
 }
 
 .contact-form-section {
-    padding: clamp(72px, 9vw, 128px) 0;
+    padding: clamp(44px, 6vw, 86px) 0;
+    scroll-margin-top: 16px;
     background: var(--contact-deep);
     color: var(--contact-ivory);
 }
@@ -418,21 +419,13 @@ select.contact-input {
     margin: 0 0 16px 36px;
 }
 
-.contact-form__status {
-    margin: 12px 0 0;
-    color: var(--contact-forest);
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.contact-form__status[hidden],
 .contact-submit__spinner[hidden] {
     display: none;
 }
 
 .contact-submit {
     position: relative;
-    display: inline-flex;
+    display: inline-grid;
     min-width: 180px;
     min-height: var(--task-action-min-height);
     align-items: center;
@@ -461,6 +454,20 @@ select.contact-input {
     border-color: var(--contact-muted);
     background: var(--contact-muted);
     cursor: not-allowed;
+}
+
+.contact-submit__label,
+.contact-submit__loading {
+    grid-area: 1 / 1;
+}
+
+.contact-submit__loading,
+.contact-submit[aria-busy="true"] .contact-submit__label {
+    opacity: 0;
+}
+
+.contact-submit[aria-busy="true"] .contact-submit__loading {
+    opacity: 1;
 }
 
 .contact-submit__spinner {
@@ -802,7 +809,7 @@ select.contact-input {
     }
 
     .contact-hero {
-        min-height: max(500px, 70svh);
+        min-height: max(430px, 58svh);
         align-items: flex-end;
     }
 
@@ -818,8 +825,8 @@ select.contact-input {
     }
 
     .contact-hero__content {
-        padding-top: 132px;
-        padding-bottom: 64px;
+        padding-top: 108px;
+        padding-bottom: 44px;
     }
 
     .contact-hero h1 {
@@ -835,7 +842,6 @@ select.contact-input {
     }
 
     .contact-support,
-    .contact-form-section,
     .contact-explore,
     .contact-closing {
         padding-block: 72px;
@@ -977,10 +983,12 @@ select.contact-input {
     .contact-information-link,
     .contact-submit,
     .contact-closing__primary,
-    .contact-closing__secondary,
-    .contact-submit__spinner {
+    .contact-closing__secondary {
         transition-duration: 0.01ms;
         animation-duration: 0.01ms;
         animation-iteration-count: 1;
+    }
+    .contact-submit__spinner {
+        animation: none;
     }
 }

@@ -81,7 +81,6 @@ body.page-home .field-notes-chapter__prefix {
 .field-notes-divider--forest { color: var(--bs-primary); }
 .field-notes-divider--ivory { color: var(--color-bali-soft-ivory); }
 
-.hp-chapter-signature { margin-bottom: 20px; }
 .hp-chapter-bottom { border-color: var(--bs-outline-strong); }
 .hp-field-notes-divider { margin-top: 26px; }
 
@@ -93,10 +92,4 @@ body.page-destination-detail button:focus-visible {
     outline: 2px solid var(--color-bali-soft-ivory);
     outline-offset: 2px;
     box-shadow: 0 0 0 4px var(--bs-primary);
-}
-
-@media (max-width: 700px) {
-    .hp-chapter-signature { margin-bottom: 12px; }
-    .hp-chapter-signature .field-notes-symbol { width: 68px; }
-
 }

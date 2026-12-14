@@ -22,11 +22,11 @@
                    value="{{ request('search') }}">
         </div>
         <button type="submit" class="bk-filter-btn" aria-label="{{ __('customer_management.submit_search') }}">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            {{ __('customer_management.submit_search') }}
         </button>
         @if(request()->filled('search'))
             <a href="{{ route($administrators ? 'admin.users.administrators' : 'admin.users.index') }}" class="bk-filter-btn bk-filter-btn--clear" aria-label="{{ __('customer_management.clear') }}">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                {{ __('customer_management.clear') }}
             </a>
         @endif
     </form>

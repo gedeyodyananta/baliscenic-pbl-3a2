@@ -26,13 +26,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const floatingDotReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const FLOATING_DOT_SCROLL_THRESHOLD = 24;
         const FLOATING_DOT_TOP_THRESHOLD = 80;
-        const floatingDotTargets = 'a[href], button, input:not([type="hidden"]), select, textarea, label, summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"], [role="tab"], [role="checkbox"], [role="switch"], video[controls], audio[controls]';
-        const floatingDotTextBlocks = 'h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,figcaption,blockquote,span,strong,small,time,div';
-        const floatingDotTextAreas = [document.getElementById('main-content'), document.querySelector('.bs-footer')].filter(Boolean);
-        const textRange = document.createRange();
         let lastFloatingDotScrollY = Math.max(0, window.scrollY);
-        let floatingDotScrollDirection = 0;
-        let accumulatedFloatingDotScroll = 0;
+        let floatingDotDownDistance = 0;
         let floatingDotFrame = null;
 
         function showFloatingDot() {
@@ -41,58 +36,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function resetFloatingDotScroll() {
             lastFloatingDotScrollY = Math.max(0, window.scrollY);
-            floatingDotScrollDirection = 0;
-            accumulatedFloatingDotScroll = 0;
-        }
-
-        function overlapsVisibleText(intersects) {
-            for (const area of floatingDotTextAreas) {
-                for (const block of area.querySelectorAll(floatingDotTextBlocks)) {
-                    const textNodes = Array.from(block.childNodes).filter(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
-                    if (!textNodes.length || !intersects(block.getBoundingClientRect())
-                        || block.closest('.sr-only, [inert]') || getComputedStyle(block).visibility !== 'visible') continue;
-
-                    for (const node of textNodes) {
-                        textRange.selectNodeContents(node);
-                        if (Array.from(textRange.getClientRects()).some(intersects)) return true;
-                    }
-                }
-            }
-            return false;
-        }
-
-        function updateFloatingDotCollision(menuOpen) {
-            const style = window.getComputedStyle(homeNavTrigger);
-            const left = parseFloat(style.left);
-            const top = parseFloat(style.top);
-            const right = left + homeNavTrigger.offsetWidth;
-            const bottom = top + homeNavTrigger.offsetHeight;
-            let isObstructing = false;
-
-            if (!menuOpen && style.position === 'fixed' && right > left && bottom > top) {
-                // Measure the resting hit area so hiding the control cannot change the result.
-                const intersects = rect => rect.width && rect.height && rect.left < right && rect.right > left
-                    && rect.top < bottom && rect.bottom > top;
-                for (const target of document.querySelectorAll(floatingDotTargets)) {
-                    if (target === homeNavTrigger || homeNavTrigger.contains(target) || homeNavPanel.contains(target)
-                        || target.matches(':disabled') || target.closest('[inert]')) continue;
-
-                    if (!Array.from(target.getClientRects()).some(intersects)) continue;
-                    const targetStyle = window.getComputedStyle(target);
-                    isObstructing = targetStyle.visibility === 'visible' && targetStyle.pointerEvents !== 'none';
-                    if (isObstructing) break;
-                }
-                isObstructing ||= overlapsVisibleText(intersects);
-            }
-
-            homeNavTrigger.classList.toggle('is-collision-hidden', isObstructing);
+            floatingDotDownDistance = 0;
         }
 
         function updateFloatingDotVisibility() {
             floatingDotFrame = null;
             const currentY = Math.max(0, window.scrollY);
             const menuOpen = isOpen || homeNavTrigger.getAttribute('aria-expanded') === 'true';
-            updateFloatingDotCollision(menuOpen);
 
             if (
                 !document.body.classList.contains('public-navigation-page')
@@ -103,26 +53,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 || document.activeElement === homeNavTrigger
             ) {
                 showFloatingDot();
-                lastFloatingDotScrollY = currentY;
-                floatingDotScrollDirection = 0;
-                accumulatedFloatingDotScroll = 0;
+                resetFloatingDotScroll();
                 return;
             }
 
             const delta = currentY - lastFloatingDotScrollY;
             lastFloatingDotScrollY = currentY;
-            if (delta === 0) return;
-
-            const direction = Math.sign(delta);
-            if (direction !== floatingDotScrollDirection) {
-                floatingDotScrollDirection = direction;
-                accumulatedFloatingDotScroll = 0;
+            if (delta < 0) {
+                showFloatingDot();
+                floatingDotDownDistance = 0;
+                return;
             }
-            accumulatedFloatingDotScroll += Math.abs(delta);
-            if (accumulatedFloatingDotScroll < FLOATING_DOT_SCROLL_THRESHOLD) return;
 
-            homeNavTrigger.classList.toggle('is-scroll-hidden', direction > 0);
-            accumulatedFloatingDotScroll = 0;
+            floatingDotDownDistance += delta;
+            if (floatingDotDownDistance >= FLOATING_DOT_SCROLL_THRESHOLD) {
+                homeNavTrigger.classList.add('is-scroll-hidden');
+                floatingDotDownDistance = 0;
+            }
         }
 
         function queueFloatingDotVisibility() {
@@ -130,14 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
             floatingDotFrame = window.requestAnimationFrame(updateFloatingDotVisibility);
         }
 
-        window.addEventListener('scroll', queueFloatingDotVisibility, { passive: true, capture: true });
-        window.visualViewport?.addEventListener('resize', queueFloatingDotVisibility);
-        document.addEventListener('load', queueFloatingDotVisibility, true);
-        document.addEventListener('toggle', queueFloatingDotVisibility, true);
-        document.addEventListener('transitionend', queueFloatingDotVisibility);
-        new MutationObserver(queueFloatingDotVisibility).observe(document.body, { childList: true, subtree: true });
-        new ResizeObserver(queueFloatingDotVisibility).observe(document.body);
-        document.fonts?.ready.then(queueFloatingDotVisibility);
+        window.addEventListener('scroll', queueFloatingDotVisibility, { passive: true });
         queueFloatingDotVisibility();
         window.addEventListener('resize', function () {
             resetFloatingDotScroll();
@@ -180,7 +120,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (open) {
                 showFloatingDot();
-                homeNavTrigger.classList.remove('is-collision-hidden');
                 resetFloatingDotScroll();
                 focusMenu();
             } else if (restoreFocus) {

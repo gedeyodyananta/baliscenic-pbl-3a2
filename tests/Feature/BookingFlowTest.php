@@ -463,6 +463,8 @@ class BookingFlowTest extends TestCase
             ->assertDontSee('bs-footer__brand-statement', false)
             ->assertDontSee('class="container navbar"', false)
             ->assertDontSee('id="navMenu"', false)
+            ->assertSeeInOrder(['id="payment-deadline"', 'id="payWithMidtrans"', 'data-payment-feedback', 'id="payment-summary-title"'], false)
+            ->assertSee('data-payment-support', false)
             ->assertSee('id="payment-instructions"', false)
             ->assertSee('data-site-notices', false);
     }

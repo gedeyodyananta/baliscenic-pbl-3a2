@@ -37,13 +37,18 @@
                             @endphp
                             <article class="usr-voucher">
                                 <div>
-                                    <p class="usr-voucher-label">{{ __('app.voucher_review_reward') }}</p>
+                                    <p class="usr-voucher-label">{{ $status }}</p>
                                     <h2>3% {{ __('app.voucher_discount') }}</h2>
                                 </div>
                                 <dl>
                                     <div><dt>{{ __('app.voucher_earned_from') }}</dt><dd>{{ $voucher->sourceBooking?->destination?->localizedName() ?? '-' }}</dd></div>
-                                    <div><dt>{{ __('app.voucher_expires') }}</dt><dd>{{ $voucher->expires_at->timezone(\App\Support\BaliTime::TIMEZONE)->translatedFormat('d M Y, H:i') }}</dd></div>
-                                    <div><dt>{{ __('app.voucher_status') }}</dt><dd>{{ $status }}</dd></div>
+                                    @php
+                                        $expires = $voucher->expires_at->timezone(\App\Support\BaliTime::TIMEZONE);
+                                    @endphp
+                                    <div>
+                                        <dt>{{ __('app.voucher_expires') }}</dt>
+                                        <dd><time datetime="{{ $expires->toIso8601String() }}">{{ $expires->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WITA</time></dd>
+                                    </div>
                                 </dl>
                             </article>
                         @endforeach

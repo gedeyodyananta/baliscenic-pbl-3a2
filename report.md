@@ -3885,3 +3885,135 @@ VISUAL QA      PASS · Rendered screenshot comparisons and RYUX scan checked
 UNSLOP         PASS · Existing navigation presentation retained
 FINAL          PASS
 ```
+
+## Destination booking and nine-dot navigation refinements · 14 December 2026
+
+### Detail
+
+- Removed both payment assurance labels from the shared destination view. Desktop now aligns favorite and booking controls, uses even inset dividers, and carries the green booking band into the gallery. The existing mobile layout remains in use.
+- Reproduced the nine-dot failure on Mangrove Ngurah Rai. The previous overlap check kept the trigger hidden after scrolling up. Upward scrolling now clears the hidden state immediately, with the existing mobile downward threshold, fixed position, and animation preserved.
+- Playwright covered all eight detail pages at 16 widths in English and four widths in Indonesian. Guest and signed-in navigation covered public, account, and booking pages. Three native wheel checks exercised downward hiding and upward restoration. Drawer focus, Escape, and reduced motion also passed.
+- Visually inspected desktop, tablet, and mobile screenshots. The RYUX scan sampled the page background through the transparent hero header and flagged six contrast checks. Measurements from the actual Gunung Batur cover at 320, 390, and 1280px measured minimum text and focus contrast of 8.57:1 and 7.47:1. Existing typography and footer advisories are outside this refinement.
+- The 320px Mangrove Ngurah Rai Visitor Information overflow also occurs with the previous styles and is outside the booking panel. The booking panel fit the viewport in every sample.
+- The targeted PHP and JavaScript suites passed with 93 and four tests respectively.
+
+```text
+PRODUCT        PASS · Existing availability, booking routes, and favorite access exercised
+UX             PASS · Scroll direction and drawer controls verified
+CONTENT        PASS · Both obsolete labels removed in English and Indonesian
+UI             PASS · Desktop action alignment, divider heights, and hero-to-gallery transition inspected
+DESIGN SYSTEM  PASS · Existing typography, colors, navigation, and photography retained
+ACCESSIBILITY  PASS · Keyboard focus, Escape, and reduced motion verified
+RESPONSIVE     PASS · All eight destinations tested from 320px to 1920px, including breakpoint boundaries
+EDGE CASES     PASS · Available and closed destinations, guests, signed-in customers, and content overlap covered
+CODE QUALITY   PASS · Focused PHP and JavaScript suites and whitespace check
+VISUAL QA      PASS · Playwright screenshots and actual hero contrast reviewed
+UNSLOP         PASS · Removed labels and overlap suppression without new controls
+FINAL          PASS
+```
+
+## Selective Natural Editorial refinements · 14 December 2026
+
+### Detail
+
+- The homepage keeps the original immersive hero and alternating featured chapters. Its new landscape links use categories from the existing destinations. The secondary discovery section keeps its photographs, prices, and detail links with shorter rows.
+- The Destinations panorama and card sizes are preserved. Search and results now share the same gutter, with less space before the filters and first card. The first card appeared 250px sooner at 390px, 146px sooner at 820px, and 201px sooner at 1440px in the captured layouts.
+- Plan Your Visit reuses existing hours, address, and directions just after the booking panel. Facilities, guidelines, and additional notes remain in the later Visitor Information section. Missing fields are omitted. The booking panel measured the same size and position in the before-and-after captures.
+- Chromium rendered all eight destination details, Home, and Destinations in both languages at 18 widths from 320px to 1920px. No page-level horizontal overflow was observed, including the previously overflowing 320px Mangrove Visitor Information. Landscape links, filter, search, clear, sorting, visitor guidance anchors, gallery directions, and drawer focus passed.
+- Before-and-after captures were inspected at 390, 820, and 1440px. The RYUX scan reported six contrast flags where it sampled ivory beneath the transparent hero header. Actual Jatiluwih render measurements reached at least 6.47:1 for text and 5.86:1 for focus. The remaining advisories concern text sizing, graded APCA guidance, and existing footer targets.
+- The focused tests passed with 57 PHP tests and 22 JavaScript tests.
+
+```text
+PRODUCT        PASS · Three existing pages refined within the approved direction
+UX             PASS · Earlier discovery and practical visit information, with existing interactions preserved
+CONTENT        PASS · English and Indonesian verified against existing destination data
+UI             PASS · Before-and-after image hierarchy, composition, and booking panel reviewed
+DESIGN SYSTEM  PASS · Existing palette, type, and navigation kept
+ACCESSIBILITY  PASS · Keyboard focus, accessible links, and rendered cover contrast checked
+RESPONSIVE     PASS · 360 route and viewport combinations at 18 widths with no horizontal page overflow
+EDGE CASES     PASS · Missing facts, closed destinations, and empty search states covered
+CODE QUALITY   PASS · Focused PHP and JavaScript suites and whitespace check
+VISUAL QA      PASS · Chromium before-and-after captures and the RYUX sheet inspected
+UNSLOP         PASS · Original editorial layout refined with lightweight existing routes and content
+FINAL          PASS
+```
+
+## Selective refinement phase 2 · 14 December 2026
+
+### Detail
+
+- Restored the homepage Blade view, stylesheet, and earlier copy. Removed the landscape links. The approved Destinations and Destination Detail refinements, including Plan Your Visit, remain in place.
+- Payment shows amount, deadline, and next action together. Recovery messages stay beside the payment button, with a support link on errors. Summary unit prices derive from the saved subtotal and ticket count. Existing cancellation confirmation, gateway workflow, payment verification, and ticket eligibility are retained.
+- Login, registration, and password recovery retain the minimal form layout with larger recovery and return targets and a persistent registration password hint. Contact brings the form ahead of the contact channels while preserving the original photograph and inquiry form.
+- Profile puts the existing Booking History link first. Booking history prioritizes the verified ticket action. Saved destination names, voucher status and expiry, and notification timestamps are easier to find.
+- Playwright captured before and after at 390, 820, and 1440px and checked English and Indonesian, including ten interaction runs from 320px to 1920px. The mobile payment button moved from about 1103px to 671px down the page and the first Contact field group from roughly 1517px to 707px. Payment failure and conflict responses used local simulation. No live provider payment was made.
+- The Contact RYUX scan reported contrast flags from the surface beneath the transparent hero. Actual rendered pixels reached a minimum of 4.90:1 for header text and 4.55:1 for focus boundaries. The checkbox label retains its 44px click target. Existing secondary-text and footer advisories were outside this refinement.
+- The targeted suites passed with 134 PHP tests and 24 JavaScript tests.
+
+```text
+PRODUCT        PASS · Approved directions preserved and rejected homepage refinement restored
+UX             PASS · Amount, deadline, payment recovery, form access and ticket retrieval verified
+CONTENT        PASS · English and Indonesian rendered across the affected journeys
+UI             PASS · Before-and-after mobile, tablet and desktop screenshots inspected
+DESIGN SYSTEM  PASS · Existing editorial photography, typography, palette and navigation retained
+ACCESSIBILITY  PASS · Field descriptions, status feedback, focus contrast and ticket actions checked
+RESPONSIVE     PASS · Captures at 390, 820 and 1440px with interaction checks from 320px to 1920px
+EDGE CASES     PASS · Payment unavailable and conflict, cancellation dismissal, expired and paid views
+CODE QUALITY   PASS · Targeted Laravel and JavaScript suites and whitespace check
+VISUAL QA      PASS · Chromium comparisons and actual Contact hero contrast inspected
+UNSLOP         PASS · Existing tasks and hierarchy refined without new dashboard components
+FINAL          PASS
+```
+
+## Motion and admin experience · 14 December 2026
+
+### Detail
+
+- Removed the featured destination numbering restored in Phase 2. Reproduced the future notification labels using the frozen QA clock. The fixture records were 3.6 to 4.2 hours newer than that clock. With the live clock they rendered as past timestamps in both languages.
+- The solid welcome cover eases out over the final 400 ms of the original animation. During the intro, scrolling dismisses it in 180 ms. Homepage reveals travel 8px over 380 ms, with a maximum stagger of 75 ms. Keyboard focus and reduced motion reveal content immediately.
+- Gallery controls scroll only the photo track. The live count follows the selected photo and keyboard paging keeps the page in place. Reduced motion removes smooth scrolling and the arrow press transform. Contact and payment keep their button labels aligned during loading. The contact form recovers its submit button when restored from browser history.
+- Booking, article and customer searches now have visible Indonesian action labels. Destination search fits the available width. Destination, article and review row actions stay visible at tablet widths. Review actions expand inside their row and support Tab and Escape. The dashboard removes repeated moderation text and allows destination names to wrap. Feedback shows entries and their status controls before secondary analytics.
+- Chromium checked 14 admin routes at 12 widths from 320 to 1920px and captured comparisons at 390, 820 and 1440px. Public checks covered the homepage and gallery at the same 12 widths in both languages, all three published destination galleries at the three capture widths, the welcome fade and early dismissal, mobile nine-dot scroll and drawer behavior, contact loading and mocked payment recovery.
+- The RYUX scan flagged hero navigation contrast against the fallback surface. Sampling the rendered photographs and overlay across the three active destinations at 320, 390 and 1280px gave a minimum navigation text contrast of 6.44:1. The scan also reported existing secondary text, type scale and compact link advisories. This phase kept the approved public layouts.
+- Passed 220 targeted PHP tests with 2,247 assertions, 24 JavaScript tests, the production build and the Git whitespace check. Browser verification used a disposable SQLite copy and a mocked payment response. No payment was sent.
+
+```text
+PRODUCT        PASS · Existing editorial and administrative workflows retained · evidence Strong · rationale 7 lines, annotations none · modules read motion, accessibility, responsive and verification guidance, required not read none
+UX             PASS · Review actions reachable and modal menus and gallery keyboard behavior tested · no pricing
+CONTENT        PASS · Public English and Indonesian and administrative Indonesian verified · open rules none
+UI             PASS · Existing editorial photography and operational admin UI · task UI, signature existing; directions skipped approved refinement · made assets none
+DESIGN SYSTEM  PASS · Palette, typography and existing icons retained · new local none, redrawn none
+ACCESSIBILITY  PASS · Keyboard focus, reduced motion, live form status and rendered hero text contrast checked
+RESPONSIVE     PASS · Playwright 320 to 1920px, with comparisons at 390, 820 and 1440px
+EDGE CASES     PASS · Early intro dismissal, restored form, frozen and live time, filtered admin views, mocked payment recovery
+CODE QUALITY   PASS · 220 PHP and 24 JavaScript tests, production build and Git whitespace check
+VISUAL QA      PASS · Chromium before-and-after screenshots and motion clips reviewed; RYUX navigation flags checked against rendered pixels
+UNSLOP         PASS · Existing content and components retained where they already serve the task
+FINAL          PASS
+```
+
+## Final release verification · 14 December 2026
+
+### Detail
+
+- Fixed both dashboard links for reviews awaiting moderation. The links now use the review model’s pending-status constant, which matches the controller filter. The regression test asserts both links. Playwright followed a link from the Indonesian dashboard, opened the pending review’s actions, approved it, and found it in the approved list.
+- Removed three unused homepage numbering CSS rules and their empty media query. Verified the original hero, unnumbered featured destinations, and nine-dot scroll, drawer and focus behavior.
+- The complete suites passed with 439 PHP tests, 4,080 assertions and 24 JavaScript tests. The production build and Git whitespace check passed. The eight changed translation keys have matching English and Indonesian entries and placeholders. Playwright checked seven public routes in both languages, registration, persistent field validation, flash dismissal, sign-in, booking, cancellation, history, review submission, and Indonesian admin routes.
+- Mocked payment tests covered gateway and webhook responses. Separately, a test booking through the actual Midtrans Sandbox obtained a Snap token, opened checkout, and settled a BNI virtual account through the official simulator. Bali Scenic confirmed settlement through the real Status API and rendered the verified e-ticket. Live delivery to a deployed webhook was outside the local fixture test.
+- The pending diff and untracked files, including the diagram archive and extracted PDF text, had no exact matches for local secrets and no credential-format or sensitive-path findings. Image and PDF files also received byte-level screening. No files were staged. An existing PHPUnit doc-comment metadata warning remains.
+- The release candidate is ready for release approval. Webhook delivery must still be verified on the deployment target before accepting real payments.
+
+```text
+PRODUCT        PASS · Approved customer and admin workflows preserved · evidence Strong · rationale 6 lines, annotations none · modules read QA, project design and unslop, required not read none
+UX             PASS · Booking, cancellation, reviews and moderation completed in the browser · no pricing
+CONTENT        PASS · Public English and Indonesian plus administrative Indonesian verified · open rules none
+UI             PASS · Homepage, editorial photography and nine-dot interaction checked against approved design · task UI, directions skipped verification only
+DESIGN SYSTEM  PASS · Existing palette, type, photo and navigation assets retained
+ACCESSIBILITY  PASS · Drawer focus return, field errors and review controls verified in Playwright
+RESPONSIVE     PASS · Focused Chromium comparison plus RYUX measurements at 320, 390 and 1280px
+EDGE CASES     PASS · Invalid registration, customer admin denial, cancelled booking and delayed payment confirmation exercised
+CODE QUALITY   PASS · Complete PHP and JavaScript suites, production build, diff and secret checks
+VISUAL QA      PASS · Chromium screenshots inspected. Existing compact-control and secondary-text advisories remain. The six RYUX hero fallback flags were measured against the rendered photographs in Phase 3.
+UNSLOP         PASS · Release changes limited to verified defects and their regression checks
+FINAL          PASS
+```

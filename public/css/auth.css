@@ -472,3 +472,28 @@
 .auth-page :focus-visible {
     outline-color: var(--bs-primary, #17452F);
 }
+
+.auth-page--task .auth-back,
+.auth-page--task .auth-forgot-link {
+    min-height: 44px;
+}
+
+.auth-page--task .auth-forgot-link {
+    display: inline-flex;
+    align-items: center;
+}
+
+.auth-page--task .auth-brand-prominent .auth-brand-logo {
+    width: min(15.5rem, 76vw);
+    transform: translateY(1.25rem);
+}
+
+.auth-page--task .auth-heading {
+    margin-bottom: 20px;
+}
+
+.auth-field-hint {
+    margin: 5px 0 0;
+    color: var(--bs-charcoal-muted);
+    font: 400 13px/1.5 var(--font-sans);
+}

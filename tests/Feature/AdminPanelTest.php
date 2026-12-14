@@ -136,13 +136,13 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="Cari pemesanan"', false)
             ->assertSee('aria-label="Filter pemesanan berdasarkan status"', false)
-            ->assertSee('aria-label="Terapkan filter pemesanan"', false);
+            ->assertSee('class="bk-filter-btn" aria-label="Cari pemesanan">Cari</button>', false);
 
         $this->get('/admin/articles')
             ->assertOk()
             ->assertSee('aria-label="Cari artikel"', false)
             ->assertSee('aria-label="Filter artikel berdasarkan status"', false)
-            ->assertSee('aria-label="Terapkan filter artikel"', false);
+            ->assertSee('class="bk-filter-btn" aria-label="Cari artikel">Cari</button>', false);
 
         $this->get('/admin/users')
             ->assertOk()
@@ -612,8 +612,15 @@ class AdminPanelTest extends TestCase
             'status' => Review::STATUS_PENDING,
         ]);
 
+        $pendingReviewsUrl = route('admin.reviews.index', ['status' => Review::STATUS_PENDING]);
+
         $this->actingAs($this->admin)
-            ->get(route('admin.reviews.index', ['destination_id' => $destination->id, 'status' => Review::STATUS_PENDING]))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('href="'.$pendingReviewsUrl.'" class="dash-attn-cta"', false)
+            ->assertSee('href="'.$pendingReviewsUrl.'" class="dash-review__see-all"', false);
+
+        $this->get(route('admin.reviews.index', ['destination_id' => $destination->id, 'status' => Review::STATUS_PENDING]))
             ->assertOk()
             ->assertSee('for="reviewDestination"', false)
             ->assertSee('value="'.$destination->id.'" selected', false)

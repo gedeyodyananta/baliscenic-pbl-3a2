@@ -27,6 +27,14 @@
     $credits = $photos->map(fn ($photo) => $photoDetails[pathinfo($photo->image_path, PATHINFO_FILENAME)] ?? [])
         ->filter(fn ($details) => isset($details['source']));
     $creditNotice = $credits->pluck('notice')->filter()->unique()->implode(', ');
+    $visitHours = $destination->localizedOpeningHours();
+    $visitDays = $destination->localizedOpenDays();
+    $visitAddress = $destination->localizedAddress();
+    $facilities = array_values(array_filter(array_map('trim', explode("\n", $destination->localizedFacilities() ?? ''))));
+    $guidelines = array_values(array_filter(array_map('trim', explode("\n", $destination->localizedVisitorGuidelines() ?? ''))));
+    $visitNotes = $destination->localizedAdditionalInformation();
+    $hasVisitorNotes = $facilities !== [] || $guidelines !== [] || filled($visitNotes);
+    $visitorNotesLabel = $facilities !== [] || $guidelines !== [] ? 'app.dest_visitor_info' : 'app.dest_additional';
 @endphp
 
 <section @class(['dest-show-hero dest-detail-hero', 'dest-detail-hero--kelingking' => $destination->slug === 'pantai-kelingking']) aria-labelledby="destination-title">
@@ -100,14 +108,54 @@
                             </p>
                         @endauth
                     @endif
-                    <div class="dest-detail-booking__assurance">
-                        <span><i class="fa-solid fa-clock" aria-hidden="true"></i>{{ __('app.dest_pay_24h') }}</span>
-                        <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>{{ __('app.dest_pay_verified') }}</span>
-                    </div>
                 </div>
             </div>
         </div>
     </section>
+
+    @if($visitHours || $visitDays || $visitAddress || $destination->maps_url)
+        <section class="dest-visit-plan" aria-labelledby="dest-visit-plan-heading">
+            <div class="dest-visit-plan__inner">
+                <h2 id="dest-visit-plan-heading">{{ __('app.dest_plan_visit') }}</h2>
+                <dl class="dest-visit-plan__facts">
+                    @if($visitHours || $visitDays)
+                        <div>
+                            <dt>{{ __('app.dest_opening_hours') }}</dt>
+                            <dd>
+                                @if($visitDays)
+                                    <span>{{ $visitDays }}</span>
+                                @endif
+                                @if($visitHours)
+                                    <span>{{ $visitHours }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
+                    @if($visitAddress || $destination->maps_url)
+                        <div>
+                            <dt>{{ __($visitAddress ? 'app.dest_address' : 'app.dest_getting_there') }}</dt>
+                            <dd>
+                                @if($visitAddress)
+                                    <span>{{ $visitAddress }}</span>
+                                @endif
+                                @if($destination->maps_url)
+                                    <a href="{{ $destination->maps_url }}" target="_blank" rel="noopener noreferrer">
+                                        {{ __('app.dest_get_directions') }}
+                                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
+                </dl>
+                @if($hasVisitorNotes)
+                    <a class="dest-visit-plan__details" href="#dest-visitor-heading">
+                        {{ __($visitorNotesLabel) }} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                    </a>
+                @endif
+            </div>
+        </section>
+    @endif
 
     @if($galleryPhotos->isNotEmpty() || $credits->isNotEmpty())
         <section class="dest-detail-gallery-section">
@@ -176,6 +224,7 @@
         </section>
     @endif
 
+    @if($destination->localizedDescription() || $hasVisitorNotes)
     <section class="dest-detail-information" aria-label="{{ $destination->localizedName() }}">
         <div class="dest-detail-information__inner">
 
@@ -194,134 +243,53 @@
                 </article>
             @endif
 
-            {{-- Visitor Information (full-width, below story) --}}
-            @if($destination->hasVisitorInformation() || $destination->localizedAdditionalInformation())
+            @if($hasVisitorNotes)
                 <section class="dest-visitor-section" aria-labelledby="dest-visitor-heading">
-                    <h2 id="dest-visitor-heading" class="dest-visitor-section__title">
-                        {{ $destination->hasVisitorInformation() ? __('app.dest_visitor_info') : __('app.dest_additional') }}
-                    </h2>
+                    <h2 id="dest-visitor-heading" class="dest-visitor-section__title">{{ __($visitorNotesLabel) }}</h2>
 
-                    @if($destination->hasVisitorInformation())
+                    @if($facilities !== [] || $guidelines !== [])
                         <div class="dest-visitor-grid">
-
-                            {{-- Hours + Address column --}}
-                            @if($destination->opening_hours || $destination->open_days || $destination->localizedAddress() || $destination->maps_url)
-                                <div class="dest-visitor-col dest-visitor-col--primary">
-
-                                    @if($destination->opening_hours || $destination->open_days)
-                                        <div class="dest-vi-item">
-                                            <span class="dest-vi-icon" aria-hidden="true">
-                                                <i class="fa-regular fa-clock"></i>
-                                            </span>
-                                            <div class="dest-vi-body">
-                                                <p class="dest-vi-label">{{ __('app.dest_opening_hours') }}</p>
-                                                @php
-                                                    $displayDays  = $destination->localizedOpenDays();
-                                                    $displayHours = $destination->localizedOpeningHours();
-                                                @endphp
-                                                <p class="dest-vi-value dest-vi-value--strong">
-                                                    @if($displayDays && $displayHours)
-                                                        {{ $displayDays }}<br>{{ $displayHours }}
-                                                    @elseif($displayDays)
-                                                        {{ $displayDays }}
-                                                    @else
-                                                        {{ $displayHours }}
-                                                    @endif
-                                                </p>
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    @if($destination->localizedAddress())
-                                        <div class="dest-vi-item">
-                                            <span class="dest-vi-icon" aria-hidden="true">
-                                                <i class="fa-solid fa-location-dot"></i>
-                                            </span>
-                                            <div class="dest-vi-body">
-                                                <p class="dest-vi-label">{{ __('app.dest_address') }}</p>
-                                                <p class="dest-vi-value">{{ $destination->localizedAddress() }}</p>
-                                                @if($destination->maps_url)
-                                                    <a href="{{ $destination->maps_url }}" target="_blank" rel="noopener noreferrer"
-                                                       class="dest-vi-maps-btn">
-                                                        <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i>
-                                                        {{ __('app.dest_get_directions') }}
-                                                    </a>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @elseif($destination->maps_url)
-                                        <div class="dest-vi-item">
-                                            <span class="dest-vi-icon" aria-hidden="true">
-                                                <i class="fa-solid fa-diamond-turn-right"></i>
-                                            </span>
-                                            <div class="dest-vi-body">
-                                                <a href="{{ $destination->maps_url }}" target="_blank" rel="noopener noreferrer"
-                                                   class="dest-vi-maps-btn">
-                                                    {{ __('app.dest_get_directions') }}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    @endif
-                                </div>
-                            @endif
-
-                            {{-- Facilities column --}}
-                            @if($destination->localizedFacilities())
-                                @php
-                                    $facilityItems = array_values(array_filter(array_map('trim', explode("\n", $destination->localizedFacilities()))));
-                                @endphp
+                            @if($facilities !== [])
                                 <div class="dest-visitor-col">
                                     <p class="dest-vi-col-label">
                                         <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
                                         {{ __('app.dest_facilities') }}
                                     </p>
                                     <ul class="dest-vi-facility-grid" aria-label="{{ __('app.dest_facilities') }}">
-                                        @foreach($facilityItems as $item)
+                                        @foreach($facilities as $item)
                                             <li>{{ $item }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
 
-                            {{-- Guidelines column --}}
-                            @if($destination->localizedVisitorGuidelines())
-                                @php
-                                    $guidelineItems = array_values(array_filter(array_map('trim', explode("\n", $destination->localizedVisitorGuidelines()))));
-                                @endphp
+                            @if($guidelines !== [])
                                 <div class="dest-visitor-col">
                                     <p class="dest-vi-col-label">
                                         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                                         {{ __('app.dest_visitor_guidelines') }}
                                     </p>
                                     <ul class="dest-vi-guidelines-list" aria-label="{{ __('app.dest_visitor_guidelines') }}">
-                                        @foreach($guidelineItems as $item)
+                                        @foreach($guidelines as $item)
                                             <li>{{ $item }}</li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endif
-
-                        </div>{{-- /.dest-visitor-grid --}}
-
-                        {{-- Additional Information (not duplicated if it's part of visitor info) --}}
-                        @if($destination->localizedAdditionalInformation())
-                            <div class="dest-vi-notes">
-                                <p>{{ $destination->localizedAdditionalInformation() }}</p>
-                            </div>
-                        @endif
-
-                    @else
-                        {{-- Fallback: only additional information, no structured visitor info --}}
-                        <div class="dest-vi-notes">
-                            <p>{{ $destination->localizedAdditionalInformation() }}</p>
                         </div>
                     @endif
 
+                    @if($visitNotes)
+                        <div class="dest-vi-notes">
+                            <p>{{ $visitNotes }}</p>
+                        </div>
+                    @endif
                 </section>
             @endif
 
         </div>
     </section>
+    @endif
 
     <section class="dest-detail-reviews" id="destination-reviews" aria-labelledby="destination-reviews-title">
         <div class="dest-detail-reviews__inner">
@@ -440,6 +408,7 @@
             const previousButton = document.querySelector('[data-gallery-previous]');
             const nextButton = document.querySelector('[data-gallery-next]');
             let activeIndex = 0;
+            let requestedIndex = null;
             let frame = 0;
 
             function updateControls() {
@@ -447,19 +416,42 @@
                 if (nextButton) nextButton.disabled = activeIndex === slides.length - 1;
             }
 
-            function syncGallery() {
-                frame = 0;
-                const trackRect = track.getBoundingClientRect();
-                const center = trackRect.left + trackRect.width / 2;
-                activeIndex = slides.reduce((closest, slide, index) => {
-                    const rect = slide.getBoundingClientRect();
-                    const distance = Math.abs(rect.left + rect.width / 2 - center);
-                    return distance < closest.distance ? { index, distance } : closest;
-                }, { index: 0, distance: Infinity }).index;
+            function updateGallery() {
                 if (counter) {
-                    counter.textContent = `${activeIndex + 1} ${counter.dataset.labelOf} ${slides.length}`;
+                    const label = `${activeIndex + 1} ${counter.dataset.labelOf} ${slides.length}`;
+                    if (counter.textContent.trim() !== label) counter.textContent = label;
                 }
                 updateControls();
+            }
+
+            function slidePositions() {
+                const trackLeft = track.getBoundingClientRect().left;
+                const padding = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+                const startsAtEdge = getComputedStyle(slides[0]).scrollSnapAlign === 'start';
+                const maxScroll = track.scrollWidth - track.clientWidth;
+
+                return slides.map((slide) => {
+                    const { left, width } = slide.getBoundingClientRect();
+                    const alignment = startsAtEdge ? padding : (track.clientWidth - width) / 2;
+                    const position = track.scrollLeft + left - trackLeft - alignment;
+                    return Math.max(0, Math.min(maxScroll, position));
+                });
+            }
+
+            function syncGallery() {
+                frame = 0;
+                const positions = slidePositions();
+                if (requestedIndex !== null) {
+                    if (Math.abs(positions[requestedIndex] - track.scrollLeft) > 1) return;
+                    activeIndex = requestedIndex;
+                    requestedIndex = null;
+                } else if (Math.abs(positions[activeIndex] - track.scrollLeft) > 1) {
+                    activeIndex = positions.reduce((closest, position, index) => {
+                        return Math.abs(position - track.scrollLeft) < Math.abs(positions[closest] - track.scrollLeft)
+                            ? index : closest;
+                    }, activeIndex);
+                }
+                updateGallery();
             }
 
             function scheduleSync() {
@@ -467,18 +459,27 @@
             }
 
             function goToSlide(offset) {
-                const nextIndex = Math.max(0, Math.min(slides.length - 1, activeIndex + offset));
-                slides[nextIndex]?.scrollIntoView({
-                    behavior: reduceMotion ? 'instant' : 'smooth',
-                    block: 'nearest',
-                    inline: 'center',
+                const currentIndex = requestedIndex ?? activeIndex;
+                const nextIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + offset));
+                if (nextIndex === currentIndex) return;
+                requestedIndex = nextIndex;
+                track.scrollTo({
+                    left: slidePositions()[nextIndex],
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
                 });
-                activeIndex = nextIndex;
-                updateControls();
+                scheduleSync();
+            }
+
+            function followTrack() {
+                requestedIndex = null;
                 scheduleSync();
             }
 
             track.addEventListener('scroll', scheduleSync, { passive: true });
+            track.addEventListener('pointerdown', followTrack, { passive: true });
+            track.addEventListener('wheel', followTrack, { passive: true });
+            track.addEventListener('scrollend', followTrack);
+            window.addEventListener('resize', followTrack, { passive: true });
             previousButton?.addEventListener('click', () => goToSlide(-1));
             nextButton?.addEventListener('click', () => goToSlide(1));
             updateControls();

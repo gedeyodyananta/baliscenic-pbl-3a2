@@ -78,7 +78,7 @@
             <strong>{{ __('review.no_reviews') }}</strong>
         </div>
     @else
-    <div class="bk-table-wrap adm-priority-list">
+    <div class="bk-table-wrap adm-priority-list adm-sticky-actions">
     <table class="rv-table" role="table">
         <thead>
             <tr>
@@ -128,16 +128,16 @@
                 <td class="rv-date-cell">{{ $review->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y') }}</td>
                 <td>
                     <div class="rv-action-menu">
-                        <button type="button" class="rv-action-trigger" aria-haspopup="true" aria-expanded="false"
+                        <button type="button" class="rv-action-trigger" aria-expanded="false" aria-controls="review-actions-{{ $review->id }}"
                                 aria-label="{{ __('review.action') }} untuk {{ $review->booking?->user?->name ?? $review->id }}">
                             Tindakan <i class="fa-solid fa-chevron-down rv-action-chevron" aria-hidden="true"></i>
                         </button>
-                        <div class="rv-action-dropdown" role="menu" hidden>
+                        <div id="review-actions-{{ $review->id }}" class="rv-action-dropdown" hidden>
                             {{-- Approve --}}
                             @if($state !== 'rejected' && $state !== 'approved')
                             <form method="POST" action="{{ route('admin.reviews.approve', $review) }}" class="rv-action-form">
                                 @csrf
-                                <button type="submit" class="rv-btn rv-btn--approve" role="menuitem">
+                                <button type="submit" class="rv-btn rv-btn--approve">
                                     <i class="fa-solid fa-check" aria-hidden="true"></i> {{ __('review.approve') }}
                                 </button>
                             </form>
@@ -147,7 +147,7 @@
                             @if($state === 'approved')
                             <form method="POST" action="{{ route('admin.reviews.unpublish', $review) }}" class="rv-action-form">
                                 @csrf
-                                <button type="submit" class="rv-btn rv-btn--unpublish" role="menuitem">
+                                <button type="submit" class="rv-btn rv-btn--unpublish">
                                     <i class="fa-solid fa-eye-slash" aria-hidden="true"></i> {{ __('review.unpublish') }}
                                 </button>
                             </form>
@@ -156,7 +156,7 @@
                             {{-- Reject (expandable form) --}}
                             @if($state !== 'rejected')
                             <details class="rv-action-details">
-                                <summary class="rv-action-item rv-action-item--default" role="menuitem">
+                                <summary class="rv-action-item rv-action-item--default">
                                     <i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ __('review.reject') }}
                                 </summary>
                                 <form method="POST" action="{{ route('admin.reviews.reject', $review) }}" class="rv-reject-form">
@@ -172,7 +172,7 @@
                             @if(($voucher = $review->rewardVoucher) && $voucher->isAvailable())
                             <div class="rv-action-divider" role="separator"></div>
                             <details class="rv-action-details">
-                                <summary class="rv-action-item rv-action-item--destructive" role="menuitem">
+                                <summary class="rv-action-item rv-action-item--destructive">
                                     <i class="fa-solid fa-ticket-slash" aria-hidden="true"></i> {{ __('review.revoke_reward') }}
                                 </summary>
                                 <form method="POST" action="{{ route('admin.review-rewards.revoke', $voucher) }}"
@@ -200,7 +200,7 @@
                                   class="rv-action-form">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="rv-action-item rv-action-item--destructive" role="menuitem">
+                                <button type="submit" class="rv-action-item rv-action-item--destructive">
                                     <i class="fa-solid fa-trash" aria-hidden="true"></i> {{ __('review.remove') }}
                                 </button>
                             </form>
@@ -224,7 +224,6 @@
 @section('scripts')
 <script>
 (function () {
-    // Accessible Actions dropdown toggling
     function closeAll() {
         document.querySelectorAll('.rv-action-trigger[aria-expanded="true"]').forEach(function (btn) {
             btn.setAttribute('aria-expanded', 'false');
@@ -241,17 +240,7 @@
             closeAll();
             if (!isOpen) {
                 trigger.setAttribute('aria-expanded', 'true');
-                var dropdown = trigger.nextElementSibling;
-                if (dropdown) {
-                    dropdown.hidden = false;
-                    // Clamp to viewport
-                    var rect = dropdown.getBoundingClientRect();
-                    var vw = window.innerWidth;
-                    if (rect.right > vw - 8) {
-                        dropdown.style.right = '0';
-                        dropdown.style.left = 'auto';
-                    }
-                }
+                trigger.nextElementSibling.hidden = false;
             }
             return;
         }

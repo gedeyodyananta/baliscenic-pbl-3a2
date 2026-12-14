@@ -48,7 +48,6 @@
     <div class="container-page dest-explore-discovery__inner">
         <header class="dest-explore-intro">
             <div class="dest-explore-intro__heading">
-                <p class="dest-explore-eyebrow">{{ __('app.dest_section_eyebrow') }}</p>
                 <h2 id="dest-results-title">{{ __('app.dest_section_title') }}</h2>
             </div>
         </header>

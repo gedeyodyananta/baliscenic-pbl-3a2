@@ -11,7 +11,7 @@
 
 @section('styles')
 <style>
-.d2-toolbar { display:flex; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+.d2-toolbar { display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
 .d2-search-input { flex:1 1 240px; min-width:0; max-width:360px; padding:9px 12px; border-radius:8px; border:1px solid var(--adm-control-border); background:#fff; font-size:13px; color:var(--adm-text); }
 .d2-search-input:focus-visible { outline:3px solid var(--adm-primary); outline-offset:2px; }
 .d2-panel { background:#fff; border-radius:12px; border:1px solid var(--adm-border); overflow:hidden; }
@@ -67,23 +67,21 @@
 @endsection
 
 @section('content')
-<div class="d2-toolbar">
-    <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <label for="dest-search" class="sr-only">Cari destinasi</label>
-        <input type="text" id="dest-search" name="search" value="{{ request('search') }}"
-               placeholder="Cari nama atau lokasi..." class="d2-search-input">
-        <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cari
-        </button>
-        @if(request()->filled('search'))
-            <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm"
-               title="Hapus filter" aria-label="Hapus filter destinasi">Atur ulang</a>
-        @endif
-    </form>
-</div>
+<form method="GET" class="d2-toolbar">
+    <label for="dest-search" class="sr-only">Cari destinasi</label>
+    <input type="text" id="dest-search" name="search" value="{{ request('search') }}"
+           placeholder="Cari nama atau lokasi..." class="d2-search-input">
+    <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cari
+    </button>
+    @if(request()->filled('search'))
+        <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm"
+           title="Hapus filter" aria-label="Hapus filter destinasi">Hapus filter</a>
+    @endif
+</form>
 
 <div class="d2-panel">
-    <div class="d2-table-wrap adm-priority-list">
+    <div class="d2-table-wrap adm-priority-list adm-sticky-actions">
         <table class="d2-table" role="table">
             <thead>
                 <tr>

@@ -13,8 +13,16 @@ document.addEventListener('DOMContentLoaded', function () {
         submitButton.disabled = true;
         submitButton.setAttribute('aria-busy', 'true');
         status.textContent = form.dataset.sendingLabel || '';
-        status.hidden = false;
 
         if (spinner) spinner.hidden = false;
+    });
+
+    window.addEventListener('pageshow', function (event) {
+        if (!event.persisted || submitButton?.getAttribute('aria-busy') !== 'true') return;
+
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+        status.textContent = '';
+        if (spinner) spinner.hidden = true;
     });
 });

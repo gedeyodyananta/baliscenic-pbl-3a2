@@ -6,7 +6,7 @@
 @section('content')
 
 {{-- Full-screen bg wrapper --}}
-<div class="auth-page"
+<div class="auth-page auth-page--task"
      style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
 
     {{-- Centered card --}}
@@ -99,13 +99,13 @@
                     <input type="password"
                            id="password"
                            name="password"
-                           placeholder="{{ app()->getLocale() === 'id' ? 'Min. 8 karakter' : 'Min. 8 characters' }}"
                            autocomplete="new-password"
                            aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                           @if($errors->has('password')) aria-describedby="password-error" @endif
+                           aria-describedby="password-requirement{{ $errors->has('password') ? ' password-error' : '' }}"
                            required>
                     <x-password-visibility target="password" />
                 </div>
+                <p class="auth-field-hint" id="password-requirement">{{ __('app.register_password_requirement') }}</p>
                 @error('password')
                     <span id="password-error" class="auth-error" role="alert">{{ $message }}</span>
                 @enderror

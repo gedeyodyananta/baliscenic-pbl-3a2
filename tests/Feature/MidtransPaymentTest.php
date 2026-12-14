@@ -109,7 +109,7 @@ class MidtransPaymentTest extends TestCase
             ->assertOk()
             ->assertSee('src="https://app.sandbox.midtrans.com/snap/snap.js"', false)
             ->assertSee('data-client-key="SB-Mid-client-test-client-key"', false)
-            ->assertSee('Payments are unavailable because the configured Midtrans environment does not match. Please contact support.');
+            ->assertSee(__('app.booking_payment_temporarily_unavailable'));
     }
 
     public function test_sandbox_rejects_a_production_client_key_before_requesting_a_token(): void

@@ -30,35 +30,6 @@
             <a class="adm-btn adm-btn-outline" href="{{ route('admin.system-feedback.export', $filters) }}">{{ __('review.export') }}</a>
         </div>
     </form>
-
-    <div class="sf-summary-metrics">
-        <p>{{ __('review.average') }}: <strong>{{ $average === null ? '—' : number_format($average, 1, app()->isLocale('id') ? ',' : '.') . '/5' }}</strong></p>
-        <p>{{ __('review.total') }}: <strong>{{ $feedback->total() }}</strong></p>
-    </div>
-    <h2>{{ __('review.distribution') }}</h2>
-    <dl class="sf-distribution">
-        @for($rating = 1; $rating <= 5; $rating++)
-            <div><dt>{{ $rating }}/5</dt><dd>{{ $distribution->get($rating, 0) }}</dd></div>
-        @endfor
-    </dl>
-    <details>
-        <summary>{{ __('review.status_distribution') }}</summary>
-        <ul>
-            @foreach(\App\Models\SystemFeedback::STATUSES as $status)
-                <li>{{ __('review.feedback_status.'.$status) }}: {{ $statuses->get($status, 0) }}</li>
-            @endforeach
-        </ul>
-    </details>
-    <details>
-        <summary>{{ __('review.trend') }}</summary>
-        <ul>
-            @forelse($trend as $day)
-                <li>{{ $day->day }} · {{ $day->total }} · {{ __('review.average') }}: {{ number_format($day->average, 1, app()->isLocale('id') ? ',' : '.') }}/5</li>
-            @empty
-                <li>{{ __('review.no_feedback') }}</li>
-            @endforelse
-        </ul>
-    </details>
 </div>
 
 <section class="rv-panel sf-panel" aria-labelledby="sf-entries">
@@ -83,4 +54,36 @@
     @endforelse
     @include('admin.partials.pagination', ['paginator' => $feedback])
 </section>
+
+<section class="rv-panel sf-panel" aria-labelledby="sf-distribution">
+    <h2 id="sf-distribution">{{ __('review.distribution') }}</h2>
+    <div class="sf-summary-metrics">
+        <p>{{ __('review.average') }}: <strong>{{ $average === null ? '—' : number_format($average, 1, app()->isLocale('id') ? ',' : '.') . '/5' }}</strong></p>
+        <p>{{ __('review.total') }}: <strong>{{ $feedback->total() }}</strong></p>
+    </div>
+    <dl class="sf-distribution">
+        @for($rating = 1; $rating <= 5; $rating++)
+            <div><dt>{{ $rating }}/5</dt><dd>{{ $distribution->get($rating, 0) }}</dd></div>
+        @endfor
+    </dl>
+    <details>
+        <summary>{{ __('review.status_distribution') }}</summary>
+        <ul>
+            @foreach(\App\Models\SystemFeedback::STATUSES as $status)
+                <li>{{ __('review.feedback_status.'.$status) }}: {{ $statuses->get($status, 0) }}</li>
+            @endforeach
+        </ul>
+    </details>
+    <details>
+        <summary>{{ __('review.trend') }}</summary>
+        <ul>
+            @forelse($trend as $day)
+                <li>{{ $day->day }} · {{ $day->total }} · {{ __('review.average') }}: {{ number_format($day->average, 1, app()->isLocale('id') ? ',' : '.') }}/5</li>
+            @empty
+                <li>{{ __('review.no_feedback') }}</li>
+            @endforelse
+        </ul>
+    </details>
+</section>
+
 @endsection

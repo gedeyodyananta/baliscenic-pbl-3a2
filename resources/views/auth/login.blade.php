@@ -6,7 +6,7 @@
 @section('content')
 
 {{-- Full-screen bg wrapper --}}
-<div class="auth-page"
+<div class="auth-page auth-page--task"
      style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
 
     {{-- Centered card --}}

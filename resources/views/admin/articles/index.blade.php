@@ -34,17 +34,15 @@
             </select>
         </div>
 
-        <button type="submit" class="bk-filter-btn" title="Cari" aria-label="Terapkan filter artikel">
-            <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
+        <button type="submit" class="bk-filter-btn" aria-label="Cari artikel">Cari</button>
         @if(request()->hasAny(['search', 'status', 'category']))
             <a href="{{ route('admin.articles.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Hapus filter" aria-label="Hapus filter artikel">
-                <i class="fa-solid fa-xmark"></i>
+                Hapus filter
             </a>
         @endif
     </form>
 
-    <div class="bk-table-wrap adm-priority-list">
+    <div class="bk-table-wrap adm-priority-list adm-sticky-actions">
         <table class="bk-table bk-table--articles" role="table">
             <thead>
                 <tr>

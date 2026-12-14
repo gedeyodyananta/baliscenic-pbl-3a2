@@ -2,7 +2,6 @@ import wasmUrl from '@lottiefiles/dotlottie-web/dotlottie-player.wasm?url';
 import {
     getWelcomeIntroOpacity,
     shouldPlayWelcomeIntro,
-    WELCOME_INTRO_FADE_DURATION_MS,
 } from './welcome-intro-policy.js';
 
 const root = document.documentElement;
@@ -41,12 +40,12 @@ if (intro && canvas) {
         closing = intro.animate([
             { opacity: getComputedStyle(intro).opacity },
             { opacity: 0 },
-        ], { duration: WELCOME_INTRO_FADE_DURATION_MS, easing: 'ease-out', fill: 'forwards' });
+        ], { duration: 180, easing: 'ease-out', fill: 'forwards' });
         closing.finished.then(cleanupIntro, () => {});
     }
 
     function handleScroll() {
-        if (window.scrollY > 0) dismissIntro();
+        if (window.scrollY > 0 && !intro.style.opacity) dismissIntro();
     }
 
     function handlePageHide() {

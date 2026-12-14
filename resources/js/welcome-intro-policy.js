@@ -34,5 +34,6 @@ export function getWelcomeIntroOpacity({
 
     if (frame <= fadeStartFrame) return 1;
 
-    return Math.max(0, Math.min(1, (totalFrames - frame) / fadeFrames));
+    const remaining = (totalFrames - frame) / fadeFrames;
+    return remaining * remaining * (3 - 2 * remaining);
 }
