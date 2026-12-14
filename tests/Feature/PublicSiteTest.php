@@ -437,6 +437,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('A real destination description for this test.')
             ->assertSee('Real additional destination information.')
             ->assertSeeInOrder(['id="destination-booking"', 'id="dest-visit-plan-heading"', '08.10–17.40 WITA', 'https://example.com/directions', 'dest-detail-gallery-section', 'id="dest-visitor-heading"', 'Visitor parking'], false)
+            ->assertDontSee('href="#dest-visitor-heading"', false)
             ->assertSee('detail-first.webp', false)
             ->assertSee('detail-second.webp', false)
             ->assertDontSee('detail-missing.webp', false)

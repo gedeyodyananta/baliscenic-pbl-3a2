@@ -148,11 +148,6 @@
                         </div>
                     @endif
                 </dl>
-                @if($hasVisitorNotes)
-                    <a class="dest-visit-plan__details" href="#dest-visitor-heading">
-                        {{ __($visitorNotesLabel) }} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
-                    </a>
-                @endif
             </div>
         </section>
     @endif

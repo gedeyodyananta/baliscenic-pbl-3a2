@@ -440,7 +440,7 @@
 
 .page-destination-detail .dest-visit-plan__inner {
     display: grid;
-    grid-template-columns: minmax(9rem, .7fr) minmax(0, 2fr) auto;
+    grid-template-columns: minmax(9rem, .7fr) minmax(0, 2fr);
     align-items: start;
     gap: .75rem clamp(1.25rem, 3vw, 2.75rem);
     width: min(100% - 4rem, 1280px);
@@ -514,11 +514,6 @@
     .page-destination-detail .dest-visit-plan__inner {
         grid-template-columns: minmax(8.5rem, .8fr) minmax(0, 2fr);
     }
-
-    .page-destination-detail .dest-visit-plan__details {
-        grid-column: 2;
-        justify-self: start;
-    }
 }
 
 @media (max-width: 640px) {
@@ -527,8 +522,6 @@
         width: calc(100% - 2rem);
         row-gap: .5rem;
     }
-
-    .page-destination-detail .dest-visit-plan__details { grid-column: 1; }
 }
 
 /* ── Column labels (Facilities, Guidelines) ─────────────────── */

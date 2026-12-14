@@ -144,7 +144,7 @@
 
                         <div class="dest-explore-copy">
                             <p class="dest-explore-context destination-card-location">
-                                {{ $location }}@if($location !== '' && $category !== '') - @endif{{ $category }}
+                                {{ $location }}@if($location !== '' && $category !== '') · @endif{{ $category }}
                             </p>
                             <div class="dest-explore-title-row">
                                 <h3>

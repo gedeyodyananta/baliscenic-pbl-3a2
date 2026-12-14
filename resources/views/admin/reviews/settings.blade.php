@@ -72,7 +72,7 @@
                         @foreach(['en', 'id'] as $locale)
                             <label>{{ __('review.keywords_'.$locale) }}
                                 <textarea name="{{ $locale }}" class="adm-form-control" rows="3"
-                                          aria-label="{{ __('review.keywords_'.$locale) }} – {{ __('review.rule.'.$key) }}">{{ implode("\n", $rule[$locale]) }}</textarea>
+                                          aria-label="{{ __('review.keywords_'.$locale) }}, {{ __('review.rule.'.$key) }}">{{ implode("\n", $rule[$locale]) }}</textarea>
                             </label>
                         @endforeach
                     </div>

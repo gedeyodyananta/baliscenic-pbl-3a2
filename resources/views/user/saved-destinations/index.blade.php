@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', __('app.saved_destinations_title') . ' - Bali Scenic')
+@section('title', __('app.saved_destinations_title') . ' | Bali Scenic')
 @section('styles')
     <x-stylesheet file="customer-area.css" />
 @endsection

@@ -58,7 +58,7 @@ Jalur turun ke pantai sangat curam dan membutuhkan kondisi fisik yang baik. Pant
 
                 'description_en' => 'In Bunga Mekar on Nusa Penida, the limestone headland of Pantai Kelingking extends into the Indian Ocean. The word "kelingking" means little finger in Indonesian, and from the viewpoint in Karang Dawa hamlet the narrow promontory is visible stretching above a cove roughly 180 metres below. Most visitors recognise a resemblance to a dinosaur silhouette.
 
-The path down to the beach is very steep and requires a reasonable level of fitness. The beach below typically has strong waves and currents, so swimming is not permitted. The view from the top — the headland, the sea, and the green-covered limestone cliffs — is itself the main reason to visit.',
+The path down to the beach is very steep and requires a reasonable level of fitness. The beach below typically has strong waves and currents, so swimming is not permitted. The main reason to visit is the view from the top, which takes in the headland, the sea, and the green-covered limestone cliffs.',
 
                 'additional_information' => 'Nusa Penida dapat dicapai dari Sanur dengan kapal cepat sekitar 45 menit. Dari pelabuhan, perjalanan darat ke Pantai Kelingking membutuhkan waktu sekitar 45–60 menit.',
 
@@ -81,7 +81,7 @@ Dari jalur berjalan kaki yang tersebar di kawasan ini, pengunjung dapat melihat 
 
                 'description_en' => 'The rice terraces of Jatiluwih occupy the slopes of Mount Batukaru in Penebel, Tabanan, at about 700 metres above sea level. The site is part of the UNESCO World Heritage property "Cultural Landscape of Bali Province: the Subak System", inscribed in 2012. Local farmers continue to work the fields using subak, the cooperative irrigation system in use since the 9th century that connects water management with Balinese cultural and religious values.
 
-From the walking paths across the site, visitors can see how the colour of the rice plots shifts with the planting cycle — pale green when newly planted, gold at harvest. Five marked trails are available, with durations of roughly one to four hours.',
+From the walking paths across the site, visitors can see how the colour of the rice plots shifts with the planting cycle, from pale green when newly planted to gold at harvest. Five marked trails are available, with durations of roughly one to four hours.',
 
                 'additional_information' => null,
                 'additional_information_en' => null,

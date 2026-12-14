@@ -59,8 +59,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Kelingking+Beach+Nusa+Penida+Bali',
                 'facilities'       => "Area parkir\nKios tiket\nWarung makan\nTangga menuju pantai",
                 'facilities_en'    => "Parking area\nTicket kiosk\nFood stalls\nStairway to the beach",
-                'visitor_guidelines'   => "Jalur turun ke pantai sangat curam dan licin — kenakan alas kaki yang kuat\nBerenang di pantai dilarang karena arus yang berbahaya\nTetap di jalur resmi; jangan keluar dari area pagar pengaman\nBawa air minum yang cukup karena cuaca panas",
-                'visitor_guidelines_en' => "The descent to the beach is very steep and slippery — wear sturdy footwear\nSwimming at the beach is prohibited due to dangerous currents\nStay on the marked trail; do not cross safety barriers\nBring sufficient drinking water as conditions are hot",
+                'visitor_guidelines'   => "Jalur turun ke pantai sangat curam dan licin. Kenakan alas kaki yang kuat\nBerenang di pantai dilarang karena arus yang berbahaya\nTetap di jalur resmi; jangan keluar dari area pagar pengaman\nBawa air minum yang cukup karena cuaca panas",
+                'visitor_guidelines_en' => "The descent to the beach is very steep and slippery. Wear sturdy footwear\nSwimming at the beach is prohibited due to dangerous currents\nStay on the marked trail; do not cross safety barriers\nBring sufficient drinking water as conditions are hot",
             ],
 
             // ── 2. Sawah Terasering Jatiluwih ────────────────────────────
@@ -75,8 +75,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Jatiluwih+Rice+Terraces+Tabanan+Bali',
                 'facilities'       => "Area parkir\nKios tiket\nWarung makan dan restoran\nToilet umum\nToko suvenir\nJalur trekking",
                 'facilities_en'    => "Parking area\nTicket kiosk\nWarungs and restaurants\nPublic restrooms\nSouvenir shops\nTrekking trails",
-                'visitor_guidelines'   => "Kawasan ini merupakan Warisan Budaya Dunia UNESCO — jaga kebersihan dan hormati lahan pertanian aktif\nTidak diperkenankan memasuki sawah tanpa izin petani setempat\nBawa sampah keluar dari kawasan wisata\nGunakan jalur resmi yang tersedia",
-                'visitor_guidelines_en' => "This area is a UNESCO World Cultural Heritage site — keep it clean and respect active rice fields\nDo not enter the rice paddies without permission from local farmers\nCarry your rubbish out of the site\nUse the designated visitor trails",
+                'visitor_guidelines'   => "Kawasan ini merupakan Warisan Budaya Dunia UNESCO. Jaga kebersihan dan hormati lahan pertanian aktif\nTidak diperkenankan memasuki sawah tanpa izin petani setempat\nBawa sampah keluar dari kawasan wisata\nGunakan jalur resmi yang tersedia",
+                'visitor_guidelines_en' => "This area is a UNESCO World Cultural Heritage site. Keep it clean and respect active rice fields\nDo not enter the rice paddies without permission from local farmers\nCarry your rubbish out of the site\nUse the designated visitor trails",
             ],
 
             // ── 3. Gunung Batur ───────────────────────────────────────────
@@ -107,8 +107,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Sekumpul+Waterfall+Sawan+Buleleng+Bali',
                 'facilities'       => "Area parkir\nKios tiket resmi desa\nToilet umum\nPemandu lokal tersedia\nWarung makan",
                 'facilities_en'    => "Parking area\nOfficial village ticket kiosk\nPublic restrooms\nLocal guides available\nFood stalls",
-                'visitor_guidelines'   => "Beli tiket hanya di loket resmi dekat pintu masuk — abaikan kios tidak resmi di sepanjang jalan\nJalur turun ke dasar air terjun curam dan licin — kenakan alas kaki yang kuat\nTrek ke bawah membutuhkan kondisi fisik yang baik; tidak disarankan saat cuaca hujan lebat\nBawa kantong plastik untuk menjaga barang bawaan tetap kering dari percikan air",
-                'visitor_guidelines_en' => "Buy tickets only at the official kiosk near the entrance — ignore roadside booths\nThe path down to the waterfall base is steep and slippery — wear sturdy footwear\nThe descent trek requires a reasonable level of fitness; not recommended in heavy rain\nBring a dry bag or waterproof cover for belongings due to heavy mist at the base",
+                'visitor_guidelines'   => "Beli tiket hanya di loket resmi dekat pintu masuk dan abaikan kios tidak resmi di sepanjang jalan\nJalur turun ke dasar air terjun curam dan licin. Kenakan alas kaki yang kuat\nTrek ke bawah membutuhkan kondisi fisik yang baik; tidak disarankan saat cuaca hujan lebat\nBawa kantong plastik untuk menjaga barang bawaan tetap kering dari percikan air",
+                'visitor_guidelines_en' => "Buy tickets only at the official kiosk near the entrance and ignore roadside booths\nThe path down to the waterfall base is steep and slippery. Wear sturdy footwear\nThe descent trek requires a reasonable level of fitness; not recommended in heavy rain\nBring a dry bag or waterproof cover for belongings due to heavy mist at the base",
             ],
 
             // ── 5. Danau Beratan Bedugul ───────────────────────────────────
@@ -123,8 +123,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Pura+Ulun+Danu+Beratan+Bedugul+Tabanan+Bali',
                 'facilities'       => "Area parkir\nKios tiket\nPenyewaan sarung dan selendang\nWarung makan dan kafe\nTaman di sekitar danau\nToilet umum",
                 'facilities_en'    => "Parking area\nTicket kiosk\nSarong and sash rental\nWarungs and cafés\nLakeside gardens\nPublic restrooms",
-                'visitor_guidelines'   => "Pengunjung wajib mengenakan sarung dan selendang pinggang saat memasuki area pura — dapat disewa di loket masuk\nHormati ritual keagamaan yang sedang berlangsung; ikuti arahan petugas\nKawasan berada di ketinggian ~1.200 m dan sering berkabut — bawa jaket atau lapisan pakaian tambahan\nJangan memasuki area pura saat sedang dilangsungkan upacara keagamaan tanpa izin",
-                'visitor_guidelines_en' => "Visitors must wear a sarong and waist sash when entering the temple grounds — available for hire at the entrance\nRespect ongoing religious ceremonies and follow staff instructions\nThe site sits at ~1,200 m altitude and can be cool and misty — bring a jacket or extra layer\nDo not enter the temple during active ceremonies without permission",
+                'visitor_guidelines'   => "Pengunjung wajib mengenakan sarung dan selendang pinggang saat memasuki area pura. Keduanya dapat disewa di loket masuk\nHormati ritual keagamaan yang sedang berlangsung; ikuti arahan petugas\nKawasan berada di ketinggian ~1.200 m dan sering berkabut. Bawa jaket atau lapisan pakaian tambahan\nJangan memasuki area pura saat sedang dilangsungkan upacara keagamaan tanpa izin",
+                'visitor_guidelines_en' => "Visitors must wear a sarong and waist sash when entering the temple grounds. Both are available for hire at the entrance\nRespect ongoing religious ceremonies and follow staff instructions\nThe site sits at ~1,200 m altitude and can be cool and misty. Bring a jacket or extra layer\nDo not enter the temple during active ceremonies without permission",
             ],
 
             // ── 6. Air Terjun Nungnung ─────────────────────────────────────
@@ -139,8 +139,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Air+Terjun+Nungnung+Petang+Badung+Bali',
                 'facilities'       => "Area parkir\nKios tiket\nToilet umum\nWarung makan",
                 'facilities_en'    => "Parking area\nTicket kiosk\nPublic restrooms\nFood stall",
-                'visitor_guidelines'   => "Jalur menuju air terjun mencakup ratusan anak tangga turun dan naik — persiapkan kondisi fisik yang baik\nAlas kaki yang kuat sangat disarankan karena tangga bisa licin\nBawa air minum yang cukup karena tidak ada kios di dekat air terjun\nSetelah menikmati air terjun, seluruh perjalanan pulang adalah pendakian tangga",
-                'visitor_guidelines_en' => "The trail involves hundreds of steps down and back up — a good level of fitness is required\nSturdy footwear is strongly recommended as the steps can be slippery\nBring sufficient drinking water as there are no facilities near the waterfall base\nThe entire return journey from the waterfall is a stairway climb",
+                'visitor_guidelines'   => "Jalur menuju air terjun mencakup ratusan anak tangga turun dan naik. Persiapkan kondisi fisik yang baik\nAlas kaki yang kuat sangat disarankan karena tangga bisa licin\nBawa air minum yang cukup karena tidak ada kios di dekat air terjun\nSetelah menikmati air terjun, seluruh perjalanan pulang adalah pendakian tangga",
+                'visitor_guidelines_en' => "The trail involves hundreds of steps down and back up and requires a good level of fitness\nSturdy footwear is strongly recommended as the steps can be slippery\nBring sufficient drinking water as there are no facilities near the waterfall base\nThe entire return journey from the waterfall is a stairway climb",
             ],
 
             // ── 7. Pantai Pasir Putih ──────────────────────────────────────
@@ -154,8 +154,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Pantai+Pasir+Putih+Bugbug+Karangasem+Bali',
                 'facilities'       => "Area parkir\nKios tiket\nDeretan warung makan\nPenyewaan kursi pantai",
                 'facilities_en'    => "Parking area\nTicket kiosk\nRow of beachside warungs\nSunlounger hire",
-                'visitor_guidelines'   => "Jaga kebersihan pantai — bawa sampah kembali ke tempat yang tersedia\nArus biasanya tenang dan cocok untuk berenang dan snorkeling\nAkses via jalan sempit dari Desa Bugbug; hati-hati saat berkendara",
-                'visitor_guidelines_en' => "Keep the beach clean — carry rubbish to the nearest bin\nConditions are generally calm and suitable for swimming and snorkelling\nAccess is via a narrow lane from Bugbug Village; drive carefully",
+                'visitor_guidelines'   => "Jaga kebersihan pantai dengan membuang sampah di tempat yang tersedia\nArus biasanya tenang dan cocok untuk berenang dan snorkeling\nAkses via jalan sempit dari Desa Bugbug; hati-hati saat berkendara",
+                'visitor_guidelines_en' => "Keep the beach clean by carrying rubbish to the nearest bin\nConditions are generally calm and suitable for swimming and snorkelling\nAccess is via a narrow lane from Bugbug Village; drive carefully",
             ],
 
             // ── 8. Hutan Mangrove Ngurah Rai ──────────────────────────────
@@ -174,8 +174,8 @@ class DestinationVisitorInfoSeeder extends Seeder
                 'maps_url'         => 'https://www.google.com/maps/search/?api=1&query=Mangrove+Ngurah+Rai+Suwung+Denpasar+Bali',
                 'facilities'       => "Area parkir\nJalur kayu (boardwalk) di atas hutan mangrove\nMenara pantau\nKios tiket",
                 'facilities_en'    => "Parking area\nWooden boardwalk through the mangrove forest\nObservation tower\nTicket kiosk",
-                'visitor_guidelines'   => "Kawasan ini berjarak ~10 menit dari Bandara Ngurah Rai — waktu terbaik kunjungan adalah pagi atau sore hari\nJaga ketenangan dan kebersihan kawasan untuk melindungi ekosistem mangrove\nTidak diperkenankan memetik atau merusak pohon mangrove\nPeriksa status buka kawasan sebelum berkunjung karena jadwal operasional dapat berubah",
-                'visitor_guidelines_en' => "The park is ~10 minutes from Ngurah Rai Airport — best visited in the morning or late afternoon\nKeep noise and waste to a minimum to protect the mangrove ecosystem\nDo not pick or damage mangrove vegetation\nCheck current opening status before visiting as operational hours may vary",
+                'visitor_guidelines'   => "Kawasan ini berjarak ~10 menit dari Bandara Ngurah Rai. Waktu terbaik berkunjung adalah pagi atau sore hari\nJaga ketenangan dan kebersihan kawasan untuk melindungi ekosistem mangrove\nTidak diperkenankan memetik atau merusak pohon mangrove\nPeriksa status buka kawasan sebelum berkunjung karena jadwal operasional dapat berubah",
+                'visitor_guidelines_en' => "The park is ~10 minutes from Ngurah Rai Airport. Morning or late afternoon is the best time to visit\nKeep noise and waste to a minimum to protect the mangrove ecosystem\nDo not pick or damage mangrove vegetation\nCheck current opening status before visiting as operational hours may vary",
             ],
         ];
     }
