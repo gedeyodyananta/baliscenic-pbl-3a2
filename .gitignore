@@ -43,3 +43,9 @@ Thumbs.db
 !/graphify-out/graph.html
 !/graphify-out/graph.json
 /docs/design/wireframe-prototype.zip
+
+# Academic design deliverables and rendered diagram exports
+/BaliScenic_Diagrams.zip
+/docs/design/
+/docs/diagrams/**/*.png
+/docs/diagrams/**/*.svg
