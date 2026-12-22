@@ -1,30 +1,25 @@
 @extends('layouts.app')
 
 @section('title', __('app.vouchers_title') . ' | Bali Scenic')
-@section('styles')
-    <x-stylesheet file="customer-area.css" />
-@endsection
 
 @section('content')
-<section class="usr-section usr-account-page">
-    <div class="container usr-wrap">
-        @include('user.profile._sidebar', ['active' => 'vouchers'])
-        <div class="usr-main">
+<x-account-shell active="vouchers">
             @include('user.profile._page-heading', [
                 'title' => __('app.vouchers_title'),
+                'backUrl' => route('profile.index'),
+                'backLabel' => __('app.back'),
                 'description' => __('app.vouchers_intro'),
             ])
 
-            <div class="usr-card">
+            <x-card>
                 @if($vouchers->isEmpty())
-                    <div class="usr-empty">
-                        <i class="fa-solid fa-ticket" aria-hidden="true"></i>
-                        <h2>{{ __('app.vouchers_empty_title') }}</h2>
-                        <p>{{ __('app.vouchers_empty_body') }}</p>
-                        <a href="{{ route('profile.bookings') }}" class="usr-btn usr-btn-primary">{{ __('app.nav_my_bookings') }}</a>
-                    </div>
+                    <x-empty-state variant="account" icon="fa-solid fa-ticket"
+                                   :title="__('app.vouchers_empty_title')"
+                                   :description="__('app.vouchers_empty_body')">
+                        <x-button :href="route('profile.bookings')" variant="primary">{{ __('app.nav_my_bookings') }}</x-button>
+                    </x-empty-state>
                 @else
-                    <div class="usr-voucher-list">
+                    <div class="grid gap-4">
                         @foreach($vouchers as $voucher)
                             @php
                                 $status = $voucher->isRevoked()
@@ -35,19 +30,19 @@
                                         ? __('app.voucher_status_reserved')
                                         : (! $voucher->expires_at->isFuture() ? __('app.voucher_status_expired') : __('app.voucher_status_available'))));
                             @endphp
-                            <article class="usr-voucher">
+                            <article class="grid grid-cols-1 min-[761px]:grid-cols-[minmax(170px,0.75fr)_minmax(0,1.25fr)] gap-4 min-[761px]:gap-6 py-5 first:pt-0 border-b border-[var(--bs-outline,#dedbd2)]">
                                 <div>
-                                    <p class="usr-voucher-label">{{ $status }}</p>
-                                    <h2>3% {{ __('app.voucher_discount') }}</h2>
+                                    <p class="m-0 mb-[0.35rem] text-[var(--bs-on-surface-var)] text-[0.75rem] font-bold tracking-[0.08em] uppercase">{{ $status }}</p>
+                                    <h2 class="m-0 font-serif text-[1.5rem]/[1.2] font-semibold">3% {{ __('app.voucher_discount') }}</h2>
                                 </div>
-                                <dl>
-                                    <div><dt>{{ __('app.voucher_earned_from') }}</dt><dd>{{ $voucher->sourceBooking?->destination?->localizedName() ?? '-' }}</dd></div>
+                                <dl class="grid gap-[0.65rem] m-0">
+                                    <div class="grid grid-cols-[minmax(110px,0.45fr)_1fr] gap-3"><dt class="text-[var(--bs-on-surface-var)] text-[0.78rem]">{{ __('app.voucher_earned_from') }}</dt><dd class="m-0 text-[0.84rem] font-semibold">{{ $voucher->sourceBooking?->destination?->localizedName() ?? '-' }}</dd></div>
                                     @php
                                         $expires = $voucher->expires_at->timezone(\App\Support\BaliTime::TIMEZONE);
                                     @endphp
-                                    <div>
-                                        <dt>{{ __('app.voucher_expires') }}</dt>
-                                        <dd><time datetime="{{ $expires->toIso8601String() }}">{{ $expires->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WITA</time></dd>
+                                    <div class="grid grid-cols-[minmax(110px,0.45fr)_1fr] gap-3">
+                                        <dt class="text-[var(--bs-on-surface-var)] text-[0.78rem]">{{ __('app.voucher_expires') }}</dt>
+                                        <dd class="m-0 text-[0.84rem] font-semibold"><time datetime="{{ $expires->toIso8601String() }}">{{ $expires->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }} WITA</time></dd>
                                     </div>
                                 </dl>
                             </article>
@@ -55,8 +50,6 @@
                     </div>
                     {{ $vouchers->links() }}
                 @endif
-            </div>
-        </div>
-    </div>
-</section>
+            </x-card>
+</x-account-shell>
 @endsection

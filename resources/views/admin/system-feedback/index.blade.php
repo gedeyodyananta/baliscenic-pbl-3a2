@@ -6,6 +6,7 @@
 @section('content')
 <div class="rv-page-header">
     <p class="rv-page-desc">{{ __('review.feedback_private') }}</p>
+    <a class="adm-btn adm-btn-outline" href="{{ route('admin.system-feedback.inquiries') }}">Pesan Kontak</a>
 </div>
 
 <div class="rv-panel sf-panel">

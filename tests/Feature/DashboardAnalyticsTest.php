@@ -8,11 +8,13 @@ use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\RecordsReviewPayment;
 use Tests\TestCase;
 
 class DashboardAnalyticsTest extends TestCase
 {
     use RefreshDatabase;
+    use RecordsReviewPayment;
 
     protected function tearDown(): void
     {
@@ -57,7 +59,8 @@ class DashboardAnalyticsTest extends TestCase
         string $status,
         float $totalAmount,
         \DateTimeInterface $createdAt,
-        int $ticketQuantity = 1
+        int $ticketQuantity = 1,
+        bool $verified = true,
     ): Booking {
         $user = User::firstOrCreate(
             ['username' => 'cust_dash'],
@@ -88,6 +91,10 @@ class DashboardAnalyticsTest extends TestCase
             'updated_at' => $createdAt,
         ])->saveQuietly();
 
+        if ($verified && in_array($status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED], true)) {
+            $this->recordReviewPayment($booking);
+        }
+
         return $booking;
     }
 
@@ -97,12 +104,12 @@ class DashboardAnalyticsTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk();
 
-        $response->assertViewHas('destLabels', []);
-        $response->assertViewHas('destRevenue', []);
+        $response->assertViewHas('destinationRevenueRows', fn ($rows) => $rows->isEmpty());
         $dayCount = now('Asia/Makassar')->day;
         $response->assertViewHas('weeklyRevenue', array_fill(0, $dayCount, 0.0));
         $response->assertViewHas('weeklyVolume', array_fill(0, $dayCount, 0));
-        $response->assertSee('Pemesanan dibayar dan selesai');
+        $response->assertSee('Belum ada penjualan tiket terverifikasi pada periode ini.')
+            ->assertDontSee('Rincian penjualan semua destinasi');
     }
 
     public function test_dashboard_counts_only_active_destinations(): void
@@ -132,6 +139,13 @@ class DashboardAnalyticsTest extends TestCase
         $this->makeBooking($d4, Booking::STATUS_COMPLETED, 300000, now());
         $this->makeBooking($d5, Booking::STATUS_PAID, 200000, now());
         $this->makeBooking($d6, Booking::STATUS_PAID, 100000, now());
+        $this->makeBooking($d6, Booking::STATUS_PAID, 9999999, now(), verified: false);
+
+        $discounted = $this->makeBooking($d1, Booking::STATUS_PAID, 20000, now());
+        $discounted->update([
+            'subtotal_amount' => 25000, 'discount_amount' => 5000,
+            'destination_revenue_amount' => 22500, 'commission_amount' => -2500,
+        ]);
 
         // Must be excluded
         $this->makeBooking($d6, Booking::STATUS_AWAITING_PAYMENT, 9999999, now());
@@ -141,29 +155,18 @@ class DashboardAnalyticsTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk();
 
-        $response->assertViewHas('destLabels', [
-            'Dest Alpha',
-            'Dest Beta',
-            'Dest Gamma',
-            'Dest Delta',
-            'Dest Epsilon',
-        ]);
-        $response->assertViewHas('destRevenue', [
-            600000.0,
-            500000.0,
-            400000.0,
-            300000.0,
-            200000.0,
-        ]);
-        $response->assertViewHas('destWebsiteNetIncome', [
-            60000.0,
-            50000.0,
-            40000.0,
-            30000.0,
-            20000.0,
-        ]);
-        $response->assertSee('Pendapatan tiket per destinasi')
-            ->assertSee('Komisi Bali Scenic');
+        $rows = $response->viewData('destinationRevenueRows');
+        $this->assertSame(['Dest Alpha', 'Dest Beta', 'Dest Gamma', 'Dest Delta', 'Dest Epsilon', 'Dest Zeta'], $rows->pluck('dest_name')->all());
+        $this->assertSame([625000, 500000, 400000, 300000, 200000, 100000], $rows->pluck('sales_gross')->map(fn ($amount) => (int) $amount)->all());
+        $this->assertSame(620000, (int) $rows->first()->sales_paid);
+        $this->assertSame(57500, (int) $rows->first()->commission);
+        $document = new \DOMDocument;
+        @$document->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(5, $xpath->query('//table[@class="dash-revenue-ranking"]/tbody/tr')->length);
+        $this->assertSame(6, $xpath->query('//details[contains(@class, "dash-revenue-breakdown")]//tbody/tr')->length);
+        $csv = $this->get(route('admin.dashboard.export'))->assertOk()->streamedContent();
+        $this->assertStringContainsString('"Dest Zeta",1,100000,100000,10000,90000,0', $csv);
     }
 
     public function test_monthly_velocity_and_month_over_month_revenue_delta(): void
@@ -203,7 +206,7 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(3, $response->viewData('stats')['total_bookings']);
         $this->assertSame(3, $response->viewData('stats')['paid_ticket_count']);
         $this->assertSame(50000.0, $response->viewData('stats')['website_net_income']);
-        $this->assertSame(['Nusa Penida'], $response->viewData('destLabels'));
+        $this->assertSame(['Nusa Penida'], $response->viewData('destinationRevenueRows')->pluck('dest_name')->all());
         $response->assertSee('Komisi Bali Scenic')
             ->assertSee('Setelah potongan voucher')
             ->assertSee('Rp 50.000');
@@ -239,27 +242,12 @@ class DashboardAnalyticsTest extends TestCase
         $rows = array_map('str_getcsv', array_filter(explode("\n", trim($content))));
 
         $monthLabel = $monthStart->locale('id')->translatedFormat('F Y');
-        $this->assertSame(['Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pendapatan (Rp)'], $rows[0]);
-        $this->assertContains([$monthLabel, 'Ringkasan', 'Pemesanan', '1', ''], $rows);
-        $this->assertContains([$monthLabel, 'Ringkasan', 'Pendapatan', '', '123456'], $rows);
-        $this->assertContains([$monthLabel, 'Ringkasan', 'Destinasi aktif', '2', ''], $rows);
-        $this->assertContains(
-            [$monthLabel, 'Ringkasan', 'Komisi Bali Scenic setelah potongan', '', '12346'],
-            $rows
-        );
-        $this->assertContains(
-            [$monthLabel, 'Ringkasan', 'Pendapatan destinasi', '', '111110'],
-            $rows
-        );
-        $this->assertContains(
-            [$monthLabel, 'Ringkasan', 'Potongan voucher', '', '0'],
-            $rows
-        );
-        $this->assertContains(
-            [$monthLabel, 'Destinasi', 'Current Month Destination', '', '123456'],
-            $rows
-        );
-        $this->assertStringNotContainsString('Previous Month Destination', $content);
+        $this->assertSame(['Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pembayaran tiket (Rp)', 'Penjualan kotor (Rp)', 'Komisi Bali Scenic (Rp)', 'Bagian destinasi (Rp)', 'Potongan voucher (Rp)', 'Tiket'], $rows[0]);
+        $this->assertContains([$monthLabel, 'Ringkasan', 'Pemesanan', '1', '', '', '', '', '', ''], $rows);
+        $this->assertContains([$monthLabel, 'Ringkasan', 'Penjualan tiket terverifikasi', '', '123456', '123456', '12346', '111110', '0', '1'], $rows);
+        $this->assertContains([$monthLabel, 'Destinasi', 'Current Month Destination', '1', '123456', '123456', '12346', '111110', '0', '1'], $rows);
+        $this->assertContains([$monthLabel, 'Destinasi', 'Previous Month Destination', '0', '0', '0', '0', '0', '0', '0'], $rows);
+        $this->assertContains([$monthLabel, 'Total destinasi', 'Total', '1', '123456', '123456', '12346', '111110', '0', '1'], $rows);
     }
 
     public function test_weekly_analytics_include_the_entire_historical_month(): void
@@ -370,8 +358,8 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertSame(30000.0, $stats['website_net_income']);
         $this->assertSame(2, $stats['paid_ticket_count']);
         $this->assertSame(100000.0, $response->viewData('revenuePrevMonth'));
-        $this->assertSame(['Selected Destination'], $response->viewData('destLabels'));
-        $this->assertCount(1, $response->viewData('recentBookings'));
+        $this->assertSame(['Selected Destination'], $response->viewData('destinationRevenueRows')->pluck('dest_name')->all());
+        $this->assertCount(0, $response->viewData('recentBookings'));
 
         $pendingResponse = $this->get(route('admin.dashboard', [
             'month' => $month,
@@ -379,6 +367,7 @@ class DashboardAnalyticsTest extends TestCase
             'status' => Booking::STATUS_AWAITING_PAYMENT,
         ]))->assertOk();
 
+        $this->assertSame(0, $pendingResponse->viewData('destinationSalesBreakdown')->sole()->ticket_count);
         $this->assertSame(1, $pendingResponse->viewData('stats')['total_bookings']);
         $this->assertSame(1, array_sum($pendingResponse->viewData('weeklyVolume')));
         $this->assertSame(0.0, array_sum($pendingResponse->viewData('weeklyRevenue')));
@@ -391,6 +380,21 @@ class DashboardAnalyticsTest extends TestCase
         $this->assertStringContainsString('Selected Destination', $content);
         $this->assertStringNotContainsString('Other Destination', $content);
         $this->assertStringNotContainsString('900000', $content);
+    }
+
+    public function test_recent_bookings_match_the_operational_list_across_revenue_filters(): void
+    {
+        $this->freezeAt('2026-12-20 12:00:00');
+        $destination = $this->makeDestination('Recent destination');
+        $recent = $this->makeBooking($destination, Booking::STATUS_AWAITING_PAYMENT, 100000, now()->subDay());
+        $older = $this->makeBooking($destination, Booking::STATUS_PAID, 100000, now()->subDays(8));
+
+        $this->actingAs($this->adminUser())->get(route('admin.dashboard', ['month' => '2026-11', 'status' => Booking::STATUS_PAID]))
+            ->assertViewHas('recentBookingCount', 1)
+            ->assertViewHas('recentBookings', fn ($bookings) => $bookings->pluck('id')->all() === [$recent->id]);
+        $this->get(route('admin.bookings.index', ['recent' => 1]))
+            ->assertSee($recent->booking_code)
+            ->assertDontSee($older->booking_code);
     }
 
     public function test_dashboard_rejects_invalid_destination_and_status_filters(): void

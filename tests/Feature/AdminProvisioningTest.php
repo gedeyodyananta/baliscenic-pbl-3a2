@@ -40,6 +40,11 @@ class AdminProvisioningTest extends TestCase
         $this->assertTrue(Hash::check($password, $admin->password));
 
         $this->artisan('admin:provision', $options)->assertFailed();
+        $this->artisan('admin:provision', [
+            'username' => 'second-admin',
+            '--name' => 'Second Administrator',
+            '--email' => 'second-admin@example.test',
+        ])->assertFailed();
         $this->assertDatabaseCount('users', 1);
 
         $this->post(route('admin.login.post'), ['username' => $admin->username, 'password' => $password])

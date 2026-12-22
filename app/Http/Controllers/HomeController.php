@@ -70,7 +70,7 @@ class HomeController extends Controller
     private function selectVisitorReviews(): Collection
     {
         $rankedReviews = Review::approved()
-            ->whereHas('booking', fn ($query) => $query->withReviewPaymentEvidence())
+            ->whereHas('booking', fn ($query) => $query->withVerifiedPaymentEvidence())
             ->with(['booking.user', 'booking.paymentAttempts', 'booking.payments', 'destination', 'rewardVoucher'])
             ->get()
             ->sort(function (Review $left, Review $right): int {

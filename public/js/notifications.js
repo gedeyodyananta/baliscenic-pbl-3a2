@@ -6,11 +6,35 @@
     const template = region.querySelector('[data-notice-template]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const records = new Map();
-    const duration = 4000;
+    const defaultDurations = { success: 3000, info: 4000, important: 5000 };
     const types = new Set(['success', 'error', 'warning', 'info']);
     const handoffKey = 'bali-scenic-notice';
     const announcements = { polite: [], assertive: [] };
     let announcementTimer;
+    const navigation = [...document.querySelectorAll('#siteHeader, .home-navigation-trigger, .adm-topbar')];
+    let placementFrame;
+
+    function positionNotices() {
+        placementFrame = undefined;
+        let bottom = 0;
+        for (const element of navigation) {
+            const rect = element.getBoundingClientRect();
+            if (rect.height && rect.top < innerHeight / 2 && getComputedStyle(element).visibility !== 'hidden') {
+                bottom = Math.max(bottom, rect.bottom);
+            }
+        }
+        region.style.setProperty('--notice-nav-bottom', `${bottom}px`);
+    }
+
+    function schedulePlacement() {
+        if (placementFrame === undefined) placementFrame = requestAnimationFrame(positionNotices);
+    }
+
+    const navigationObserver = new ResizeObserver(schedulePlacement);
+    navigation.forEach(element => navigationObserver.observe(element));
+    window.addEventListener('resize', schedulePlacement, { passive: true });
+    window.addEventListener('scroll', schedulePlacement, { passive: true });
+    positionNotices();
 
     function announce(message, critical) {
         announcements[critical ? 'assertive' : 'polite'].push(message);
@@ -32,6 +56,7 @@
         window.clearTimeout(record.timer);
         record.timer = undefined;
         record.remaining = Math.max(0, record.remaining - (performance.now() - record.startedAt));
+        record.element.classList.add('is-paused');
     }
 
     function remove(record, animate = true) {
@@ -50,12 +75,13 @@
         record.element.addEventListener('animationend', event => {
             if (event.animationName === 'site-notice-exit') record.element.remove();
         });
-        window.setTimeout(() => record.element.remove(), 180);
+        window.setTimeout(() => record.element.remove(), 240);
     }
 
     function schedule(record) {
         if (records.get(record.signature) !== record || record.critical || record.timer !== undefined
             || record.hovered || record.element.contains(document.activeElement)) return;
+        record.element.classList.remove('is-paused');
         record.startedAt = performance.now();
         record.timer = window.setTimeout(() => remove(record), record.remaining);
     }
@@ -71,8 +97,17 @@
             return;
         }
 
-        const record = { element, signature, id: options.id, critical: options.persistent ?? type === 'error', remaining: duration };
+        const critical = options.persistent ?? (type === 'error' || type === 'warning');
+        const toastDuration = typeof options.duration === 'number' && options.duration > 0
+            ? options.duration
+            : (options.important ? defaultDurations.important : (defaultDurations[type] ?? defaultDurations.info));
+        const record = { element, signature, id: options.id, critical, remaining: toastDuration };
         records.set(signature, record);
+        const progress = element.querySelector('[data-notice-progress]');
+        if (progress && !critical) {
+            element.style.setProperty('--notice-duration', toastDuration + 'ms');
+            progress.hidden = false;
+        }
         const close = element.querySelector('[data-dismiss-notice]');
         close.hidden = false;
         close.addEventListener('click', () => remove(record));
@@ -109,7 +144,7 @@
         }
     }
 
-    function show({ message, type = 'info', detail = '', id, persistent } = {}) {
+    function show({ message, type = 'info', detail = '', id, persistent, duration, important } = {}) {
         if (typeof message !== 'string' || !message.trim()) return;
         detail = typeof detail === 'string' ? detail.trim() : '';
         type = types.has(type) ? type : 'info';
@@ -124,7 +159,7 @@
         detailElement.hidden = !detail;
         items.appendChild(element);
         items.scrollTop = items.scrollHeight;
-        mount(element, { id, persistent });
+        mount(element, { id, persistent, duration, important });
     }
 
     function onNextPage(url, notice) {

@@ -163,6 +163,11 @@ return [
     ],
 
     'attributes' => [
+        'customer_name' => 'nama pemesan',
+        'phone' => 'nomor telepon',
+        'visit_date' => 'tanggal kunjungan',
+        'ticket_quantity' => 'jumlah tiket',
+        'terms' => 'ketentuan perjalanan dan kebijakan privasi',
         'name' => 'nama',
         'name_en' => 'nama bahasa Inggris',
         'username' => 'nama pengguna',

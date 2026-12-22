@@ -12,10 +12,12 @@ use App\Services\Moderation\ReviewRewards;
 use Database\Seeders\DemoReviewSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
+use Tests\Concerns\RecordsReviewPayment;
 use Tests\TestCase;
 
 class DemoReviewIsolationTest extends TestCase
 {
+    use RecordsReviewPayment;
     use RefreshDatabase;
 
     public function test_only_approved_demo_reviews_on_demo_bookings_appear_with_a_label(): void
@@ -32,6 +34,7 @@ class DemoReviewIsolationTest extends TestCase
         $pending = $this->booking($customer, $destination, 'DEMO-RV-1-ID', true);
         $mismatched = $this->booking($customer, $destination, 'BS-PAIR-MISMATCH', false);
 
+        $this->recordReviewPayment($genuine);
         $this->review($genuine, 'Genuine visitor comment', false);
         $this->review($demo, 'Example review in English', true);
         $this->review($pending, 'Unapproved demo', true)->update(['status' => Review::STATUS_PENDING]);
@@ -64,7 +67,8 @@ class DemoReviewIsolationTest extends TestCase
             'ticket_price' => 20000,
             'is_active' => true,
         ]);
-        $this->booking($customer, $destination, 'BS-GENUINE', false);
+        $genuine = $this->booking($customer, $destination, 'BS-GENUINE', false);
+        $this->recordReviewPayment($genuine);
         $demo = $this->booking($customer, $destination, 'DEMO-RV-1-EN', true);
         $review = $this->review($demo, 'Demo workflow fixture', true);
 

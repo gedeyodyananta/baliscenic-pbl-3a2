@@ -1,0 +1,381 @@
+[
+  {
+    "index": 13,
+    "stem": "14-booking",
+    "h": 2073,
+    "count": 112,
+    "bounds": [
+      0,
+      686,
+      1389,
+      2073
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 3
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 14,
+    "stem": "15-payment",
+    "h": 1734,
+    "count": 79,
+    "bounds": [
+      0,
+      685,
+      1386,
+      1734
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 15,
+    "stem": "16-e-ticket",
+    "h": 1793,
+    "count": 92,
+    "bounds": [
+      0,
+      649,
+      1344,
+      1793
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 20,
+    "stem": "21-vouchers",
+    "h": 875,
+    "count": 37,
+    "bounds": [
+      0,
+      875
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 42,
+    "stem": "43-booking-detail",
+    "h": 1194,
+    "count": 61,
+    "bounds": [
+      0,
+      683,
+      1194
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 17,
+    "stem": "18-personal-details",
+    "h": 875,
+    "count": 40,
+    "bounds": [
+      0,
+      875
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 18,
+    "stem": "19-my-bookings",
+    "h": 2041,
+    "count": 93,
+    "bounds": [
+      0,
+      644,
+      1389,
+      2041
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 2
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 19,
+    "stem": "20-saved-destinations",
+    "h": 875,
+    "count": 29,
+    "bounds": [
+      0,
+      875
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 21,
+    "stem": "22-notifications",
+    "h": 875,
+    "count": 44,
+    "bounds": [
+      0,
+      875
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 22,
+    "stem": "23-password",
+    "h": 875,
+    "count": 31,
+    "bounds": [
+      0,
+      875
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 9,
+    "stem": "10-sign-in",
+    "h": 844,
+    "count": 30,
+    "bounds": [
+      0,
+      844
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 10,
+    "stem": "11-register",
+    "h": 844,
+    "count": 36,
+    "bounds": [
+      0,
+      844
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 11,
+    "stem": "12-forgot-password",
+    "h": 844,
+    "count": 21,
+    "bounds": [
+      0,
+      844
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 12,
+    "stem": "13-reset-password",
+    "h": 844,
+    "count": 29,
+    "bounds": [
+      0,
+      844
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 16,
+    "stem": "17-profile",
+    "h": 1199,
+    "count": 58,
+    "bounds": [
+      0,
+      680,
+      1199
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 43,
+    "stem": "44-write-review",
+    "h": 1396,
+    "count": 101,
+    "bounds": [
+      0,
+      707,
+      1396
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": true,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  }
+]

@@ -6,6 +6,8 @@ use App\Models\Destination;
 use App\Models\Booking;
 use App\Models\PaymentAttempt;
 use App\Models\User;
+use App\Services\CloseMidtransPayment;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Hash;
@@ -98,6 +100,189 @@ class MidtransPaymentTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertSame(1, PaymentAttempt::where('booking_id', $booking->id)->count());
+    }
+
+    public function test_snap_expiry_uses_the_original_booking_deadline(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 09:00:00 UTC'));
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $booking->update(['payment_deadline' => now()->addMinutes(18)]);
+        Http::fake(['https://app.sandbox.midtrans.com/snap/v1/transactions' => Http::response(['token' => 'deadline-token'], 201)]);
+
+        $this->actingAs($customer)->postJson(route('bookings.payment.token', $booking->booking_code))->assertOk();
+
+        Http::assertSent(fn (ClientRequest $request) => $request['expiry'] === [
+            'start_time' => '2026-12-15 16:00:00 +0700', 'duration' => 18, 'unit' => 'minute',
+        ] && $request['page_expiry'] === ['duration' => 17, 'unit' => 'minute']);
+        $this->assertEquals($booking->payment_deadline, $booking->fresh()->payment_deadline);
+        $this->assertEquals(now()->addMinutes(17), $booking->paymentAttempts()->sole()->snap_expires_at);
+
+        $another = $this->makeBooking($customer);
+        $another->update(['payment_deadline' => now()->addMinutes(4)]);
+        $this->postJson(route('bookings.payment.token', $another->booking_code))->assertUnprocessable();
+        Http::assertSentCount(1);
+        $this->assertSame(0, $another->paymentAttempts()->count());
+    }
+
+    public function test_one_snap_order_accepts_a_different_transaction_after_decline_without_duplicate_fulfillment(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = $booking->paymentAttempts()->create([
+            'order_id' => 'BS-RETRY', 'gross_amount' => $booking->total_amount,
+            'status' => 'pending', 'snap_token' => 'retry-snap-token',
+        ]);
+
+        $declined = $this->signedStatus($attempt, 'declined-card', 'deny', '202');
+        $this->postMidtransFixture($declined)->assertOk();
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        $this->actingAs($customer)->postJson(route('bookings.payment.token', $booking->booking_code))
+            ->assertOk()->assertJsonPath('snap_token', 'retry-snap-token');
+
+        $accepted = $this->signedStatus($attempt, 'successful-va', 'settlement', '200');
+        $this->postMidtransFixture($accepted)->assertOk();
+        $this->postMidtransFixture($declined)->assertOk();
+        $this->postMidtransFixture($accepted, ['transaction_status' => 'pending', 'status_code' => '201'] + $accepted)->assertOk();
+        $this->postMidtransFixture($accepted)->assertOk();
+
+        $extra = $this->signedStatus($attempt, 'unexpected-second-payment', 'settlement', '200');
+        $this->postMidtransFixture($extra)->assertOk();
+        $this->assertSame('additional_payment', $attempt->transactions()->where('transaction_id', 'unexpected-second-payment')->sole()->reconciliation_issue);
+        $this->postMidtransFixture($extra, ['transaction_status' => 'refund'] + $extra)->assertOk();
+        $this->assertSame('successful-va', $attempt->fresh()->transaction_id);
+        $this->assertSame($booking->id, $attempt->transactions()->whereNotNull('accepted_booking_id')->sole()->accepted_booking_id);
+        $this->assertSame(3, $attempt->transactions()->count());
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+        $this->assertSame(1, $booking->userNotifications()->count());
+        $this->get(route('bookings.show', $booking->booking_code))->assertSee('page-eticket');
+    }
+
+    public function test_cancellation_checks_the_snap_session_and_the_issued_bca_virtual_account(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = $booking->paymentAttempts()->create([
+            'order_id' => 'BS-CANCEL-BCA', 'gross_amount' => $booking->total_amount,
+            'status' => 'pending', 'snap_token' => 'bca-snap-token',
+        ]);
+        $confirmCancellation = false;
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::preventStrayRequests();
+        Http::fake(function (ClientRequest $request) use ($attempt, &$confirmCancellation) {
+            return match ($request->url()) {
+                'https://app.sandbox.midtrans.com/snap/v1/transactions/bca-snap-token/cancel' => Http::response(['canceled_at' => now()->toIso8601String()]),
+                'https://api.sandbox.midtrans.com/v2/bca-transaction/cancel' => Http::response(['status_code' => '200', 'transaction_status' => 'cancel']),
+                'https://api.sandbox.midtrans.com/v2/BS-CANCEL-BCA/status',
+                'https://api.sandbox.midtrans.com/v2/bca-transaction/status' => Http::response([
+                    'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount, 'transaction_id' => 'bca-transaction',
+                    'status_code' => $confirmCancellation ? '200' : '201', 'transaction_status' => $confirmCancellation ? 'cancel' : 'pending',
+                    'payment_type' => 'bank_transfer', 'va_numbers' => [['bank' => 'bca']],
+                ]),
+            };
+        });
+
+        app()->setLocale('id');
+        $this->actingAs($customer)->post(route('bookings.cancel', $booking->booking_code))
+            ->assertSessionHas('error', __('app.booking_cancel_verifying', locale: 'id'));
+        Http::assertSent(fn (ClientRequest $request) => str_ends_with($request->url(), '/bca-transaction/cancel')
+            && $request->method() === 'POST' && $request->body() === '');
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        $this->assertNotNull($attempt->fresh()->snap_closed_at);
+        $this->assertNull($attempt->fresh()->closed_at);
+        $this->postJson(route('bookings.payment.token', $booking->booking_code))->assertConflict();
+
+        $confirmCancellation = true;
+        app()->setLocale('en');
+        app(CloseMidtransPayment::class)->reconcileOpenOrders();
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame(__('app.booking_cancelled_by_customer_reason', locale: 'id'), $booking->fresh()->reason);
+        $this->assertNotNull($attempt->fresh()->closed_at);
+        app(CloseMidtransPayment::class)->reconcileOpenOrders();
+        $this->assertSame(1, $booking->userNotifications()->count());
+    }
+
+    public function test_session_cancellation_and_order_not_found_hold_when_channel_coverage_is_unknown(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = $booking->paymentAttempts()->create([
+            'order_id' => 'BS-CLOSURE-404', 'gross_amount' => $booking->total_amount,
+            'status' => 'pending', 'snap_token' => 'no-core-transaction',
+        ]);
+        Http::fake([
+            'https://app.sandbox.midtrans.com/snap/v1/transactions/no-core-transaction/cancel' => Http::response(['canceled_at' => now()->toIso8601String()]),
+            'https://api.sandbox.midtrans.com/v2/BS-CLOSURE-404/status' => Http::response(['status_code' => '404']),
+        ]);
+
+        $this->actingAs($customer)->post(route('bookings.cancel', $booking->booking_code))->assertSessionHas('error');
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        $this->assertSame('closure_unverified', $attempt->fresh()->reconciliation_issue);
+        $this->assertNull($attempt->fresh()->closed_at);
+
+        config(['midtrans.order_status_covers_enabled_channels' => true]);
+        app(CloseMidtransPayment::class)->reconcileOpenOrders();
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertNull($attempt->fresh()->reconciliation_issue);
+    }
+
+    public function test_payment_can_win_a_cancellation_race_with_a_card_authorization(): void
+    {
+        $customer = $this->makeCustomer();
+        $booking = $this->makeBooking($customer);
+        $attempt = $booking->paymentAttempts()->create([
+            'order_id' => 'BS-CARD-CANCEL-RACE', 'gross_amount' => $booking->total_amount,
+            'status' => 'pending', 'snap_token' => 'card-cancel-race',
+        ]);
+        $authorized = $this->signedStatus($attempt, 'authorized-card', 'authorize', '200') + ['payment_type' => 'credit_card'];
+        $this->postMidtransFixture($authorized)->assertOk();
+        Http::fake(['https://app.sandbox.midtrans.com/snap/v1/transactions/card-cancel-race/cancel' => Http::response(['canceled_at' => now()->toIso8601String()])]);
+
+        $this->actingAs($customer)->post(route('bookings.cancel', $booking->booking_code))->assertSessionHas('error');
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        Http::assertNotSent(fn (ClientRequest $request) => str_contains($request->url(), '/v2/authorized-card/cancel'));
+
+        $capture = $this->signedStatus($attempt, 'authorized-card', 'capture', '200') + ['payment_type' => 'credit_card'];
+        $this->postMidtransFixture($capture)->assertOk();
+        $this->postMidtransFixture($authorized)->assertOk();
+        $this->assertNull($booking->fresh()->payment_cancel_requested_at);
+        $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
+        $this->assertSame(1, $booking->userNotifications()->count());
+    }
+
+    public function test_late_and_undated_funds_hold_the_ticket_for_manual_review(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 09:00:00 UTC'));
+        $customer = $this->makeCustomer();
+
+        foreach (['late_payment' => '2026-12-15 15:58:00', 'payment_time_unknown' => null] as $issue => $settledAt) {
+            $booking = $this->makeBooking($customer);
+            $booking->update(['status' => Booking::STATUS_EXPIRED, 'payment_deadline' => now()->subMinutes(5)]);
+            $attempt = $booking->paymentAttempts()->create([
+                'order_id' => 'BS-'.$issue, 'gross_amount' => $booking->total_amount, 'status' => 'pending',
+            ]);
+            $callback = $this->signedStatus($attempt, 'transaction-'.$issue, 'settlement', '200');
+            $verified = ['settlement_time' => $settledAt] + $callback;
+            $this->postMidtransFixture($callback, $verified)->assertOk();
+            $this->postMidtransFixture($callback, $verified)->assertOk();
+            $this->assertSame($issue, $attempt->fresh()->reconciliation_issue);
+            $this->assertFalse($booking->fresh()->hasVerifiedPayment());
+            $this->assertSame(0, $booking->userNotifications()->count());
+            $this->actingAs($customer)->get(route('bookings.show', $booking->booking_code))->assertDontSee('page-eticket');
+        }
+    }
+
+    private function signedStatus(PaymentAttempt $attempt, string $transactionId, string $status, string $code): array
+    {
+        return [
+            'order_id' => $attempt->order_id,
+            'gross_amount' => $attempt->gross_amount,
+            'status_code' => $code,
+            'transaction_status' => $status,
+            'transaction_id' => $transactionId,
+            'fraud_status' => 'accept',
+            'signature_key' => hash('sha512', $attempt->order_id.$code.$attempt->gross_amount.config('midtrans.signature_key')),
+        ];
     }
 
     public function test_sandbox_payment_page_uses_the_sandbox_snap_script_and_config_feedback(): void
@@ -231,7 +416,7 @@ class MidtransPaymentTest extends TestCase
         $this->assertDatabaseMissing('payment_attempts', ['booking_id' => $booking->id]);
     }
 
-    public function test_midtrans_api_rejection_is_recorded_as_failed_and_returns_safe_message(): void
+    public function test_unverified_snap_rejection_keeps_the_order_blocked_and_returns_safe_message(): void
     {
         $customer = $this->makeCustomer();
         $booking = $this->makeBooking($customer);
@@ -246,7 +431,10 @@ class MidtransPaymentTest extends TestCase
             ->assertJsonMissing(['error' => 'Access denied']);
 
         $attempt = \App\Models\PaymentAttempt::where('booking_id', $booking->id)->firstOrFail();
-        $this->assertSame('failed', $attempt->status);
+        $this->assertSame('pending', $attempt->status);
+        $this->assertNull($attempt->closed_at);
+        $this->postJson(route('bookings.payment.token', $booking->booking_code))->assertConflict();
+        Http::assertSentCount(1);
     }
 
     public function test_status_api_must_confirm_order_amount_transaction_and_acceptance(): void
@@ -281,7 +469,7 @@ class MidtransPaymentTest extends TestCase
         $this->postMidtransFixture($callback, [], 502)->assertStatus(503);
         $this->postMidtransFixture($callback)->assertOk();
         Http::assertSent(fn (ClientRequest $request) => $request->method() === 'GET'
-            && $request->url() === 'https://api.sandbox.midtrans.com/v2/BS-VERIFY-STATUS/status'
+            && $request->url() === 'https://api.sandbox.midtrans.com/v2/known-provider-id/status'
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('SB-Mid-server-test-server-key:')));
         $this->assertSame(Booking::STATUS_PAID, $booking->fresh()->status);
     }
@@ -509,12 +697,7 @@ class MidtransPaymentTest extends TestCase
     {
         $customer = $this->makeCustomer();
 
-        foreach ([
-            ['deny', Booking::STATUS_CANCELLED],
-            ['failure', Booking::STATUS_CANCELLED],
-            ['cancel', Booking::STATUS_CANCELLED],
-            ['expire', Booking::STATUS_EXPIRED],
-        ] as [$transactionStatus, $expectedStatus]) {
+        foreach (['deny', 'failure', 'cancel', 'expire'] as $transactionStatus) {
             $booking = $this->makeBooking($customer);
             $orderId = 'BS-' . $booking->booking_code . '-' . strtoupper($transactionStatus);
             $grossAmount = number_format((float) $booking->total_amount, 2, '.', '');
@@ -543,9 +726,9 @@ class MidtransPaymentTest extends TestCase
                 ->getJson(route('bookings.status', $booking->booking_code))
                 ->assertOk()
                 ->assertExactJson([
-                    'status' => $expectedStatus,
+                    'status' => Booking::STATUS_AWAITING_PAYMENT,
                     'payment_confirmed' => false,
-                    'terminal' => true,
+                    'terminal' => false,
                 ]);
 
             $this->get(route('bookings.show', $booking->booking_code))

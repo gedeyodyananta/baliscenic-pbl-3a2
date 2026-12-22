@@ -6,7 +6,7 @@
         <span class="adm-brand-label">Admin Bali Scenic</span>
     </div>
 
-    <nav class="adm-nav" aria-label="Bagian admin">
+    <nav class="adm-nav" aria-label="Bagian admin" data-admin-activity="{{ route('admin.activity-counts', [], false) }}">
         {{-- Operations --}}
         <p class="adm-nav-group" aria-hidden="true">Operasional</p>
         <a href="{{ route('admin.dashboard') }}"
@@ -35,12 +35,14 @@
            @if(request()->routeIs('admin.reviews.*')) aria-current="page" @endif>
             <i class="fa-regular fa-star adm-nav-icon" aria-hidden="true"></i>
             <span>Ulasan</span>
+            <span class="adm-activity-badge" data-activity-count="reviews" hidden></span>
         </a>
         <a href="{{ route('admin.review-reports.index') }}"
            class="adm-nav-link {{ request()->routeIs('admin.review-reports.*') ? 'is-active' : '' }}"
            @if(request()->routeIs('admin.review-reports.*')) aria-current="page" @endif>
             <i class="fa-regular fa-flag adm-nav-icon" aria-hidden="true"></i>
             <span>Laporan ulasan</span>
+            <span class="adm-activity-badge" data-activity-count="reports" hidden></span>
         </a>
         <a href="{{ route('admin.articles.index') }}"
            class="adm-nav-link {{ request()->routeIs('admin.articles.*') ? 'is-active' : '' }}"
@@ -74,6 +76,7 @@
            @if(request()->routeIs('admin.system-feedback.*')) aria-current="page" @endif>
             <i class="fa-regular fa-comment-dots adm-nav-icon" aria-hidden="true"></i>
             <span>Masukan situs</span>
+            <span class="adm-activity-badge" data-activity-count="feedback" hidden></span>
         </a>
     </nav>
 

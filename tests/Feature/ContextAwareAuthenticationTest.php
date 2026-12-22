@@ -37,7 +37,7 @@ class ContextAwareAuthenticationTest extends TestCase
         foreach ([route('login'), route('register')] as $path) {
             $this->get($path)
                 ->assertOk()
-                ->assertSee('class="auth-brand-logo"', false)
+                ->assertSee('class="auth-brand-logo', false)
                 ->assertSee('assets/branding/baliscenic-primary.svg', false)
                 ->assertDontSee('Natural Sanctuaries');
         }

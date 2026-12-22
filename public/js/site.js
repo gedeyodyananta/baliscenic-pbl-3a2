@@ -5,6 +5,152 @@ window.addEventListener('pageswap', function (event) {
     }
 });
 
+function initDestinationSidebarSearch(panel) {
+    const form = panel.querySelector('[data-destination-sidebar-search-form]');
+    if (!form) return;
+
+    const input = form.querySelector('[data-destination-sidebar-search]');
+    const clear = form.querySelector('[data-destination-sidebar-clear]');
+    const links = panel.querySelector('.home-navigation-links');
+    const results = panel.querySelector('.home-navigation-results');
+    const status = results.querySelector('[role="status"]');
+    const list = results.querySelector('.home-navigation-results-list');
+    const viewAll = results.querySelector('[data-destination-sidebar-all]');
+    const visualViewport = window.visualViewport;
+    let debounce;
+    let pendingRequest;
+
+    function setSearchMode(searching) {
+        links.inert = searching;
+        links.setAttribute('aria-hidden', String(searching));
+        results.inert = !searching;
+        results.setAttribute('aria-hidden', String(!searching));
+    }
+
+    function setStatus(message, announceOnly = false) {
+        status.classList.toggle('sr-only', announceOnly);
+        status.textContent = message;
+    }
+
+    function resultItem(destination) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'home-navigation-result';
+        link.href = destination.url;
+
+        const photo = document.createElement(destination.image ? 'img' : 'span');
+        photo.className = 'home-navigation-result-photo';
+        if (destination.image) {
+            photo.src = destination.image;
+            photo.alt = '';
+            photo.decoding = 'async';
+        } else {
+            photo.setAttribute('aria-hidden', 'true');
+        }
+
+        const copy = document.createElement('span');
+        const name = document.createElement('span');
+        const location = document.createElement('span');
+        name.className = 'home-navigation-result-name';
+        location.className = 'home-navigation-result-location';
+        name.textContent = destination.name;
+        location.textContent = destination.location;
+        copy.append(name, location);
+        link.append(photo, copy);
+        item.append(link);
+        return item;
+    }
+
+    function cancelSearch() {
+        window.clearTimeout(debounce);
+        pendingRequest?.abort();
+        pendingRequest = null;
+    }
+
+    function renderSearch() {
+        cancelSearch();
+        clear.hidden = input.value === '';
+        const keyword = input.value.trim();
+        const searching = [...keyword].length >= 2;
+        setSearchMode(searching);
+        results.parentElement.scrollTop = 0;
+        if (!searching) return;
+
+        const query = new URLSearchParams(new FormData(form));
+        query.set('search', keyword);
+        const listing = new URL(form.action);
+        listing.search = query.toString();
+        viewAll.href = listing.href;
+        viewAll.hidden = false;
+        list.replaceChildren();
+        setStatus(results.dataset.loading);
+
+        debounce = window.setTimeout(async function () {
+            const controller = new AbortController();
+            pendingRequest = controller;
+
+            try {
+                const url = new URL(form.dataset.suggestionsUrl, document.baseURI);
+                url.search = query.toString();
+                const response = await fetch(url, {
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal,
+                });
+                if (!response.ok) throw new Error('Destination suggestions request failed');
+
+                const { results: destinations } = await response.json();
+                if (pendingRequest !== controller) return;
+
+                list.replaceChildren(...destinations.map(resultItem));
+                if (destinations.length) {
+                    const message = destinations.length === 1 ? results.dataset.countOne : results.dataset.countMany;
+                    setStatus(message.replace(':total', destinations.length), true);
+                } else {
+                    setStatus(results.dataset.empty);
+                }
+            } catch {
+                if (pendingRequest === controller) setStatus(results.dataset.error);
+            } finally {
+                if (pendingRequest === controller) pendingRequest = null;
+            }
+        }, 300);
+    }
+
+    function updateDrawerViewport() {
+        if (!visualViewport || panel.inert) return;
+
+        const keyboardInset = visualViewport.scale === 1 && visualViewport.height < window.innerHeight;
+        panel.toggleAttribute('data-compact-search-viewport', keyboardInset);
+        panel.style.setProperty('--drawer-visual-height', keyboardInset ? `${visualViewport.height}px` : 'none');
+        panel.style.setProperty('--drawer-visual-top', keyboardInset ? `${visualViewport.offsetTop}px` : '0px');
+    }
+
+    visualViewport?.addEventListener('resize', updateDrawerViewport);
+    visualViewport?.addEventListener('scroll', updateDrawerViewport);
+    input.addEventListener('input', function (event) {
+        if (!event.isComposing) renderSearch();
+    });
+    input.addEventListener('compositionend', renderSearch);
+    clear.addEventListener('pointerdown', function (event) {
+        if (event.button === 0) event.preventDefault();
+    });
+    clear.addEventListener('click', function () {
+        input.value = '';
+        input.focus({ preventScroll: true });
+        renderSearch();
+    });
+
+    return function (open) {
+        if (open) {
+            updateDrawerViewport();
+            renderSearch();
+        } else {
+            cancelSearch();
+            panel.scrollTop = 0;
+        }
+    };
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const currentUrl = new URL(window.location.href);
     if (currentUrl.searchParams.has('_locale_switched')) {
@@ -18,8 +164,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const homeNavBackdrop = document.getElementById('homeNavigationBackdrop');
 
     if (homeNavTrigger && homeNavPanel) {
-        const menuFocusableElements = Array.from(homeNavPanel.querySelectorAll('a, button:not(:disabled), input:not([type="hidden"]):not(:disabled)'));
-        const initialMenuFocus = menuFocusableElements.find(element => !element.matches('[data-destination-sidebar-search]')) || menuFocusableElements[0];
+        const menuFocusableElements = () => Array.from(homeNavPanel.querySelectorAll('a[href], button:not(:disabled), input:not([type="hidden"]):not(:disabled)'))
+            .filter(element => !element.closest('[inert], [hidden]'));
+        const setSearchOpen = initDestinationSidebarSearch(homeNavPanel);
         let isOpen = false;
         let pendingMenuFocusFrame = null;
         const floatingDotMobile = window.matchMedia('(max-width: 767px)');
@@ -43,6 +190,8 @@ document.addEventListener('DOMContentLoaded', function () {
             floatingDotFrame = null;
             const currentY = Math.max(0, window.scrollY);
             const menuOpen = isOpen || homeNavTrigger.getAttribute('aria-expanded') === 'true';
+            const keepFocusedTriggerVisible = document.activeElement === homeNavTrigger
+                && homeNavTrigger.matches(':focus-visible');
 
             if (
                 !document.body.classList.contains('public-navigation-page')
@@ -50,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 || floatingDotReducedMotion.matches
                 || currentY <= FLOATING_DOT_TOP_THRESHOLD
                 || menuOpen
-                || document.activeElement === homeNavTrigger
+                || keepFocusedTriggerVisible
             ) {
                 showFloatingDot();
                 resetFloatingDotScroll();
@@ -97,6 +246,8 @@ document.addEventListener('DOMContentLoaded', function () {
             pendingMenuFocusFrame = null;
             if (!isOpen || homeNavPanel.contains(document.activeElement)) return;
 
+            const focusable = menuFocusableElements();
+            const initialMenuFocus = focusable.find(element => !element.matches('[data-destination-sidebar-search]')) || focusable[0];
             initialMenuFocus?.focus({ preventScroll: true });
             if (homeNavPanel.contains(document.activeElement)) return;
 
@@ -117,6 +268,7 @@ document.addEventListener('DOMContentLoaded', function () {
             homeNavPanel.setAttribute('aria-hidden', String(!open));
             homeNavPanel.inert = !open;
             document.body.classList.toggle('home-navigation-open', open);
+            setSearchOpen?.(open);
 
             if (open) {
                 showFloatingDot();
@@ -142,10 +294,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        homeNavPanel.querySelectorAll('a').forEach(function(link) {
-            link.addEventListener('click', function() {
+        homeNavPanel.addEventListener('click', function (event) {
+            if (event.target.closest('a[href]') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
                 setHomeNavOpen(false, false);
-            });
+            }
         });
 
         document.addEventListener('keydown', function(event) {
@@ -157,9 +309,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            if (event.key === 'Tab' && menuFocusableElements.length) {
-                const first = menuFocusableElements[0];
-                const last = menuFocusableElements[menuFocusableElements.length - 1];
+            if (event.key === 'Tab') {
+                const focusable = menuFocusableElements();
+                if (!focusable.length) return;
+
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
                 if (!homeNavPanel.contains(document.activeElement) || document.activeElement === homeNavPanel) {
                     event.preventDefault();
                     (event.shiftKey ? last : first).focus();
@@ -176,6 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const siteHeader = document.getElementById('siteHeader');
         const homeHero = document.querySelector('body.page-home .hp-hero');
         const heroNavigation = siteHeader?.dataset.heroNavigation;
+        const defaultNavigationTone = homeNavTrigger.dataset.tone || 'forest';
 
         function positionHomepageNavigation() {
             if (!homeHero) return;
@@ -248,7 +404,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const bounds = homeNavTrigger.getBoundingClientRect();
                 const x = Math.round(bounds.left + bounds.width / 2);
                 const y = Math.round(bounds.top + bounds.height / 2);
-                let tone = homeNavTrigger.dataset.tone || 'forest';
+                let tone = defaultNavigationTone;
                 let imageTone = null;
                 let surfaceTone = null;
                 let heroScrimAtTrigger = false;
@@ -343,6 +499,123 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.addEventListener('click', function (e) {
             if (!userDropdownParent?.contains(e.target)) closeUserMenu(false);
+        });
+    }
+
+    // ── Notification bell dropdown & unread sync ─────────────────────────────
+    const notifBtn = document.getElementById('notifMenuBtn');
+    const notifDropdown = document.getElementById('notifDropdown');
+    const notifDropdownParent = notifBtn?.closest('.nav-notif-dropdown');
+
+    function setNotifMenu(open) {
+        if (!notifBtn || !notifDropdown) return;
+        if (open) closeUserMenu(false);
+        notifDropdownParent?.classList.toggle('is-open', open);
+        notifBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        notifDropdown.setAttribute('aria-hidden', open ? 'false' : 'true');
+        notifDropdown.inert = !open;
+    }
+
+    function closeNotifMenu(returnFocus) {
+        if (!notifBtn || !notifDropdown) return;
+        if (notifBtn.getAttribute('aria-expanded') !== 'true') return;
+        setNotifMenu(false);
+        if (returnFocus) notifBtn.focus();
+    }
+
+    function syncUnreadBadges(count) {
+        const display = count > 99 ? '99+' : String(count);
+        document.querySelectorAll('[data-notif-badge]').forEach(function (el) {
+            el.textContent = display;
+            el.hidden = count <= 0;
+        });
+        const markAllBtn = notifDropdown?.querySelector('[data-notif-mark-all]');
+        if (markAllBtn) markAllBtn.disabled = count <= 0;
+    }
+
+    function triggerBellRing() {
+        if (!notifBtn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        notifBtn.classList.remove('is-ringing');
+        void notifBtn.offsetWidth;
+        notifBtn.classList.add('is-ringing');
+        notifBtn.addEventListener('animationend', function () {
+            notifBtn.classList.remove('is-ringing');
+        }, { once: true });
+    }
+
+    if (notifBtn && notifDropdown) {
+        setNotifMenu(false);
+
+        notifBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setNotifMenu(notifBtn.getAttribute('aria-expanded') !== 'true');
+        });
+
+        notifDropdown.addEventListener('click', function (e) { e.stopPropagation(); });
+
+        notifDropdownParent?.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeNotifMenu(true);
+            }
+        });
+
+        notifDropdownParent?.addEventListener('focusout', function (e) {
+            if (!notifDropdownParent.contains(e.relatedTarget)) closeNotifMenu(false);
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!notifDropdownParent?.contains(e.target)) closeNotifMenu(false);
+        });
+
+        const markAllBtn = notifDropdown.querySelector('[data-notif-mark-all]');
+        const markAllUrl = notifBtn.dataset.markAllUrl;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+        if (markAllBtn && markAllUrl) {
+            markAllBtn.addEventListener('click', async function () {
+                markAllBtn.disabled = true;
+                try {
+                    const res = await fetch(markAllUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                    });
+                    if (res.ok) {
+                        lastUnread = 0;
+                        notifBtn.dataset.initialUnread = '0';
+                        syncUnreadBadges(0);
+                        notifDropdown.querySelectorAll('[data-notif-item]').forEach(function (item) {
+                            item.classList.remove('is-unread');
+                            item.querySelector('.nav-notif-menu__dot')?.remove();
+                        });
+                    }
+                } finally {
+                    markAllBtn.disabled = Number(notifBtn.dataset.initialUnread || 0) <= 0;
+                }
+            });
+        }
+
+        // Sync unread count on focus/visibility return and ring briefly if count increased
+        let lastUnread = Number(notifBtn.dataset.initialUnread || 0);
+        const unreadUrl = notifBtn.dataset.unreadCountUrl;
+        async function refreshUnreadCount() {
+            if (!unreadUrl || document.hidden) return;
+            try {
+                const res = await fetch(unreadUrl, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.count === 'number') {
+                    if (data.count > lastUnread) triggerBellRing();
+                    lastUnread = data.count;
+                    syncUnreadBadges(data.count);
+                }
+            } catch {}
+        }
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) refreshUnreadCount();
         });
     }
 

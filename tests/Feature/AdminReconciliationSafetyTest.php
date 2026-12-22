@@ -35,7 +35,7 @@ class AdminReconciliationSafetyTest extends TestCase
         ]);
     }
 
-    public function test_admin_resolve_then_late_settlement_prevents_double_voucher_redemption(): void
+    public function test_verified_closure_then_delayed_on_time_settlement_prevents_double_voucher_redemption(): void
     {
         // Setup: tokenless pending attempt with voucher reservation
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
@@ -110,20 +110,23 @@ class AdminReconciliationSafetyTest extends TestCase
             'order_id' => 'TOKENLESS-ORDER-001',
             'gross_amount' => 48500,
             'status' => 'pending',
-            'snap_token' => null,
+            'snap_token' => 'first-session-token',
             'transaction_id' => null,
-            'reconciliation_issue' => 'tokenless_unresolved',
         ]);
 
-        $otherAttempt = $attempt->replicate()->fill(['order_id' => 'TOKENLESS-ORDER-002']);
+        $otherAttempt = $attempt->replicate()->fill(['order_id' => 'TOKENLESS-ORDER-002', 'snap_token' => 'second-session-token']);
         $otherAttempt->save();
+        config(['midtrans.order_status_covers_enabled_channels' => true]);
+        Http::fake(['https://app.sandbox.midtrans.com/snap/v1/transactions/*/cancel' => Http::response([
+            'canceled_at' => now()->toIso8601String(),
+        ])]);
         Log::spy();
         $this->actingAs($admin)
             ->post(route('admin.bookings.attempts.resolve', [$bookingWithVoucher, $attempt]))
             ->assertRedirect()
             ->assertSessionHas('success');
 
-        $this->assertSame('failed', $attempt->fresh()->status);
+        $this->assertSame('expired', $attempt->fresh()->status);
         $this->assertNull($attempt->fresh()->reconciliation_issue);
         $this->assertSame($bookingWithVoucher->id, $voucher->fresh()->current_booking_id);
 
@@ -132,19 +135,15 @@ class AdminReconciliationSafetyTest extends TestCase
             ->assertSessionHas('success');
 
         $voucher->refresh();
-        $this->assertNull($voucher->current_booking_id, 'Voucher should be released after admin resolve');
-        Http::assertNothingSent();
-        foreach ([[$attempt, false], [$otherAttempt, true]] as [$resolvedAttempt, $released]) {
-            Log::shouldHaveReceived('info', ['Admin manually resolved unverified tokenless payment attempt.', [
+        $this->assertNull($voucher->current_booking_id);
+        foreach ([$attempt, $otherAttempt] as $resolvedAttempt) {
+            Log::shouldHaveReceived('info', ['Admin checked Midtrans payment closure.', [
                 'admin_user_id' => $admin->id,
                 'booking_id' => $bookingWithVoucher->id,
                 'payment_attempt_id' => $resolvedAttempt->id,
-                'action' => 'resolve',
-                'reason' => 'manual_operator_decision',
-                'attempt_status_before' => 'pending',
-                'attempt_status_after' => 'failed',
-                'booking_status' => Booking::STATUS_EXPIRED,
-                'voucher_released' => $released,
+                'closed' => true,
+                'attempt_status' => 'expired',
+                'reconciliation_issue' => null,
             ]])->once();
         }
 
@@ -173,6 +172,7 @@ class AdminReconciliationSafetyTest extends TestCase
             'currency' => 'IDR',
             'transaction_status' => 'settlement',
             'transaction_id' => 'LATE-TX-001',
+            'settlement_time' => now()->subHours(3)->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s'),
             'payment_type' => 'qris',
             'fraud_status' => 'accept',
             'signature_key' => hash('sha512', $attempt->order_id.'200'.$gross.config('midtrans.signature_key')),
@@ -223,7 +223,7 @@ class AdminReconciliationSafetyTest extends TestCase
         $this->assertNotNull($voucher->redeemed_at);
         $this->assertSame(1, UserNotification::where('booking_id', $newBooking->id)->count());
         $this->assertSame(0, UserNotification::where('booking_id', $bookingWithVoucher->id)->count());
-        Http::assertSentCount(3);
+        Http::assertSentCount(7);
     }
 
     public function test_admin_verify_logs_audit_trail(): void
@@ -300,14 +300,13 @@ class AdminReconciliationSafetyTest extends TestCase
         Log::shouldReceive('info')
             ->once()
             ->withArgs(function ($message, $context) {
-                return $message === 'Admin manually resolved unverified tokenless payment attempt.'
+                return $message === 'Admin checked Midtrans payment closure.'
                     && isset($context['admin_user_id'])
                     && isset($context['booking_id'])
                     && isset($context['payment_attempt_id'])
-                    && $context['action'] === 'resolve'
-                    && $context['reason'] === 'manual_operator_decision'
-                    && $context['attempt_status_before'] === 'pending'
-                    && $context['attempt_status_after'] === 'failed';
+                    && ! $context['closed']
+                    && $context['attempt_status'] === 'pending'
+                    && $context['reconciliation_issue'] === 'tokenless_unresolved';
             });
 
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
@@ -352,6 +351,6 @@ class AdminReconciliationSafetyTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.bookings.attempts.resolve', [$booking, $attempt]))
             ->assertRedirect()
-            ->assertSessionHas('success');
+            ->assertSessionHas('error');
     }
 }

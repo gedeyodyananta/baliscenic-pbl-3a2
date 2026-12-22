@@ -1,0 +1,15 @@
+.site-notices {
+    --notice-top: calc(max(env(safe-area-inset-top, 0px), var(--notice-nav-bottom, 0px)) + .75rem);
+    position: fixed;
+    z-index: 1005;
+    top: var(--notice-top);
+    left: max(1rem, env(safe-area-inset-left, 0px));
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    max-width: 26rem;
+    margin-inline: auto;
+    pointer-events: none;
+}
+
+.site-notices__items {
+    max-height: calc(100dvh - var(--notice-top) - max(1rem, env(safe-area-inset-bottom, 0px)));
+}

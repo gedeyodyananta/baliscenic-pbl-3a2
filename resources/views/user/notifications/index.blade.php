@@ -1,49 +1,42 @@
 @extends('layouts.app')
 @section('title', __('app.nav_notifications') . ' | Bali Scenic')
 @section('tab_title', __('app.nav_notifications'))
-@section('styles')
-<x-stylesheet file="customer-area.css" />
-@endsection
 
 @section('content')
-<section class="usr-section usr-account-page usr-notifications-page">
-    <div class="container usr-wrap">
-        @include('user.profile._sidebar', ['active' => 'user_notifications'])
-
-        <div class="usr-main">
+<x-account-shell active="user_notifications">
             @include('user.profile._page-heading', [
                 'title' => __('app.nav_notifications'),
+                'backUrl' => route('profile.index'),
+                'backLabel' => __('app.back'),
             ])
 
-            <section class="usr-card usr-notifications-card" aria-labelledby="usr-account-page-title">
+            <x-card tag="section" aria-labelledby="usr-account-page-title">
                 @if($notifications->isEmpty())
-                    <div class="usr-empty">
-                        <i class="fa-solid fa-bell-slash" aria-hidden="true"></i>
-                        <h3>{{ __('app.notifications_empty_title') }}</h3>
-                        <p>{{ __('app.notifications_empty_description') }}</p>
-                    </div>
+                    <x-empty-state variant="account" icon="fa-solid fa-bell-slash" heading-tag="h3"
+                                   :title="__('app.notifications_empty_title')"
+                                   :description="__('app.notifications_empty_description')" />
                 @else
-                    <ul class="usr-notification-list">
+                    <ul class="flex flex-col m-0 p-0 list-none">
                         @foreach($notifications as $notif)
                             @php($text = $notif->localizedText())
-                            <li class="usr-notification-item {{ $notif->is_read ? '' : 'is-unread' }}">
-                                <div class="usr-notification-content">
-                                    <header class="usr-notification-heading">
-                                        <h2 class="usr-notification-title">
+                            <li class="py-4 first:pt-0 border-b border-[var(--bs-outline)] {{ $notif->is_read ? '' : 'px-3 rounded-[8px] bg-[color-mix(in_srgb,var(--color-bali-sage)_18%,var(--bs-surface))]' }}">
+                                <div class="min-w-0 wrap-anywhere">
+                                    <header class="flex items-baseline flex-wrap justify-between gap-[2px_16px] max-[640px]:gap-[2px_12px] mb-1">
+                                        <h2 class="flex items-baseline gap-[7px] m-0 text-on-surface font-sans text-[14px]/[1.5] {{ $notif->is_read ? 'font-[650]' : 'font-bold' }} [overflow-wrap:anywhere]">
                                             @if(!$notif->is_read)
-                                                <span class="usr-notification-unread-mark" aria-hidden="true"></span>
+                                                <span class="w-2 h-2 flex-[0_0_8px] self-center rounded-full bg-bali-forest" aria-hidden="true"></span>
                                                 <span class="sr-only">{{ __('app.notifications_unread') }}</span>
                                             @endif
                                             {{ $text['title'] }}
                                         </h2>
-                                        <time class="usr-notification-time" datetime="{{ $notif->created_at->toIso8601String() }}">
+                                        <time class="flex-none text-charcoal-muted font-sans text-[12px] leading-[1.5] whitespace-nowrap" datetime="{{ $notif->created_at->toIso8601String() }}">
                                             {{ $notif->created_at->locale(app()->getLocale())->diffForHumans() }}
                                         </time>
                                     </header>
-                                    <p class="usr-notification-message">{{ $text['message'] }}</p>
+                                    <p class="m-0 text-charcoal-muted font-sans text-[14px] leading-[1.55]">{{ $text['message'] }}</p>
                                     @if($notif->booking)
                                         @php($invitation = $notif->review_invitation_booking_id !== null)
-                                        <a class="usr-notification-booking-link"
+                                        <a class="inline-flex items-center gap-1.5 mt-1 max-[640px]:min-h-[44px] text-primary font-sans text-[13px]/[1.4] font-semibold [overflow-wrap:anywhere]"
                                            href="{{ $invitation
                                                ? route('reviews.create', ['booking_code' => $notif->booking->booking_code])
                                                : route('bookings.show', $notif->booking->booking_code) }}">
@@ -55,10 +48,8 @@
                             </li>
                         @endforeach
                     </ul>
-                    <div class="usr-notifications-pagination">{{ $notifications->links() }}</div>
+                    <div class="pt-4">{{ $notifications->links() }}</div>
                 @endif
-            </section>
-        </div>
-    </div>
-</section>
+            </x-card>
+</x-account-shell>
 @endsection

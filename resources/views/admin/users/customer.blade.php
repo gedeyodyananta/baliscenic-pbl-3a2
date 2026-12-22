@@ -3,7 +3,7 @@
 @section('title', __('customer_management.details'))
 @section('page_title', __('customer_management.details'))
 @section('top_actions')
-    <a class="adm-btn adm-btn-outline" href="{{ route('admin.users.index') }}">{{ __('customer_management.back') }}</a>
+    <x-back-link :href="route('admin.users.index')" class="adm-btn adm-btn-outline">{{ __('customer_management.back') }}</x-back-link>
 @endsection
 
 @section('content')
@@ -18,7 +18,7 @@
         </dl>
     </section>
 
-    <form class="rv-panel sf-panel" method="POST" action="{{ route('admin.users.access', $user) }}">
+    <form class="rv-panel sf-panel" method="POST" action="{{ route('admin.users.access', $user) }}" data-explicit-submit data-confirm-unsaved @if(old('reason')) data-restored-draft @endif>
         @csrf
         @method('PATCH')
         <input type="hidden" name="action" value="{{ $action }}">

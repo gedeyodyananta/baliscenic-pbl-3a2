@@ -4,91 +4,51 @@
 @section('meta_description', __('app.password_reset_new_subtitle'))
 
 @section('content')
-<div class="auth-page"
-     style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
-    <div class="auth-card">
-        <a href="{{ route('login') }}" class="auth-back">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-            {{ __('app.password_reset_back_to_login') }}
-        </a>
+<x-auth-shell :back-href="route('login')"
+              :back-label="__('app.password_reset_back_to_login')"
+              :back-form="true"
+              :title="__('app.password_reset_new_title')"
+              :subtitle="__('app.password_reset_new_subtitle')">
 
-        <div class="auth-brand auth-brand-prominent">
-            <x-brand-logo class="auth-brand-logo" width="128" height="60" />
-        </div>
-
-        <div class="auth-divider"></div>
-
-        <div class="auth-heading">
-            <h1 class="auth-title">{{ __('app.password_reset_new_title') }}</h1>
-            <p class="auth-subtitle">{{ __('app.password_reset_new_subtitle') }}</p>
-        </div>
-
-        <form method="POST" action="{{ route('password.update') }}" class="auth-form" novalidate>
+        <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-[14px] max-[639px]:gap-3" novalidate data-confirm-unsaved>
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
 
-            <div class="auth-field">
-                <label for="email">{{ __('app.login_email') }}</label>
-                <div class="auth-input-wrap">
-                    <i class="fa-solid fa-envelope auth-input-icon" aria-hidden="true"></i>
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           value="{{ old('email', $email) }}"
-                           placeholder="email@example.com"
-                           autocomplete="email"
-                           aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                           @if ($errors->has('email')) aria-describedby="email-error" @endif
-                           @if ($errors->has('email')) autofocus @endif
-                           required>
-                </div>
-                @error('email')
-                    <span id="email-error" class="auth-error" role="alert">{{ $message }}</span>
-                @enderror
-            </div>
+            <x-form.field variant="auth" for="email" :label="__('app.login_email')"
+                          :error="$errors->first('email')" error-id="email-error" error-role="alert">
+                <x-form.input variant="auth" icon="fa-solid fa-envelope"
+                              type="email" id="email" name="email" :value="old('email', $email)"
+                              placeholder="email@example.com" autocomplete="email"
+                              aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                              :aria-describedby="$errors->has('email') ? 'email-error' : null"
+                              :autofocus="$errors->has('email')"
+                              required />
+            </x-form.field>
 
-            <div class="auth-field">
-                <label for="password">{{ __('app.password_reset_new_password') }}</label>
-                <div class="auth-input-wrap auth-input-wrap--password">
-                    <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
-                    <input type="password"
-                           id="password"
-                           name="password"
-                           autocomplete="new-password"
-                           aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                           @if ($errors->has('password')) aria-describedby="password-error" @endif
-                           @unless ($errors->has('email') || $errors->has('password_confirmation')) autofocus @endunless
-                           required>
-                    <x-password-visibility target="password" />
-                </div>
-                @error('password')
-                    <span id="password-error" class="auth-error" role="alert">{{ $message }}</span>
-                @enderror
-            </div>
+            <x-form.field variant="auth" for="password" :label="__('app.password_reset_new_password')"
+                          :error="$errors->first('password')" error-id="password-error" error-role="alert">
+                <x-form.input variant="auth" icon="fa-solid fa-lock" :password-toggle="true"
+                              type="password" id="password" name="password" autocomplete="new-password"
+                              aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                              :aria-describedby="$errors->has('password') ? 'password-error' : null"
+                              :autofocus="!$errors->has('email') && !$errors->has('password_confirmation')"
+                              required />
+            </x-form.field>
 
-            <div class="auth-field">
-                <label for="password_confirmation">{{ __('app.password_reset_confirm_password') }}</label>
-                <div class="auth-input-wrap auth-input-wrap--password">
-                    <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
-                    <input type="password"
-                           id="password_confirmation"
-                           name="password_confirmation"
-                           autocomplete="new-password"
-                           aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
-                           @if ($errors->has('password_confirmation')) aria-describedby="password-confirmation-error" autofocus @endif
-                           required>
-                    <x-password-visibility target="password_confirmation" />
-                </div>
-                @error('password_confirmation')
-                    <span id="password-confirmation-error" class="auth-error" role="alert">{{ $message }}</span>
-                @enderror
-            </div>
+            <x-form.field variant="auth" for="password_confirmation" :label="__('app.password_reset_confirm_password')"
+                          :error="$errors->first('password_confirmation')" error-id="password-confirmation-error" error-role="alert">
+                <x-form.input variant="auth" icon="fa-solid fa-lock" :password-toggle="true"
+                              type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password"
+                              aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
+                              :aria-describedby="$errors->has('password_confirmation') ? 'password-confirmation-error' : null"
+                              :autofocus="$errors->has('password_confirmation')"
+                              required />
+            </x-form.field>
 
-            <button type="submit" class="auth-btn">
+            <x-button type="submit" variant="auth">
                 {{ __('app.password_reset_save') }}
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </button>
+            </x-button>
         </form>
-    </div>
-</div>
+</x-auth-shell>
 @endsection

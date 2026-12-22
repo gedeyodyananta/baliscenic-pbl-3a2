@@ -9,8 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <x-stylesheet file="admin.css" />
-    <x-stylesheet file="site-notifications.css" />
+    @vite(['resources/css/admin.css'])
     @yield('styles')
 </head>
 <body class="adm-body">
@@ -113,11 +112,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const confirmContinue = document.getElementById('admConfirmContinue');
     let confirmForm = null;
     let confirmTrigger = null;
+    let confirmedForm = null;
 
     window.admConfirmSubmit = function (event, message, continueLabel = confirmContinue.dataset.defaultLabel) {
+        const form = event.currentTarget.form || event.currentTarget;
+        if (form === confirmedForm) return;
+
         event.preventDefault();
         if (confirmModal.open) return;
-        confirmForm = event.currentTarget.form || event.currentTarget;
+        confirmForm = form;
         confirmTrigger = event.submitter || (event.currentTarget === confirmForm ? document.activeElement : event.currentTarget);
         confirmMessage.textContent = message;
         confirmContinue.textContent = continueLabel;
@@ -132,9 +135,15 @@ document.addEventListener('DOMContentLoaded', function () {
     confirmContinue?.addEventListener('click', () => {
         if (!confirmForm) return;
         const form = confirmForm;
+        const submitter = confirmTrigger?.form === form && confirmTrigger.type === 'submit' ? confirmTrigger : undefined;
         confirmModal.close();
         confirmForm = null;
-        form.submit();
+        confirmedForm = form;
+        try {
+            form.requestSubmit(submitter);
+        } finally {
+            confirmedForm = null;
+        }
     });
     confirmModal?.addEventListener('click', (event) => {
         if (event.target === confirmModal) {
@@ -144,7 +153,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     confirmModal?.addEventListener('close', () => {
         confirmForm = null;
-        confirmTrigger?.focus();
+        confirmTrigger?.focus({ preventScroll: true });
         confirmTrigger = null;
     });
     document.addEventListener('keydown', (event) => {
@@ -158,6 +167,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+@include('layouts.partials.form-navigation')
+<script src="{{ asset('js/admin-activity.js') }}?v={{ hash_file('sha256', public_path('js/admin-activity.js')) }}" defer></script>
 @yield('scripts')
 </body>
 </html>

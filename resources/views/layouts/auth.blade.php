@@ -13,12 +13,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    {{-- Design system tokens (needed for --bs-* variables) --}}
+    {{-- Design system tokens & consolidated styles --}}
     @vite(['resources/css/app.css'])
-    <x-stylesheet file="task-controls.css" />
-    <x-stylesheet file="public-theme.css" />
-    <x-stylesheet file="auth.css" />
-    <x-stylesheet file="site-notifications.css" />
     <script src="{{ asset('js/password-visibility.js') }}?v={{ hash_file('sha256', public_path('js/password-visibility.js')) }}" defer></script>
 
     <style>
@@ -27,10 +23,11 @@
         html, body { width: 100%; max-width: 100%; overflow-x: hidden; margin: 0; padding: 0; }
     </style>
 </head>
-<body>
+<body @class(['auth-entry' => request()->routeIs('login', 'register', 'password.*')])>
     <main id="main-content">
         @yield('content')
     </main>
     <x-site-notifications />
+    @include('layouts.partials.form-navigation')
 </body>
 </html>

@@ -72,7 +72,6 @@ class AdminPanelTest extends TestCase
             '/admin/system-feedback',
             '/admin/articles',
             '/admin/users',
-            '/admin/users/administrators',
         ] as $path) {
             $this->withSession(['locale' => 'en'])
                 ->get($path)
@@ -118,7 +117,6 @@ class AdminPanelTest extends TestCase
             '/admin/ulasan' => 'Moderasi Ulasan',
             '/admin/articles' => 'Kelola Artikel',
             '/admin/users' => 'Pengelolaan Pelanggan',
-            '/admin/users/tambah' => 'Tambah admin',
         ];
 
         foreach ($paths as $path => $title) {
@@ -194,6 +192,7 @@ class AdminPanelTest extends TestCase
             'total_amount' => $destination->ticket_price,
             'status' => Booking::STATUS_COMPLETED,
         ]);
+        $this->recordReviewPayment($booking);
 
         $this->actingAs($this->admin)
             ->get('/admin/dashboard')
@@ -244,6 +243,7 @@ class AdminPanelTest extends TestCase
 
     public function test_admin_can_create_destination(): void
     {
+        $nextOrder = (int) Destination::max('sort_order') + 1;
         $this->actingAs($this->admin)
             ->post('/admin/destinasi', [
                 'name' => 'Test Hidden Beach',
@@ -257,7 +257,16 @@ class AdminPanelTest extends TestCase
             ])
             ->assertRedirect(route('admin.destinations.index'));
 
-        $this->assertDatabaseHas('destinations', ['name' => 'Test Hidden Beach']);
+        $destination = Destination::where('name', 'Test Hidden Beach')->firstOrFail();
+        $this->assertSame($nextOrder, $destination->sort_order);
+        $this->get(route('admin.destinations.edit', $destination))->assertDontSee('name="sort_order"', false);
+        $this->put(route('admin.destinations.update', $destination), [
+            'name' => $destination->name, 'ticket_price' => 25000, 'is_active' => 1,
+            'availability_status' => 'temporarily_closed', 'sort_order' => 0,
+        ])->assertRedirect(route('admin.destinations.index'));
+        $this->assertSame($nextOrder, $destination->fresh()->sort_order);
+        $this->assertTrue($destination->fresh()->isTemporarilyClosed());
+        $this->get(route('destinations.show', $destination->slug))->assertOk();
     }
 
     public function test_destination_empty_state_spans_all_table_columns(): void
@@ -265,7 +274,7 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.destinations.index', ['search' => 'no-matching-destination']))
             ->assertOk()
-            ->assertSee('colspan="10"', false)
+            ->assertSee('colspan="8"', false)
             ->assertSee('Tidak ada destinasi yang ditemukan.');
     }
 
@@ -286,7 +295,7 @@ class AdminPanelTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_admin_can_create_user(): void
+    public function test_web_admin_provisioning_is_disabled(): void
     {
         $this->actingAs($this->admin)
             ->post('/admin/users', [
@@ -298,9 +307,11 @@ class AdminPanelTest extends TestCase
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
             ])
-            ->assertRedirect(route('admin.users.administrators'));
+            ->assertMethodNotAllowed();
 
-        $this->assertDatabaseHas('users', ['username' => 'second-admin', 'role' => 'admin']);
+        $this->get('/admin/users/tambah')->assertNotFound();
+        $this->get('/admin/users/administrators')->assertNotFound();
+        $this->assertDatabaseMissing('users', ['username' => 'second-admin']);
     }
 
     public function test_customer_details_are_read_only_and_separate_from_administrator_management(): void
@@ -314,27 +325,21 @@ class AdminPanelTest extends TestCase
         ]);
 
         $this->actingAs($this->admin)
-            ->get(route('admin.users.create'))
-            ->assertOk()
-            ->assertSee('name="role" value="admin"', false);
-
-        $this->actingAs($this->admin)
-            ->get(route('admin.users.edit', $customer))
-            ->assertRedirect(route('admin.users.details', $customer));
-        $this->get(route('admin.users.index'))->assertOk()->assertSeeText('Lihat detail')
-            ->assertDontSee(route('admin.users.edit', $customer), false);
-        $this->get(route('admin.users.administrators'))->assertOk()->assertDontSeeText($customer->email);
+            ->get(route('admin.users.index', ['role' => User::ROLE_ADMIN]))
+            ->assertOk()->assertSeeText('Lihat detail')->assertSeeText($customer->email)
+            ->assertDontSee('/admin/users/administrators', false)
+            ->assertDontSee('/admin/users/tambah', false);
         $this->withSession(['locale' => 'id'])->get(route('admin.users.details', $customer))
             ->assertOk()
             ->assertSeeText('Detail Pelanggan')->assertSeeText($customer->email)
             ->assertDontSee('name="email"', false)->assertDontSee('name="password"', false)->assertDontSee('name="role"', false);
 
-        $this->put(route('admin.users.update', $customer), [
+        $this->put('/admin/users/'.$customer->id, [
             'name' => $customer->name,
             'email' => $customer->email,
-            'role' => User::ROLE_CUSTOMER,
+            'role' => User::ROLE_ADMIN,
             'is_active' => 1,
-        ])->assertForbidden();
+        ])->assertNotFound();
 
         $this->assertDatabaseHas('users', [
             'id' => $customer->id,
@@ -345,14 +350,13 @@ class AdminPanelTest extends TestCase
     public function test_admin_cannot_change_own_role_or_deactivate_self(): void
     {
         $this->actingAs($this->admin)
-            ->put(route('admin.users.update', $this->admin), [
+            ->put('/admin/users/'.$this->admin->id, [
                 'name' => $this->admin->name,
                 'email' => $this->admin->email,
                 'role' => User::ROLE_CUSTOMER,
                 'is_active' => 0,
             ])
-            ->assertRedirect()
-            ->assertSessionHas('error', 'Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.');
+            ->assertNotFound();
 
         $this->assertDatabaseHas('users', [
             'id' => $this->admin->id,
@@ -617,8 +621,8 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('href="'.$pendingReviewsUrl.'" class="dash-attn-cta"', false)
-            ->assertSee('href="'.$pendingReviewsUrl.'" class="dash-review__see-all"', false);
+            ->assertDontSee('href="'.$pendingReviewsUrl.'" class="dash-attn-cta"', false)
+            ->assertSee('href="'.$pendingReviewsUrl.'" class="dash-data-panel__link"', false);
 
         $this->get(route('admin.reviews.index', ['destination_id' => $destination->id, 'status' => Review::STATUS_PENDING]))
             ->assertOk()

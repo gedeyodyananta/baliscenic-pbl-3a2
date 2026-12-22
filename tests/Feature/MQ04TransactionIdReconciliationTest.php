@@ -117,23 +117,8 @@ class MQ04TransactionIdReconciliationTest extends TestCase
         ]);
 
         $gateway = app(MidtransPaymentStatus::class);
-        $reconciler = app(ReconcileMidtransPayment::class);
-
-        // Fetch verified status from Status API
-        $status = $gateway->fetch($attempt);
-
-        // Simulate a conflicting transaction_id already written outside the transaction
-        // (this is what the old code did - wrote it before reconciliation)
-        DB::transaction(function () use ($attempt) {
-            PaymentAttempt::whereKey($attempt->id)->update(['transaction_id' => 'conflicting-tx-999']);
-        });
-        $attempt->refresh();
-
-        $this->assertEquals('conflicting-tx-999', $attempt->transaction_id);
-
-        // Now reconciliation should detect the conflict and reject it
         $this->expectExceptionMessage('Payment verification does not match the transaction.');
-        $reconciler->apply($attempt, $status);
+        $gateway->fetch($attempt, 'conflicting-tx-999');
     }
 
     public function test_concurrent_webhooks_with_same_transaction_id_idempotent(): void

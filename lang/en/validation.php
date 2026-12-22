@@ -195,6 +195,13 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'customer_name' => 'name on the booking',
+        'phone' => 'phone number',
+        'visit_date' => 'visit date',
+        'ticket_quantity' => 'number of tickets',
+        'terms' => 'travel terms and privacy policy',
+        'destination_id' => 'destination',
+    ],
 
 ];

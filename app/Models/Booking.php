@@ -31,13 +31,14 @@ class Booking extends Model
         'customer_name', 'address', 'phone', 'email',
         'visit_date', 'ticket_quantity', 'total_amount', 'subtotal_amount',
         'discount_amount', 'destination_revenue_amount', 'commission_amount',
-        'status', 'payment_deadline', 'reason',
+        'status', 'payment_deadline', 'payment_cancel_requested_at', 'payment_cancel_locale', 'reason',
         'refund_issued', 'refunded_at',
     ];
 
     protected $casts = [
         'visit_date' => 'date',
         'payment_deadline' => 'datetime',
+        'payment_cancel_requested_at' => 'datetime',
         'refunded_at' => 'datetime',
         'total_amount' => 'decimal:2',
         'subtotal_amount' => 'decimal:2',
@@ -183,7 +184,17 @@ class Booking extends Model
         return $this->payments()->where('verification_status', Payment::STATUS_VALID)->whereNotNull('verified_at')->exists();
     }
 
-    public function scopeWithReviewPaymentEvidence(Builder $query): Builder
+    public function scopeRecentActivity(Builder $query): Builder
+    {
+        $today = now(BaliTime::TIMEZONE)->toImmutable()->startOfDay();
+
+        return $query->whereBetween('bookings.created_at', [
+            $today->subDays(6)->utc(),
+            $today->endOfDay()->utc(),
+        ]);
+    }
+
+    public function scopeWithVerifiedPaymentEvidence(Builder $query): Builder
     {
         return $query->where(function (Builder $query): void {
             $query->whereHas('paymentAttempts', fn (Builder $query): Builder => $query
@@ -270,9 +281,8 @@ class Booking extends Model
             return false;
         }
 
-        // MQ-03: Preserve voucher reservations for ambiguous payment attempts until terminal verification
-        // A missing Snap token or local deadline doesn't prove gateway failure
-        if ($this->paymentAttempts()->where('status', 'pending')->exists()) {
+        if ($this->paymentAttempts()->awaitingClosure()->exists()
+            || $this->paymentAttempts()->where('status', 'paid')->whereNotNull('reconciliation_issue')->exists()) {
             return false;
         }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
@@ -34,5 +35,16 @@ class NotificationController extends Controller
         $count = auth()->user()->unreadUserNotifications()->count();
 
         return response()->json(['count' => $count]);
+    }
+
+    public function markAllRead(Request $request)
+    {
+        $request->user()->unreadUserNotifications()->update(['is_read' => true]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['count' => 0]);
+        }
+
+        return back();
     }
 }

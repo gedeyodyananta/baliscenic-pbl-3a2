@@ -29,7 +29,7 @@ class BrowserBrandingTest extends TestCase
             '/about' => 'About | Bali Scenic',
             '/information' => 'Travel Information | Bali Scenic',
             '/contact' => 'Contact | Bali Scenic',
-            '/login' => 'Sign In to Your Account | Bali Scenic',
+            '/login' => 'Sign in to your account | Bali Scenic',
             '/daftar' => 'Create New Account | Bali Scenic',
         ];
 
@@ -198,11 +198,11 @@ class BrowserBrandingTest extends TestCase
         $this->assertCount(0, array_filter($layers, static fn (array $layer): bool => ($layer['ty'] ?? null) === 5));
     }
 
-    public function test_homepage_plays_the_welcome_lottie_over_a_solid_background_without_a_static_hero_logo(): void
+    public function test_homepage_mounts_the_ink_reveal_over_the_rendered_hero(): void
     {
         $response = $this->get('/')->assertOk();
         $content = $response->getContent();
-        $introPosition = strpos($content, 'data-welcome-intro');
+        $introPosition = strpos($content, 'class="welcome-intro"');
         $heroPosition = strpos($content, '<section class="hp-hero"');
         $introEndPosition = strpos($content, '</div>', $introPosition);
         $heroEndPosition = strpos($content, '</section>', $heroPosition);
@@ -214,56 +214,60 @@ class BrowserBrandingTest extends TestCase
         $this->assertNotFalse($introEndPosition);
         $this->assertNotFalse($heroEndPosition);
         $this->assertLessThan($heroPosition, $introPosition);
-        $this->assertStringContainsString('data-welcome-intro-canvas', $introMarkup);
-        $this->assertStringContainsString('data-src="' . asset('assets/branding/baliscenic-intro-single.lottie') . '"', $introMarkup);
+        $this->assertStringContainsString('<svg class="welcome-intro__logo"', $introMarkup);
+        $this->assertSame(6, substr_count($introMarkup, 'class="welcome-intro__outline" pathLength="1"'));
+        $this->assertStringContainsString('class="welcome-intro__wordmark"', $introMarkup);
+        $this->assertStringNotContainsString('.lottie', $content);
         $this->assertStringNotContainsString('welcome-intro-background', $introMarkup);
-        $homeCss = file_get_contents(public_path('css/home.css'));
-        $this->assertStringContainsString('--bs-intro-surface: var(--color-bali-forest);', $homeCss);
-        $this->assertStringContainsString('background: var(--bs-intro-surface);', $homeCss);
-        $this->assertStringNotContainsString('welcome-intro__static', $introMarkup);
-        $this->assertStringContainsString('class="welcome-intro__logo"', $introMarkup);
-        $this->assertStringContainsString('src="' . asset('assets/branding/baliscenic-dark.svg') . '"', $introMarkup);
-        $this->assertStringContainsString('html.welcome-intro-playing .welcome-intro__logo { visibility: hidden; }', $homeCss);
+        $homeCss = file_get_contents(resource_path('css/app.css'));
+        $this->assertStringContainsString('backdrop-filter: blur(9px);', $homeCss);
+        $this->assertStringContainsString('html.welcome-intro-active .welcome-intro { display: grid; }', $homeCss);
         $this->assertStringNotContainsString('data-homepage-brand', $heroMarkup);
-        $this->assertStringNotContainsString('baliscenic-dark.svg', $heroMarkup);
-        $this->assertStringContainsString(asset('images/home-hero-coastal-landscape.webp'), $heroMarkup);
+        $this->assertStringContainsString('baliscenic-ivory-wordmark.svg', $heroMarkup);
+        $this->assertStringContainsString('class="hp-hero-wordmark"', $heroMarkup);
+        $this->assertStringContainsString(asset('images/home-hero/kelingking-desktop.webp'), $heroMarkup);
         $this->assertStringContainsString('id="home-title"', $heroMarkup);
-        $this->assertStringContainsString('class="hp-hero-content"', $heroMarkup);
-        $pendingBootstrap = strpos($content, "classList.add('welcome-intro-pending')");
-        $homeStylesheet = strpos($content, asset('css/home.css'));
+        $this->assertStringContainsString('class="container-page"', $heroMarkup);
+        $pendingBootstrap = strpos($content, "classList.add('welcome-intro-active')");
+        $homeStylesheet = strpos($content, '/build/assets/app-');
         $this->assertNotFalse($pendingBootstrap);
         $this->assertNotFalse($homeStylesheet);
         $this->assertLessThan($homeStylesheet, $pendingBootstrap);
 
         $this->get('/about')
             ->assertOk()
-            ->assertDontSee('data-welcome-intro-canvas', false)
+            ->assertDontSee('data-welcome-intro', false)
             ->assertDontSee('baliscenic-intro-single.lottie', false);
     }
 
-    public function test_homepage_preloads_its_hero_image_and_omits_the_scroll_prompt(): void
+    public function test_homepage_preloads_its_responsive_hero_image_and_renders_a_decorative_scroll_indicator(): void
     {
         $response = $this->get('/')->assertOk();
         $content = $response->getContent();
 
         $response->assertSee(
-            '<link rel="preload" as="image" href="' . asset('images/home-hero-coastal-landscape.webp') . '"',
+            '<link rel="preload" as="image" href="' . asset('images/home-hero/kelingking-desktop.webp') . '"',
             false
         );
         $this->assertStringContainsString('id="home-title"', $content);
-        $this->assertStringNotContainsString('hp-hero-scroll', $content);
+        $this->assertStringContainsString('class="hp-hero-scroll" aria-hidden="true"', $content);
+        $this->assertStringContainsString(asset('images/home-hero/kelingking-mobile.webp'), $content);
         $this->assertStringNotContainsString('Scroll for Discover', $content);
         $this->assertStringNotContainsString('Scroll to discover', $content);
         $this->assertStringNotContainsString('Gulir untuk menjelajah', $content);
     }
 
-    public function test_homepage_scroll_prompt_is_absent_in_each_supported_locale(): void
+    public function test_homepage_photo_caption_is_localized_in_each_supported_locale(): void
     {
         foreach (['en', 'id'] as $locale) {
             $content = $this->withSession(['locale' => $locale])->get('/')->assertOk()->getContent();
 
-            foreach (['Scroll for Discover', 'Scroll to discover', 'Gulir untuk menjelajah', 'hp-hero-scroll'] as $prompt) {
-                $this->assertStringNotContainsString($prompt, $content, $locale . ' homepage must not render a scroll prompt');
+            $this->assertStringContainsString($locale === 'id' ? 'Pantai Kelingking' : 'Kelingking Beach', $content);
+
+            $this->assertStringContainsString('class="hp-hero-location__area">Nusa Penida</span>', $content);
+
+            foreach (['Scroll for Discover', 'Scroll to discover', 'Gulir untuk menjelajah'] as $prompt) {
+                $this->assertStringNotContainsString($prompt, $content, $locale . ' homepage must omit verbose scroll copy');
             }
         }
     }

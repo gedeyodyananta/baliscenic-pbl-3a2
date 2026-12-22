@@ -201,6 +201,31 @@ class BookingFlowTest extends TestCase
         $this->assertSame($profile, $this->customer->fresh()->getRawOriginal());
     }
 
+    public function test_checkout_validates_and_preserves_local_and_international_phone_numbers(): void
+    {
+        $this->actingAs($this->customer);
+        $data = [
+            'destination_id' => $this->destination->id,
+            'customer_name' => $this->customer->name,
+            'ticket_quantity' => 1,
+            'visit_date' => \App\Support\BaliTime::today(),
+            'terms' => '1',
+        ];
+
+        $validNumbers = ['081234567890', '6281234567891', '+6281234567892', '+442079460958'];
+        foreach ($validNumbers as $phone) {
+            $this->post(route('bookings.store'), $data + ['phone' => $phone])->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('bookings', ['user_id' => $this->customer->id, 'phone' => $phone]);
+        }
+
+        foreach (['+9991234', '081234ABC', '0812-3456-7890', '0812+34567890', '081234', '+6212345678901234', ' 081234567890 '] as $phone) {
+            $this->withSession(['locale' => 'id'])->postJson(route('bookings.store'), $data + ['phone' => $phone])
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.phone.0', __('app.phone_invalid', [], 'id'));
+        }
+        $this->assertSame(count($validNumbers), $this->customer->bookings()->count());
+    }
+
     public function test_checkout_cannot_substitute_a_submitted_email_for_a_missing_account_email(): void
     {
         $this->customer->update(['email' => null]);
@@ -347,7 +372,7 @@ class BookingFlowTest extends TestCase
             ->assertDontSee('class="booking-flow__section-index"', false)
             ->assertSee('id="booking-destination-title">Destination</h2>', false)
             ->assertSee('id="booking-visit-title">Visit details</h2>', false)
-            ->assertSee('id="booking-visitor-title">Visitor details</h2>', false);
+            ->assertSee('id="booking-visitor-title">Booking contact</h2>', false);
     }
 
     public function test_booking_and_payment_progress_expose_localized_step_states(): void
@@ -585,17 +610,17 @@ class BookingFlowTest extends TestCase
             ->assertSee('booking-flow__intro-code', false)
             ->assertSee('booking-flow__intro-created', false)
             ->assertSee('data-site-notice data-type="success"', false)
-            ->assertSee('Booking created successfully!')
-            ->assertSee('Complete your payment to confirm your reservation and receive your e-ticket.')
+            ->assertSee('Booking created.')
+            ->assertSee('Complete payment to confirm your booking and receive your e-ticket.')
             ->assertSee('aria-label="Close notification"', false)
             ->assertDontSee('class="alert alert-success"', false);
 
         $this->assertSame(1, substr_count($paymentPage->getContent(), 'data-site-notice data-type="success"'));
-        $this->assertSame(1, substr_count($paymentPage->getContent(), 'Booking created successfully!'));
+        $this->assertSame(1, substr_count($paymentPage->getContent(), 'Booking created.'));
 
         $this->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
-            ->assertDontSee('Booking created successfully!');
+            ->assertDontSee('Booking created.');
     }
 
     public function test_booking_creation_toast_uses_indonesian_copy(): void
@@ -624,8 +649,8 @@ class BookingFlowTest extends TestCase
             ->assertSee('Kode pemesanan:')
             ->assertSee('Dibuat')
             ->assertSee('WITA')
-            ->assertSee('Pemesanan berhasil dibuat!')
-            ->assertSee('Selesaikan pembayaran untuk mengonfirmasi reservasi dan menerima e-tiket.')
+            ->assertSee('Pemesanan berhasil dibuat.')
+            ->assertSee('Selesaikan pembayaran untuk mengonfirmasi pemesanan dan mendapatkan e-tiket.')
             ->assertSee('aria-label="Tutup notifikasi"', false)
             ->assertDontSee('class="alert alert-success"', false);
     }
@@ -716,31 +741,6 @@ class BookingFlowTest extends TestCase
         $this->get(route('privacy'))->assertOk()->assertSee('Privacy Policy');
         $this->withSession(['locale' => 'id'])->get(route('terms'))->assertOk()->assertSee('Ketentuan Perjalanan');
         $this->withSession(['locale' => 'id'])->get(route('privacy'))->assertOk()->assertSee('Kebijakan Privasi');
-    }
-
-    public function test_checkout_validates_and_preserves_local_and_international_phone_numbers(): void
-    {
-        $this->actingAs($this->customer);
-        $data = [
-            'destination_id' => $this->destination->id,
-            'customer_name' => $this->customer->name,
-            'ticket_quantity' => 1,
-            'visit_date' => \App\Support\BaliTime::today(),
-            'terms' => '1',
-        ];
-
-        $validNumbers = ['081234567890', '6281234567891', '+6281234567892', '+442079460958'];
-        foreach ($validNumbers as $phone) {
-            $this->post(route('bookings.store'), $data + ['phone' => $phone])->assertSessionHasNoErrors();
-            $this->assertDatabaseHas('bookings', ['user_id' => $this->customer->id, 'phone' => $phone]);
-        }
-
-        foreach (['+9991234', '081234ABC', '0812-3456-7890', '0812+34567890', '081234', '+6212345678901234', ' 081234567890 '] as $phone) {
-            $this->withSession(['locale' => 'id'])->postJson(route('bookings.store'), $data + ['phone' => $phone])
-                ->assertUnprocessable()
-                ->assertJsonPath('errors.phone.0', __('app.phone_invalid', [], 'id'));
-        }
-        $this->assertSame(count($validNumbers), $this->customer->bookings()->count());
     }
 
     private function makeBooking(): Booking

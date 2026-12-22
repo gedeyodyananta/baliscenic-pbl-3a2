@@ -17,21 +17,17 @@
 .d2-panel { background:#fff; border-radius:12px; border:1px solid var(--adm-border); overflow:hidden; }
 .d2-table-wrap { overflow-x:auto; overscroll-behavior-inline:contain; }
 .d2-table { width:100%; border-collapse:collapse; }
-.d2-table { min-width:1000px; table-layout:fixed; }
+.d2-table { min-width:1080px; table-layout:fixed; }
 .d2-table th { background:#F2F1EB; padding:12px 10px; text-align:left; font-size:11px; font-weight:700; color:var(--adm-muted); letter-spacing:.05em; text-transform:uppercase; border-bottom:1px solid var(--adm-border); white-space:nowrap; }
-.d2-table td { padding:13px 10px; border-bottom:1px solid var(--adm-border); vertical-align:middle; }
-.d2-table th:nth-child(1) { width:8%; }
-.d2-table th:nth-child(2) { width:15%; }
-.d2-table th:nth-child(3) { width:8%; }
-.d2-table th:nth-child(4) { width:10%; }
-.d2-table th:nth-child(5) { width:7.2%; }
-.d2-table th:nth-child(6) { width:6.5%; }
-.d2-table th:nth-child(7) { width:8%; }
-.d2-table th:nth-child(8) { width:15%; }
-.d2-table th:nth-child(9) { width:5.5%; }
-.d2-table th:nth-child(10) { width:16.8%; }
-.d2-table td:nth-child(3) { padding-left:5px; padding-right:5px; }
-.d2-table td:nth-child(3) .d2-badge { padding-left:8px; padding-right:8px; }
+.d2-table td { padding:10px; border-bottom:1px solid var(--adm-border); vertical-align:middle; }
+.d2-table th:nth-child(1) { width:78px; }
+.d2-table th:nth-child(3) { width:155px; }
+.d2-table th:nth-child(4) { width:108px; }
+.d2-table th:nth-child(5) { width:93px; }
+.d2-table :is(th, td):nth-child(6),
+.d2-table :is(th, td):nth-child(7) { width:142px; }
+.d2-table :is(th, td):last-child:not([colspan]) { width:200px; padding-inline-end:16px; }
+.d2-category { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .d2-table tr:last-child td { border-bottom:none; }
 .d2-table tr:hover td { background:#F8F8F4; }
 .d2-thumb { width:56px; height:56px; border-radius:8px; object-fit:cover; border:1px solid var(--adm-border); display:block; }
@@ -39,9 +35,8 @@
 .d2-dest-name { font-size:14px; font-weight:700; color:var(--adm-primary); margin-bottom:2px; }
 .d2-loc-zone { font-size:12px; color:var(--adm-muted); }
 .d2-pin { color:#79551F; margin-right:4px; }
-.d2-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:600; background:#F2F1EB; color:var(--adm-text); }
-.d2-status { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:600; border:none; }
-.d2-status-toggle { min-height:36px; cursor:pointer; transition:background-color .15s ease,color .15s ease,transform .15s ease; }
+.d2-status { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; width:100%; max-width:124px; padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; border:none; }
+.d2-status-toggle { cursor:pointer; }
 .d2-status-toggle.d2-status-active:hover { background:#166534; color:#fff; }
 .d2-status-toggle.d2-status-draft:hover { background:#991b1b; color:#fff; }
 .d2-status-toggle:active { transform:translateY(1px); }
@@ -49,19 +44,21 @@
 .d2-status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
 .d2-status-active { background:#dcfce7; color:#15803d; }
 .d2-status-draft { background:#fee2e2; color:#991b1b; }
-.d2-act-edit { display:inline-flex; align-items:center; gap:5px; padding:6px 12px; min-height:34px; border-radius:7px; border:1px solid var(--adm-control-border); color:var(--adm-primary); background:#fff; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; }
-.d2-act-edit:hover { background:var(--adm-primary); color:#fff; }
-.d2-act-del { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; border:1.5px solid #fecaca; color:#dc2626; background:#fff5f5; font-size:12px; font-weight:500; cursor:pointer; }
-.d2-act-del:hover { background:#dc2626; color:#fff; }
+.d2-table .adm-actions { flex-wrap:nowrap; }
+.d2-table .adm-actions .adm-btn { padding-inline:10px; white-space:nowrap; font-size:12px; }
+.d2-table .adm-actions .fa-solid { font-size:12px; }
 .d2-table-footer { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid var(--adm-border); background:#F8F8F4; flex-wrap:wrap; gap:10px; }
-.d2-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 @media (max-width:640px) {
     .d2-search-input { flex-basis:100%; max-width:none; }
     .d2-search-input,
-    .d2-toolbar .adm-btn,
-    .d2-act-edit,
-    .d2-act-del { min-height:44px; }
-    .d2-status-toggle { min-height:44px; }
+    .d2-toolbar .adm-btn { min-height:44px; }
+    .d2-status { min-height:44px; }
+}
+@media (max-width:767px) {
+    .d2-table :is(th, td):nth-child(6),
+    .d2-table :is(th, td):nth-child(7),
+    .d2-table :is(th, td):last-child:not([colspan]) { width:auto; }
+    .d2-table .adm-actions { flex-wrap:wrap; }
 }
 </style>
 @endsection
@@ -90,10 +87,8 @@
                     <th>Kategori</th>
                     <th>Harga tiket</th>
                     <th>Pemesanan</th>
-                    <th>Ulasan</th>
-                    <th title="Menentukan apakah destinasi ditayangkan di situs publik">Tayang</th>
-                    <th title="Menentukan apakah destinasi sedang dibuka untuk pengunjung">Buka untuk kunjungan</th>
-                    <th>Urutan</th>
+                    <th title="Menentukan apakah destinasi ditayangkan di situs publik">Publikasi</th>
+                    <th title="Menentukan apakah destinasi sedang dibuka untuk pengunjung">Ketersediaan</th>
                     <th>Tindakan</th>
                 </tr>
             </thead>
@@ -123,12 +118,12 @@
                             </div>
                         </td>
                         <td>
-                            <span class="d2-badge">{{ $item->localizedCategory() ?? '-' }}</span>
+                            <span class="d2-category" title="{{ $item->localizedCategory() }}">{{ $item->localizedCategory() ?? '-' }}</span>
                         </td>
                         <td><strong>Rp {{ number_format((float) $item->ticket_price, 0, ',', '.') }}</strong></td>
                         <td><span class="adm-compact-label">Pemesanan</span>{{ $item->bookings_count }}</td>
-                        <td><span class="adm-compact-label">Ulasan</span>{{ $item->reviews_count }}</td>
                         <td>
+                            <span class="adm-compact-label">Publikasi</span>
                             <form method="POST" action="{{ route('admin.destinations.toggle', $item) }}" style="display:inline;">
                                 @csrf
                                 <button type="submit" class="d2-status d2-status-toggle {{ $item->is_active ? 'd2-status-active' : 'd2-status-draft' }}"
@@ -138,21 +133,21 @@
                             </form>
                         </td>
                         <td>
+                            <span class="adm-compact-label">Ketersediaan</span>
                             <span class="d2-status {{ $item->isAvailable() ? 'd2-status-active' : 'd2-status-draft' }}">
-                                {{ $item->isAvailable() ? 'Buka' : 'Tutup' }}
+                                {{ $item->isAvailable() ? 'Buka' : 'Tutup sementara' }}
                             </span>
                         </td>
-                        <td><span class="adm-compact-label">Urutan</span>{{ $item->sort_order }}</td>
                         <td>
-                            <div class="d2-actions">
-                                <a href="{{ route('admin.destinations.edit', $item) }}" class="d2-act-edit">
+                            <div class="adm-actions">
+                                <a href="{{ route('admin.destinations.edit', $item) }}" class="adm-btn adm-btn-outline adm-btn-sm">
                                     <i class="fa-solid fa-pen" aria-hidden="true"></i> Ubah
                                 </a>
                                 <form method="POST" action="{{ route('admin.destinations.destroy', $item) }}"
                                       onsubmit="admConfirmSubmit(event, 'Hapus destinasi ini?', 'Hapus')" style="margin:0;">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="d2-act-del">
+                                    <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">
                                         <i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus
                                     </button>
                                 </form>
@@ -161,7 +156,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10" style="text-align:center;padding:40px;color:var(--adm-text-muted);">
+                        <td colspan="8" style="text-align:center;padding:40px;color:var(--adm-text-muted);">
                             Tidak ada destinasi yang ditemukan.
                         </td>
                     </tr>

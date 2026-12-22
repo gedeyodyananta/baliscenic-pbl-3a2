@@ -6,6 +6,7 @@ use App\Models\Scopes\ExcludeDemoRecords;
 use App\Support\Rupiah;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -76,7 +77,7 @@ class Destination extends Model
 
     public function getAverageRatingAttribute(): float
     {
-        return round($this->approvedReviews()->avg('rating') ?? 0, 1);
+        return round($this->latestVerifiedReviewerReviews()->avg('rating') ?? 0, 1);
     }
 
     public function scopeActive($query)
@@ -271,20 +272,33 @@ class Destination extends Model
 
     public function approvedReviews()
     {
-        return $this->reviews()->where('status', Review::STATUS_APPROVED);
+        return $this->reviews()->approved();
     }
 
-    public function verifiedApprovedReviews()
+    public function latestVerifiedReviewerReviews()
     {
-        return $this->approvedReviews()
-            ->whereHas('booking', fn (Builder $query): Builder => $query->withReviewPaymentEvidence());
+        $ranked = Review::query()
+            ->approved()
+            ->whereHas('booking', fn (Builder $query): Builder => $query->withVerifiedPaymentEvidence())
+            ->join('bookings as reviewer_bookings', 'reviewer_bookings.id', '=', 'reviews.booking_id')
+            ->whereNotNull('reviewer_bookings.user_id')
+            ->select('reviews.id')
+            ->selectRaw('ROW_NUMBER() OVER (
+                PARTITION BY reviews.destination_id, reviewer_bookings.user_id
+                ORDER BY reviews.created_at DESC, reviews.id DESC
+            ) AS reviewer_rank');
+
+        return $this->reviews()->whereIn('reviews.id', DB::query()
+            ->fromSub($ranked->toBase(), 'ranked_reviews')
+            ->select('id')
+            ->where('reviewer_rank', 1));
     }
 
     public function scopeWithRatingSummary(Builder $query): Builder
     {
         return $query
-            ->withCount(['verifiedApprovedReviews as approved_reviews_count'])
-            ->withAvg('verifiedApprovedReviews as approved_reviews_avg_rating', 'rating');
+            ->withCount(['latestVerifiedReviewerReviews as approved_reviews_count'])
+            ->withAvg('latestVerifiedReviewerReviews as approved_reviews_avg_rating', 'rating');
     }
 
     public function demoReviews()

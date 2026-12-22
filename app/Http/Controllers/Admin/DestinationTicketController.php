@@ -17,7 +17,7 @@ class DestinationTicketController extends Controller
 
     public function index(Request $request)
     {
-        $query = Destination::withCount(['bookings', 'reviews']);
+        $query = Destination::with('photos')->withCount('bookings');
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
@@ -130,7 +130,6 @@ class DestinationTicketController extends Controller
             'ticket_price' => 'required|numeric|min:0',
             'is_active' => 'nullable|boolean',
             'availability_status' => 'nullable|in:available,temporarily_closed',
-            'sort_order' => 'nullable|integer|min:0',
             'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'remove_cover_image' => 'nullable|boolean',
             'new_photos' => 'nullable|array',
@@ -170,6 +169,11 @@ class DestinationTicketController extends Controller
             }
 
             DB::transaction(function () use ($destination, $data, $galleryPaths): void {
+                if (! $destination->exists) {
+                    $last = Destination::orderByDesc('sort_order')->orderByDesc('id')->lockForUpdate()->first(['id', 'sort_order']);
+                    $data['sort_order'] = (int) ($last?->sort_order ?? 0) + 1;
+                }
+
                 $destination->fill($data)->save();
                 $sortOrder = (int) ($destination->photos()->max('sort_order') ?? 0);
 
@@ -179,7 +183,7 @@ class DestinationTicketController extends Controller
                         'sort_order' => ++$sortOrder,
                     ]);
                 }
-            });
+            }, 3);
         } catch (Throwable $exception) {
             $this->deleteCoverFile($coverPath);
             Storage::disk('public')->delete($galleryPaths);

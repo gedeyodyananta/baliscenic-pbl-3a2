@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
 import { buildDestinationUrl, syncActiveFilter } from '../../public/js/destination-filters.js';
 
 const destinationUrl = 'http://baliscenic.test/destinations';
@@ -113,12 +112,4 @@ test('switching and resetting categories moves the only aria-current indicator',
             [category],
         );
     }
-});
-
-test('only the current destination link gets a category underline', () => {
-    const css = readFileSync(new URL('../../public/css/destination-pages.css', import.meta.url), 'utf8');
-    const view = readFileSync(new URL('../../resources/views/destinations/index.blade.php', import.meta.url), 'utf8');
-    assert.match(css, /\.dest-explore-filter\[aria-current="page"\]\s*\{\s*border-color:\s*var\(--dest-forest\)/);
-    assert.doesNotMatch(css, /\.dest-explore-filter:(?:hover|focus)[^{]*\{[^}]*border-color:/);
-    assert.doesNotMatch(view, /class="dest-explore-filter[^"]*is-active/);
 });

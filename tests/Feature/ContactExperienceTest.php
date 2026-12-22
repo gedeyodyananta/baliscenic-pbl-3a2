@@ -123,7 +123,7 @@ class ContactExperienceTest extends TestCase
         foreach (array_slice($articles, 0, 3) as $index => $article) {
             $response->assertSee('Published article ' . ($index + 1))
                 ->assertSee('Existing English excerpt ' . ($index + 1))
-                ->assertSee(route('information.show', $article->slug), false)
+                ->assertSee('href="' . route('information.show', ['slug' => $article->slug, 'from' => 'contact']) . '"', false)
                 ->assertSee('class="contact-explore-story__cover"', false);
 
             $this->get(route('information.show', $article->slug))->assertOk();
@@ -197,6 +197,69 @@ class ContactExperienceTest extends TestCase
         });
     }
 
+    public function test_contact_phone_is_optional_and_only_valid_strings_are_saved(): void
+    {
+        Mail::fake();
+        $url = route('contact.submit');
+        $payload = [
+            'nama' => 'QA Tester',
+            'email' => 'qa@example.com',
+            'pesan' => 'Please help with my visit.',
+            'persetujuan' => '1',
+        ];
+
+        foreach ([null, '081234567890', '+442079460958'] as $phone) {
+            $this->postJson($url, $payload + ['telepon' => $phone])->assertOk();
+            $this->assertDatabaseHas('contact_inquiries', ['phone' => $phone]);
+        }
+
+        $invalidNumbers = [' ', '0812 3456 7890', '08AB34567890', '++6281234567890', '+123', '0812345678901234', 81234567890];
+        foreach ($invalidNumbers as $index => $phone) {
+            $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($index + 1)])
+                ->postJson($url, $payload + ['telepon' => $phone])
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.telepon.0', __('app.phone_invalid', [], 'en'));
+        }
+        $this->assertDatabaseCount('contact_inquiries', 3);
+        Mail::assertSentCount(3);
+    }
+
+    public function test_inline_contact_submission_keeps_validation_and_mail_feedback(): void
+    {
+        Mail::fake();
+        $url = route('contact.submit');
+        $payload = ['nama' => 'QA Tester', 'email' => 'qa@example.com', 'pesan' => 'Please help with my visit.'];
+
+        $this->postJson($url, $payload)->assertUnprocessable()->assertJsonValidationErrors('persetujuan');
+        $this->postJson($url, $payload + ['persetujuan' => '1'])->assertOk()->assertJsonPath('message', __('app.contact_success'));
+        Mail::assertSent(ContactInquiryMail::class, 1);
+
+        config(['mail.default' => 'log']);
+        $this->postJson($url, $payload + ['persetujuan' => '1'])->assertStatus(503)->assertJsonPath('message', __('app.contact_error'));
+        Mail::assertSent(ContactInquiryMail::class, 1);
+    }
+
+    public function test_contact_inbox_and_dashboard_track_unread_messages(): void
+    {
+        Mail::fake();
+        $this->postJson(route('contact.submit'), [
+            'nama' => 'Inbox customer', 'email' => 'inquiry@example.test',
+            'pesan' => 'A private booking question.', 'persetujuan' => '1',
+        ])->assertOk();
+        $inquiry = \App\Models\ContactInquiry::sole();
+        $this->assertNull($inquiry->read_at);
+
+        $this->get(route('admin.system-feedback.inquiries'))->assertRedirect(route('admin.login'));
+        $this->actingAs($this->createAdmin())->getJson(route('admin.activity-counts'))->assertJsonPath('feedback', 1);
+        $this->get(route('admin.dashboard', ['month' => '2026-01']))->assertDontSeeText('A private booking question.');
+        $url = route('admin.system-feedback.inquiries', ['unread' => 1]);
+        $this->get($url)->assertSeeText('A private booking question.');
+        $this->from($url)->patch(route('admin.system-feedback.inquiries.read', $inquiry))->assertRedirect($url);
+        $this->get($url)->assertDontSeeText('A private booking question.');
+        $this->get(route('admin.system-feedback.inquiries'))->assertSeeText('A private booking question.');
+        $this->getJson(route('admin.activity-counts'))->assertJsonPath('feedback', 0);
+    }
+
     public function test_contact_form_limits_submissions_to_five_per_minute_per_ip(): void
     {
         Mail::fake();
@@ -225,32 +288,6 @@ class ContactExperienceTest extends TestCase
             ->assertTooManyRequests();
 
         Mail::assertSent(ContactInquiryMail::class, 5);
-    }
-
-    public function test_contact_phone_is_optional_and_rejects_invalid_input_before_sending_mail(): void
-    {
-        Mail::fake();
-        $url = route('contact.submit');
-        $payload = [
-            'nama' => 'QA Tester',
-            'email' => 'qa@example.com',
-            'pesan' => 'Please help with my visit.',
-            'persetujuan' => '1',
-        ];
-
-        foreach ([null, '081234567890', '+442079460958'] as $phone) {
-            $this->post($url, $payload + ['telepon' => $phone])->assertSessionHasNoErrors();
-            Mail::assertSent(ContactInquiryMail::class, fn ($mail) => ($mail->inquiry['telepon'] ?? null) === $phone);
-        }
-
-        $invalidNumbers = [' ', '0812 3456 7890', '08AB34567890', '++6281234567890', '+123', '0812345678901234', 81234567890];
-        foreach ($invalidNumbers as $index => $phone) {
-            $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($index + 1)])
-                ->postJson($url, $payload + ['telepon' => $phone])
-                ->assertUnprocessable()
-                ->assertJsonPath('errors.telepon.0', __('app.phone_invalid', [], 'en'));
-        }
-        Mail::assertSentCount(3);
     }
 
     public function test_contact_email_content_uses_the_selected_locale(): void

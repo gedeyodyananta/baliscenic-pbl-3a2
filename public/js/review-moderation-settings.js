@@ -129,6 +129,7 @@ if (moderationForm && previewForm) {
                 testPanel.style.display = 'flex';
             } else {
                 moderationForm.elements.rule_version.value = body.rule_version;
+                moderationForm.dispatchEvent(new Event('form-navigation:saved'));
                 notify(moderationForm.dataset.saved, 'success');
             }
         } catch {

@@ -1,0 +1,222 @@
+[
+  {
+    "index": 2,
+    "stem": "03-destination-detail",
+    "h": 3455,
+    "count": 122,
+    "bounds": [
+      0,
+      1582,
+      3014,
+      3455
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 3,
+    "stem": "04-about",
+    "h": 3270,
+    "count": 101,
+    "bounds": [
+      0,
+      1480,
+      3270
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 1
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 7,
+    "stem": "08-privacy",
+    "h": 971,
+    "count": 43,
+    "bounds": [
+      0,
+      971
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 8,
+    "stem": "09-terms",
+    "h": 1032,
+    "count": 45,
+    "bounds": [
+      0,
+      1032
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 0,
+    "stem": "01-home",
+    "h": 7058,
+    "count": 229,
+    "bounds": [
+      0,
+      1665,
+      3155,
+      4283,
+      5943,
+      7058
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 1,
+    "stem": "02-destinations",
+    "h": 2990,
+    "count": 133,
+    "bounds": [
+      0,
+      1621,
+      2990
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 4,
+    "stem": "05-information",
+    "h": 3768,
+    "count": 145,
+    "bounds": [
+      0,
+      1354,
+      2902,
+      3768
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 5,
+    "stem": "06-article-detail",
+    "h": 2523,
+    "count": 101,
+    "bounds": [
+      0,
+      1528,
+      2523
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 2
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 6,
+    "stem": "07-contact",
+    "h": 3814,
+    "count": 164,
+    "bounds": [
+      0,
+      1564,
+      3009,
+      3814
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 1
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  }
+]

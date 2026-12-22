@@ -5,103 +5,62 @@
 
 @section('content')
 
-{{-- Full-screen bg wrapper --}}
-<div class="auth-page auth-page--task"
-     style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
-
-    {{-- Centered card --}}
-    <div class="auth-card">
-
-        {{-- Back link (in-flow on mobile, fixed on desktop via CSS) --}}
-        <a href="{{ route('home') }}" class="auth-back">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-            {{ app()->getLocale() === 'id' ? 'Kembali ke Beranda' : 'Back to Home' }}
-        </a>
-
-        {{-- Brand --}}
-        <div class="auth-brand auth-brand-prominent">
-            <x-brand-logo class="auth-brand-logo" width="128" height="60" />
-        </div>
-
-        <div class="auth-divider"></div>
-
-        {{-- Heading --}}
-        <div class="auth-heading">
-            <h1 class="auth-title">{{ __('app.login_title') }}</h1>
-            <p class="auth-subtitle">{{ __('app.login_subtitle') }}</p>
-        </div>
+<x-auth-shell :back-href="route('home')"
+              :back-label="app()->getLocale() === 'id' ? 'Kembali ke Beranda' : 'Back to Home'"
+              :title="__('app.login_title')"
+              :subtitle="__('app.login_subtitle')">
 
         {{-- ── Form (all name/action/csrf preserved) ── --}}
-        <form method="POST" action="{{ route('login.submit') }}" class="auth-form" novalidate>
+        <form method="POST" action="{{ route('login.submit') }}" class="flex flex-col gap-[14px] max-[639px]:gap-3" novalidate>
             @csrf
 
             {{-- Email --}}
-            <div class="auth-field">
-                <label for="email">{{ __('app.login_email') }}</label>
-                <div class="auth-input-wrap">
-                    <i class="fa-solid fa-envelope auth-input-icon" aria-hidden="true"></i>
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           value="{{ old('email') }}"
-                           placeholder="email@example.com"
-                           autocomplete="email"
-                           aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                           @if($errors->has('email')) aria-describedby="email-error" @endif
-                           required
-                           autofocus>
-                </div>
-                @error('email')
-                    <span id="email-error" class="auth-error" role="alert">{{ $message }}</span>
-                @enderror
-            </div>
+            <x-form.field variant="auth" for="email" :label="__('app.login_email')"
+                          :error="$errors->first('email')" error-id="email-error" error-role="alert">
+                <x-form.input variant="auth" icon="fa-solid fa-envelope"
+                              type="email" id="email" name="email" :value="old('email')"
+                              placeholder="email@example.com" autocomplete="email"
+                              aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                              :aria-describedby="$errors->has('email') ? 'email-error' : null"
+                              required autofocus />
+            </x-form.field>
 
             {{-- Password --}}
-            <div class="auth-field">
-                <label for="password">{{ __('app.login_password') }}</label>
-                <div class="auth-input-wrap auth-input-wrap--password">
-                    <i class="fa-solid fa-lock auth-input-icon" aria-hidden="true"></i>
-                    <input type="password"
-                           id="password"
-                           name="password"
-                           placeholder="••••••••"
-                           autocomplete="current-password"
-                           aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                           @if($errors->has('password')) aria-describedby="password-error" @endif
-                           required>
-                    <x-password-visibility target="password" />
-                </div>
-                @error('password')
-                    <span id="password-error" class="auth-error" role="alert">{{ $message }}</span>
-                @enderror
-            </div>
+            <x-form.field variant="auth" for="password" :label="__('app.login_password')"
+                          :error="$errors->first('password')" error-id="password-error" error-role="alert">
+                <x-form.input variant="auth" icon="fa-solid fa-lock" :password-toggle="true"
+                              type="password" id="password" name="password"
+                              placeholder="••••••••" autocomplete="current-password"
+                              aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                              :aria-describedby="$errors->has('password') ? 'password-error' : null"
+                              required />
+            </x-form.field>
 
             {{-- Remember me --}}
-            <div class="auth-row">
-                <label class="auth-checkbox">
+            <div class="flex items-center justify-between gap-2 -mt-[2px]">
+                <label class="flex items-center gap-[7px] font-sans text-[13px] text-charcoal-muted cursor-pointer select-none">
                     <input type="checkbox"
                            name="remember"
+                           class="w-6 h-6 accent-primary cursor-pointer shrink-0"
                            {{ old('remember') ? 'checked' : '' }}>
                     {{ __('app.login_remember') }}
                 </label>
-                <a class="auth-forgot-link" href="{{ route('password.request') }}">
+                <a class="inline-flex items-center min-h-[44px] text-primary font-sans text-[12px] font-bold no-underline whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-current focus-visible:outline-offset-2 focus-visible:rounded-[4px]" href="{{ route('password.request') }}">
                     {{ __('app.login_forgot_password') }}
                 </a>
             </div>
 
             {{-- Submit --}}
-            <button type="submit" class="auth-btn">
+            <x-button type="submit" variant="auth">
                 {{ __('app.login_btn') }}
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </button>
+            </x-button>
         </form>
 
         {{-- Switch --}}
-        <p class="auth-switch">
+        <p class="text-center font-sans text-[13px] text-charcoal-muted mt-[18px] max-[639px]:mt-[14px] mb-0">
             {{ __('app.login_no_account') }}
-            <a href="{{ route('register') }}">{{ __('app.login_register') }}</a>
+            <a href="{{ route('register') }}" class="inline-flex items-center min-h-[24px] text-primary font-bold no-underline hover:underline">{{ __('app.login_register') }}</a>
         </p>
-
-    </div>{{-- /.auth-card --}}
-</div>{{-- /.auth-page --}}
+</x-auth-shell>
 @endsection

@@ -61,7 +61,8 @@ class PaymentAttempt extends Model
         'discount_amount', 'destination_revenue_amount', 'commission_amount', 'snap_token',
         'snap_redirect_url', 'transaction_id', 'transaction_status',
         'payment_type', 'fraud_status', 'status', 'settlement_time',
-        'notified_at', 'notification_payload', 'reconciliation_issue',
+        'notified_at', 'notification_payload', 'reconciliation_issue', 'gateway_is_production',
+        'snap_expires_at', 'snap_closed_at', 'closed_at', 'replacement_requested_at', 'replaces_attempt_id',
     ];
 
     protected $casts = [
@@ -73,12 +74,23 @@ class PaymentAttempt extends Model
         'settlement_time' => 'datetime',
         'notified_at' => 'datetime',
         'notification_payload' => 'array',
+        'gateway_is_production' => 'boolean',
+        'snap_expires_at' => 'datetime',
+        'snap_closed_at' => 'datetime',
+        'closed_at' => 'datetime',
+        'replacement_requested_at' => 'datetime',
     ];
+
+    public function scopeAwaitingClosure($query)
+    {
+        return $query->whereNull('closed_at')->whereIn('status', ['pending', 'failed', 'expired', 'cancelled']);
+    }
 
     public function scopeNeedsReconciliation($query)
     {
         return $query->where(function ($q) {
             $q->whereNotNull('reconciliation_issue')
+                ->orWhereHas('transactions', fn ($transactions) => $transactions->whereNotNull('reconciliation_issue'))
                 ->orWhere(function ($sq) {
                     $sq->where('status', 'pending')
                         ->whereNull('snap_token')
@@ -90,5 +102,10 @@ class PaymentAttempt extends Model
     public function booking()
     {
         return $this->belongsTo(Booking::class);
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(MidtransTransaction::class);
     }
 }

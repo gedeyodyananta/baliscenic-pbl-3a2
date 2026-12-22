@@ -4,53 +4,28 @@
 @section('meta_description', __('app.password_reset_request_subtitle'))
 
 @section('content')
-<div class="auth-page auth-page--task"
-     style="background-image: url('{{ asset('images/destinations/rice-terraces-landscape.webp') }}');">
-    <div class="auth-card">
-        <a href="{{ route('login') }}" class="auth-back">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-            {{ __('app.password_reset_back_to_login') }}
-        </a>
+<x-auth-shell :back-href="route('login')"
+              :back-label="__('app.password_reset_back_to_login')"
+              :title="__('app.password_reset_request_title')"
+              :subtitle="__('app.password_reset_request_subtitle')">
 
-        <div class="auth-brand auth-brand-prominent">
-            <x-brand-logo class="auth-brand-logo" width="128" height="60" />
-        </div>
-
-        <div class="auth-divider"></div>
-
-        <div class="auth-heading">
-            <h1 class="auth-title">{{ __('app.password_reset_request_title') }}</h1>
-            <p class="auth-subtitle">{{ __('app.password_reset_request_subtitle') }}</p>
-        </div>
-
-        <form method="POST" action="{{ route('password.email') }}" class="auth-form" novalidate>
+        <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-[14px] max-[639px]:gap-3" novalidate>
             @csrf
 
-            <div class="auth-field">
-                <label for="email">{{ __('app.login_email') }}</label>
-                <div class="auth-input-wrap">
-                    <i class="fa-solid fa-envelope auth-input-icon" aria-hidden="true"></i>
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           value="{{ old('email') }}"
-                           placeholder="email@example.com"
-                           autocomplete="email"
-                           aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                           @if ($errors->has('email')) aria-describedby="email-error" @endif
-                           required
-                           autofocus>
-                </div>
-                @error('email')
-                    <span id="email-error" class="auth-error" role="alert">{{ $message }}</span>
-                @enderror
-            </div>
+            <x-form.field variant="auth" for="email" :label="__('app.login_email')"
+                          :error="$errors->first('email')" error-id="email-error" error-role="alert">
+                <x-form.input variant="auth" icon="fa-solid fa-envelope"
+                              type="email" id="email" name="email" :value="old('email')"
+                              placeholder="email@example.com" autocomplete="email"
+                              aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                              :aria-describedby="$errors->has('email') ? 'email-error' : null"
+                              required autofocus />
+            </x-form.field>
 
-            <button type="submit" class="auth-btn">
+            <x-button type="submit" variant="auth">
                 {{ __('app.password_reset_send_link') }}
                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </button>
+            </x-button>
         </form>
-    </div>
-</div>
+</x-auth-shell>
 @endsection

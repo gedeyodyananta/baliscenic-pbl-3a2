@@ -1,16 +1,8 @@
 @extends('layouts.app')
 @section('title', __('app.edit') . ' ' . __('app.nav_profile') . ' | Bali Scenic')
-@section('styles')
-<x-stylesheet file="customer-area.css" />
-@endsection
 
 @section('content')
-<section class="usr-section usr-account-page usr-profile-edit-page">
-    <div class="container usr-wrap">
-
-        @include('user.profile._sidebar', ['active' => 'profile'])
-
-        <div class="usr-main">
+<x-account-shell active="profile" class="usr-profile-edit-page">
             @include('user.profile._page-heading', [
                 'title' => __('app.account_update_profile'),
                 'description' => __('app.account_update_profile_description'),
@@ -18,31 +10,31 @@
                 'backLabel' => __('app.back'),
             ])
 
-            <div class="usr-card" aria-labelledby="usr-account-page-title">
+            <x-card aria-labelledby="usr-account-page-title">
 
                 @if($errors->any())
-                    <div class="usr-alert usr-alert-error" role="alert">
-                        <ul style="margin:0;padding-left:16px;">
+                    <x-alert variant="error" role="alert">
+                        <ul>
                             @foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach
                         </ul>
-                    </div>
+                    </x-alert>
                 @endif
 
-                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="usr-form">
+                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="flex flex-col gap-[18px]" data-confirm-unsaved @if($errors->any()) data-restored-draft @endif>
                     @csrf
 
-                    <div class="usr-form-group">
-                        <span class="usr-form-label">{{ __('app.account_profile_photo') }}</span>
-                        <div class="usr-photo-wrap">
+                    <x-form.field variant="account" :hint="__('app.account_photo_requirements')" :error="$errors->first('photo')" error-id="photo-error">
+                        <span class="font-sans text-[12px] font-bold text-[#303030]">{{ __('app.account_profile_photo') }}</span>
+                        <div class="flex items-center gap-5">
                             @if($user->photo)
                                 <img src="{{ asset('storage/' . $user->photo) }}"
-                                     class="usr-photo-preview" id="photoPreview" alt="{{ $user->name }}">
+                                     class="w-[72px] h-[72px] rounded-full object-cover border-2 border-[var(--bs-outline)]" id="photoPreview" alt="{{ $user->name }}">
                             @else
-                                <div class="usr-avatar-placeholder large" id="photoPreview">
+                                <div class="w-[72px] h-[72px] rounded-full bg-primary text-white font-serif text-[28px] font-bold flex items-center justify-center shrink-0" id="photoPreview">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>
                             @endif
-                            <label for="photoInput" class="usr-photo-btn">
+                            <label for="photoInput" class="inline-flex items-center gap-2 py-2 px-4 max-[560px]:min-h-[44px] max-[560px]:px-3 border-[1.5px] border-[var(--bs-outline)] rounded-[8px] font-sans text-[12px] font-semibold text-primary cursor-pointer transition-[border-color,background-color] duration-200 hover:border-primary hover:bg-[rgba(23,69,47,0.06)] focus-within:outline-3 focus-within:outline-primary focus-within:outline-offset-3">
                                 <i class="fa-solid fa-camera" aria-hidden="true"></i>
                                 {{ __('app.account_change_photo') }}
                                 <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
@@ -51,35 +43,29 @@
                                        @if($errors->has('photo')) aria-describedby="photo-error" @endif>
                             </label>
                         </div>
-                        <span class="usr-form-hint">{{ __('app.account_photo_requirements') }}</span>
-                        @error('photo')<span class="usr-error" id="photo-error">{{ $message }}</span>@enderror
-                    </div>
+                    </x-form.field>
 
-                    <div class="usr-form-group">
-                        <label for="name">{{ __('app.register_name') }}</label>
-                        <input type="text" id="name" name="name"
-                               value="{{ old('name', $user->name) }}" required
-                               aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
-                               @if($errors->has('name')) aria-describedby="name-error" @endif>
-                        @error('name')<span class="usr-error" id="name-error">{{ $message }}</span>@enderror
-                    </div>
+                    <x-form.field variant="account" for="name" :label="__('app.register_name')"
+                                  :error="$errors->first('name')" error-id="name-error">
+                        <x-form.input variant="account" type="text" id="name" name="name"
+                                      :value="old('name', $user->name)" required
+                                      aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
+                                      :aria-describedby="$errors->has('name') ? 'name-error' : null" />
+                    </x-form.field>
 
-                    <div class="usr-form-group">
-                        <label for="email">{{ __('app.login_email') }}</label>
-                        <input type="email" id="email" value="{{ $user->email }}" readonly
-                               aria-describedby="email-help">
-                        <span class="usr-form-hint" id="email-help">{{ __('app.account_email_readonly') }}</span>
-                    </div>
+                    <x-form.field variant="account" for="email" :label="__('app.login_email')"
+                                  :hint="__('app.account_email_readonly')" hint-id="email-help">
+                        <x-form.input variant="account" type="email" id="email" :value="$user->email" readonly
+                                      aria-describedby="email-help" />
+                    </x-form.field>
 
-                    <div class="usr-form-actions">
-                        <button type="submit" class="btn btn-gold">{{ __('app.save') }}</button>
-                        <a href="{{ route('profile.index') }}" class="btn btn-outline">{{ __('app.cancel') }}</a>
+                    <div class="flex gap-3 pt-2 max-[760px]:flex-col max-[760px]:[&>*]:w-full">
+                        <x-button type="submit" variant="primary">{{ __('app.save') }}</x-button>
+                        <x-button :href="route('profile.index')" variant="outline">{{ __('app.cancel') }}</x-button>
                     </div>
                 </form>
-            </div>
-        </div>
-    </div>
-</section>
+            </x-card>
+</x-account-shell>
 
 @section('scripts')
 <script>
@@ -96,7 +82,7 @@ photoInput?.addEventListener('change', function() {
         } else {
             const img = document.createElement('img');
             img.src = event.target.result;
-            img.className = 'usr-photo-preview';
+            img.className = 'w-[72px] h-[72px] rounded-full object-cover border-2 border-[var(--bs-outline)]';
             img.id = 'photoPreview';
             preview.replaceWith(img);
         }

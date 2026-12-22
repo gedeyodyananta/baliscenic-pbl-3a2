@@ -2,7 +2,7 @@
 
 <footer class="bs-footer {{ $compact ? 'bs-footer--compact' : 'bs-footer--editorial' }}">
     @if($compact)
-        <div class="container bs-footer__compact-inner">
+        <div class="container-page bs-footer__compact-inner">
             <p class="bs-footer__compact-copyright">
                 &copy; {{ date('Y') }} BALI SCENIC. {{ __('app.footer_rights') }}
             </p>
@@ -12,7 +12,7 @@
             </nav>
         </div>
     @else
-        <div class="container bs-footer__container">
+        <div class="container-page bs-footer__container">
             <div class="bs-footer__grid">
                 <div class="bs-footer__brand">
                     <picture class="bs-footer__wordmark-picture">

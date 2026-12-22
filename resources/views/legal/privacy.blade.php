@@ -7,51 +7,41 @@
 @section('body_class', 'page-legal page-legal-privacy')
 
 @section('content')
-<article class="legal-article">
-    <div class="legal-article__inner container-page">
+<x-legal-article :title="app()->getLocale() === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy'">
+    @if(app()->getLocale() === 'id')
+        <p class="editorial-lead editorial-prose">Ringkasan ini menjelaskan data yang diproses oleh Bali Scenic berdasarkan fungsi aplikasi saat ini (menunggu persetujuan akhir pengelola).</p>
 
-        <a href="{{ url()->previous() === url()->current() ? route('home') : url()->previous() }}" class="legal-article__back">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            {{ __('app.back') }}
-        </a>
+        <x-editorial-section>
+            <x-slot:heading>1. Data Akun &amp; Pemesanan</x-slot:heading>
+            <p>Nama, alamat email akun, nomor telepon, dan catatan alamat opsional digunakan untuk mengelola reservasi tiket, menerbitkan e-tiket, dan mengirimkan notifikasi terkait pemesanan Anda.</p>
+        </x-editorial-section>
 
-        <header class="legal-article__header">
-            <p class="legal-article__eyebrow">Bali Scenic</p>
-            <h1 class="legal-article__title">
-                {{ app()->getLocale() === 'id' ? 'Kebijakan Privasi' : 'Privacy Policy' }}
-            </h1>
-        </header>
+        <x-editorial-section>
+            <x-slot:heading>2. Pemrosesan Pembayaran</x-slot:heading>
+            <p>Transaksi pembayaran diproses melalui Midtrans Snap. Bali Scenic menyimpan status transaksi, referensi order, dan ID transaksi terverifikasi untuk validasi tiket serta rekonsiliasi.</p>
+        </x-editorial-section>
 
-        <hr class="legal-article__rule">
+        <x-editorial-section>
+            <x-slot:heading>3. Ulasan &amp; Formulir Kontak</x-slot:heading>
+            <p>Ulasan destinasi yang disetujui dapat ditampilkan kepada pengunjung lain, sedangkan masukan situs web dan pesan kontak hanya ditujukan untuk admin yang berwenang.</p>
+        </x-editorial-section>
+    @else
+        <p class="editorial-lead editorial-prose">This summary describes the data processed by Bali Scenic based on current application functionality (draft pending owner legal approval).</p>
 
-        <div class="legal-article__body">
-            @if(app()->getLocale() === 'id')
-                <p class="legal-article__lead">Ringkasan ini menjelaskan data yang diproses oleh Bali Scenic berdasarkan fungsi aplikasi saat ini (menunggu persetujuan akhir pengelola).</p>
+        <x-editorial-section>
+            <x-slot:heading>1. Account &amp; Booking Data</x-slot:heading>
+            <p>Your name, account email address, phone number, and optional address are used to manage ticket reservations, issue e-tickets, and send booking-related notifications.</p>
+        </x-editorial-section>
 
-                <h2>1. Data Akun &amp; Pemesanan</h2>
-                <p>Nama, alamat email akun, nomor telepon, dan catatan alamat opsional digunakan untuk mengelola reservasi tiket, menerbitkan e-tiket, dan mengirimkan notifikasi terkait pemesanan Anda.</p>
+        <x-editorial-section>
+            <x-slot:heading>2. Payment Processing</x-slot:heading>
+            <p>Payments are processed via Midtrans Snap. Bali Scenic stores transaction statuses, order references, and verified transaction IDs for ticket validation and payment reconciliation.</p>
+        </x-editorial-section>
 
-                <h2>2. Pemrosesan Pembayaran</h2>
-                <p>Transaksi pembayaran diproses melalui Midtrans Snap. Bali Scenic menyimpan status transaksi, referensi order, dan ID transaksi terverifikasi untuk validasi tiket serta rekonsiliasi.</p>
-
-                <h2>3. Ulasan &amp; Formulir Kontak</h2>
-                <p>Ulasan destinasi yang disetujui dapat ditampilkan kepada pengunjung lain, sedangkan masukan situs web dan pesan kontak hanya ditujukan untuk admin yang berwenang.</p>
-            @else
-                <p class="legal-article__lead">This summary describes the data processed by Bali Scenic based on current application functionality (draft pending owner legal approval).</p>
-
-                <h2>1. Account &amp; Booking Data</h2>
-                <p>Your name, account email address, phone number, and optional address are used to manage ticket reservations, issue e-tickets, and send booking-related notifications.</p>
-
-                <h2>2. Payment Processing</h2>
-                <p>Payments are processed via Midtrans Snap. Bali Scenic stores transaction statuses, order references, and verified transaction IDs for ticket validation and payment reconciliation.</p>
-
-                <h2>3. Reviews &amp; Contact Messages</h2>
-                <p>Approved destination reviews are displayed publicly on destination pages. Website feedback and contact submissions are restricted to authorized administrators.</p>
-            @endif
-        </div>
-
-    </div>
-</article>
+        <x-editorial-section>
+            <x-slot:heading>3. Reviews &amp; Contact Messages</x-slot:heading>
+            <p>Approved destination reviews are displayed publicly on destination pages. Website feedback and contact submissions are restricted to authorized administrators.</p>
+        </x-editorial-section>
+    @endif
+</x-legal-article>
 @endsection

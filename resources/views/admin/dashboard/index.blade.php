@@ -4,57 +4,6 @@
 
 @section('content')
 
-{{-- ── Attention strip: items needing action now ─────────────────────── --}}
-@if($awaitingVerification->isNotEmpty() || $pendingReviewCount > 0)
-<section class="dash-attention" aria-label="Hal yang perlu ditindaklanjuti">
-    <h2 class="dash-attention__heading">Perlu ditindaklanjuti</h2>
-    <div class="dash-attention__items">
-
-        @if($awaitingVerification->isNotEmpty())
-        <div class="dash-attn-block">
-            <div class="dash-attn-block__header">
-                <span class="dash-attn-block__label">
-                    <i class="fa-solid fa-circle-dollar-to-slot" aria-hidden="true"></i>
-                    Verifikasi pembayaran
-                </span>
-                <span class="dash-attn-block__count">{{ $awaitingVerification->count() }}</span>
-            </div>
-            <ul class="dash-attn-list" role="list">
-                @foreach($awaitingVerification as $b)
-                <li class="dash-attn-item">
-                    <span class="dash-attn-item__ref">{{ $b->booking_code }}</span>
-                    <span class="dash-attn-item__name">{{ $b->customer_name }}</span>
-                    <span class="dash-attn-item__dest">{{ $b->destination?->name ?? '—' }}</span>
-                    <a href="{{ route('admin.bookings.show', $b) }}" class="dash-attn-item__action">
-                        Tinjau <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </li>
-                @endforeach
-            </ul>
-        </div>
-        @endif
-
-        @if($pendingReviewCount > 0)
-        <div class="dash-attn-block">
-            <div class="dash-attn-block__header">
-                <span class="dash-attn-block__label">
-                    <i class="fa-regular fa-star" aria-hidden="true"></i>
-                    Ulasan menunggu moderasi
-                </span>
-                <span class="dash-attn-block__count">{{ $pendingReviewCount }}</span>
-            </div>
-            <div class="dash-attn-block__body">
-                <a href="{{ route('admin.reviews.index', ['status' => \App\Models\Review::STATUS_PENDING]) }}" class="dash-attn-cta">
-                    Tinjau ulasan <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
-        </div>
-        @endif
-
-    </div>
-</section>
-@endif
-
 {{-- ── Monthly metrics ─────────────────────────────────────────────────── --}}
 <section class="dash-metrics-section" aria-label="Metrik bulanan">
     <div class="dash-metrics-header">
@@ -101,12 +50,17 @@
     <div class="dash-kpis">
         <div class="dash-kpi">
             <span class="dash-kpi__label">Pemesanan</span>
-            <span class="dash-kpi__value">{{ number_format($stats['total_bookings']) }}</span>
+            <span class="dash-kpi__value">{{ number_format($stats['total_bookings'], 0, ',', '.') }}</span>
             <span class="dash-kpi__sub">{{ $selectedMonthLabel }}</span>
         </div>
         <div class="dash-kpi">
-            <span class="dash-kpi__label">Pendapatan tiket</span>
-            <span class="dash-kpi__value dash-kpi__value--mono">Rp {{ number_format($stats['total_revenue'], 0, ',', '.') }}</span>
+            <span class="dash-kpi__label">Penjualan tiket kotor</span>
+            <span class="dash-kpi__value">{{ \App\Support\Rupiah::format($stats['gross_sales']) }}</span>
+            <span class="dash-kpi__sub">Sebelum potongan voucher</span>
+        </div>
+        <div class="dash-kpi">
+            <span class="dash-kpi__label">Pembayaran tiket</span>
+            <span class="dash-kpi__value">{{ \App\Support\Rupiah::format($stats['total_revenue']) }}</span>
             @php
                 $revenueChange = $revenuePrevMonth > 0
                     ? round((($revenueThisMonth - $revenuePrevMonth) / $revenuePrevMonth) * 100, 1)
@@ -114,42 +68,111 @@
             @endphp
             @if($revenueChange !== null)
                 <span class="dash-kpi__sub {{ $revenueChange >= 0 ? 'dash-kpi__sub--up' : 'dash-kpi__sub--down' }}">
-                    {{ $revenueChange >= 0 ? '▲' : '▼' }} {{ abs($revenueChange) }}% dibanding bulan lalu
+                    {{ $revenueChange >= 0 ? '▲' : '▼' }} {{ str_replace('.', ',', (string) abs($revenueChange)) }}% dibanding bulan lalu
                 </span>
             @else
-                <span class="dash-kpi__sub">Pemesanan dibayar dan selesai</span>
+                <span class="dash-kpi__sub">Pembayaran terverifikasi</span>
             @endif
         </div>
         <div class="dash-kpi">
             <span class="dash-kpi__label">Komisi Bali Scenic</span>
-            <span class="dash-kpi__value dash-kpi__value--mono">Rp {{ number_format($stats['website_net_income'], 0, ',', '.') }}</span>
-            <span class="dash-kpi__sub">{{ number_format($stats['paid_ticket_count']) }} tiket · Setelah potongan voucher</span>
-            <span class="sr-only">Komisi Bali Scenic</span>
-        </div>
-        <div class="dash-kpi">
-            <span class="dash-kpi__label">Destinasi aktif</span>
-            <span class="dash-kpi__value">{{ $stats['active_destinations'] }}</span>
-            <span class="dash-kpi__sub">{{ $stats['total_customers'] }} pelanggan</span>
+            <span class="dash-kpi__value">{{ \App\Support\Rupiah::format($stats['website_net_income']) }}</span>
+            <span class="dash-kpi__sub">{{ number_format($stats['paid_ticket_count'], 0, ',', '.') }} tiket · Setelah potongan voucher</span>
         </div>
     </div>
 </section>
 
 {{-- ── Charts ──────────────────────────────────────────────────────────── --}}
-<section class="dash-charts-section" aria-label="Grafik pendapatan">
+<section class="dash-charts-section" aria-label="Penjualan tiket dan aktivitas pemesanan">
     <div class="dash-charts-grid">
+        <section class="dash-chart-panel" aria-labelledby="dash-destination-title">
+            <h2 class="dash-chart-title" id="dash-destination-title">Destinasi dengan penjualan tertinggi</h2>
+            @if($destinationRevenueRows->isEmpty())
+                <p class="dash-empty-state">Belum ada penjualan tiket terverifikasi pada periode ini.</p>
+            @else
+                <table class="dash-revenue-ranking" aria-labelledby="dash-destination-title">
+                    <thead>
+                        <tr>
+                            <th scope="col">Destinasi</th>
+                            <th scope="col">Penjualan kotor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($destinationRevenueRows->take(5) as $row)
+                            <tr>
+                                <th scope="row">{{ $row->dest_name }}</th>
+                                <td>{{ \App\Support\Rupiah::format($row->sales_gross) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </section>
         <div class="dash-chart-panel">
-            <h3 class="dash-chart-title">Pendapatan tiket per destinasi</h3>
+            <h2 class="dash-chart-title">Pemesanan dan pembayaran tiket harian</h2>
+            <ul class="dash-chart-legend" aria-label="Legenda grafik">
+                <li>Pembayaran tiket (Rp)</li>
+                <li>Pemesanan (jumlah)</li>
+            </ul>
             <div class="dash-chart-wrap">
-                <canvas id="destinationChart" aria-label="Pendapatan tiket per destinasi" role="img"></canvas>
-            </div>
-        </div>
-        <div class="dash-chart-panel">
-            <h3 class="dash-chart-title">Pemesanan dan pendapatan harian (bulan berjalan)</h3>
-            <div class="dash-chart-wrap">
-                <canvas id="velocityChart" aria-label="Pemesanan dan pendapatan harian bulan berjalan" role="img"></canvas>
+                <canvas id="velocityChart" aria-label="Pemesanan dan pembayaran tiket harian pada bulan yang dipilih" role="img"></canvas>
             </div>
         </div>
     </div>
+    @if($destinationSalesBreakdown->isNotEmpty())
+        @php
+            $salesColumns = [
+                'ticket_count' => 'Tiket',
+                'sales_gross' => 'Penjualan kotor',
+                'discounts' => 'Potongan voucher',
+                'sales_paid' => 'Pembayaran terverifikasi',
+                'destination_share' => 'Bagian pengelola',
+                'commission' => 'Komisi Bali Scenic',
+            ];
+        @endphp
+        <details class="dash-chart-panel dash-revenue-breakdown">
+            <summary id="dash-revenue-breakdown-title">
+                Rincian penjualan semua destinasi
+                <span>{{ $destinationSalesBreakdown->count() }} destinasi</span>
+            </summary>
+            <div role="region" aria-labelledby="dash-revenue-breakdown-title">
+                <table class="dash-table" role="table" aria-labelledby="dash-revenue-breakdown-title">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">Destinasi</th>
+                            @foreach($salesColumns as $label)
+                                <th scope="col" role="columnheader">{{ $label }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                        @foreach($destinationSalesBreakdown as $row)
+                            <tr role="row">
+                                <th scope="row" role="rowheader">{{ $row->dest_name }}</th>
+                                @foreach($salesColumns as $key => $label)
+                                    <td role="cell">
+                                        <span class="dash-revenue-mobile-label" aria-hidden="true">{{ $label }}</span>
+                                        {{ $key === 'ticket_count' ? number_format((int) $row->{$key}, 0, ',', '.') : \App\Support\Rupiah::format($row->{$key}) }}
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot role="rowgroup">
+                        <tr role="row">
+                            <th scope="row" role="rowheader">Total</th>
+                            @foreach($salesColumns as $key => $label)
+                                <td role="cell">
+                                    <span class="dash-revenue-mobile-label" aria-hidden="true">{{ $label }}</span>
+                                    {{ $key === 'ticket_count' ? number_format($destinationSalesTotals->ticket_count, 0, ',', '.') : \App\Support\Rupiah::format($destinationSalesTotals->{$key}) }}
+                                </td>
+                            @endforeach
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </details>
+    @endif
 </section>
 
 {{-- ── Recent bookings + pending reviews ──────────────────────────────── --}}
@@ -159,12 +182,12 @@
         <div class="dash-data-panel__header">
             <h2 id="dash-recent-bookings-title" class="dash-data-panel__title">
                 Pemesanan terbaru
-                <span class="dash-data-panel__count" aria-label="{{ $recentBookings->count() }} pemesanan">{{ $recentBookings->count() }}</span>
+                <span class="dash-data-panel__count" aria-label="{{ $recentBookingCount }} pemesanan">{{ $recentBookingCount }}</span>
             </h2>
-            <a href="{{ route('admin.bookings.index') }}" class="dash-data-panel__link">Lihat semua</a>
+            <a href="{{ route('admin.bookings.index', ['recent' => 1]) }}" class="dash-data-panel__link">Lihat 7 hari terakhir</a>
         </div>
         @if($recentBookings->isEmpty())
-            <p class="dash-empty-state">Belum ada pemesanan bulan ini.</p>
+            <p class="dash-empty-state">Belum ada pemesanan dalam 7 hari terakhir.</p>
         @else
         <div class="dash-table-wrap" role="region" aria-labelledby="dash-recent-bookings-title" tabindex="0">
             <table class="dash-table">
@@ -205,15 +228,17 @@
 
     <section class="dash-data-panel" aria-labelledby="dash-latest-reviews-title">
         <div class="dash-data-panel__header">
-            <h2 id="dash-latest-reviews-title" class="dash-data-panel__title">Ulasan terbaru</h2>
-                <a href="{{ route('admin.reviews.index') }}" class="dash-data-panel__link">Lihat semua</a>
+            <h2 id="dash-latest-reviews-title" class="dash-data-panel__title">
+                Ulasan menunggu moderasi
+                <span class="dash-data-panel__count">{{ $pendingReviewCount }}</span>
+            </h2>
+            <a href="{{ route('admin.reviews.index', ['status' => \App\Models\Review::STATUS_PENDING]) }}" class="dash-data-panel__link">Lihat antrean</a>
         </div>
         @if($latestReviews->isEmpty())
-            <p class="dash-empty-state">Belum ada ulasan.</p>
+            <p class="dash-empty-state">Tidak ada ulasan yang menunggu moderasi.</p>
         @else
         <div class="dash-reviews">
             @foreach($latestReviews as $review)
-            @php $isPending = $review->status === \App\Models\Review::STATUS_PENDING; @endphp
             <div class="dash-review">
                 <div class="dash-review__header">
                     <span class="dash-review__name">{{ $review->booking?->user?->name ?? 'Tamu' }}</span>
@@ -222,13 +247,9 @@
                             <span aria-hidden="true">{{ $s <= ($review->rating ?? 0) ? '★' : '☆' }}</span>
                         @endfor
                     </span>
-                    <span class="dash-review__badge {{ $isPending ? 'dash-review__badge--pending' : 'dash-review__badge--approved' }}">
-                        {{ $isPending ? 'Menunggu moderasi' : 'Disetujui' }}
-                    </span>
                 </div>
                 <p class="dash-review__dest">{{ $review->destination?->name ?? '—' }}</p>
                 <p class="dash-review__excerpt">{{ Str::limit($review->comment ?? '—', 110) }}</p>
-                @if($isPending)
                 <div class="dash-review__actions">
                     <form action="{{ route('admin.reviews.approve', $review) }}" method="POST">
                         @csrf
@@ -236,11 +257,7 @@
                             <i class="fa-solid fa-check" aria-hidden="true"></i> Setujui
                         </button>
                     </form>
-                    <a href="{{ route('admin.reviews.index', ['status' => \App\Models\Review::STATUS_PENDING]) }}" class="dash-review__see-all">
-                        Lihat semua yang menunggu
-                    </a>
                 </div>
-                @endif
             </div>
             @endforeach
         </div>
@@ -296,8 +313,10 @@ document.addEventListener('DOMContentLoaded', function () {
             wrap.appendChild(list);
             return;
         }
-        var maxVal = Math.max.apply(null, items.map(function (i) { return i.value || 0; })) || 1;
-        items.slice(0, 7).forEach(function (item) {
+        list.tabIndex = 0;
+        list.setAttribute('role', 'region');
+        list.setAttribute('aria-label', 'Pembayaran dan pemesanan per hari');
+        items.forEach(function (item) {
             var row = document.createElement('div');
             row.className = 'dash-chart-fallback-row';
             var label = document.createElement('span');
@@ -305,42 +324,25 @@ document.addEventListener('DOMContentLoaded', function () {
             label.textContent = item.label;
             var val = document.createElement('span');
             val.className = 'dash-chart-fallback-val';
-            val.textContent = item.display;
-            var bar = document.createElement('div');
-            bar.className = 'dash-chart-fallback-bar';
-            var fill = document.createElement('div');
-            fill.className = 'dash-chart-fallback-fill';
-            fill.style.width = Math.max(item.value > 0 ? 4 : 0, Math.round((item.value / maxVal) * 100)) + '%';
-            bar.appendChild(fill);
+            val.textContent = 'Rp ' + chartNumber.format(item.revenue) + ' · ' + chartNumber.format(item.bookings) + ' pemesanan';
             row.appendChild(label);
             row.appendChild(val);
-            row.appendChild(bar);
             list.appendChild(row);
         });
         wrap.appendChild(list);
     }
 
-    var destCtx = document.getElementById('destinationChart');
     var velocityCtx = document.getElementById('velocityChart');
+    var chartNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
 
     if (typeof Chart === 'undefined') {
-        var dLabels = @json($destLabels);
-        var dRevenue = @json($destRevenue);
-        if (destCtx) {
-            renderFallback(destCtx, dLabels.map(function (label, idx) {
-                var rev = Number(dRevenue[idx] || 0);
-                return { label: label, value: rev, display: window.formatCompactRupiah(rev) };
-            }), 'Belum ada pendapatan destinasi pada periode ini.');
-        }
         var wLabels = @json($weeklyLabels);
         var wRevenue = @json($weeklyRevenue);
         var wVolume = @json($weeklyVolume);
         if (velocityCtx) {
             renderFallback(velocityCtx, wLabels.map(function (label, idx) {
-                var rev = Number(wRevenue[idx] || 0);
-                var vol = Number(wVolume[idx] || 0);
-                return { label: label, value: rev > 0 ? rev : vol, display: vol + ' pemesanan' };
-            }).filter(function (i) { return i.value > 0; }), 'Belum ada pemesanan pada periode ini.');
+                return { label: label, revenue: wRevenue[idx], bookings: wVolume[idx] };
+            }).filter(function (item) { return item.revenue !== 0 || item.bookings !== 0; }), 'Belum ada pemesanan pada periode ini.');
         }
         return;
     }
@@ -351,8 +353,9 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     Chart.defaults.font.family = chartDefaults.fontFamily;
     Chart.defaults.color = chartDefaults.color;
-    var revenueSeriesColor = '#4F46E5';
-    var bookingsSeriesColor = '#16A34A';
+    var tokens = getComputedStyle(document.documentElement);
+    var revenueSeriesColor = tokens.getPropertyValue('--adm-primary').trim();
+    var bookingsSeriesColor = tokens.getPropertyValue('--adm-chart-sage').trim();
     var trackingGuidePlugin = {
         id: 'trackingGuide',
         beforeDatasetsDraw: function(chart) {
@@ -372,69 +375,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     };
 
-    if (destCtx) {
-        new Chart(destCtx, {
-            type: 'bar',
-            data: {
-                labels: @json($destLabels),
-                datasets: [{
-                    label: 'Pendapatan (Rp)',
-                    data: @json($destRevenue),
-                    backgroundColor: 'rgba(5, 47, 32, 0.80)',
-                    borderRadius: 4,
-                    borderSkipped: false
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#052F20',
-                        titleFont: { family: chartDefaults.fontFamily, weight: '600', size: 12 },
-                        bodyFont: { family: chartDefaults.fontFamily, size: 12 },
-                        padding: 12,
-                        cornerRadius: 6,
-                        callbacks: {
-                            label: function(context) {
-                                var fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
-                                var revenue = context.parsed.x || 0;
-                                var commission = @json($destWebsiteNetIncome)[context.dataIndex] || 0;
-                                return ['Pendapatan: Rp' + fmt.format(revenue), 'Komisi: Rp' + fmt.format(commission)];
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        beginAtZero: true,
-                        border: { display: false },
-                        grid: { color: '#edf1ea' },
-                        ticks: {
-                            font: { size: 11 },
-                            callback: function(v) { return window.formatCompactRupiah(Number(v)); }
-                        }
-                    },
-                    y: {
-                        border: { display: false },
-                        grid: { display: false },
-                        ticks: {
-                            font: { size: 11 },
-                            autoSkip: true,
-                            maxTicksLimit: 8,
-                            callback: function(value) {
-                                var label = this.getLabelForValue(value);
-                                return label.length > 22 ? label.slice(0, 21) + '…' : label;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
     if (velocityCtx) {
         new Chart(velocityCtx, {
             type: 'line',
@@ -442,11 +382,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 labels: @json($weeklyLabels),
                 datasets: [
                     {
-                        label: 'Pendapatan',
+                        label: 'Pembayaran tiket',
                         data: @json($weeklyRevenue),
                         yAxisID: 'yRev',
                         borderColor: revenueSeriesColor,
-                        backgroundColor: 'rgba(79, 70, 229, 0.08)',
+                        backgroundColor: 'rgba(23, 69, 47, 0.08)',
                         fill: true,
                         tension: 0.3,
                         pointRadius: 0,
@@ -461,6 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         data: @json($weeklyVolume),
                         yAxisID: 'yVol',
                         borderColor: bookingsSeriesColor,
+                        borderDash: [6, 4],
                         backgroundColor: 'transparent',
                         tension: 0.3,
                         pointRadius: 0,
@@ -478,16 +419,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false, axis: 'x' },
                 plugins: {
-                    legend: {
-                        position: 'top',
-                        align: 'end',
-                        labels: {
-                            boxWidth: 18,
-                            boxHeight: 2,
-                            font: { size: 11 },
-                            padding: 16
-                        }
-                    },
+                    legend: { display: false },
                     tooltip: {
                         mode: 'index',
                         intersect: false,
@@ -495,13 +427,20 @@ document.addEventListener('DOMContentLoaded', function () {
                         titleFont: { family: chartDefaults.fontFamily, weight: '600', size: 12 },
                         bodyFont: { family: chartDefaults.fontFamily, size: 12 },
                         padding: 12,
-                        cornerRadius: 6
+                        cornerRadius: 6,
+                        callbacks: {
+                            label: function(item) {
+                                var value = chartNumber.format(item.parsed.y);
+                                return item.dataset.yAxisID === 'yRev' ? 'Pembayaran tiket: Rp ' + value : 'Pemesanan: ' + value;
+                            }
+                        }
                     }
                 },
                 scales: {
                     yRev: {
                         type: 'linear',
                         position: 'left',
+                        title: { display: true, text: 'Rupiah (Rp)', color: revenueSeriesColor },
                         beginAtZero: true,
                         border: { display: false },
                         grid: { color: '#edf1ea' },
@@ -514,12 +453,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     yVol: {
                         type: 'linear',
                         position: 'right',
+                        title: { display: true, text: 'Jumlah pemesanan', color: bookingsSeriesColor },
                         beginAtZero: true,
                         border: { display: false },
                         grid: { drawOnChartArea: false },
                         ticks: { font: { size: 11 }, stepSize: 1, maxTicksLimit: 5 }
                     },
                     x: {
+                        title: { display: true, text: 'Tanggal (WITA)' },
                         border: { display: false },
                         grid: { color: '#edf1ea' },
                         ticks: { font: { size: 11 }, maxTicksLimit: 8, autoSkip: true, maxRotation: 0 }

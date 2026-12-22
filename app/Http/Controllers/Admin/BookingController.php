@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\PaymentAttempt;
 use App\Models\UserNotification;
+use App\Services\CloseMidtransPayment;
 use App\Services\MidtransPaymentStatus;
 use App\Services\ReconcileMidtransPayment;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +25,7 @@ class BookingController extends Controller
             ->with(['user', 'destination'])
             ->withExists(['paymentAttempts as needs_reconciliation' => fn ($attempts) => $attempts->needsReconciliation()])
             ->latest()
+            ->latest('id')
             ->paginate(20)
             ->withQueryString();
 
@@ -35,12 +37,13 @@ class BookingController extends Controller
 
     public function show(Booking $booking)
     {
-        $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
+        $relations = ['user', 'destination', 'voucher', 'paymentAttempts.transactions', 'payments.paymentAccount', 'review.destination'];
+        $booking->load($relations);
 
         // Close verified visits after the Bali visit date ends.
         if ($booking->status === Booking::STATUS_PAID) {
             $booking = app(CompleteEligibleBookings::class)->completeIfEligible($booking);
-            $booking->load(['user', 'destination', 'voucher', 'paymentAttempts', 'payments.paymentAccount', 'review.destination']);
+            $booking->load($relations);
         }
 
         return view('admin.bookings.show', compact('booking'));
@@ -134,7 +137,8 @@ class BookingController extends Controller
 
         try {
             $freshAttempt = PaymentAttempt::findOrFail($attempt->id);
-            $status = $gateway->fetch($freshAttempt);
+            $transactionId = $freshAttempt->payment_type === 'seabank_va' ? $freshAttempt->transaction_id : null;
+            $status = $gateway->fetch($freshAttempt, $transactionId);
             $reconciler->apply($freshAttempt, $status);
             $freshAttempt->refresh();
 
@@ -174,77 +178,27 @@ class BookingController extends Controller
         }
     }
 
-    public function resolveAttempt(Booking $booking, PaymentAttempt $attempt)
+    public function resolveAttempt(Booking $booking, PaymentAttempt $attempt, CloseMidtransPayment $payments)
     {
         abort_unless($attempt->booking_id === $booking->id, 404);
 
-        $lock = Cache::lock("midtrans_attempt_reconcile:{$attempt->id}", 30);
-        if (! $lock->get()) {
-            return back()->with('error', 'Pemeriksaan pembayaran ini sedang berlangsung. Coba lagi sebentar.');
-        }
+        $payments->reconcile($attempt, close: $booking->payment_cancel_requested_at !== null
+            || $booking->payment_deadline?->lte(now())
+            || in_array($booking->status, [Booking::STATUS_CANCELLED, Booking::STATUS_EXPIRED], true));
+        $attempt->refresh();
 
-        try {
-            $resolution = DB::transaction(function () use ($booking, $attempt): ?array {
-                $lockedBooking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
-                $lockedAttempt = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+        Log::info('Admin checked Midtrans payment closure.', [
+            'admin_user_id' => auth()->id(),
+            'booking_id' => $booking->id,
+            'payment_attempt_id' => $attempt->id,
+            'closed' => $attempt->closed_at !== null,
+            'attempt_status' => $attempt->status,
+            'reconciliation_issue' => $attempt->reconciliation_issue,
+        ]);
 
-                $eligible = $lockedAttempt->booking_id === $lockedBooking->id
-                    && $lockedAttempt->status === 'pending'
-                    && $lockedAttempt->snap_token === null
-                    && $lockedAttempt->transaction_id === null
-                    && ($lockedAttempt->reconciliation_issue !== null
-                        || $lockedBooking->status !== Booking::STATUS_AWAITING_PAYMENT
-                        || $lockedAttempt->created_at->lt(now()->subHours(24)));
-
-                if (! $eligible) {
-                    return null;
-                }
-
-                $lockedAttempt->update([
-                    'status' => 'failed',
-                    'reconciliation_issue' => null,
-                ]);
-
-                if ($lockedBooking->isExpired()) {
-                    $lockedBooking->update(['status' => Booking::STATUS_EXPIRED]);
-                }
-
-                return [
-                    'booking_status' => $lockedBooking->status,
-                    'voucher_released' => in_array($lockedBooking->status, [Booking::STATUS_EXPIRED, Booking::STATUS_CANCELLED], true)
-                        && $lockedBooking->releaseVoucherReservation(),
-                ];
-            }, 3);
-
-            if ($resolution === null) {
-                Log::info('Admin resolve attempt rejected: ineligible.', [
-                    'admin_user_id' => auth()->id(),
-                    'booking_id' => $booking->id,
-                    'payment_attempt_id' => $attempt->id,
-                    'action' => 'resolve',
-                    'reason' => 'not_eligible',
-                    'attempt_status' => $attempt->status,
-                    'has_snap_token' => $attempt->snap_token !== null,
-                    'has_transaction_id' => $attempt->transaction_id !== null,
-                ]);
-
-                return back()->with('error', 'Percobaan pembayaran ini tidak dapat diselesaikan secara manual karena statusnya sudah berubah.');
-            }
-
-            Log::info('Admin manually resolved unverified tokenless payment attempt.', [
-                'admin_user_id' => auth()->id(),
-                'booking_id' => $booking->id,
-                'payment_attempt_id' => $attempt->id,
-                'action' => 'resolve',
-                'reason' => 'manual_operator_decision',
-                'attempt_status_before' => 'pending',
-                'attempt_status_after' => 'failed',
-            ] + $resolution);
-
-            return back()->with('success', 'Percobaan pembayaran ditandai gagal dan reservasi voucher pemesanan yang berakhir telah dilepas.');
-        } finally {
-            $lock->release();
-        }
+        return $attempt->closed_at !== null || ($attempt->status === 'paid' && $attempt->reconciliation_issue === null)
+            ? back()->with('success', 'Status pembayaran telah terverifikasi melalui Midtrans.')
+            : back()->with('error', 'Penutupan pembayaran belum terkonfirmasi di Midtrans. Hubungi Midtrans jika status ini berlanjut.');
     }
 
     public function export(Request $request)
@@ -286,7 +240,7 @@ class BookingController extends Controller
 
     private function filteredBookings(Request $request): Builder
     {
-        $query = Booking::query();
+        $query = Booking::query()->when($request->boolean('recent'), fn (Builder $query) => $query->recentActivity());
 
         if ($request->input('status') === 'payment_reconciliation') {
             $query->whereHas('paymentAttempts', fn ($attempts) => $attempts->needsReconciliation());

@@ -49,9 +49,9 @@ class PublicInformationTest extends TestCase
 
         $response = $this->get('/information')->assertOk();
         $response->assertSeeInOrder([
-            'Important Information',
+            'Important information',
             'Important site update',
-            'Articles for Travelers',
+            'Articles for travelers',
             'Visitor guide',
         ]);
         $response->assertDontSee('How Bali Scenic Works');
@@ -62,7 +62,7 @@ class PublicInformationTest extends TestCase
             ->get('/information')
             ->assertOk()
             ->assertSee('Informasi Penting')
-            ->assertSee('Artikel untuk Wisatawan')
+            ->assertSee('Artikel untuk wisatawan')
             ->assertDontSee('NEWS AND GUIDES')
             ->assertDontSee('BERITA DAN PANDUAN');
     }
@@ -95,8 +95,8 @@ class PublicInformationTest extends TestCase
         $indonesianResponse = $this->withSession(['locale' => 'id'])->get('/information')->assertOk();
 
         foreach (['featured-cta-guide', 'regular-cta-guide'] as $slug) {
-            $englishCta = '~<a class="information-article-cta"\\s+href="' . preg_quote(route('information.show', $slug), '~') . '"[^>]*>\\s*Read the Story~s';
-            $indonesianCta = '~<a class="information-article-cta"\\s+href="' . preg_quote(route('information.show', $slug), '~') . '"[^>]*>\\s*Baca Artikel~s';
+            $englishCta = '~<a class="information-article-cta"\\s+href="' . preg_quote(route('information.show', $slug), '~') . '"[^>]*>\\s*<span class="information-article-cta__label">Read the story</span>~s';
+            $indonesianCta = '~<a class="information-article-cta"\\s+href="' . preg_quote(route('information.show', $slug), '~') . '"[^>]*>\\s*<span class="information-article-cta__label">Baca artikel</span>~s';
 
             $this->assertSame(1, preg_match($englishCta, $englishResponse->getContent()));
             $this->assertSame(1, preg_match($indonesianCta, $indonesianResponse->getContent()));
@@ -156,6 +156,56 @@ class PublicInformationTest extends TestCase
             ->assertSee('CMS-managed article body');
     }
 
+    public function test_article_editor_preserves_figures_and_groups_content_under_editorial_headings(): void
+    {
+        $admin = $this->createAdmin();
+        $content = '<p>Start here.</p><h2>Plan the route</h2><h3>Before you go</h3><p>'.str_repeat('Check the route before leaving. ', 25).'</p>'
+            .'<h2>Pack for the walk</h2><figure><img src="/images/destinations/jatiluwih-valley.webp" width="1920" height="1081" alt="Terraces" onerror="alert(1)"><figcaption>Jatiluwih</figcaption></figure>'
+            .'<h2>Check your ticket</h2><img src="//other.example/remote.png"><p>Keep your itinerary handy.</p>';
+        $this->actingAs($admin)->post(route('admin.articles.store'), [
+            'title_en' => 'Editor journal fixture', 'title_id' => 'Contoh jurnal',
+            'content_en' => $content, 'content_id' => '<p>Panduan singkat.</p><h3>Periksa rute</h3><p>Siapkan rute Anda.</p>',
+            'status' => Article::STATUS_PUBLISHED, 'published_at' => now()->subDay()->format('Y-m-d\TH:i'),
+        ])->assertSessionHasNoErrors();
+        $article = Article::where('title_en', 'Editor journal fixture')->firstOrFail();
+        $this->assertStringNotContainsString('onerror', $article->content_en);
+        $this->assertStringNotContainsString('other.example', $article->content_en);
+        $response = $this->withSession(['locale' => 'en'])->get(route('information.show', $article->slug))->assertOk()
+            ->assertDontSee('class="journal-reading__contents"', false);
+        $document = new \DOMDocument;
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($document);
+        $entry = '//div[@class="journal-reading__entry"]';
+        $this->assertSame(1, $xpath->query($entry . '/div[@class="editorial-lead editorial-prose"]/p[.="Start here."]')->length);
+        $this->assertSame(3, $xpath->query($entry . '/section[h2 and div]')->length);
+        $this->assertSame(1, $xpath->query($entry . '/section[h2="Plan the route"]/div/h3[.="Before you go"]')->length);
+        $this->assertSame(1, $xpath->query($entry . '/section[h2="Pack for the walk"]/div/figure[img[@width="1920" and @loading="lazy"] and figcaption="Jatiluwih"]')->length);
+        $this->assertSame(1, $xpath->query($entry . '/section[h2="Check your ticket"]/div/p[.="Keep your itinerary handy."]')->length);
+        $this->withSession(['locale' => 'id'])->get(route('information.show', $article->slug))->assertOk()
+            ->assertSeeTextInOrder(['Panduan singkat.', 'Periksa rute', 'Siapkan rute Anda.'])
+            ->assertSee('<h2 class="editorial-section__title">Periksa rute</h2>', false);
+    }
+
+    public function test_waterfall_guide_refresh_preserves_editorial_changes_in_either_language(): void
+    {
+        $article = Article::where('slug', 'destinasi-air-terjun-bali')->firstOrFail();
+        $originalEnglish = <<<'HTML'
+            <p>Beyond beaches and rice terraces, Bali also has many stunning waterfalls that are not yet widely known.</p>
+            <p>Some can only be reached by a short trek through cool tropical forests, making them an unforgettable adventure.</p>
+            <p>Make sure you wear comfortable footwear and bring enough supplies before heading to these hidden waterfalls.</p>
+            HTML;
+        $editorCopy = '<h2>Catatan dari redaksi</h2><p>Isi yang diperbarui melalui editor.</p>';
+        $article->update(['content_en' => $originalEnglish, 'content_id' => $editorCopy]);
+
+        $migration = require database_path('migrations/2026_12_21_000002_refresh_bundled_waterfall_guide.php');
+        $migration->up();
+        $migration->up();
+
+        $article->refresh();
+        $this->assertStringContainsString('<h2>Pucak Manik, Wanagiri</h2>', $article->content_en);
+        $this->assertSame($editorCopy, $article->content_id);
+    }
+
     public function test_published_article_detail_returns_200(): void
     {
         $article = Article::published()->first();
@@ -165,6 +215,26 @@ class PublicInformationTest extends TestCase
         }
 
         $this->get('/information/' . $article->slug)->assertOk();
+    }
+
+    public function test_article_detail_renders_one_back_link_to_its_origin(): void
+    {
+        $article = Article::published()->firstOrFail();
+        $origins = [
+            '' => route('information.index'),
+            '?from=contact' => route('contact') . '#contact-explore-title',
+            '?from=other' => route('information.index'),
+        ];
+
+        foreach ($origins as $query => $backUrl) {
+            $response = $this->get(route('information.show', $article->slug) . $query)->assertOk();
+            $document = new \DOMDocument;
+            @$document->loadHTML($response->getContent());
+            $links = (new \DOMXPath($document))->query('//main/article//a[normalize-space(.) = "Back"]');
+
+            $this->assertSame(1, $links->length);
+            $this->assertSame($backUrl, $links->item(0)->getAttribute('href'));
+        }
     }
 
     public function test_draft_article_returns_404(): void

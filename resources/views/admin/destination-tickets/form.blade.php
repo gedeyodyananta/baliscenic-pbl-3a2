@@ -102,6 +102,10 @@
 </style>
 @endsection
 
+@section('top_actions')
+    <x-back-link :href="route('admin.destinations.index')" class="adm-btn adm-btn-outline adm-btn-sm">Kembali ke destinasi</x-back-link>
+@endsection
+
 @section('content')
 <div class="bk-page-header">
     <div>
@@ -119,7 +123,7 @@
     </div>
 @endif
 
-<form method="POST"
+<form method="POST" data-confirm-unsaved @if($errors->any()) data-restored-draft @endif
       action="{{ $destination->exists ? route('admin.destinations.update', $destination) : route('admin.destinations.store') }}"
       enctype="multipart/form-data">
     @csrf
@@ -165,27 +169,21 @@
                 </div>
 
                 <div class="adm-form-group">
-                    <label for="sort_order">Urutan tampilan</label>
-                    <input id="sort_order" type="number" min="0" name="sort_order" class="adm-form-control"
-                           value="{{ old('sort_order', $destination->sort_order ?? 0) }}">
-                </div>
-
-                <div class="adm-form-group">
                     <label for="availability_status">Ketersediaan *</label>
                     <select id="availability_status" name="availability_status" class="adm-form-control" required>
                         @php $currentAvailability = old('availability_status', $destination->availability_status ?? 'available'); @endphp
-                        <option value="available" @selected($currentAvailability === 'available')>Tersedia</option>
-                        <option value="temporarily_closed" @selected($currentAvailability === 'temporarily_closed')>Ditutup sementara</option>
+                        <option value="available" @selected($currentAvailability === 'available')>Buka</option>
+                        <option value="temporarily_closed" @selected($currentAvailability === 'temporarily_closed')>Tutup sementara</option>
                     </select>
                 </div>
 
-                <div class="adm-form-group" style="display:flex;align-items:flex-end;padding-bottom:6px;">
-                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
-                        <input type="hidden" name="is_active" value="0">
-                        <input type="checkbox" name="is_active" value="1"
-                               @checked(old('is_active', $destination->is_active ?? true))>
-                        Tampilkan di situs publik
-                    </label>
+                <div class="adm-form-group">
+                    <label for="is_active">Publikasi *</label>
+                    <select id="is_active" name="is_active" class="adm-form-control" required>
+                        @php $published = (bool) old('is_active', $destination->is_active ?? true); @endphp
+                        <option value="1" @selected($published)>Tayang</option>
+                        <option value="0" @selected(!$published)>Tidak tayang</option>
+                    </select>
                 </div>
 
                 <div class="adm-form-group full">
@@ -279,7 +277,7 @@
 
             <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="submit" class="adm-btn adm-btn-primary">Simpan destinasi</button>
-                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline">Batal</a>
+                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline" data-form-back>Batal</a>
             </div>
         </div>
     </div>
@@ -361,7 +359,7 @@
 
             <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
                 <button type="submit" class="adm-btn adm-btn-primary">Simpan destinasi</button>
-                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline">Batal</a>
+                <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline" data-form-back>Batal</a>
             </div>
         </div>
     </div>

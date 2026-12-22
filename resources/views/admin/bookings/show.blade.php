@@ -3,7 +3,7 @@
 @section('page_title', 'Detail Pemesanan')
 
 @section('top_actions')
-    <a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm">
+    <a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm" data-form-back>
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke pemesanan
     </a>
 @endsection
@@ -70,25 +70,28 @@
                     @if($attempt->reconciliation_issue)
                         <p><strong>{{ __('app.booking_payment_reconciliation.label') }}</strong> {{ __('app.booking_payment_reconciliation.'.$attempt->reconciliation_issue) }}</p>
                     @endif
+                    @foreach($attempt->transactions as $transaction)
+                        @if($transaction->transaction_id !== $attempt->transaction_id && $transaction->reconciliation_issue)
+                            <p><strong>{{ __('app.booking_payment_reconciliation.label') }}</strong> {{ $transaction->transaction_id }}. {{ __('app.booking_payment_reconciliation.'.$transaction->reconciliation_issue) }}</p>
+                        @endif
+                    @endforeach
                     <p style="margin:0;font-size:13px;"><strong>Waktu pembayaran:</strong> {{ $attempt->settlement_time?->locale('id')->translatedFormat('d M Y H:i') ?? '-' }}</p>
                     @if($attempt->status === 'pending' || $attempt->reconciliation_issue !== null)
                         @php
-                            $canManuallyResolve = $attempt->status === 'pending'
-                                && $attempt->snap_token === null
-                                && $attempt->transaction_id === null
+                            $canCheckClosure = $attempt->status === 'pending' && $attempt->closed_at === null
                                 && ($attempt->reconciliation_issue !== null
-                                    || $booking->status !== \App\Models\Booking::STATUS_AWAITING_PAYMENT
-                                    || $attempt->created_at->lt(now()->subHours(24)));
+                                    || $booking->payment_cancel_requested_at !== null
+                                    || $booking->payment_deadline?->lte(now()));
                         @endphp
                         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
                             <form method="POST" action="{{ route('admin.bookings.attempts.verify', [$booking->id, $attempt->id]) }}">
                                 @csrf
                                 <button type="submit" class="adm-btn adm-btn-sm adm-btn-primary">Verifikasi melalui Midtrans</button>
                             </form>
-                            @if($canManuallyResolve)
+                            @if($canCheckClosure)
                                 <form method="POST" action="{{ route('admin.bookings.attempts.resolve', [$booking->id, $attempt->id]) }}">
                                     @csrf
-                                    <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline" onclick="admConfirmSubmit(event, 'Tandai percobaan pembayaran yang belum terselesaikan ini sebagai gagal? Pastikan terlebih dahulu di Midtrans bahwa pembayaran tidak terjadi.', 'Tandai Gagal')">Tandai percobaan gagal</button>
+                                    <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline">Periksa penutupan pembayaran</button>
                                 </form>
                             @endif
                         </div>
@@ -130,7 +133,9 @@
                     </small>
                 @endif
             </div>
-            <form method="POST" action="{{ route('admin.bookings.status', $booking->id) }}">
+            <form method="POST" action="{{ route('admin.bookings.status', $booking->id) }}" data-confirm-unsaved data-explicit-submit
+                  onsubmit="if (this.elements.status.value === '{{ \App\Models\Booking::STATUS_CANCELLED }}') admConfirmSubmit(event, 'Simpan pembatalan pemesanan beserta informasi pengembalian dana yang dipilih?', 'Simpan pembatalan')"
+                  @if($errors->any()) data-restored-draft @endif>
                 @csrf
                 <div class="adm-form-group">
                     <label for="booking-status">Status baru</label>
@@ -194,8 +199,6 @@
                 </a>
             @endif
 
-            <hr style="margin:20px 0;border-color:var(--adm-border);">
-            <a href="{{ route('admin.bookings.index') }}" style="font-size:13px;color:var(--adm-primary);">← Kembali ke pemesanan</a>
         </div>
     </div>
 </div>

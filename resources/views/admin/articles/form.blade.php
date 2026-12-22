@@ -2,6 +2,10 @@
 @section('title', $article->exists ? 'Ubah Artikel' : 'Artikel Baru')
 @section('page_title', $article->exists ? 'Ubah Artikel' : 'Artikel Baru')
 
+@section('top_actions')
+    <x-back-link :href="route('admin.articles.index')" class="adm-btn adm-btn-outline adm-btn-sm">Kembali ke artikel</x-back-link>
+@endsection
+
 @section('content')
 <div class="bk-page-header">
     <div>
@@ -9,7 +13,7 @@
     </div>
 </div>
 
-<form method="POST"
+<form method="POST" data-confirm-unsaved @if($errors->any()) data-restored-draft @endif
       action="{{ $article->exists ? route('admin.articles.update', $article->id) : route('admin.articles.store') }}"
       enctype="multipart/form-data">
     @csrf
@@ -42,6 +46,7 @@
 
             <div class="adm-form-group">
                 <label for="content_en">Isi HTML (bahasa Inggris)</label>
+                <p id="article-html-guide" class="adm-text-muted">Awali artikel dengan paragraf pengantar, lalu gunakan &lt;h2&gt; untuk judul setiap bagian dan &lt;h3&gt; untuk judul di dalam bagian. Masukkan gambar situs dari /images/ atau /storage/ dengan &lt;figure&gt;, &lt;img&gt; dan &lt;figcaption&gt;. Isi teks alternatif dan ukuran asli gambar.</p>
                 <textarea id="content_en" name="content_en" class="adm-form-control" rows="8" aria-invalid="{{ $errors->has('content_en') ? 'true' : 'false' }}" @error('content_en') aria-describedby="content_en-error" @enderror>{{ old('content_en', $article->content_en) }}</textarea>
                 @error('content_en') <p id="content_en-error" class="adm-field-error">{{ $message }}</p> @enderror
             </div>
@@ -134,7 +139,7 @@
         </div>
         <div style="margin-top:16px;display:flex;gap:12px;">
             <button type="submit" class="adm-btn adm-btn-primary">Simpan artikel</button>
-            <a href="{{ route('admin.articles.index') }}" class="adm-btn adm-btn-outline">Batal</a>
+            <a href="{{ route('admin.articles.index') }}" class="adm-btn adm-btn-outline" data-form-back>Batal</a>
         </div>
         </div>
     </div>

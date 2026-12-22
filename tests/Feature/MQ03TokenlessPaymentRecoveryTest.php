@@ -180,7 +180,7 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
             ->assertOk()
             ->assertSee(__('app.booking_payment_reconciliation.tokenless_unresolved'))
             ->assertSee('Verifikasi melalui Midtrans')
-            ->assertSee('Tandai percobaan gagal');
+            ->assertSee('Periksa penutupan pembayaran');
     }
 
     public function test_concurrency_lock_skips_in_flight_attempt_without_duplicate_gateway_calls(): void
@@ -229,7 +229,7 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
         $this->assertNotNull($voucher->fresh()->redeemed_at);
     }
 
-    public function test_recovery_preserves_late_settlement_for_expired_tokenless_booking(): void
+    public function test_recovery_accepts_an_on_time_settlement_observed_after_booking_expiry(): void
     {
         $this->travelTo(\Carbon\Carbon::parse('2026-12-06 10:00:00', 'UTC'));
         [$customer, $booking, $voucher] = $this->createBookingWithVoucher('BS-MQ03-LATE');
@@ -256,7 +256,7 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
                 'transaction_status' => 'settlement',
                 'payment_type' => 'bank_transfer',
                 'fraud_status' => 'accept',
-                'settlement_time' => '2026-12-06 16:55:00',
+                'settlement_time' => '2026-12-06 15:55:00',
             ], 200),
         ]);
 
@@ -269,7 +269,7 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
         $this->assertTrue($booking->fresh()->hasVerifiedPayment());
     }
 
-    public function test_recovery_releases_voucher_when_gateway_confirms_terminal_expiration(): void
+    public function test_transaction_expiry_alone_keeps_tokenless_order_and_voucher_reserved(): void
     {
         $this->travelTo(\Carbon\Carbon::parse('2026-12-06 10:00:00', 'UTC'));
         [$customer, $booking, $voucher] = $this->createBookingWithVoucher('BS-MQ03-TERM');
@@ -296,11 +296,12 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
 
         app(ReconcileMidtransPayment::class)->recoverTokenlessPendingAttempts(app(MidtransPaymentStatus::class));
 
-        $this->assertSame(Booking::STATUS_EXPIRED, $booking->fresh()->status);
-        $this->assertSame('expired', $attempt->fresh()->status);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        $this->assertSame('pending', $attempt->fresh()->status);
+        $this->assertSame('expired', $attempt->transactions()->sole()->status);
         $this->assertNull($attempt->fresh()->reconciliation_issue);
-        $this->assertNull($voucher->fresh()->current_booking_id);
-        $this->assertNull($voucher->fresh()->reserved_at);
+        $this->assertSame($booking->id, $voucher->fresh()->current_booking_id);
+        $this->assertNotNull($voucher->fresh()->reserved_at);
         $this->assertNull($voucher->fresh()->redeemed_at);
     }
 
@@ -359,7 +360,7 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
         $this->assertNotNull($voucher->fresh()->redeemed_at);
     }
 
-    public function test_admin_explicit_reconciliation_verifies_or_resolves_and_preserves_late_settlement(): void
+    public function test_admin_cannot_clear_ambiguous_attempt_and_on_time_settlement_can_still_succeed(): void
     {
         $this->travelTo(\Carbon\Carbon::parse('2026-12-06 10:00:00', 'UTC'));
         [$customer, $booking, $voucher] = $this->createBookingWithVoucher('BS-MQ03-ADM');
@@ -393,6 +394,7 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
                 'transaction_status' => 'settlement',
                 'payment_type' => 'qris',
                 'fraud_status' => 'accept',
+                'settlement_time' => '2026-12-06 16:58:00',
             ], 200);
         });
 
@@ -404,16 +406,14 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
         $this->assertSame('pending', $attempt->fresh()->status);
         $this->assertSame($booking->id, $voucher->fresh()->current_booking_id);
 
-        // Operator explicitly marks unresolved tokenless attempt failed -> releases voucher on expired booking.
         $this->post(route('admin.bookings.attempts.resolve', [$booking, $attempt]))
             ->assertRedirect()
-            ->assertSessionHas('success');
-        $this->assertSame('failed', $attempt->fresh()->status);
-        $this->assertNull($attempt->fresh()->reconciliation_issue);
-        $this->assertNull($voucher->fresh()->current_booking_id);
-        $this->assertSame(0, PaymentAttempt::needsReconciliation()->whereKey($attempt->id)->count());
+            ->assertSessionHas('error');
+        $this->assertSame('pending', $attempt->fresh()->status);
+        $this->assertSame($booking->id, $voucher->fresh()->current_booking_id);
+        $this->assertSame(1, PaymentAttempt::needsReconciliation()->whereKey($attempt->id)->count());
 
-        // If a late settlement notification arrives afterward, it still settles and reclaims the voucher.
+        // Delivery after the deadline still honors a verified on-time payment.
         $gatewayState = 'settlement';
         $gross = number_format((float) $attempt->gross_amount, 2, '.', '');
         $this->postJson(route('midtrans.notification'), [

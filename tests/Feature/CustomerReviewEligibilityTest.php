@@ -442,7 +442,7 @@ class CustomerReviewEligibilityTest extends TestCase
 
         $this->get(route('profile.bookings'))
             ->assertOk()
-            ->assertSee('Pemesanan Saya');
+            ->assertSee('>Pemesanan saya</h1>', false);
 
         $this->get(route('reviews.create', ['booking_code' => $booking->booking_code]))
             ->assertOk()
@@ -468,7 +468,7 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertSee('usr-rating-fieldset', false)
             ->assertSee('class="sr-only" type="radio"', false);
 
-        $css = file_get_contents(public_path('css/customer-area.css'));
+        $css = file_get_contents(resource_path('css/app.css'));
         $this->assertIsString($css);
         $this->assertSame(1, preg_match('/\.usr-form-group input\.sr-only\s*\{([^}]*)\}/s', $css, $hiddenInputRules));
 
@@ -494,7 +494,7 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertOk()
             ->assertSee('class="usr-rating-options"', false);
 
-        $css = file_get_contents(public_path('css/customer-area.css'));
+        $css = file_get_contents(resource_path('css/app.css'));
         $this->assertIsString($css);
         $this->assertMatchesRegularExpression(
             '/@media \(max-width:\s*340px\)\s*\{\s*\.usr-rating-options\s*\{\s*gap:\s*2px;\s*\}\s*\}/',
@@ -517,7 +517,7 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertOk()
             ->assertSee('id="booking-progress"', false);
 
-        $css = file_get_contents(public_path('css/booking-flow.css'));
+        $css = file_get_contents(resource_path('css/app.css'));
         $this->assertIsString($css);
         $this->assertMatchesRegularExpression(
             '/@media \(max-width: 760px\) \{\s*\.booking-flow \{\s*padding:\s*calc\(max\(16px,\s*env\(safe-area-inset-top,\s*0px\)\)\s*\+\s*64px\)\s+0\s+52px;/',

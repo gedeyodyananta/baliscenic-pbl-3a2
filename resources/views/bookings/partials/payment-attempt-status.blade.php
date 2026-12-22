@@ -9,4 +9,4 @@
         default => ['unknown', 'neutral'],
     };
 @endphp
-<span class="bk-payment-status bk-payment-status--{{ $tone }}">{{ __('app.payment_attempt_'.$label) }}</span>
+<x-badge :variant="$tone" class="bk-payment-status--{{ $tone }}">{{ __('app.payment_attempt_'.$label) }}</x-badge>

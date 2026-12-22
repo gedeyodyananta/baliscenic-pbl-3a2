@@ -1,22 +1,22 @@
 @extends('layouts.app')
 @section('title', __('app.review_form_title') . ' | Bali Scenic')
-@section('styles')
-<x-stylesheet file="customer-area.css" />
-@endsection
 
 @section('content')
-<section class="usr-section usr-account-page usr-review-page">
-    <div class="container usr-wrap">
-        @include('user.profile._sidebar', ['active' => 'booking'])
-
-        <div class="usr-main">
+<x-account-shell active="booking" class="usr-review-page">
+            @php
+                $backUrl = $requestedBooking ? route('bookings.show', $requestedBooking->booking_code) : route('profile.bookings');
+                $reviewDraft = old('comment', $booking?->review?->comment) ?? '';
+                $reviewLimit = \App\Models\Review::COMMENT_LIMIT;
+            @endphp
             @include('user.profile._page-heading', [
                 'title' => __('app.review_form_title'),
+                'backUrl' => $backUrl,
+                'backLabel' => __('app.back'),
             ])
 
             <section class="usr-card usr-review-card" aria-labelledby="usr-account-page-title">
         @if($requestedBooking && !$booking)
-            <div class="usr-review-unavailable" role="status">
+            <x-alert variant="review-unavailable" role="status">
                 @if($requestedBooking->reviewEligibilityState() === \App\Models\Booking::REVIEW_STATE_UPCOMING)
                     {{ __('app.review_unavailable_until_visit') }}
                 @elseif($requestedBooking->reviewEligibilityState() === \App\Models\Booking::REVIEW_STATE_SUBMITTED)
@@ -24,53 +24,46 @@
                 @else
                     {{ __('app.review_form_unavailable') }}
                 @endif
-            </div>
-            <a href="{{ route('profile.bookings') }}" class="usr-review-back">
-                {{ __('app.review_form_cancel') }}
-            </a>
+            </x-alert>
         @elseif(!$booking && $reviewableBookings->isEmpty())
-            <div class="usr-review-unavailable" role="status">
+            <x-alert variant="review-unavailable" role="status">
                 {{ __('app.review_form_empty') }}
-            </div>
-            <a href="{{ route('profile.bookings') }}" class="usr-review-back">
-                {{ __('app.review_form_cancel') }}
-            </a>
+            </x-alert>
         @else
             @if($booking)
-                <h2 class="usr-review-destination">{{ $booking->destination?->name ?? __('app.booking_destination_unavailable') }}</h2>
-                <p class="usr-review-disclosure">{{ __('app.booking_code') }}: {{ $booking->booking_code }}</p>
+                <h2 class="m-0 mb-1 text-[20px]/[1.35]">{{ $booking->destination?->name ?? __('app.booking_destination_unavailable') }}</h2>
+                <p class="m-0 mb-4 text-[#5A625C] font-sans text-[13px]/[20px] [overflow-wrap:anywhere]">{{ __('app.booking_code') }}: {{ $booking->booking_code }}</p>
             @endif
             @if($booking?->review?->rejection_reason)
-                <p class="usr-alert usr-alert-error">{{ __('review.rejection_reason') }}: {{ $booking->review->rejection_reason }}</p>
+                <x-alert variant="error">{{ __('review.rejection_reason') }}: {{ $booking->review->rejection_reason }}</x-alert>
             @endif
 
             @if($errors->any())
-                <div class="usr-alert usr-alert-error" role="alert">
+                <x-alert variant="error" role="alert">
                     <ul>
                         @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
                     </ul>
-                </div>
+                </x-alert>
             @endif
 
-            <form method="POST" action="{{ route('reviews.store') }}" class="usr-form usr-review-form">
+            <form method="POST" action="{{ route('reviews.store') }}" class="flex flex-col gap-[18px] usr-review-form" data-confirm-unsaved @if($errors->any()) data-restored-draft @endif>
                 @csrf
                 @if($booking)
                     <input type="hidden" name="booking_id" value="{{ $booking->id }}">
                 @else
-                    <div class="usr-form-group">
-                        <label for="booking_id">{{ __('app.review_form_booking_label') }}</label>
-                        <select id="booking_id" name="booking_id" class="usr-select" required
-                                aria-invalid="{{ $errors->has('booking_id') ? 'true' : 'false' }}"
-                                @if($errors->has('booking_id')) aria-describedby="booking-id-error" @endif>
+                    <x-form.field variant="account" for="booking_id" :label="__('app.review_form_booking_label')"
+                                  :error="$errors->first('booking_id')" error-id="booking-id-error">
+                        <x-form.select variant="account" id="booking_id" name="booking_id" required
+                                       aria-invalid="{{ $errors->has('booking_id') ? 'true' : 'false' }}"
+                                       :aria-describedby="$errors->has('booking_id') ? 'booking-id-error' : null">
                             <option value="">{{ __('app.review_form_select_booking') }}</option>
                             @foreach($reviewableBookings as $reviewableBooking)
                                 <option value="{{ $reviewableBooking->id }}" @selected(old('booking_id') == $reviewableBooking->id)>
                                     {{ $reviewableBooking->booking_code }} · {{ $reviewableBooking->destination?->name ?? __('app.booking_destination_unavailable') }}
                                 </option>
                             @endforeach
-                        </select>
-                        @error('booking_id')<span class="usr-error" id="booking-id-error">{{ $message }}</span>@enderror
-                    </div>
+                        </x-form.select>
+                    </x-form.field>
                 @endif
 
                 @include('user.reviews._rating', [
@@ -78,29 +71,33 @@
                     'selected' => $booking?->review?->rating,
                 ])
 
-                <div class="usr-form-group">
-                    <label for="comment">{{ __('app.review_form_comment') }}</label>
-                    <textarea id="comment" name="comment" rows="5" maxlength="2000" required
-                              placeholder="{{ __('app.review_form_comment_placeholder') }}"
-                              aria-invalid="{{ $errors->has('comment') ? 'true' : 'false' }}"
-                              @if($errors->has('comment')) aria-describedby="comment-error" @endif>{{ old('comment', $booking?->review?->comment) }}</textarea>
-                    <span class="usr-form-hint">{{ __('app.review_form_comment_limit') }}</span>
-                    @error('comment')<span class="usr-error" id="comment-error">{{ $message }}</span>@enderror
-                    <p class="usr-review-disclosure">{{ __('review.publication_notice') }}</p>
-                </div>
-                <p class="usr-review-reward-note">
-                    <strong>{{ __('review.voucher_title') }}</strong>
+                <x-form.field variant="account" for="comment" :label="__('app.review_form_comment')"
+                              :error="$errors->first('comment')" error-id="comment-error">
+                    <x-form.textarea variant="account" class="min-h-[140px]" id="comment" name="comment" rows="5" required
+                                     :data-character-limit="$reviewLimit"
+                                     :data-limit-message="__('app.review_form_comment_limit', ['limit' => $reviewLimit])"
+                                     :placeholder="__('app.review_form_comment_placeholder')"
+                                     aria-invalid="{{ $errors->has('comment') ? 'true' : 'false' }}"
+                                     :aria-describedby="$errors->has('comment') ? 'comment-count comment-error' : 'comment-count'">{{ $reviewDraft }}</x-form.textarea>
+                    <p id="comment-count" class="review-character-count"
+                       data-count-format="{{ __('app.review_form_character_count') }}">{{ __('app.review_form_character_count', ['count' => mb_strlen(\Illuminate\Support\Str::trim(str_replace(["\r\n", "\r"], "\n", $reviewDraft))), 'limit' => $reviewLimit]) }}</p>
+                    <x-slot:after>
+                        <p class="m-0 text-[#5A625C] font-sans text-[13px]/[20px] [overflow-wrap:anywhere]">{{ __('review.publication_notice') }}</p>
+                    </x-slot:after>
+                </x-form.field>
+                <p class="m-0 pl-[0.85rem] border-l-2 border-[var(--bs-secondary)] text-[var(--bs-on-surface-var)] text-[13px] leading-[20px]">
+                    <strong class="block">{{ __('review.voucher_title') }}</strong>
                     <span>{{ __('review.voucher_summary') }}</span>
                 </p>
-                <p class="usr-review-disclosure">{{ __('review.website_privacy') }}</p>
+                <p class="m-0 text-[#5A625C] font-sans text-[13px]/[20px] [overflow-wrap:anywhere]">{{ __('review.website_privacy') }}</p>
                 @if(!$booking || $booking->system_feedback_exists)
                     <div>
-                        <label class="bk-terms">
+                        <label class="flex items-center gap-[9px] min-h-[44px] m-0 text-on-surface font-sans text-[14px]/[20px] font-semibold cursor-pointer [&_input]:w-[15px] [&_input]:h-[15px] [&_input]:accent-primary [&_input]:shrink-0 [&_input]:cursor-pointer">
                             <input type="checkbox" name="update_website_feedback" value="1"
                                    aria-describedby="update-website-feedback-hint" @checked(old('update_website_feedback'))>
                             {{ __('review.update_website_feedback') }}
                         </label>
-                        <p class="usr-form-hint" id="update-website-feedback-hint">
+                        <p class="text-charcoal-muted font-sans text-[12px] leading-[1.5]" id="update-website-feedback-hint">
                             @unless($booking){{ __('review.website_rating_first_required') }}@endunless
                             {{ __('review.keep_website_feedback') }}
                         </p>
@@ -111,29 +108,26 @@
                     'required' => $booking !== null && !$booking->system_feedback_exists,
                 ])
 
-                <div class="usr-form-group">
-                    <label for="website_comment">{{ __('review.website_comment') }}</label>
-                    <textarea id="website_comment" name="website_comment" rows="4" maxlength="2000"
-                              aria-invalid="{{ $errors->has('website_comment') ? 'true' : 'false' }}"
-                              @if($errors->has('website_comment')) aria-describedby="website-comment-error" @endif>{{ old('website_comment') }}</textarea>
-                    @error('website_comment')<span class="usr-error" id="website-comment-error">{{ $message }}</span>@enderror
-                </div>
+                <x-form.field variant="account" for="website_comment" :label="__('review.website_comment')"
+                              :error="$errors->first('website_comment')" error-id="website-comment-error">
+                    <x-form.textarea variant="account" class="min-h-[140px]" id="website_comment" name="website_comment" rows="4" maxlength="2000"
+                                     aria-invalid="{{ $errors->has('website_comment') ? 'true' : 'false' }}"
+                                     :aria-describedby="$errors->has('website_comment') ? 'website-comment-error' : null">{{ old('website_comment') }}</x-form.textarea>
+                </x-form.field>
 
-                <details class="usr-review-terms">
-                    <summary>{{ __('review.guidelines_and_terms') }}</summary>
-                    <p class="usr-review-disclosure">{{ __('review.guidelines') }}</p>
-                    <p class="usr-review-disclosure">{{ __('app.review_reward_disclosure') }}</p>
+                <details>
+                    <summary class="py-3 min-h-[44px] cursor-pointer text-primary text-[14px]/[20px] font-semibold">{{ __('review.guidelines_and_terms') }}</summary>
+                    <p class="m-0 text-[#5A625C] font-sans text-[13px]/[20px] [overflow-wrap:anywhere]">{{ __('review.guidelines') }}</p>
+                    <p class="m-0 mt-2 text-[#5A625C] font-sans text-[13px]/[20px] [overflow-wrap:anywhere]">{{ __('app.review_reward_disclosure') }}</p>
                 </details>
-                <div class="usr-form-actions">
-                    <button type="submit" class="btn btn-gold">{{ __('app.review_form_submit') }}</button>
-                    <a href="{{ route('profile.bookings') }}" class="btn btn-outline">{{ __('app.review_form_cancel') }}</a>
+                <div class="flex gap-3 pt-2 max-[760px]:flex-col max-[760px]:[&>*]:w-full">
+                    <x-button type="submit" variant="primary">{{ __('app.review_form_submit') }}</x-button>
+                    <x-button :href="route('profile.bookings')" variant="outline" data-form-back>{{ __('app.review_form_cancel') }}</x-button>
                 </div>
             </form>
             @endif
             </section>
-        </div>
-    </div>
-</section>
+</x-account-shell>
 
 <script>
 document.querySelectorAll('.usr-rating-fieldset input[type="radio"]').forEach((radio) => {
@@ -152,5 +146,22 @@ document.querySelectorAll('.usr-rating-fieldset input[type="radio"]').forEach((r
 document.querySelectorAll('.usr-rating-fieldset input:checked').forEach((radio) => {
     radio.dispatchEvent(new Event('change'));
 });
+
+const reviewComment = document.querySelector('[data-character-limit]');
+if (reviewComment) {
+    const counter = document.getElementById('comment-count');
+    const limit = Number(reviewComment.dataset.characterLimit);
+    const invisible = @js(str_replace('\x{', '\u{', \Illuminate\Support\Str::INVISIBLE_CHARACTERS));
+    const edgeSpace = new RegExp(`^[\\s\\u0085\\u0000${invisible}]+|[\\s\\u0085\\u0000${invisible}]+$`, 'gu');
+    const updateCount = () => {
+        const length = Array.from(reviewComment.value.replace(edgeSpace, '')).length;
+        counter.textContent = counter.dataset.countFormat.replace(':count', () => length).replace(':limit', () => limit);
+        counter.toggleAttribute('data-over-limit', length > limit);
+        reviewComment.setCustomValidity(length > limit ? reviewComment.dataset.limitMessage : '');
+    };
+    reviewComment.addEventListener('input', updateCount);
+    window.addEventListener('pageshow', updateCount);
+    updateCount();
+}
 </script>
 @endsection

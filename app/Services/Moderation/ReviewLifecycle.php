@@ -4,6 +4,7 @@ namespace App\Services\Moderation;
 
 use App\Models\Booking;
 use App\Models\Review;
+use App\Models\ReviewReport;
 use Illuminate\Support\Facades\DB;
 
 final class ReviewLifecycle
@@ -27,6 +28,35 @@ final class ReviewLifecycle
                 'unpublish' => $this->unpublish($locked, $actor, $previous),
                 'remove' => $this->remove($locked, $actor, $previous),
             };
+        }, 3);
+    }
+
+    public function decideReport(ReviewReport $report, int $actor, string $decision, string $reason): bool
+    {
+        return DB::transaction(function () use ($report, $actor, $decision, $reason): bool {
+            $bookingId = $report->review()->firstOrFail()->booking_id;
+            Booking::whereKey($bookingId)->lockForUpdate()->firstOrFail();
+            $review = $report->review()->lockForUpdate()->firstOrFail();
+            $locked = ReviewReport::whereKey($report->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== ReviewReport::PENDING) {
+                return false;
+            }
+
+            if ($decision === ReviewReport::ACCEPTED && ! $review->trashed()) {
+                $state = $review->moderationState();
+                if (in_array($state, ['approved', 'pending'], true)) {
+                    $this->unpublish($review, $actor, $state, $reason, $locked->id);
+                }
+            }
+
+            $locked->update([
+                'status' => $decision, 'resolved_by' => $actor,
+                'resolution_reason' => $reason, 'resolved_at' => now(),
+            ]);
+            $this->audit->record($review, 'report_'.$decision, 'manual', $actor,
+                ReviewReport::PENDING, $reason, reportId: $locked->id, next: $decision);
+
+            return true;
         }, 3);
     }
 
@@ -64,11 +94,11 @@ final class ReviewLifecycle
         return 'rejected';
     }
 
-    private function unpublish(Review $review, int $actor, string $previous): string
+    private function unpublish(Review $review, int $actor, string $previous, ?string $reason = null, ?int $reportId = null): string
     {
-        if ($previous === 'approved') {
+        if ($previous === 'approved' || ($previous === 'pending' && $reportId !== null)) {
             $review->update(['status' => Review::STATUS_PENDING, 'unpublished_at' => now()]);
-            $this->audit->record($review, 'review_unpublished', 'manual', $actor, $previous);
+            $this->audit->record($review, 'review_unpublished', 'manual', $actor, $previous, $reason, reportId: $reportId);
         }
 
         return 'unpublished';

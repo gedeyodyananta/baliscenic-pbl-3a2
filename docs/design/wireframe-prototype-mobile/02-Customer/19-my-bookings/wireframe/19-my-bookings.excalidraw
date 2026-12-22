@@ -1,0 +1,5887 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "http://127.0.0.1:8777",
+  "elements": [
+    {
+      "type": "rectangle",
+      "id": "bali-home-1",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 2041,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#eeeeee",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 48271,
+      "version": 2,
+      "versionNonce": 341490329,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": true,
+      "index": "a0",
+      "customData": {
+        "section": "Page",
+        "kind": "Page bounds"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-2",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 2040.734375,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#fbfbfb",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 96542,
+      "version": 2,
+      "versionNonce": 2142672759,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a1",
+      "customData": {
+        "sourceId": 0,
+        "section": "Page",
+        "sourceSelector": "body.customer-account-page",
+        "sourceRect": [
+          0,
+          0,
+          390,
+          2040.734375
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-3",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 1945.734375,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#fbfbfb",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 144813,
+      "version": 2,
+      "versionNonce": 1849294713,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a2",
+      "customData": {
+        "sourceId": 2,
+        "section": "Page",
+        "sourceSelector": "section.usr-account-page.min-h-[calc(100vh-64px)].bg-surface",
+        "sourceRect": [
+          0,
+          0,
+          390,
+          1945.734375
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "text",
+      "id": "bali-home-4",
+      "x": 24,
+      "y": 91.339453125,
+      "width": 157.185546875,
+      "height": 32.2,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 193084,
+      "version": 2,
+      "versionNonce": 704811159,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a3",
+      "customData": {
+        "sourceId": 6,
+        "section": "Page",
+        "sourceSelector": "h1#usr-account-page-title.m-0.text-primary.font-serif",
+        "sourceRect": [
+          24,
+          88,
+          342,
+          32.1875
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          24,
+          85,
+          161.90625,
+          37
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Playfair Display\", Georgia, serif",
+        "fontSize": 28,
+        "fontWeight": "600",
+        "lineHeight": "32.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 28,
+      "fontFamily": 2,
+      "text": "My bookings",
+      "originalText": "My bookings",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.1500000000000001
+    },
+    {
+      "type": "text",
+      "id": "bali-home-5",
+      "x": 24,
+      "y": 131.5072265625,
+      "width": 282.21484375,
+      "height": 23.8,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 241355,
+      "version": 2,
+      "versionNonce": 1503504473,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a4",
+      "customData": {
+        "sourceId": 7,
+        "section": "Page",
+        "sourceSelector": "p.mt-[10px].mb-0.text-[#5A625C]",
+        "sourceRect": [
+          24,
+          130.1875,
+          342,
+          23.796875
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          24,
+          132.1875,
+          301.203125,
+          18
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "400",
+        "lineHeight": "23.8px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "View your bookings, visit dates, and e-tickets.",
+      "originalText": "View your bookings, visit dates, and e-tickets.",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.7
+    },
+    {
+      "type": "text",
+      "id": "bali-home-6",
+      "x": 39.5,
+      "y": 171.937890625,
+      "width": 26.677734375,
+      "height": 16.8,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-8"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 289626,
+      "version": 2,
+      "versionNonce": 1454532023,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a5",
+      "customData": {
+        "sourceId": 8,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.min-h-[44px].items-center",
+        "sourceRect": [
+          24,
+          157.984375,
+          44.828125,
+          44
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          39.5,
+          171.578125,
+          29.328125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "600",
+        "lineHeight": "16.8px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Back",
+      "originalText": "Back",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.4000000000000001
+    },
+    {
+      "type": "image",
+      "id": "bali-home-7",
+      "x": 24,
+      "y": 173.984375,
+      "width": 10.5,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-8"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 337897,
+      "version": 2,
+      "versionNonce": 1884894521,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a6",
+      "customData": {
+        "sourceId": 9,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-arrow-left",
+        "sourceRect": [
+          24,
+          173.984375,
+          10.5,
+          12
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-9",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-8",
+      "x": 24.5,
+      "y": 222.484375,
+      "width": 341,
+      "height": 1682.75,
+      "angle": 0,
+      "strokeColor": "#e1e1e1",
+      "backgroundColor": "#f4f4f4",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": {
+        "type": 3,
+        "value": 16
+      },
+      "seed": 386168,
+      "version": 2,
+      "versionNonce": 1156224727,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a7",
+      "customData": {
+        "sourceId": 10,
+        "section": "Page",
+        "sourceSelector": "section.bg-[#F7F4ED].border.border-[#E3E1DA]",
+        "sourceRect": [
+          24,
+          221.984375,
+          342,
+          1683.75
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "text",
+      "id": "bali-home-9",
+      "x": 45,
+      "y": 245.7439453125,
+      "width": 266.578125,
+      "height": 28.6,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 434439,
+      "version": 2,
+      "versionNonce": 1171269145,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a8",
+      "customData": {
+        "sourceId": 15,
+        "section": "Page",
+        "sourceSelector": "h3#booking-11-title.m-0.text-primary.font-serif",
+        "sourceRect": [
+          45,
+          242.984375,
+          273.96875,
+          28.59375
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          241.984375,
+          273.96875,
+          30
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Playfair Display\", Georgia, serif",
+        "fontSize": 22,
+        "fontWeight": "600",
+        "lineHeight": "28.6px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 22,
+      "fontFamily": 2,
+      "text": "Sawah Terasering Jatiluwih",
+      "originalText": "Sawah Terasering Jatiluwih",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "text",
+      "id": "bali-home-10",
+      "x": 45,
+      "y": 272.337890625,
+      "width": 177.3984375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 482710,
+      "version": 2,
+      "versionNonce": 1530897399,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "a9",
+      "customData": {
+        "sourceId": 16,
+        "section": "Page",
+        "sourceSelector": "p.m-0.mb-1.5.text-[#5A625C]",
+        "sourceRect": [
+          45,
+          271.578125,
+          273.96875,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          272.578125,
+          218.28125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "1.2px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "BOOKING CODE: BS-308767AC",
+      "originalText": "BOOKING CODE: BS-308767AC",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-11",
+      "x": 45,
+      "y": 305.578125,
+      "width": 144.140625,
+      "height": 30,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#f3f3f3",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 530981,
+      "version": 2,
+      "versionNonce": 888535801,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aA",
+      "customData": {
+        "sourceId": 17,
+        "section": "Page",
+        "sourceSelector": "span.booking-status-badge",
+        "sourceRect": [
+          45,
+          305.578125,
+          144.140625,
+          30
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "image",
+      "id": "bali-home-12",
+      "x": 55,
+      "y": 314.578125,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 579252,
+      "version": 2,
+      "versionNonce": 968232215,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aB",
+      "customData": {
+        "sourceId": 18,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-clock",
+        "sourceRect": [
+          55,
+          314.578125,
+          12,
+          12
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-18",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-13",
+      "x": 73,
+      "y": 312.337890625,
+      "width": 94.5,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#4e4e4e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 627523,
+      "version": 2,
+      "versionNonce": 1850618841,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aC",
+      "customData": {
+        "sourceId": 19,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          73,
+          311.578125,
+          106.140625,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          73,
+          312.578125,
+          106.140625,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Awaiting payment",
+      "originalText": "Awaiting payment",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-14",
+      "x": 45,
+      "y": 354.337890625,
+      "width": 64.453125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 675794,
+      "version": 2,
+      "versionNonce": 197284407,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aD",
+      "customData": {
+        "sourceId": 22,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          353.578125,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          354.578125,
+          71.171875,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "VISIT DATE",
+      "originalText": "VISIT DATE",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-15",
+      "x": 45,
+      "y": 377.31787109375,
+      "width": 73.7216796875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 724065,
+      "version": 2,
+      "versionNonce": 1173115065,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aE",
+      "customData": {
+        "sourceId": 23,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          376.578125,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          377.578125,
+          75.578125,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "21 Dec 2026",
+      "originalText": "21 Dec 2026",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-16",
+      "x": 203,
+      "y": 354.337890625,
+      "width": 126.005859375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 772336,
+      "version": 2,
+      "versionNonce": 440988503,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aF",
+      "customData": {
+        "sourceId": 25,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          203,
+          353.578125,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          354.578125,
+          138.453125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "NUMBER OF TICKETS",
+      "originalText": "NUMBER OF TICKETS",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-17",
+      "x": 203,
+      "y": 377.31787109375,
+      "width": 47.68359375,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 820607,
+      "version": 2,
+      "versionNonce": 1098109337,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aG",
+      "customData": {
+        "sourceId": 26,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          203,
+          376.578125,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          377.578125,
+          50.84375,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "1 tickets",
+      "originalText": "1 tickets",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-18",
+      "x": 45,
+      "y": 412.837890625,
+      "width": 97.125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 868878,
+      "version": 2,
+      "versionNonce": 496922743,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aH",
+      "customData": {
+        "sourceId": 28,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          412.078125,
+          300,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          413.078125,
+          107.84375,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "TOTAL PAYMENT",
+      "originalText": "TOTAL PAYMENT",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-19",
+      "x": 45,
+      "y": 435.81787109375,
+      "width": 59.99169921875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 917149,
+      "version": 2,
+      "versionNonce": 1712862841,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aI",
+      "customData": {
+        "sourceId": 29,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          435.078125,
+          300,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          436.078125,
+          69.015625,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "Rp 20.000",
+      "originalText": "Rp 20.000",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-20",
+      "x": 45,
+      "y": 473.337890625,
+      "width": 227.23828125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#575757",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 965420,
+      "version": 2,
+      "versionNonce": 1334266263,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aJ",
+      "customData": {
+        "sourceId": 30,
+        "section": "Page",
+        "sourceSelector": "p.m-0.text-[#735700].font-sans",
+        "sourceRect": [
+          45,
+          472.578125,
+          300,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          473.578125,
+          232.203125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Payment due by 22 Dec 2026, 10:33 WITA",
+      "originalText": "Payment due by 22 Dec 2026, 10:33 WITA",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "line",
+      "id": "bali-home-21",
+      "x": 175.640625,
+      "y": 508.578125,
+      "width": 152.640625,
+      "height": 44,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-32",
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1013691,
+      "version": 2,
+      "versionNonce": 1184694105,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aK",
+      "customData": {
+        "sourceId": 32,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          508.578125,
+          152.640625,
+          44
+        ],
+        "kind": "Rounded pill"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          4.291987084354815,
+          0.4227238311289305
+        ],
+        [
+          8.419035512031968,
+          1.6746502847516922
+        ],
+        [
+          12.222545126431243,
+          3.707668529344005
+        ],
+        [
+          15.556349186104057,
+          6.443650813895957
+        ],
+        [
+          18.292331470655995,
+          9.777454873568752
+        ],
+        [
+          20.325349715248308,
+          13.580964487968025
+        ],
+        [
+          21.577276168871066,
+          17.708012915645178
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          21.577276168871066,
+          26.291987084354822
+        ],
+        [
+          20.325349715248308,
+          30.419035512031975
+        ],
+        [
+          18.292331470655995,
+          34.22254512643124
+        ],
+        [
+          15.556349186104057,
+          37.55634918610404
+        ],
+        [
+          12.222545126431243,
+          40.292331470655995
+        ],
+        [
+          8.419035512031968,
+          42.32534971524831
+        ],
+        [
+          4.291987084354815,
+          43.577276168871066
+        ],
+        [
+          0,
+          44
+        ],
+        [
+          -108.640625,
+          44
+        ],
+        [
+          -112.93261208435482,
+          43.577276168871066
+        ],
+        [
+          -117.05966051203197,
+          42.32534971524831
+        ],
+        [
+          -120.86317012643124,
+          40.292331470655995
+        ],
+        [
+          -124.19697418610404,
+          37.55634918610404
+        ],
+        [
+          -126.932956470656,
+          34.22254512643125
+        ],
+        [
+          -128.9659747152483,
+          30.419035512031975
+        ],
+        [
+          -130.21790116887107,
+          26.29198708435483
+        ],
+        [
+          -130.640625,
+          22.000000000000004
+        ],
+        [
+          -130.21790116887107,
+          17.708012915645178
+        ],
+        [
+          -128.9659747152483,
+          13.580964487968027
+        ],
+        [
+          -126.932956470656,
+          9.777454873568757
+        ],
+        [
+          -124.19697418610404,
+          6.443650813895957
+        ],
+        [
+          -120.86317012643124,
+          3.707668529344005
+        ],
+        [
+          -117.05966051203198,
+          1.6746502847516958
+        ],
+        [
+          -112.93261208435483,
+          0.4227238311289341
+        ],
+        [
+          -108.640625,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-22",
+      "x": 70.68408203125,
+      "y": 523.6041015625,
+      "width": 83.0224609375,
+      "height": 18.2,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-32",
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1061962,
+      "version": 2,
+      "versionNonce": 1027079863,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aL",
+      "customData": {
+        "sourceId": 33,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          66,
+          521.484375,
+          92.390625,
+          18.1875
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          66,
+          521.484375,
+          92.390625,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "600",
+        "lineHeight": "18.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "View booking",
+      "originalText": "View booking",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "image",
+      "id": "bali-home-23",
+      "x": 164.390625,
+      "y": 523.578125,
+      "width": 12.25,
+      "height": 14,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-32",
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1110233,
+      "version": 2,
+      "versionNonce": 1364569145,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aM",
+      "customData": {
+        "sourceId": 34,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-arrow-right",
+        "sourceRect": [
+          164.390625,
+          523.578125,
+          12.25,
+          14
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-34",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-24",
+      "x": 45.5,
+      "y": 565.078125,
+      "width": 147.390625,
+      "height": 43,
+      "angle": 0,
+      "strokeColor": "#c7c7c7",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-36",
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 1158504,
+      "version": 2,
+      "versionNonce": 1498746839,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aN",
+      "customData": {
+        "sourceId": 36,
+        "section": "Page",
+        "sourceSelector": "button.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          564.578125,
+          148.390625,
+          44
+        ],
+        "kind": "Control surface"
+      }
+    },
+    {
+      "type": "text",
+      "id": "bali-home-25",
+      "x": 70.9404296875,
+      "y": 578.2009765625,
+      "width": 96.509765625,
+      "height": 19.6,
+      "angle": 0,
+      "strokeColor": "#474747",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-36",
+        "group-12"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1206775,
+      "version": 2,
+      "versionNonce": 1579531545,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aO",
+      "customData": {
+        "sourceId": 36,
+        "section": "Page",
+        "sourceSelector": "button.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          564.578125,
+          148.390625,
+          44
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          66,
+          576.78125,
+          106.390625,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "600",
+        "lineHeight": "19.6px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "Cancel booking",
+      "originalText": "Cancel booking",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.4000000000000001
+    },
+    {
+      "type": "line",
+      "id": "bali-home-26",
+      "x": 45,
+      "y": 647.078125,
+      "width": 300,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#313131",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 16,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1255046,
+      "version": 2,
+      "versionNonce": 1307770103,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aP",
+      "customData": {
+        "sourceId": 37,
+        "section": "Page",
+        "sourceSelector": "article.grid.grid-cols-1.gap-[18px]",
+        "sourceRect": [
+          45,
+          646.578125,
+          300,
+          322.59375
+        ],
+        "kind": "Border"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-27",
+      "x": 45,
+      "y": 674.3376953125,
+      "width": 200.5673828125,
+      "height": 28.6,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1303317,
+      "version": 2,
+      "versionNonce": 2088808953,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aQ",
+      "customData": {
+        "sourceId": 40,
+        "section": "Page",
+        "sourceSelector": "h3#booking-6-title.m-0.text-primary.font-serif",
+        "sourceRect": [
+          45,
+          671.578125,
+          213.625,
+          28.59375
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          670.578125,
+          213.625,
+          30
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Playfair Display\", Georgia, serif",
+        "fontSize": 22,
+        "fontWeight": "600",
+        "lineHeight": "28.6px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 22,
+      "fontFamily": 2,
+      "text": "Air Terjun Nungnung",
+      "originalText": "Air Terjun Nungnung",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "text",
+      "id": "bali-home-28",
+      "x": 45,
+      "y": 700.931640625,
+      "width": 148.693359375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1351588,
+      "version": 2,
+      "versionNonce": 244729367,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aR",
+      "customData": {
+        "sourceId": 41,
+        "section": "Page",
+        "sourceSelector": "p.m-0.mb-1.5.text-[#5A625C]",
+        "sourceRect": [
+          45,
+          700.171875,
+          213.625,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          701.171875,
+          185.703125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "1.2px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "BOOKING CODE: BS-QA-6",
+      "originalText": "BOOKING CODE: BS-QA-6",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-29",
+      "x": 45,
+      "y": 734.171875,
+      "width": 148.9375,
+      "height": 30,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#e8e8e8",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 1399859,
+      "version": 2,
+      "versionNonce": 23726809,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aS",
+      "customData": {
+        "sourceId": 42,
+        "section": "Page",
+        "sourceSelector": "span.booking-status-badge",
+        "sourceRect": [
+          45,
+          734.171875,
+          148.9375,
+          30
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "image",
+      "id": "bali-home-30",
+      "x": 55,
+      "y": 743.171875,
+      "width": 9,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1448130,
+      "version": 2,
+      "versionNonce": 708012855,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aT",
+      "customData": {
+        "sourceId": 43,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-hourglass-half",
+        "sourceRect": [
+          55,
+          743.171875,
+          9,
+          12
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-43",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-31",
+      "x": 70,
+      "y": 740.931640625,
+      "width": 101.6015625,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#4e4e4e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1496401,
+      "version": 2,
+      "versionNonce": 1433749433,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aU",
+      "customData": {
+        "sourceId": 44,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          70,
+          740.171875,
+          113.9375,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          70,
+          741.171875,
+          113.9375,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Waiting Verification",
+      "originalText": "Waiting Verification",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-32",
+      "x": 45,
+      "y": 782.931640625,
+      "width": 64.453125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1544672,
+      "version": 2,
+      "versionNonce": 1563356247,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aV",
+      "customData": {
+        "sourceId": 47,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          782.171875,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          783.171875,
+          71.171875,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "VISIT DATE",
+      "originalText": "VISIT DATE",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-33",
+      "x": 45,
+      "y": 805.91162109375,
+      "width": 73.7216796875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1592943,
+      "version": 2,
+      "versionNonce": 46524569,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aW",
+      "customData": {
+        "sourceId": 48,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          805.171875,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          806.171875,
+          76,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "18 Dec 2026",
+      "originalText": "18 Dec 2026",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-34",
+      "x": 203,
+      "y": 782.931640625,
+      "width": 126.005859375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1641214,
+      "version": 2,
+      "versionNonce": 1667058039,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aX",
+      "customData": {
+        "sourceId": 50,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          203,
+          782.171875,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          783.171875,
+          138.453125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "NUMBER OF TICKETS",
+      "originalText": "NUMBER OF TICKETS",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-35",
+      "x": 203,
+      "y": 805.91162109375,
+      "width": 47.68359375,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1689485,
+      "version": 2,
+      "versionNonce": 51342713,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aY",
+      "customData": {
+        "sourceId": 51,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          203,
+          805.171875,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          806.171875,
+          50.84375,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "1 tickets",
+      "originalText": "1 tickets",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-36",
+      "x": 45,
+      "y": 841.431640625,
+      "width": 97.125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1737756,
+      "version": 2,
+      "versionNonce": 167969431,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aZ",
+      "customData": {
+        "sourceId": 53,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          840.671875,
+          300,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          841.671875,
+          107.84375,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "TOTAL PAYMENT",
+      "originalText": "TOTAL PAYMENT",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-37",
+      "x": 45,
+      "y": 864.41162109375,
+      "width": 67.2216796875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1786027,
+      "version": 2,
+      "versionNonce": 1301632601,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aa",
+      "customData": {
+        "sourceId": 54,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          863.671875,
+          300,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          864.671875,
+          73.421875,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "Rp 415.000",
+      "originalText": "Rp 415.000",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "line",
+      "id": "bali-home-38",
+      "x": 175.640625,
+      "y": 901.171875,
+      "width": 152.640625,
+      "height": 44,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-56",
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1834298,
+      "version": 2,
+      "versionNonce": 30709687,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ab",
+      "customData": {
+        "sourceId": 56,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          901.171875,
+          152.640625,
+          44
+        ],
+        "kind": "Rounded pill"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          4.291987084354815,
+          0.4227238311289305
+        ],
+        [
+          8.419035512031968,
+          1.6746502847516922
+        ],
+        [
+          12.222545126431243,
+          3.707668529344005
+        ],
+        [
+          15.556349186104057,
+          6.443650813895957
+        ],
+        [
+          18.292331470655995,
+          9.777454873568752
+        ],
+        [
+          20.325349715248308,
+          13.580964487968025
+        ],
+        [
+          21.577276168871066,
+          17.708012915645178
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          21.577276168871066,
+          26.291987084354822
+        ],
+        [
+          20.325349715248308,
+          30.419035512031975
+        ],
+        [
+          18.292331470655995,
+          34.22254512643124
+        ],
+        [
+          15.556349186104057,
+          37.55634918610404
+        ],
+        [
+          12.222545126431243,
+          40.292331470655995
+        ],
+        [
+          8.419035512031968,
+          42.32534971524831
+        ],
+        [
+          4.291987084354815,
+          43.577276168871066
+        ],
+        [
+          0,
+          44
+        ],
+        [
+          -108.640625,
+          44
+        ],
+        [
+          -112.93261208435482,
+          43.577276168871066
+        ],
+        [
+          -117.05966051203197,
+          42.32534971524831
+        ],
+        [
+          -120.86317012643124,
+          40.292331470655995
+        ],
+        [
+          -124.19697418610404,
+          37.55634918610404
+        ],
+        [
+          -126.932956470656,
+          34.22254512643125
+        ],
+        [
+          -128.9659747152483,
+          30.419035512031975
+        ],
+        [
+          -130.21790116887107,
+          26.29198708435483
+        ],
+        [
+          -130.640625,
+          22.000000000000004
+        ],
+        [
+          -130.21790116887107,
+          17.708012915645178
+        ],
+        [
+          -128.9659747152483,
+          13.580964487968027
+        ],
+        [
+          -126.932956470656,
+          9.777454873568757
+        ],
+        [
+          -124.19697418610404,
+          6.443650813895957
+        ],
+        [
+          -120.86317012643124,
+          3.707668529344005
+        ],
+        [
+          -117.05966051203198,
+          1.6746502847516958
+        ],
+        [
+          -112.93261208435483,
+          0.4227238311289341
+        ],
+        [
+          -108.640625,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-39",
+      "x": 70.68408203125,
+      "y": 916.1978515625,
+      "width": 83.0224609375,
+      "height": 18.2,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-56",
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1882569,
+      "version": 2,
+      "versionNonce": 623584057,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ac",
+      "customData": {
+        "sourceId": 57,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          66,
+          914.078125,
+          92.390625,
+          18.1875
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          66,
+          914.078125,
+          92.390625,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "600",
+        "lineHeight": "18.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "View booking",
+      "originalText": "View booking",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "image",
+      "id": "bali-home-40",
+      "x": 164.390625,
+      "y": 916.171875,
+      "width": 12.25,
+      "height": 14,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-56",
+        "group-37"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1930840,
+      "version": 2,
+      "versionNonce": 1895205079,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ad",
+      "customData": {
+        "sourceId": 58,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-arrow-right",
+        "sourceRect": [
+          164.390625,
+          916.171875,
+          12.25,
+          14
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-58",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "line",
+      "id": "bali-home-41",
+      "x": 45,
+      "y": 983.671875,
+      "width": 300,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#313131",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 16,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1979111,
+      "version": 2,
+      "versionNonce": 640963609,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ae",
+      "customData": {
+        "sourceId": 59,
+        "section": "Page",
+        "sourceSelector": "article.grid.grid-cols-1.gap-[18px]",
+        "sourceRect": [
+          45,
+          983.171875,
+          300,
+          403.59375
+        ],
+        "kind": "Border"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-42",
+      "x": 45,
+      "y": 1010.9314453125,
+      "width": 266.578125,
+      "height": 28.6,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2027382,
+      "version": 2,
+      "versionNonce": 1157453303,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "af",
+      "customData": {
+        "sourceId": 62,
+        "section": "Page",
+        "sourceSelector": "h3#booking-12-title.m-0.text-primary.font-serif",
+        "sourceRect": [
+          45,
+          1008.171875,
+          284.515625,
+          28.59375
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1007.171875,
+          273.96875,
+          30
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Playfair Display\", Georgia, serif",
+        "fontSize": 22,
+        "fontWeight": "600",
+        "lineHeight": "28.6px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 22,
+      "fontFamily": 2,
+      "text": "Sawah Terasering Jatiluwih",
+      "originalText": "Sawah Terasering Jatiluwih",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "text",
+      "id": "bali-home-43",
+      "x": 45,
+      "y": 1037.525390625,
+      "width": 235.359375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2075653,
+      "version": 2,
+      "versionNonce": 346319097,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ag",
+      "customData": {
+        "sourceId": 63,
+        "section": "Page",
+        "sourceSelector": "p.m-0.mb-1.5.text-[#5A625C]",
+        "sourceRect": [
+          45,
+          1036.765625,
+          284.515625,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1037.765625,
+          284.515625,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "1.2px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "BOOKING CODE: BS-ACADEMIC-REVIEW",
+      "originalText": "BOOKING CODE: BS-ACADEMIC-REVIEW",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-44",
+      "x": 45,
+      "y": 1070.765625,
+      "width": 104.828125,
+      "height": 30,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 2123924,
+      "version": 2,
+      "versionNonce": 1156415255,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ah",
+      "customData": {
+        "sourceId": 64,
+        "section": "Page",
+        "sourceSelector": "span.booking-status-badge",
+        "sourceRect": [
+          45,
+          1070.765625,
+          104.828125,
+          30
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "image",
+      "id": "bali-home-45",
+      "x": 55,
+      "y": 1079.765625,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2172195,
+      "version": 2,
+      "versionNonce": 1778311641,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ai",
+      "customData": {
+        "sourceId": 65,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-circle-check",
+        "sourceRect": [
+          55,
+          1079.765625,
+          12,
+          12
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-65",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-46",
+      "x": 73,
+      "y": 1077.525390625,
+      "width": 58.03125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#4a4a4a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2220466,
+      "version": 2,
+      "versionNonce": 1664844855,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aj",
+      "customData": {
+        "sourceId": 66,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          73,
+          1076.765625,
+          66.828125,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          73,
+          1077.765625,
+          66.828125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Completed",
+      "originalText": "Completed",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-47",
+      "x": 45,
+      "y": 1119.525390625,
+      "width": 64.453125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2268737,
+      "version": 2,
+      "versionNonce": 592920249,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ak",
+      "customData": {
+        "sourceId": 69,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          1118.765625,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1119.765625,
+          71.171875,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "VISIT DATE",
+      "originalText": "VISIT DATE",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-48",
+      "x": 45,
+      "y": 1142.50537109375,
+      "width": 73.7216796875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2317008,
+      "version": 2,
+      "versionNonce": 1338762583,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "al",
+      "customData": {
+        "sourceId": 70,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          1141.765625,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1142.765625,
+          79.421875,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "20 Nov 2026",
+      "originalText": "20 Nov 2026",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-49",
+      "x": 203,
+      "y": 1119.525390625,
+      "width": 126.005859375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2365279,
+      "version": 2,
+      "versionNonce": 1330708377,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "am",
+      "customData": {
+        "sourceId": 72,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          203,
+          1118.765625,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          1119.765625,
+          138.453125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "NUMBER OF TICKETS",
+      "originalText": "NUMBER OF TICKETS",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-50",
+      "x": 203,
+      "y": 1142.50537109375,
+      "width": 47.68359375,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2413550,
+      "version": 2,
+      "versionNonce": 1240670839,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "an",
+      "customData": {
+        "sourceId": 73,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          203,
+          1141.765625,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          1142.765625,
+          50.84375,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "1 tickets",
+      "originalText": "1 tickets",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-51",
+      "x": 45,
+      "y": 1178.025390625,
+      "width": 97.125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2461821,
+      "version": 2,
+      "versionNonce": 1545577593,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ao",
+      "customData": {
+        "sourceId": 75,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          1177.265625,
+          300,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1178.265625,
+          107.84375,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "TOTAL PAYMENT",
+      "originalText": "TOTAL PAYMENT",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-52",
+      "x": 45,
+      "y": 1201.00537109375,
+      "width": 59.99169921875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2510092,
+      "version": 2,
+      "versionNonce": 846576535,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ap",
+      "customData": {
+        "sourceId": 76,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          1200.265625,
+          300,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1201.265625,
+          67.875,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "Rp 35.000",
+      "originalText": "Rp 35.000",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "line",
+      "id": "bali-home-53",
+      "x": 175.375,
+      "y": 1237.765625,
+      "width": 152.375,
+      "height": 44,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "#3a3a3a",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-78",
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2558363,
+      "version": 2,
+      "versionNonce": 629583193,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aq",
+      "customData": {
+        "sourceId": 78,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          1237.765625,
+          152.375,
+          44
+        ],
+        "kind": "Rounded pill"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          4.291987084354815,
+          0.4227238311289305
+        ],
+        [
+          8.419035512031968,
+          1.6746502847516922
+        ],
+        [
+          12.222545126431243,
+          3.707668529344005
+        ],
+        [
+          15.556349186104057,
+          6.443650813895957
+        ],
+        [
+          18.292331470655995,
+          9.777454873568752
+        ],
+        [
+          20.325349715248308,
+          13.580964487968025
+        ],
+        [
+          21.577276168871066,
+          17.708012915645178
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          21.577276168871066,
+          26.291987084354822
+        ],
+        [
+          20.325349715248308,
+          30.419035512031975
+        ],
+        [
+          18.292331470655995,
+          34.22254512643124
+        ],
+        [
+          15.556349186104057,
+          37.55634918610404
+        ],
+        [
+          12.222545126431243,
+          40.292331470655995
+        ],
+        [
+          8.419035512031968,
+          42.32534971524831
+        ],
+        [
+          4.291987084354815,
+          43.577276168871066
+        ],
+        [
+          0,
+          44
+        ],
+        [
+          -108.375,
+          44
+        ],
+        [
+          -112.66698708435482,
+          43.577276168871066
+        ],
+        [
+          -116.79403551203197,
+          42.32534971524831
+        ],
+        [
+          -120.59754512643124,
+          40.292331470655995
+        ],
+        [
+          -123.93134918610404,
+          37.55634918610404
+        ],
+        [
+          -126.667331470656,
+          34.22254512643125
+        ],
+        [
+          -128.7003497152483,
+          30.419035512031975
+        ],
+        [
+          -129.95227616887107,
+          26.29198708435483
+        ],
+        [
+          -130.375,
+          22.000000000000004
+        ],
+        [
+          -129.95227616887107,
+          17.708012915645178
+        ],
+        [
+          -128.7003497152483,
+          13.580964487968027
+        ],
+        [
+          -126.667331470656,
+          9.777454873568757
+        ],
+        [
+          -123.93134918610404,
+          6.443650813895957
+        ],
+        [
+          -120.59754512643124,
+          3.707668529344005
+        ],
+        [
+          -116.79403551203198,
+          1.6746502847516958
+        ],
+        [
+          -112.66698708435483,
+          0.4227238311289341
+        ],
+        [
+          -108.375,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-54",
+      "x": 72.509765625,
+      "y": 1252.7916015625,
+      "width": 79.10546875,
+      "height": 18.2,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-78",
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2606634,
+      "version": 2,
+      "versionNonce": 1569206455,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ar",
+      "customData": {
+        "sourceId": 79,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          66,
+          1250.671875,
+          92.125,
+          18.1875
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          66,
+          1250.671875,
+          92.125,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "600",
+        "lineHeight": "18.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "View e-ticket",
+      "originalText": "View e-ticket",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "image",
+      "id": "bali-home-55",
+      "x": 164.125,
+      "y": 1252.765625,
+      "width": 12.25,
+      "height": 14,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-78",
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2654905,
+      "version": 2,
+      "versionNonce": 1121557049,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "as",
+      "customData": {
+        "sourceId": 80,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-arrow-right",
+        "sourceRect": [
+          164.125,
+          1252.765625,
+          12.25,
+          14
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-80",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "line",
+      "id": "bali-home-56",
+      "x": 45,
+      "y": 1300.265625,
+      "width": 300,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#313131",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 12,
+      "groupIds": [
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2703176,
+      "version": 2,
+      "versionNonce": 617546199,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "at",
+      "customData": {
+        "sourceId": 81,
+        "section": "Page",
+        "sourceSelector": "div.flex.items-center.justify-between",
+        "sourceRect": [
+          45,
+          1299.765625,
+          300,
+          63
+        ],
+        "kind": "Border"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-57",
+      "x": 49.35205078125,
+      "y": 1330.9853515625,
+      "width": 82.2021484375,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-82",
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2751447,
+      "version": 2,
+      "versionNonce": 352054041,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "au",
+      "customData": {
+        "sourceId": 82,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          1314.765625,
+          90.90625,
+          48
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          46,
+          1329.765625,
+          88.90625,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "700",
+        "lineHeight": "20px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "Write Review",
+      "originalText": "Write Review",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.4285714285714286
+    },
+    {
+      "type": "line",
+      "id": "bali-home-58",
+      "x": 46,
+      "y": 1349.765625,
+      "width": 88.90625,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-82",
+        "group-59"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2799718,
+      "version": 2,
+      "versionNonce": 962506487,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "av",
+      "customData": {
+        "sourceId": 82,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          1314.765625,
+          90.90625,
+          48
+        ],
+        "kind": "Text underline"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          88.90625,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "line",
+      "id": "bali-home-59",
+      "x": 45,
+      "y": 1401.265625,
+      "width": 300,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#313131",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 16,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2847989,
+      "version": 2,
+      "versionNonce": 341909497,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "aw",
+      "customData": {
+        "sourceId": 83,
+        "section": "Page",
+        "sourceSelector": "article.grid.grid-cols-1.gap-[18px]",
+        "sourceRect": [
+          45,
+          1400.765625,
+          300,
+          483.96875
+        ],
+        "kind": "Border"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-60",
+      "x": 45,
+      "y": 1428.5251953125,
+      "width": 266.578125,
+      "height": 28.6,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2896260,
+      "version": 2,
+      "versionNonce": 901494807,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ax",
+      "customData": {
+        "sourceId": 86,
+        "section": "Page",
+        "sourceSelector": "h3#booking-10-title.m-0.text-primary.font-serif",
+        "sourceRect": [
+          45,
+          1425.765625,
+          273.96875,
+          28.59375
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1424.765625,
+          273.96875,
+          30
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Playfair Display\", Georgia, serif",
+        "fontSize": 22,
+        "fontWeight": "600",
+        "lineHeight": "28.6px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 22,
+      "fontFamily": 2,
+      "text": "Sawah Terasering Jatiluwih",
+      "originalText": "Sawah Terasering Jatiluwih",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "text",
+      "id": "bali-home-61",
+      "x": 45,
+      "y": 1455.119140625,
+      "width": 201.3515625,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2944531,
+      "version": 2,
+      "versionNonce": 1594669273,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "ay",
+      "customData": {
+        "sourceId": 87,
+        "section": "Page",
+        "sourceSelector": "p.m-0.mb-1.5.text-[#5A625C]",
+        "sourceRect": [
+          45,
+          1454.359375,
+          273.96875,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1455.359375,
+          244.59375,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "1.2px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "BOOKING CODE: BS-QA-COUNTER",
+      "originalText": "BOOKING CODE: BS-QA-COUNTER",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-62",
+      "x": 45,
+      "y": 1488.359375,
+      "width": 104.828125,
+      "height": 30,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#f0f0f0",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": {
+        "type": 3,
+        "value": 8
+      },
+      "seed": 2992802,
+      "version": 2,
+      "versionNonce": 1876598071,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "az",
+      "customData": {
+        "sourceId": 88,
+        "section": "Page",
+        "sourceSelector": "span.booking-status-badge",
+        "sourceRect": [
+          45,
+          1488.359375,
+          104.828125,
+          30
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "image",
+      "id": "bali-home-63",
+      "x": 55,
+      "y": 1497.359375,
+      "width": 12,
+      "height": 12,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3041073,
+      "version": 2,
+      "versionNonce": 110245305,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b00",
+      "customData": {
+        "sourceId": 89,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-circle-check",
+        "sourceRect": [
+          55,
+          1497.359375,
+          12,
+          12
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-89",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-64",
+      "x": 73,
+      "y": 1495.119140625,
+      "width": 58.03125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#4a4a4a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3089344,
+      "version": 2,
+      "versionNonce": 186637911,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b01",
+      "customData": {
+        "sourceId": 90,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          73,
+          1494.359375,
+          66.828125,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          73,
+          1495.359375,
+          66.828125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Completed",
+      "originalText": "Completed",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-65",
+      "x": 45,
+      "y": 1537.119140625,
+      "width": 64.453125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3137615,
+      "version": 2,
+      "versionNonce": 504698521,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b02",
+      "customData": {
+        "sourceId": 93,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          1536.359375,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1537.359375,
+          71.171875,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "VISIT DATE",
+      "originalText": "VISIT DATE",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-66",
+      "x": 45,
+      "y": 1560.09912109375,
+      "width": 73.7216796875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3185886,
+      "version": 2,
+      "versionNonce": 1247804279,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b03",
+      "customData": {
+        "sourceId": 94,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          1559.359375,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1560.359375,
+          79.421875,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "20 Nov 2026",
+      "originalText": "20 Nov 2026",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-67",
+      "x": 203,
+      "y": 1537.119140625,
+      "width": 126.005859375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3234157,
+      "version": 2,
+      "versionNonce": 138992505,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b04",
+      "customData": {
+        "sourceId": 96,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          203,
+          1536.359375,
+          142,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          1537.359375,
+          138.453125,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "NUMBER OF TICKETS",
+      "originalText": "NUMBER OF TICKETS",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-68",
+      "x": 203,
+      "y": 1560.09912109375,
+      "width": 47.68359375,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3282428,
+      "version": 2,
+      "versionNonce": 568292503,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b05",
+      "customData": {
+        "sourceId": 97,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          203,
+          1559.359375,
+          142,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          203,
+          1560.359375,
+          50.84375,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "1 tickets",
+      "originalText": "1 tickets",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-69",
+      "x": 45,
+      "y": 1595.619140625,
+      "width": 97.125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3330699,
+      "version": 2,
+      "versionNonce": 91292761,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b06",
+      "customData": {
+        "sourceId": 99,
+        "section": "Page",
+        "sourceSelector": "dt.mb-[5px].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          1594.859375,
+          300,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1595.859375,
+          107.84375,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "18px",
+        "letterSpacing": "0.96px"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "TOTAL PAYMENT",
+      "originalText": "TOTAL PAYMENT",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-70",
+      "x": 45,
+      "y": 1618.59912109375,
+      "width": 59.99169921875,
+      "height": 19.5,
+      "angle": 0,
+      "strokeColor": "#303030",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3378970,
+      "version": 2,
+      "versionNonce": 156420535,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b07",
+      "customData": {
+        "sourceId": 100,
+        "section": "Page",
+        "sourceSelector": "dd.m-0.text-[#303030].font-sans",
+        "sourceRect": [
+          45,
+          1617.859375,
+          300,
+          19.5
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1618.859375,
+          67.875,
+          16
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 13,
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 13,
+      "fontFamily": 2,
+      "text": "Rp 35.000",
+      "originalText": "Rp 35.000",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "line",
+      "id": "bali-home-71",
+      "x": 175.375,
+      "y": 1655.359375,
+      "width": 152.375,
+      "height": 44,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "#3a3a3a",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-102",
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3427241,
+      "version": 2,
+      "versionNonce": 23138617,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b08",
+      "customData": {
+        "sourceId": 102,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          1655.359375,
+          152.375,
+          44
+        ],
+        "kind": "Rounded pill"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          4.291987084354815,
+          0.4227238311289305
+        ],
+        [
+          8.419035512031968,
+          1.6746502847516922
+        ],
+        [
+          12.222545126431243,
+          3.707668529344005
+        ],
+        [
+          15.556349186104057,
+          6.443650813895957
+        ],
+        [
+          18.292331470655995,
+          9.777454873568752
+        ],
+        [
+          20.325349715248308,
+          13.580964487968025
+        ],
+        [
+          21.577276168871066,
+          17.708012915645178
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          21.577276168871066,
+          26.291987084354822
+        ],
+        [
+          20.325349715248308,
+          30.419035512031975
+        ],
+        [
+          18.292331470655995,
+          34.22254512643124
+        ],
+        [
+          15.556349186104057,
+          37.55634918610404
+        ],
+        [
+          12.222545126431243,
+          40.292331470655995
+        ],
+        [
+          8.419035512031968,
+          42.32534971524831
+        ],
+        [
+          4.291987084354815,
+          43.577276168871066
+        ],
+        [
+          0,
+          44
+        ],
+        [
+          -108.375,
+          44
+        ],
+        [
+          -112.66698708435482,
+          43.577276168871066
+        ],
+        [
+          -116.79403551203197,
+          42.32534971524831
+        ],
+        [
+          -120.59754512643124,
+          40.292331470655995
+        ],
+        [
+          -123.93134918610404,
+          37.55634918610404
+        ],
+        [
+          -126.667331470656,
+          34.22254512643125
+        ],
+        [
+          -128.7003497152483,
+          30.419035512031975
+        ],
+        [
+          -129.95227616887107,
+          26.29198708435483
+        ],
+        [
+          -130.375,
+          22.000000000000004
+        ],
+        [
+          -129.95227616887107,
+          17.708012915645178
+        ],
+        [
+          -128.7003497152483,
+          13.580964487968027
+        ],
+        [
+          -126.667331470656,
+          9.777454873568757
+        ],
+        [
+          -123.93134918610404,
+          6.443650813895957
+        ],
+        [
+          -120.59754512643124,
+          3.707668529344005
+        ],
+        [
+          -116.79403551203198,
+          1.6746502847516958
+        ],
+        [
+          -112.66698708435483,
+          0.4227238311289341
+        ],
+        [
+          -108.375,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-72",
+      "x": 72.509765625,
+      "y": 1670.3853515625,
+      "width": 79.10546875,
+      "height": 18.2,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-102",
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3475512,
+      "version": 2,
+      "versionNonce": 232684247,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b09",
+      "customData": {
+        "sourceId": 103,
+        "section": "Page",
+        "sourceSelector": "span",
+        "sourceRect": [
+          66,
+          1668.265625,
+          92.125,
+          18.1875
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          66,
+          1668.265625,
+          92.125,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "600",
+        "lineHeight": "18.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "View e-ticket",
+      "originalText": "View e-ticket",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.3
+    },
+    {
+      "type": "image",
+      "id": "bali-home-73",
+      "x": 164.125,
+      "y": 1670.359375,
+      "width": 12.25,
+      "height": 14,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-102",
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3523783,
+      "version": 2,
+      "versionNonce": 561807897,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0A",
+      "customData": {
+        "sourceId": 104,
+        "section": "Page",
+        "sourceSelector": "i.fa-solid.fa-arrow-right",
+        "sourceRect": [
+          164.125,
+          1670.359375,
+          12.25,
+          14
+        ],
+        "kind": "star",
+        "alt": ""
+      },
+      "fileId": "bali-home-graphic-104",
+      "status": "saved",
+      "scale": [
+        1,
+        1
+      ],
+      "crop": null
+    },
+    {
+      "type": "line",
+      "id": "bali-home-74",
+      "x": 45,
+      "y": 1717.859375,
+      "width": 300,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#313131",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 12,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3572054,
+      "version": 2,
+      "versionNonce": 605489143,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0B",
+      "customData": {
+        "sourceId": 105,
+        "section": "Page",
+        "sourceSelector": "div.flex.items-center.justify-between",
+        "sourceRect": [
+          45,
+          1717.359375,
+          300,
+          143.375
+        ],
+        "kind": "Border"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          300,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-75",
+      "x": 45,
+      "y": 1733.519140625,
+      "width": 236.12109375,
+      "height": 19.2,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3620325,
+      "version": 2,
+      "versionNonce": 313972473,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0C",
+      "customData": {
+        "sourceId": 106,
+        "section": "Page",
+        "sourceSelector": "p.m-0.text-primary.font-sans",
+        "sourceRect": [
+          45,
+          1732.359375,
+          300,
+          38.375
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1734.359375,
+          255.90625,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "19.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "A review has already been submitted for this",
+      "originalText": "A review has already been submitted for this",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5999999999999999
+    },
+    {
+      "type": "text",
+      "id": "bali-home-76",
+      "x": 45,
+      "y": 1752.706640625,
+      "width": 45.369140625,
+      "height": 19.2,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3668596,
+      "version": 2,
+      "versionNonce": 973140247,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0D",
+      "customData": {
+        "sourceId": 106,
+        "section": "Page",
+        "sourceSelector": "p.m-0.text-primary.font-sans",
+        "sourceRect": [
+          45,
+          1732.359375,
+          300,
+          38.375
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1753.546875,
+          53.140625,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "700",
+        "lineHeight": "19.2px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "booking.",
+      "originalText": "booking.",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5999999999999999
+    },
+    {
+      "type": "text",
+      "id": "bali-home-77",
+      "x": 45,
+      "y": 1783.494140625,
+      "width": 92.71875,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#606060",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3716867,
+      "version": 2,
+      "versionNonce": 395546585,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0E",
+      "customData": {
+        "sourceId": 107,
+        "section": "Page",
+        "sourceSelector": "span.flex-[0_0_auto].text-[#5A625C].font-sans",
+        "sourceRect": [
+          45,
+          1782.734375,
+          98.671875,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          45,
+          1783.734375,
+          98.671875,
+          15
+        ],
+        "alignment": "left",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Review approved",
+      "originalText": "Review approved",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-78",
+      "x": 50.65673828125,
+      "y": 1828.9541015625,
+      "width": 114.9052734375,
+      "height": 20,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-108",
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3765138,
+      "version": 2,
+      "versionNonce": 152090167,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0F",
+      "customData": {
+        "sourceId": 108,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          1812.734375,
+          126.21875,
+          48
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          46,
+          1827.734375,
+          124.21875,
+          18
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 14,
+        "fontWeight": "700",
+        "lineHeight": "20px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 14,
+      "fontFamily": 2,
+      "text": "View My Vouchers",
+      "originalText": "View My Vouchers",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.4285714285714286
+    },
+    {
+      "type": "line",
+      "id": "bali-home-79",
+      "x": 46,
+      "y": 1847.734375,
+      "width": 124.21875,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#3a3a3a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-108",
+        "group-83"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3813409,
+      "version": 2,
+      "versionNonce": 1445342393,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0G",
+      "customData": {
+        "sourceId": 108,
+        "section": "Page",
+        "sourceSelector": "a.inline-flex.items-center.justify-center",
+        "sourceRect": [
+          45,
+          1812.734375,
+          126.21875,
+          48
+        ],
+        "kind": "Text underline"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          124.21875,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "rectangle",
+      "id": "bali-home-80",
+      "x": 0,
+      "y": 1945.734375,
+      "width": 390,
+      "height": 95,
+      "angle": 0,
+      "strokeColor": "transparent",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3861680,
+      "version": 2,
+      "versionNonce": 673896279,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0H",
+      "customData": {
+        "sourceId": 109,
+        "section": "Page",
+        "sourceSelector": "footer.bs-footer.bs-footer--compact",
+        "sourceRect": [
+          0,
+          1945.734375,
+          390,
+          95
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "line",
+      "id": "bali-home-81",
+      "x": 0,
+      "y": 1946.234375,
+      "width": 390,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#ebebeb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 38,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3909951,
+      "version": 2,
+      "versionNonce": 1712467353,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0I",
+      "customData": {
+        "sourceId": 109,
+        "section": "Page",
+        "sourceSelector": "footer.bs-footer.bs-footer--compact",
+        "sourceRect": [
+          0,
+          1945.734375,
+          390,
+          95
+        ],
+        "kind": "Border"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          390,
+          0
+        ]
+      ],
+      "lastCommittedPoint": null,
+      "startBinding": null,
+      "endBinding": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "id": "bali-home-82",
+      "x": 83.5341796875,
+      "y": 1959.494140625,
+      "width": 222.931640625,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#ebebeb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "roundness": null,
+      "seed": 3958222,
+      "version": 2,
+      "versionNonce": 1571017847,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0J",
+      "customData": {
+        "sourceId": 111,
+        "section": "Page",
+        "sourceSelector": "p.bs-footer__compact-copyright",
+        "sourceRect": [
+          81.15625,
+          1958.734375,
+          227.6875,
+          18
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          81.15625,
+          1959.734375,
+          227.6875,
+          15
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "© 2026 BALI SCENIC. All rights reserved.",
+      "originalText": "© 2026 BALI SCENIC. All rights reserved.",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-83",
+      "x": 111.1396484375,
+      "y": 1998.494140625,
+      "width": 82.236328125,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#ebebeb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-113"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4006493,
+      "version": 2,
+      "versionNonce": 512430713,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0K",
+      "customData": {
+        "sourceId": 113,
+        "section": "Page",
+        "sourceSelector": "a",
+        "sourceRect": [
+          110.953125,
+          1984.734375,
+          82.609375,
+          44
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          110.953125,
+          1998.734375,
+          82.609375,
+          15
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Terms of Travel",
+      "originalText": "Terms of Travel",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "text",
+      "id": "bali-home-84",
+      "x": 202.962890625,
+      "y": 1998.494140625,
+      "width": 74.68359375,
+      "height": 18,
+      "angle": 0,
+      "strokeColor": "#ebebeb",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-114"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4054764,
+      "version": 2,
+      "versionNonce": 826289559,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0L",
+      "customData": {
+        "sourceId": 114,
+        "section": "Page",
+        "sourceSelector": "a",
+        "sourceRect": [
+          201.5625,
+          1984.734375,
+          77.484375,
+          44
+        ],
+        "kind": "Text",
+        "sourceTextRect": [
+          201.5625,
+          1998.734375,
+          77.484375,
+          15
+        ],
+        "alignment": "center",
+        "fontFamily": "\"Plus Jakarta Sans\", system-ui, sans-serif",
+        "fontSize": 12,
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "letterSpacing": "normal"
+      },
+      "fontSize": 12,
+      "fontFamily": 2,
+      "text": "Privacy Policy",
+      "originalText": "Privacy Policy",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "autoResize": true,
+      "lineHeight": 1.5
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-85",
+      "x": 28.5,
+      "y": 28.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4103035,
+      "version": 2,
+      "versionNonce": 609508185,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0M",
+      "customData": {
+        "sourceId": 119,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          28,
+          28,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-86",
+      "x": 38.5,
+      "y": 28.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4151306,
+      "version": 2,
+      "versionNonce": 1043620535,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0N",
+      "customData": {
+        "sourceId": 120,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          38,
+          28,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-87",
+      "x": 48.5,
+      "y": 28.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4199577,
+      "version": 2,
+      "versionNonce": 935430201,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0O",
+      "customData": {
+        "sourceId": 121,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          48,
+          28,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-88",
+      "x": 28.5,
+      "y": 38.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4247848,
+      "version": 2,
+      "versionNonce": 1160049623,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0P",
+      "customData": {
+        "sourceId": 122,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          28,
+          38,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-89",
+      "x": 38.5,
+      "y": 38.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4296119,
+      "version": 2,
+      "versionNonce": 1119230233,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0Q",
+      "customData": {
+        "sourceId": 123,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          38,
+          38,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-90",
+      "x": 48.5,
+      "y": 38.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4344390,
+      "version": 2,
+      "versionNonce": 2116444407,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0R",
+      "customData": {
+        "sourceId": 124,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          48,
+          38,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-91",
+      "x": 28.5,
+      "y": 48.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4392661,
+      "version": 2,
+      "versionNonce": 648383993,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0S",
+      "customData": {
+        "sourceId": 125,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          28,
+          48,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-92",
+      "x": 38.5,
+      "y": 48.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4440932,
+      "version": 2,
+      "versionNonce": 717040151,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0T",
+      "customData": {
+        "sourceId": 126,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          38,
+          48,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    },
+    {
+      "type": "ellipse",
+      "id": "bali-home-93",
+      "x": 48.5,
+      "y": 48.5,
+      "width": 3,
+      "height": 3,
+      "angle": 0,
+      "strokeColor": "#fbfbfb",
+      "backgroundColor": "#252525",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "group-117"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 4489203,
+      "version": 2,
+      "versionNonce": 1251174105,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1797852553623,
+      "link": null,
+      "locked": false,
+      "index": "b0U",
+      "customData": {
+        "sourceId": 127,
+        "section": "Navigation",
+        "sourceSelector": "span",
+        "sourceRect": [
+          48,
+          48,
+          4,
+          4
+        ],
+        "kind": "Surface"
+      }
+    }
+  ],
+  "appState": {
+    "gridSize": 20,
+    "gridStep": 5,
+    "gridModeEnabled": false,
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {
+    "bali-home-graphic-9": {
+      "id": "bali-home-graphic-9",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAkCAYAAADo6zjiAAAC4klEQVR4AeyWvWtTYRTGm5uQDjVRRAMKHQp+gIhghi7dHKoptAqlYLnmi2DQIX+Bm/9CBiUQkxBCi6VLM0Q7uHVohwoiIjh0EBQiFQ12aD5Mfyct4d6bpElubgmFlvP0nve8yXmec96PG2VkyH9nAs46cLo6EIvFRkOh0KtgMLjP8w94yiGyAdPWcwf8fv9YqVTKwfTMZrM5eZ4HLxFxk6dp60mAkCuKkoF4XstUr9fPMb4MTFtXAaqquu12+5KRXBiJfXY6nZ/EN4tjBUQikYsOh2OF5LNAZ1S/VavVHiYSib+6iT4HHQUIebVaXaPK6TY5NxHmy2azxTZzfYXaCtCQTxmzUfkGSzKTTCZ/G+fMjFsEsOE8VF6g8nbk61Q+ZxW5CNYJEHJ2ex7ySZk0II+wBSvJJX9TQDgcHqe1UnkLOW1fZcMt5nK5knzJSjQEUPkEJO9I7AVa+89g2e12q2y4PXzLTQkEAjdo+zqZbwGdIUrsHjfgDtfvD4uxTdfvw60kWPNrOuajAXE78IArJ4C7VLcsS3D9iG8Yjwsi4NswmIWTDuwq7O4wgy+gxfhADRTBzxPAR9ZfVdjdO6zvA9i3gc6Ii33gFExkMpmrFsObSqXeyxKM4HyH6RHsRhEy/5hTkOOojjFvuQlBI6mIYDl8tHqrEdD8Q9w8l9SSvJo1YUvcpgDJxnIUuet9+JvAaLPMrUR4RRsnBhnrBEiiJG85qp2hExsy1oJOTPM+WLNSRIsAIRQRVDuHCLkhJdQEIqYQUWBPeJrBAZy2AiSfiIBoAT8PdIaISbpU4Cod102YGHQUILnk7VepVJ7gt4gg5qVDb6PRqPw6ZmjOjhUgKUUEp2MRslUZa0HsdrlcvqON9et3FSAJOR17XEYqvvxA5XFoLMU/vF+go3Wb6EmAJInH4/sul8uP/5rKy2AX/0U6nf7K07T1LEAYRASEz7mSR8El/DcSHwR9CRiEqNN3hy7gAAAA///ajHGxAAAABklEQVQDAOTXtVibux2PAAAAAElFTkSuQmCC",
+      "created": 1797852553522,
+      "lastRetrieved": 1797852553522
+    },
+    "bali-home-graphic-18": {
+      "id": "bali-home-graphic-18",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADSUlEQVR4AcyXzUsUcRjHd2eRNUQiPCVE4EU6ZAcJqaBLkYEvC5kYCRH0DyR1SAq8RAYR9h9EB4nyBXyDJDxIB/HQoS6hkJCBHcTAKHCT3e3znZ1ZZnfH2dnd2UZ5vszMb57n+3zm58xvZo3IIfurGKirq+tYIpG43Nvbe8MpjelcpdfpG6i/vz9G44s9PT2T6HcsFvuZyWTe0/i1UxrTOeWgSdWolhxfURJIZt3d3Tf39va+4rgcjUb7UAP7nqEc1EfSsmrlIS+OPcMTiKk/hdmqYRjjmJ/0dPI4qVp5yEueHqmRg4CiTHcfU7+CWbuXQTnn5CVPeVMXRUXhBiSYu2SOo6Mo6JDnOFDqUQRVCGTDjHI18aBJbD/Le9QNKg+IhKsUlQXDU7WJBixtUu8rHFDqmavJAbF+nCBpDJU7MyNzc3NvJVxHkO9QLzSm3naRDRRNp9MPGGxFZQWGv+wC57495mPbavU27ycTiDWiDbMBH8U1SVFvMcjcBGLgDgdNKKxoYp0yJ8To7Ow8DtCVsEgcfa+JxYjH42cYbEFhR4tYDB7XS5DUobCjTiy6h9rCJnH0bxNQo2Mg7N1GATUHRcF6ssu0/6nCr1lAVdTnl87Pzy8BpVtgNf+M/6MggBJ8eB2xWy4sLGzwtFzg+H4lsyWgLYqriVt8eH3gfXTaNpmYmEjNzs4+Z7bOAvXRHvex3TJYFLd9JHqm4NFO8xW+Fh4WzNaX+vr680A9QklPE07is611aJ39qgOzBvTYZbb+8iXwhAavkGcAva4ZWiJrHwUSQLnOFuOlfhjsk7NkJJPJT5BsoMAC49xs8W+8zZv8GVd/vUSDDbEYi4uLP0icRoEHYO3oJW/ye2xLffhNi0VPWYQb8g00Oyis2LEYsj+DWNA+M6WCcgOq+Zh6i0GNzBliJ8O0PmW7hv53rFm9M2psA0VmZma+QzqESq4XKgxC6oWG1Nv2ywFpgPXiHdthkmoOZfUYtnrSNht5QAxlSHjBtqZQDhj1Mv9V9DSjEEiDNtQgB7so6JDnoHXheTBq5AakcUFNpVKpc1xNOS9H1R4oeckTmCmSimAYyz722nETnxJ6OXawRgxi9s0tx8+YauXBi7ZDnl41/wAAAP//sslGcwAAAAZJREFUAwA6M3QkeIlwQQAAAABJRU5ErkJggg==",
+      "created": 1797852553524,
+      "lastRetrieved": 1797852553524
+    },
+    "bali-home-graphic-34": {
+      "id": "bali-home-graphic-34",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAqCAYAAAA0yJLWAAACS0lEQVR4AeyXu0oDQRSGkzEXFEFQURGsrOzUmHtjoY1gpaUWIlgEO7HJCwg+gpJCC8VLmqidtrkQgugDaCX4BiGXJf4nZCCXTdjJngkWCfNnNjNnz/k4szMnKxz/8DOEsroow0wNMyUzEAgEpkKh0DaJruW4as/2TAFkyeVyvQshUgLC9Wc0Gl1TBSJ7NiiA7MHhAiTbfK1WewmHwwE5YLVng0LAcai9zTidzidVMDYowzCekZliOxV+K4OxQeVyuVdAxSDbYGxQyEgtm81eAco2GCcUuBwS7ABwfWeMG0qC3QOqbzAdULbBdEHZAtMJJcHucFbtYzktP2O6oQjMkU6nkypgdahgMDiL2rUdiUR2dQl0TugGMmstB6wAxA7q1jeUgvWDTiFbh/DfrUmwFYG1PoXxaDfLAY8TWEwAaHrAgXuGQ5LclKlcT6vBThqAyopqtXqCuJfQl24h4A9iGJBpw3yiUqkkRD6f/8WWPYIWdapUKq3iUfkAzQjU0QB0US6XjwuFQqV+JHRYMA/4fL4Jr9dLO3vLzHUzEM2zQZEzMzUBbZrNtwORjVYo/A2e9Hg8jwhkGQi2Dm1QBIQAVPc20Hc0swxJIy1QdoAIjB3K7/fPwTEVYOUM4b56Y4UiILyE3mLrr9e9t331WrJmUzYo2mVut/vaLhDBsUFhl9EbstIuIwAzsUEhQ8tmAawuWfO9bFBw+ga11LV+gOCD75xCbUsC4hwqNnQmaxkFUhFbpqiQZjKZODTWUJzGVGCkLRuUdMjRD6GsZvEPAAD//yyp1bYAAAAGSURBVAMAPn7ZZOLcerEAAAAASUVORK5CYII=",
+      "created": 1797852553526,
+      "lastRetrieved": 1797852553526
+    },
+    "bali-home-graphic-43": {
+      "id": "bali-home-graphic-43",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAkCAYAAAB4+EEtAAADGUlEQVR4AbyWv2tTURTHXx5tqWDpZA1tOruKUdwqSBGEJIMQUCji5uTYzUXoIhkcCgW3YodCs4XgIAhpN3/kD3C2lFBxKBFJDCR+P325t/el7yVpm6Sck3vPOd8fuXkvffG9Cf75+Xx+JpvNPszlck/HldJ/LJ9rfqPR2EokEp91wN1xpfQ/ymeTj3FVJpOIVcyOJ+Ekj2O/0+m81uZQOc44xMcvl8ufSqXSsgqumTVUvae+r0xcIHnze1ZEG+nsir+MDx+jWpGxqLvzeuQkptnFL8aMPWumO+bEBalOtVqtebc3aA8enotTbXWtmY77xQVpvzQ1NXVb69DRxS+5BFfXmrXb7e8a/HKA09q/0UezphzmC78GXglPi+ehh+5poRdrVqvVfujI++rZUH1HxY6Sm2dQ7nTxggeheh/doPLOrlm1Wm2p+Vb5WzmKONGpCl3dUz17MirdolUd/Z32beVVoi2dgm73b65IyEyDzuzsbEHAD9pfOuCjI4GO0kavmVcsFv8J+FKEbYu6wAYefHR6aefMAACEAJF62AQPD34UJ9IMIASICFAPSnDg4cVhY80gQEQAIeq4ZA4OfByGfl8zAAjU6/VX2h8oo+KAObioodsbaKbH+czc3NymSCvKqFhhDi5q6Pb6miHQaDTe6z/BC5fUu2cODnzvzK1jzSAigJBLYK9r9JfVTXDg4bl9dx9pBgEiAi6YvYy2dY1uslK7CR4efLdv9ufMAEKAaEBmxYC7rlKp/GGlNjOzwoOPjumZtdcsIeC6CM8NwKwIY2DuOlZq+gZjVvjoqE4obYTMMpnMPQHXNQ31EUQYA81sUNNnbpvBxkcHvaAMXq1oOp2e9n0fo9BPAYQQRDighF/pMwcXnnjz6KFr+tYsmUzeEuGBGXTXI73Dr81m80m/pzVzcOIcKW2gh65pWDO9i7si3DCD7sovpS3tBz2lmYMDL3gQ6KEbVN7Zk1qD+6Y5ytXVtSfTkUPXalSGrq41G5V4Px1ft+cjXfyfOu6zfsDLztBFHx++DxsSSinHGSmZbvAxLozTxdFe+A8AAP//FRq41AAAAAZJREFUAwAiDNKnTv9kaQAAAABJRU5ErkJggg==",
+      "created": 1797852553527,
+      "lastRetrieved": 1797852553527
+    },
+    "bali-home-graphic-58": {
+      "id": "bali-home-graphic-58",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAqCAYAAAA0yJLWAAACS0lEQVR4AeyXu0oDQRSGkzEXFEFQURGsrOzUmHtjoY1gpaUWIlgEO7HJCwg+gpJCC8VLmqidtrkQgugDaCX4BiGXJf4nZCCXTdjJngkWCfNnNjNnz/k4szMnKxz/8DOEsroow0wNMyUzEAgEpkKh0DaJruW4as/2TAFkyeVyvQshUgLC9Wc0Gl1TBSJ7NiiA7MHhAiTbfK1WewmHwwE5YLVng0LAcai9zTidzidVMDYowzCekZliOxV+K4OxQeVyuVdAxSDbYGxQyEgtm81eAco2GCcUuBwS7ABwfWeMG0qC3QOqbzAdULbBdEHZAtMJJcHucFbtYzktP2O6oQjMkU6nkypgdahgMDiL2rUdiUR2dQl0TugGMmstB6wAxA7q1jeUgvWDTiFbh/DfrUmwFYG1PoXxaDfLAY8TWEwAaHrAgXuGQ5LclKlcT6vBThqAyopqtXqCuJfQl24h4A9iGJBpw3yiUqkkRD6f/8WWPYIWdapUKq3iUfkAzQjU0QB0US6XjwuFQqV+JHRYMA/4fL4Jr9dLO3vLzHUzEM2zQZEzMzUBbZrNtwORjVYo/A2e9Hg8jwhkGQi2Dm1QBIQAVPc20Hc0swxJIy1QdoAIjB3K7/fPwTEVYOUM4b56Y4UiILyE3mLrr9e9t331WrJmUzYo2mVut/vaLhDBsUFhl9EbstIuIwAzsUEhQ8tmAawuWfO9bFBw+ga11LV+gOCD75xCbUsC4hwqNnQmaxkFUhFbpqiQZjKZODTWUJzGVGCkLRuUdMjRD6GsZvEPAAD//yyp1bYAAAAGSURBVAMAPn7ZZOLcerEAAAAASUVORK5CYII=",
+      "created": 1797852553528,
+      "lastRetrieved": 1797852553528
+    },
+    "bali-home-graphic-65": {
+      "id": "bali-home-graphic-65",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADf0lEQVR4AcyWz0sUYRjHd2Zd97BIRKeCCOwQXuzgISLYQ5vrqjdNDIV+4D+QRJB/gUGE/QNRFxPDvKmrsYF2iA4GeYmEhAiMkIKgPazpTp/vMLPsrruz0+6sGs+3mfed9/k+n3195t01Q8fsX91A/f39J3t6eq6lUqkbqSJpTs/q/Zy+gYaGhsJ9fX1xNNfb2/vHsqxf4XD4tWmaM8XSnJ5pjdaiuHL9AtYEkhmmI9ls9gumq2jQMIwYV89w1gyyaFW58pAXY8/wBGLrOzB7j8M0OofqDeVOy0ueXibVgAw+0WA+n39HchcKKrrkKW8MDXQgKgEZNOld+mCabT9xIKPBCXnKWzWwOgBVDmTDkDSJoiQ0JeSNJitBlQDxZqS0EDUNxv2EqoEmVdOd07UAlEwmzzIxxaKmw1DHDqfWlFPbnnOBjJaWlgcsuGDPHuJ/qqnalLT7yQbidO2k0YaZPJJQbTGouA3E6ToM6SlNHIVUm9N+TLVNyE5DOKBB0MJ3A887XB+jHPdekRSLye5cZFU7CjrWdnd3ry4uLj5fWlq6j/kc8op2sZiQJ9iyiNfKOp6t5XK5gUwm89NvrhjEoh7q9Jvkc105jMFZM0LudVQrOgXUVmuVnkOf5foD5VG1qAbzlB3wc761mSw8U83dnQfmA/1wnn7QC3CTcaUGbRQmJBbtkFvX6/qWftDuWDSoforcKoNqGMYt7gsI8mR3d3dhJ4F6icGYAxUYDJ4hvWXbuqmhjkgkMpNIJNzDUzv1gsPsStnb5Daw354pKcsH3NYO7ZTMVh/Eo9HofDHUwsLCOn9K99VuCMYpuyOgTWfg51IO5eYEASOvTb1lGbbqr0Y+VQ4VCIwY6NWMub+//xGQLfQ/EW9tbX3Db+PbHHqPSKyrZ8grji2xmMvLy98hmy9+4ueeHJ3wz7jeQ34OPU9bPObFoh4KQTbLlrnN6ZnYjIeqLQZ520CQbUA4q4kKavqUaotBhWwgbqy9vb2HkH7m/lBDNVWbohYKuUChlZWVb0yMs6DS9xSPgg+n1rhT2y5QANKIr4Q0iyZQ06FUA02opmq7KgFi0kqn00+0EDUNSt5oQrVUExWiHEgPbCgabZSk35oIUvKUdyUY1akEpHmL3z6v+PK8zGAdBRXr8pQ3hnYTcy2JakD2Ir48P8VisUsMRtFXVG8od1Re8vQy+QcAAP//l0BaRwAAAAZJREFUAwB72rNeyXl9nQAAAABJRU5ErkJggg==",
+      "created": 1797852553528,
+      "lastRetrieved": 1797852553528
+    },
+    "bali-home-graphic-80": {
+      "id": "bali-home-graphic-80",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAqCAYAAAA0yJLWAAACKUlEQVR4AeyWv0oDQRCHc3tJUAQfQERfQHwAn0Ar0UYURcRK7EREO0FF7MVCbPwHlr6F1ipa2dpYBiySyPnNcRuS3BW3uVlJkTC/7N3c3szH7N7NmVIf/gZQeRdlUKlBpWwFms3mQr1evxLJsfW7jmp7qtFo7EVRdBsEwaaI43t8R65AMl8NimDzaARZG+ZgF7ATRidTg6IyQxmZxbfjCqYGZYx5AuoXdZszmBpUGIYH0DyiwmBqUGzuWrlc3gCqMJgaFDAlC8b+euC854qpQgESg1Uqla0iYOpQGmBeoIqCeYOyYNVqdZWlvOc89x7zCgVIbICtu4DFUDTPFWmi6MaXoAsA+2DMso4XrAHimsk3PM7SSNcYfWoqiyjxWbBDA8QszhD1gw1RoEVZPunm/QBkGUID2Zc964MxYuU+ae7mGLBXgGr/oB9yRCjThIP+uW/4u+ORnaY1jPoUFVgi6Tc0AUoZ117Iv8y8d9lTqQnaDl45cyS9JOFkVmyutYDkuhqUBMuSBeLaOEpZN5BM8AoF0DxJL0mUG4i5JW9QCdA5SZyAmO8HqgiQFyiA5KvgguDOFeKe2FSXLwE6I/IYShn7q+MpS01IHGpQAMljf0rcQkDcr7enqMI2AXteMu5tmVqlgJpoRW07wJ9rydpu0asUQd9QR1/rBYgYelD0rWMCPiP5Fhc94Yt7GT4nU1s++to7EDOonGhGfE40yWQ1qCSeyjCAylvGPwAAAP//5i6TUgAAAAZJREFUAwDPg6NktMp6jAAAAABJRU5ErkJggg==",
+      "created": 1797852553529,
+      "lastRetrieved": 1797852553529
+    },
+    "bali-home-graphic-89": {
+      "id": "bali-home-graphic-89",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADf0lEQVR4AcyWz0sUYRjHd2Zd97BIRKeCCOwQXuzgISLYQ5vrqjdNDIV+4D+QRJB/gUGE/QNRFxPDvKmrsYF2iA4GeYmEhAiMkIKgPazpTp/vMLPsrruz0+6sGs+3mfed9/k+n3195t01Q8fsX91A/f39J3t6eq6lUqkbqSJpTs/q/Zy+gYaGhsJ9fX1xNNfb2/vHsqxf4XD4tWmaM8XSnJ5pjdaiuHL9AtYEkhmmI9ls9gumq2jQMIwYV89w1gyyaFW58pAXY8/wBGLrOzB7j8M0OofqDeVOy0ueXibVgAw+0WA+n39HchcKKrrkKW8MDXQgKgEZNOld+mCabT9xIKPBCXnKWzWwOgBVDmTDkDSJoiQ0JeSNJitBlQDxZqS0EDUNxv2EqoEmVdOd07UAlEwmzzIxxaKmw1DHDqfWlFPbnnOBjJaWlgcsuGDPHuJ/qqnalLT7yQbidO2k0YaZPJJQbTGouA3E6ToM6SlNHIVUm9N+TLVNyE5DOKBB0MJ3A887XB+jHPdekRSLye5cZFU7CjrWdnd3ry4uLj5fWlq6j/kc8op2sZiQJ9iyiNfKOp6t5XK5gUwm89NvrhjEoh7q9Jvkc105jMFZM0LudVQrOgXUVmuVnkOf5foD5VG1qAbzlB3wc761mSw8U83dnQfmA/1wnn7QC3CTcaUGbRQmJBbtkFvX6/qWftDuWDSoforcKoNqGMYt7gsI8mR3d3dhJ4F6icGYAxUYDJ4hvWXbuqmhjkgkMpNIJNzDUzv1gsPsStnb5Daw354pKcsH3NYO7ZTMVh/Eo9HofDHUwsLCOn9K99VuCMYpuyOgTWfg51IO5eYEASOvTb1lGbbqr0Y+VQ4VCIwY6NWMub+//xGQLfQ/EW9tbX3Db+PbHHqPSKyrZ8grji2xmMvLy98hmy9+4ueeHJ3wz7jeQ34OPU9bPObFoh4KQTbLlrnN6ZnYjIeqLQZ520CQbUA4q4kKavqUaotBhWwgbqy9vb2HkH7m/lBDNVWbohYKuUChlZWVb0yMs6DS9xSPgg+n1rhT2y5QANKIr4Q0iyZQ06FUA02opmq7KgFi0kqn00+0EDUNSt5oQrVUExWiHEgPbCgabZSk35oIUvKUdyUY1akEpHmL3z6v+PK8zGAdBRXr8pQ3hnYTcy2JakD2Ir48P8VisUsMRtFXVG8od1Re8vQy+QcAAP//l0BaRwAAAAZJREFUAwB72rNeyXl9nQAAAABJRU5ErkJggg==",
+      "created": 1797852553530,
+      "lastRetrieved": 1797852553530
+    },
+    "bali-home-graphic-104": {
+      "id": "bali-home-graphic-104",
+      "mimeType": "image/png",
+      "dataURL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAqCAYAAAA0yJLWAAACKUlEQVR4AeyWv0oDQRCHc3tJUAQfQERfQHwAn0Ar0UYURcRK7EREO0FF7MVCbPwHlr6F1ipa2dpYBiySyPnNcRuS3BW3uVlJkTC/7N3c3szH7N7NmVIf/gZQeRdlUKlBpWwFms3mQr1evxLJsfW7jmp7qtFo7EVRdBsEwaaI43t8R65AMl8NimDzaARZG+ZgF7ATRidTg6IyQxmZxbfjCqYGZYx5AuoXdZszmBpUGIYH0DyiwmBqUGzuWrlc3gCqMJgaFDAlC8b+euC854qpQgESg1Uqla0iYOpQGmBeoIqCeYOyYNVqdZWlvOc89x7zCgVIbICtu4DFUDTPFWmi6MaXoAsA+2DMso4XrAHimsk3PM7SSNcYfWoqiyjxWbBDA8QszhD1gw1RoEVZPunm/QBkGUID2Zc964MxYuU+ae7mGLBXgGr/oB9yRCjThIP+uW/4u+ORnaY1jPoUFVgi6Tc0AUoZ117Iv8y8d9lTqQnaDl45cyS9JOFkVmyutYDkuhqUBMuSBeLaOEpZN5BM8AoF0DxJL0mUG4i5JW9QCdA5SZyAmO8HqgiQFyiA5KvgguDOFeKe2FSXLwE6I/IYShn7q+MpS01IHGpQAMljf0rcQkDcr7enqMI2AXteMu5tmVqlgJpoRW07wJ9rydpu0asUQd9QR1/rBYgYelD0rWMCPiP5Fhc94Yt7GT4nU1s++to7EDOonGhGfE40yWQ1qCSeyjCAylvGPwAAAP//5i6TUgAAAAZJREFUAwDPg6NktMp6jAAAAABJRU5ErkJggg==",
+      "created": 1797852553530,
+      "lastRetrieved": 1797852553530
+    }
+  }
+}

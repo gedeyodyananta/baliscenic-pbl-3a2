@@ -4,38 +4,41 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ReviewReport;
-use App\Services\Moderation\ReviewAudit;
+use App\Services\Moderation\ReviewLifecycle;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 final class ReviewReportController extends Controller
 {
     public function index(Request $request)
     {
-        $data = $request->validate(['status' => 'nullable|in:pending,resolved,dismissed']);
-        $status = $data['status'] ?? 'pending';
-        $reports = ReviewReport::with('review.destination')->where('status', $status)
+        $data = $request->validate([
+            'status' => ['nullable', Rule::in([...ReviewReport::PRIMARY_STATUSES, ReviewReport::LEGACY_RESOLVED])],
+        ]);
+        $status = $data['status'] ?? ReviewReport::PENDING;
+        $reports = ReviewReport::with('review.destination')
+            ->when($status === ReviewReport::PENDING, fn ($query) => $query->pending(), fn ($query) => $query->where('status', $status))
             ->latest('id')->paginate(20)->withQueryString();
+        if ($reports->currentPage() > $reports->lastPage()) {
+            return redirect()->to($reports->url($reports->lastPage()));
+        }
 
-        return view('admin.reviews.reports', compact('reports', 'status'));
+        $hasHistory = $status === ReviewReport::LEGACY_RESOLVED
+            || ReviewReport::where('status', ReviewReport::LEGACY_RESOLVED)->exists();
+
+        return view('admin.reviews.reports', compact('reports', 'status', 'hasHistory'));
     }
 
-    public function update(Request $request, ReviewReport $report, ReviewAudit $audit)
+    public function update(Request $request, ReviewReport $report, ReviewLifecycle $lifecycle)
     {
-        $data = $request->validate(['status' => 'required|in:resolved,dismissed', 'reason' => 'required|string|max:1000']);
-        DB::transaction(function () use ($report, $request, $data, $audit): void {
-            $locked = ReviewReport::whereKey($report->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status !== 'pending') {
-                return;
-            }
-            $locked->update([
-                'status' => $data['status'], 'resolved_by' => $request->user()->id,
-                'resolution_reason' => $data['reason'], 'resolved_at' => now(),
-            ]);
-            $audit->record($locked->review, 'report_'.$locked->status, 'manual', $locked->resolved_by,
-                'pending', $locked->resolution_reason, reportId: $locked->id, next: $locked->status);
-        }, 3);
+        $data = $request->validate([
+            'status' => ['required', Rule::in(ReviewReport::DECISIONS)],
+            'reason' => 'required|string|max:1000',
+        ]);
+        $decided = $lifecycle->decideReport($report, $request->user()->id, $data['status'], $data['reason']);
 
-        return back()->with('success', __('review.report_decision_saved'));
+        return $decided
+            ? back()->with('success', __('review.report_decision_saved'))
+            : back()->with('info', __('review.report_decision_already_saved'));
     }
 }

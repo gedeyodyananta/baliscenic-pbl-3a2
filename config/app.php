@@ -1,5 +1,8 @@
 <?php
 
+$applicationUrl = env('APP_URL', 'http://localhost');
+$applicationHost = parse_url((string) $applicationUrl, PHP_URL_HOST);
+
 return [
 
     /*
@@ -52,17 +55,17 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => $applicationUrl,
 
     'asset_url' => env('ASSET_URL'),
 
-    'trusted_hosts' => [
-        '^baliscenic\.web\.id$',
+    'trusted_hosts' => array_filter([
+        $applicationHost ? '^'.preg_quote($applicationHost).'$' : null,
         '^localhost$',
         '^127\.0\.0\.1$',
         '^\[::1\]$',
         '^baliscenic\.test$',
-    ],
+    ]),
 
     /*
     |--------------------------------------------------------------------------

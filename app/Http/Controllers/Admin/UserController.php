@@ -4,21 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Support\AccountSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $administrators = $request->routeIs('admin.users.administrators');
-        if (! $administrators && $request->query('role') === User::ROLE_ADMIN) {
-            return redirect()->route('admin.users.administrators', $request->only('search'));
-        }
-        $query = User::where('role', $administrators ? User::ROLE_ADMIN : User::ROLE_CUSTOMER)->latest('id');
+        $query = User::where('role', User::ROLE_CUSTOMER)->latest('id');
         if ($request->filled('search')) {
             $q = $request->validate(['search' => 'string|max:100'])['search'];
             $query->where(function ($sq) use ($q) {
@@ -30,7 +23,7 @@ class UserController extends Controller
 
         $users = $query->paginate(20)->withQueryString();
 
-        return view('admin.users.index', compact('users', 'administrators'));
+        return view('admin.users.index', compact('users'));
     }
 
     public function showCustomer(User $user)
@@ -75,110 +68,6 @@ class UserController extends Controller
         )));
     }
 
-    public function create()
-    {
-        return view('admin.users.form', ['user' => new User()]);
-    }
-
-    public function store(Request $request)
-    {
-        $data = $this->validated($request, creating: true);
-
-        User::create([
-            'name'      => $data['name'],
-            'username'  => $data['username'] ?? null,
-            'email'     => $data['email'] ?? null,
-            'password'  => Hash::make($data['password']),
-            'role'      => $data['role'],
-            'is_active' => $data['is_active'],
-        ]);
-
-        return redirect()->route('admin.users.administrators')->with('success', 'Admin berhasil ditambahkan.');
-    }
-
-    public function edit(User $user)
-    {
-        if ($user->isCustomer()) {
-            return redirect()->route('admin.users.details', $user);
-        }
-
-        return view('admin.users.form', compact('user'));
-    }
-
-    public function update(Request $request, User $user)
-    {
-        abort_unless($user->isAdmin(), 403);
-
-        if ($user->id === auth()->id()
-            && ($request->input('role', User::ROLE_ADMIN) !== User::ROLE_ADMIN || ! $request->boolean('is_active', true))) {
-            return back()->with('error', 'Anda tidak dapat mengubah peran atau menonaktifkan akun sendiri.');
-        }
-        $data = $this->validated($request, creating: false, user: $user);
-
-        $update = [
-            'name'      => $data['name'],
-            'username'  => $data['username'] ?? null,
-            'email'     => $data['email'] ?? null,
-            'role'      => $data['role'],
-            'is_active' => $data['is_active'],
-        ];
-
-        if (! empty($data['password'])) {
-            $update['password'] = Hash::make($data['password']);
-        }
-
-        $updated = $this->changeAccount($user, function (User $locked) use ($update): User {
-            abort_unless($locked->isAdmin(), 403);
-            $locked->update($update);
-
-            return $locked;
-        });
-        if ($updated->id === $request->user()->id) {
-            auth()->setUser($updated);
-            AccountSession::refresh($request);
-        }
-
-        return redirect()->route('admin.users.administrators')->with('success', 'Data admin berhasil diperbarui.');
-    }
-
-    public function destroy(User $user)
-    {
-        abort_unless($user->isAdmin(), 403);
-        if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
-        }
-
-        $removed = $this->changeAccount($user, function (User $locked): bool {
-            abort_unless($locked->isAdmin(), 403);
-            if ($locked->bookings()->exists() || $locked->vouchers()->exists()) {
-                return false;
-            }
-
-            return (bool) $locked->delete();
-        });
-
-        if (! $removed) {
-            return back()->with('error', __('review.account_history_preserved'));
-        }
-
-        return redirect()->route('admin.users.administrators')->with('success', 'Admin berhasil dihapus.');
-    }
-
-    public function toggleActive(User $user)
-    {
-        abort_unless($user->isAdmin(), 403);
-        if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
-        }
-
-        $this->changeAccount($user, function (User $locked): void {
-            abort_unless($locked->isAdmin(), 403);
-            $locked->update(['is_active' => ! $locked->is_active]);
-        });
-
-        return back()->with('success', 'Status admin berhasil diperbarui.');
-    }
-
     private function changeAccount(User $target, callable $change): mixed
     {
         $actor = auth()->id();
@@ -190,24 +79,5 @@ class UserController extends Controller
 
             return $change(User::whereKey($target->id)->lockForUpdate()->firstOrFail());
         }, 3);
-    }
-
-    private function validated(Request $request, bool $creating, ?User $user = null): array
-    {
-        $rules = [
-            'name'     => 'required|string|max:100',
-            'role'     => ['required', Rule::in([User::ROLE_ADMIN])],
-            'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->ignore($user?->id)],
-            'email'    => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user?->id)],
-            'is_active'=> 'nullable|boolean',
-            'password' => $creating
-                ? 'required|string|min:8|confirmed'
-                : 'nullable|string|min:8|confirmed',
-        ];
-
-        $data = $request->validate($rules);
-        $data['is_active'] = $request->boolean('is_active', true);
-
-        return $data;
     }
 }

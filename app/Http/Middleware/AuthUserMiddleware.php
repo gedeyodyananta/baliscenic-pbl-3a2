@@ -12,8 +12,13 @@ class AuthUserMiddleware
     {
         $user = $request->user();
         if (! $user) {
+            $message = $request->session()->get('error', __('app.auth_required'));
+            if ($request->routeIs('reviews.reports.store') && $request->expectsJson()) {
+                return response()->json(['message' => $message], Response::HTTP_UNAUTHORIZED);
+            }
+
             return redirect()->route('login')
-                ->with('error', $request->session()->get('error', __('app.auth_required')));
+                ->with('error', $message);
         }
 
         abort_unless($user->isCustomer(), Response::HTTP_FORBIDDEN);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Scopes\ExcludeDemoRecords;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -21,23 +22,38 @@ class Review extends Model
     public const STATUS_PENDING = 'menunggu';
 
     public const STATUS_APPROVED = 'disetujui';
+    public const COMMENT_LIMIT = 500;
 
-    public function scopeApproved($query)
+    public function scopeApproved(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_APPROVED);
+        return $query->where('reviews.status', self::STATUS_APPROVED)
+            ->whereNull('reviews.rejection_reason')
+            ->whereNull('reviews.unpublished_at');
     }
 
-    public function scopePending($query)
+    public function scopePending(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_PENDING)->whereNull('rejection_reason')->whereNull('unpublished_at');
+        return $query->where('reviews.status', self::STATUS_PENDING)
+            ->whereNull('reviews.rejection_reason')
+            ->whereNull('reviews.unpublished_at');
+    }
+
+    public function scopeRejected(Builder $query): Builder
+    {
+        return $query->whereNotNull('reviews.rejection_reason');
+    }
+
+    public function scopeUnpublished(Builder $query): Builder
+    {
+        return $query->whereNull('reviews.rejection_reason')->whereNotNull('reviews.unpublished_at');
     }
 
     public function moderationState(): string
     {
         return match (true) {
-            $this->status === self::STATUS_APPROVED => 'approved',
             $this->rejection_reason !== null => 'rejected',
             $this->unpublished_at !== null => 'unpublished',
+            $this->status === self::STATUS_APPROVED => 'approved',
             default => 'pending',
         };
     }

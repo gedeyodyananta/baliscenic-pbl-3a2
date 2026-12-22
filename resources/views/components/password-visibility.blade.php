@@ -1,6 +1,6 @@
 @props(['target'])
 
-<button type="button" {{ $attributes->class(['auth-pw-toggle']) }} data-password-visibility
+<button type="button" {{ $attributes->class(['auth-pw-toggle absolute right-px top-1/2 -translate-y-1/2 bg-transparent border-0 cursor-pointer text-charcoal-muted text-[13px] w-[44px] h-[44px] p-0 flex items-center justify-center transition-colors duration-200 z-[1] leading-none hover:text-primary']) }} data-password-visibility
         aria-controls="{{ $target }}" aria-pressed="false"
         aria-label="{{ __($target === 'password_confirmation' ? 'app.password_toggle_confirmation_label' : 'app.password_toggle_label') }}">
     <span data-password-icon="masked" aria-hidden="true">

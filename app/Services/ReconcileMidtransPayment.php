@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\MidtransTransaction;
 use App\Models\PaymentAttempt;
 use App\Models\UserNotification;
 use App\Models\Voucher;
@@ -86,7 +87,7 @@ final class ReconcileMidtransPayment
                 $status = $gateway->fetch($current);
                 $this->apply($current, $status);
 
-                if ($status['attempt_status'] === 'pending') {
+                if ($current->fresh()->status === 'pending') {
                     $this->recordTokenlessRecoveryCheck($current->id, $retryCount + 1, 200, $maxRetries);
                 }
 
@@ -167,12 +168,18 @@ final class ReconcileMidtransPayment
                 ->whereNull('current_booking_id')->whereNull('redeemed_at')->withoutRevocation())
             ->chunkById(20, function ($attempts) use ($gateway): void {
                 foreach ($attempts as $attempt) {
+                    $lock = Cache::lock("midtrans_attempt_reconcile:{$attempt->id}", 30);
+                    if (! $lock->get()) {
+                        continue;
+                    }
                     try {
-                        $this->apply($attempt, $gateway->fetch($attempt));
+                        $this->apply($attempt, $gateway->fetch($attempt, $attempt->transaction_id));
                     } catch (HttpException $exception) {
                         Log::warning('Deferred Midtrans reconciliation could not verify the order.', [
                             'payment_attempt_id' => $attempt->id, 'status' => $exception->getStatusCode(),
                         ]);
+                    } finally {
+                        $lock->release();
                     }
                 }
             });
@@ -184,97 +191,134 @@ final class ReconcileMidtransPayment
             $booking = Booking::whereKey($attempt->booking_id)->lockForUpdate()->firstOrFail();
             $locked = PaymentAttempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
 
-            // Verify transaction_id consistency before any state transition
             $verifiedTransactionId = $status['transaction_id'];
-            if ($locked->transaction_id !== null && $locked->transaction_id !== $verifiedTransactionId) {
+            $transaction = MidtransTransaction::where('transaction_id', $verifiedTransactionId)->first();
+            if (($transaction !== null && $transaction->payment_attempt_id !== $locked->id)
+                || PaymentAttempt::where('transaction_id', $verifiedTransactionId)->whereKeyNot($locked->id)->exists()) {
                 throw new HttpException(422, 'Payment verification does not match the transaction.');
             }
-            if (PaymentAttempt::where('transaction_id', $verifiedTransactionId)->whereKeyNot($locked->id)->exists()) {
-                throw new HttpException(422, 'Payment verification does not match the transaction.');
-            }
+            $transaction ??= $locked->transactions()->make(['transaction_id' => $verifiedTransactionId]);
 
             $newStatus = $status['attempt_status'];
-            if ($locked->reconciliation_issue === 'payment_reversed'
-                || ($locked->status === 'paid' && ! in_array($newStatus, ['paid', 'reversed'], true))
-                || ($newStatus === 'pending' && $locked->status !== 'pending')) {
+            $previousStatus = $transaction->status;
+            if ($previousStatus === 'paid' && (
+                ($transaction->provider_status === 'capture' && $status['transaction_status'] === 'cancel')
+                || ($transaction->provider_status === 'settlement' && $status['transaction_status'] === 'deny')
+            )) {
+                $newStatus = 'reversed';
+            }
+            if ($previousStatus === 'reversed'
+                || ($previousStatus === 'paid' && ! in_array($newStatus, ['paid', 'reversed'], true))
+                || ($transaction->provider_status === 'settlement' && $status['transaction_status'] === 'capture')
+                || ($newStatus === 'pending' && ! in_array($previousStatus, [null, 'pending'], true))) {
                 return;
             }
 
-            $alreadyApplied = $locked->status === 'paid' && $locked->reconciliation_issue === null && $locked->transaction_id !== null;
-            $settlementTime = isset($status['settlement_time'])
-                ? CarbonImmutable::createFromFormat('Y-m-d H:i:s', $status['settlement_time'], 'Asia/Jakarta')->utc()
-                : null;
+            $transaction->fill([
+                'status' => $newStatus,
+                'provider_status' => $status['transaction_status'],
+                'payment_type' => $status['payment_type'] ?? $transaction->payment_type,
+                'settlement_time' => $transaction->settlement_time ?? ($status['transaction_status'] === 'settlement'
+                    ? $this->providerTime($status['settlement_time'] ?? null) : null),
+            ]);
 
-            // Build verified update data including transaction_id
-            $verifiedUpdate = [
-                'transaction_id' => $verifiedTransactionId,
-                'transaction_status' => $status['transaction_status'],
-                'payment_type' => $status['payment_type'] ?? $locked->payment_type,
-                'fraud_status' => $status['fraud_status'] ?? null,
-                'settlement_time' => $locked->settlement_time ?? $settlementTime,
-                'notified_at' => now(),
-                'notification_payload' => $status,
-            ];
+            $isDisplayedTransaction = $locked->transaction_id === $verifiedTransactionId;
+            $accepted = $transaction->accepted_booking_id === $booking->id
+                || ($isDisplayedTransaction && $locked->status === 'paid' && $locked->reconciliation_issue === null);
+            if ($accepted) {
+                $transaction->accepted_booking_id = $booking->id;
+            }
 
             if ($newStatus === 'reversed') {
-                $locked->update(array_merge($verifiedUpdate, [
-                    'status' => 'cancelled',
-                    'reconciliation_issue' => 'payment_reversed',
-                ]));
-                if ($alreadyApplied) {
+                $transaction->reconciliation_issue = 'payment_reversed';
+                if ($accepted) {
                     $booking->update([
                         'status' => Booking::STATUS_CANCELLED,
                         'refund_issued' => $booking->refund_issued || in_array($status['transaction_status'], ['refund', 'partial_refund'], true),
                         'refunded_at' => $booking->refunded_at ?? now(),
                     ]);
                 }
-                $booking->releaseVoucherReservation();
+            } elseif ($newStatus === 'paid' && ! $accepted && in_array($transaction->reconciliation_issue, [null, 'voucher_unavailable', 'payment_time_unknown'], true)) {
+                $transaction->reconciliation_issue = $this->applySettlement($booking, $transaction, $status);
+                if ($transaction->reconciliation_issue === null) {
+                    $transaction->accepted_booking_id = $booking->id;
+                }
+            }
+            $transaction->save();
 
+            // Keep the accepted payment in the existing order summary. Other transactions remain in the ledger.
+            if (! $isDisplayedTransaction && $transaction->accepted_booking_id === null
+                && ($locked->status === 'paid' || $locked->reconciliation_issue === 'payment_reversed')) {
                 return;
             }
 
-            if ($newStatus === 'paid') {
-                $issue = $alreadyApplied ? null : $this->applySettlement($booking);
-                $locked->update(array_merge($verifiedUpdate, [
-                    'status' => 'paid',
-                    'reconciliation_issue' => $issue,
-                ]));
+            $update = [
+                'transaction_id' => $verifiedTransactionId,
+                'transaction_status' => $transaction->provider_status,
+                'payment_type' => $transaction->payment_type,
+                'fraud_status' => $status['fraud_status'] ?? null,
+                'settlement_time' => $transaction->settlement_time,
+                'notified_at' => now(),
+                'notification_payload' => $status,
+            ];
 
-                return;
+            if ($newStatus === 'reversed') {
+                $update['status'] = 'cancelled';
+                $update['reconciliation_issue'] = 'payment_reversed';
+            } elseif ($newStatus === 'paid') {
+                $update['status'] = 'paid';
+                $update['reconciliation_issue'] = $transaction->reconciliation_issue;
+            } elseif ($newStatus === 'pending' && $locked->closed_at !== null) {
+                $update['closed_at'] = null;
+                $update['status'] = 'pending';
             }
+            $locked->update($update);
 
-            $locked->update(array_merge($verifiedUpdate, [
-                'status' => $newStatus,
-                'reconciliation_issue' => $newStatus === 'pending' ? $locked->reconciliation_issue : null,
-            ]));
-            if ($newStatus !== 'pending' && $booking->status === Booking::STATUS_AWAITING_PAYMENT
-                && ! $booking->paymentAttempts()->where('status', 'pending')->exists()) {
-                $booking->update(['status' => $newStatus === 'expired' ? Booking::STATUS_EXPIRED : Booking::STATUS_CANCELLED]);
-            }
             if (in_array($booking->status, [Booking::STATUS_EXPIRED, Booking::STATUS_CANCELLED], true)) {
                 $booking->releaseVoucherReservation();
             }
         }, 3);
     }
 
-    private function applySettlement(Booking $booking): ?string
+    private function applySettlement(Booking $booking, MidtransTransaction $transaction, array $status): ?string
     {
         if ($booking->refund_issued || $booking->refunded_at !== null) {
             return 'booking_refunded';
         }
-        if ($booking->hasReviewPaymentEvidence()) {
+        if (MidtransTransaction::where('accepted_booking_id', $booking->id)->exists() || $booking->hasReviewPaymentEvidence()) {
             return 'additional_payment';
+        }
+        if ($booking->status === Booking::STATUS_CANCELLED) {
+            return 'payment_after_cancellation';
+        }
+        if ($booking->payment_deadline !== null) {
+            $settlementTime = $transaction->settlement_time;
+            $startedAt = $this->providerTime($status['transaction_time'] ?? null);
+            $isCard = $transaction->payment_type === 'credit_card';
+            if ($startedAt?->gt($booking->payment_deadline)
+                || (! $isCard && $settlementTime?->gt($booking->payment_deadline))) {
+                return 'late_payment';
+            }
+            // Card settlement can follow a successful capture by a day. A late observation alone cannot date the capture.
+            if (now()->gt($booking->payment_deadline) && ($settlementTime === null || ($isCard && $settlementTime->gt($booking->payment_deadline)))) {
+                return 'payment_time_unknown';
+            }
         }
         if ($booking->voucher_id !== null && ! $this->redeemVoucher($booking)) {
             return 'voucher_unavailable';
         }
 
         if ($booking->status !== Booking::STATUS_COMPLETED) {
-            $booking->update(['status' => Booking::STATUS_PAID]);
+            $booking->update(['status' => Booking::STATUS_PAID, 'payment_cancel_requested_at' => null, 'payment_cancel_locale' => null]);
         }
         UserNotification::forBooking($booking, 'payment_verified');
 
         return null;
+    }
+
+    private function providerTime(?string $time): ?CarbonImmutable
+    {
+        return $time === null ? null : CarbonImmutable::createFromFormat('Y-m-d H:i:s', $time, 'Asia/Jakarta')->utc();
     }
 
     private function redeemVoucher(Booking $booking): bool
@@ -290,7 +334,7 @@ final class ReconcileMidtransPayment
             return false;
         }
 
-        // A late settlement honors the existing discounted quote even after voucher expiry.
+        // A verified on-time payment can arrive after the voucher expires.
         $voucher->update([
             'current_booking_id' => $booking->id,
             'reserved_at' => $voucher->reserved_at ?? now(),

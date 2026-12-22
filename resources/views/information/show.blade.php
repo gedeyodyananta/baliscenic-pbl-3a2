@@ -8,7 +8,8 @@
 
 @section('title', $pageTitle)
 @section('tab_title', $article->localizedTitle())
-@section('body_class', 'page-informations page-information-detail')
+@section('body_class', 'page-informations page-information-detail bg-bali-soft-ivory text-bali-charcoal')
+@section('main_class', '!pt-0')
 @section('meta_description', $pageDesc)
 @section('og_title', $pageTitle)
 @section('og_description', $pageDesc)
@@ -17,43 +18,38 @@
     @section('og_image', Storage::disk('public')->url($article->cover_image))
 @endif
 
-@section('styles')
-    <x-stylesheet file="information.css" />
-@endsection
-
 @section('content')
 <article class="journal-reading">
     <div class="container-page">
-        <a class="journal-reading__back" href="{{ route('information.index') }}">
-            <span aria-hidden="true">←</span> {{ __('app.back') }}
-        </a>
-
-        @include('information.partials.article-cover', [
-            'article' => $article,
-            'imageClass' => 'journal-reading__cover',
-            'priorityImage' => true,
-        ])
-
-        <header class="journal-reading__header">
-            @include('information.partials.article-meta', ['variant' => 'detail', 'highlighted' => $article->is_important])
-            <h1>{{ $article->localizedTitle() }}</h1>
-            @if($article->localizedExcerpt())
-                <p class="journal-reading__dek">{{ $article->localizedExcerpt() }}</p>
-            @endif
-            @include('information.partials.article-date', ['dateClass' => 'journal-reading__date'])
-        </header>
-
-        <hr class="journal-reading__rule">
-
-        <div class="journal-reading__body">
-            {!! \App\Support\HtmlSanitizer::clean($article->localizedContent()) !!}
+        <div class="journal-reading__masthead">
+            <x-back-link :href="$backUrl" class="editorial-back">{{ __('app.back') }}</x-back-link>
+            <header class="journal-reading__heading">
+                @include('information.partials.article-meta', ['variant' => 'detail'])
+                <h1 class="public-hero-title">{{ $article->localizedTitle() }}</h1>
+                @include('information.partials.article-date', ['dateClass' => 'journal-reading__date'])
+                @if($article->localizedExcerpt())
+                    <p class="journal-reading__intro">{{ $article->localizedExcerpt() }}</p>
+                @endif
+            </header>
+            <div class="journal-reading__figure">
+                @include('information.partials.article-cover', [
+                    'article' => $article,
+                    'imageClass' => 'journal-reading__cover',
+                    'priorityImage' => true,
+                ])
+            </div>
         </div>
-
-        <footer class="journal-reading__footer">
-            <a class="journal-reading__back" href="{{ route('information.index') }}">
-                <span aria-hidden="true">←</span> {{ __('app.back') }}
-            </a>
-        </footer>
+        <div class="journal-reading__entry">
+            @if($journal['intro'] !== '')
+                <div class="editorial-lead editorial-prose">{!! $journal['intro'] !!}</div>
+            @endif
+            @foreach($journal['sections'] as $section)
+                <x-editorial-section>
+                    <x-slot:heading>{!! $section['heading'] !!}</x-slot:heading>
+                    {!! $section['content'] !!}
+                </x-editorial-section>
+            @endforeach
+        </div>
     </div>
 </article>
 @endsection

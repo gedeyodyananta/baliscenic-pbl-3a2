@@ -109,6 +109,63 @@ class HomepageVisitorReviewsTest extends TestCase
             ->assertDontSee('id="reviews-title"', false);
     }
 
+    public function test_rating_summary_uses_the_latest_qualifying_review_per_customer_and_destination(): void
+    {
+        $destination = $this->makeDestination('Repeat Visit Falls');
+        $repeat = $this->makeUser('Repeat Visitor');
+        $sameTime = '2026-12-10 10:00:00';
+        $later = '2026-12-11 10:00:00';
+
+        $this->makeReview(1, 'First visit review.', createdAt: $sameTime, user: $repeat, destination: $destination);
+        $this->makeReview(5, 'Latest qualifying review.', createdAt: $sameTime, user: $repeat, destination: $destination);
+        $this->makeReview(2, 'Backdated review.', createdAt: '2026-12-09 10:00:00', user: $repeat, destination: $destination);
+        $this->makeReview(1, 'Pending repeat review.', status: Review::STATUS_PENDING, createdAt: $later, user: $repeat, destination: $destination);
+        $this->makeReview(1, 'Unverified repeat review.', verified: false, createdAt: $later, user: $repeat, destination: $destination);
+        $this->makeReview(3, 'Another reviewer.', destination: $destination);
+        $other = $this->makeReview(2, 'Same customer elsewhere.', user: $repeat);
+
+        $summary = Destination::withRatingSummary()->findOrFail($destination->id);
+        $this->assertSame(2, (int) $summary->approved_reviews_count);
+        $this->assertSame(4.0, (float) $summary->approved_reviews_avg_rating);
+        $this->assertSame(4.0, $summary->average_rating);
+        $this->assertSame(2.0, $other->destination->average_rating);
+
+        $this->get(route('destinations.index'))->assertOk()->assertSee('(2 reviewers)');
+        $this->get(route('destinations.show', $destination->slug))->assertOk()
+            ->assertViewHas('reviewCount', 2)
+            ->assertViewHas('averageRating', 4.0)
+            ->assertSee('(2 reviewers)')
+            ->assertSee('First visit review.')
+            ->assertSee('Unverified repeat review.')
+            ->assertDontSee('Pending repeat review.');
+
+        $admin = $this->makeUser('Admin');
+        $admin->update(['role' => User::ROLE_ADMIN]);
+        $this->actingAs($admin)->get(route('admin.destinations.index'))->assertOk()
+            ->assertSeeText('Repeat Visit Falls')
+            ->assertDontSeeText('Total ulasan')
+            ->assertDontSeeText('2 pengulas');
+    }
+
+    public function test_rating_summary_falls_back_when_the_latest_review_is_unpublished_or_deleted(): void
+    {
+        $destination = $this->makeDestination('Fallback Falls');
+        $user = $this->makeUser('Returning Visitor');
+        $previous = $this->makeReview(2, 'Previous qualifying review.', createdAt: '2026-12-09 10:00:00', user: $user, destination: $destination);
+        $latest = $this->makeReview(5, 'Latest review.', createdAt: '2026-12-10 10:00:00', user: $user, destination: $destination);
+        $this->assertSame(5.0, $destination->average_rating);
+
+        $latest->update(['status' => Review::STATUS_PENDING, 'unpublished_at' => now()]);
+        $this->assertSame([$previous->id], $destination->latestVerifiedReviewerReviews()->pluck('id')->all());
+
+        $latest->update(['status' => Review::STATUS_APPROVED, 'unpublished_at' => null]);
+        $latest->delete();
+        $this->assertSame([$previous->id], $destination->latestVerifiedReviewerReviews()->pluck('id')->all());
+        $this->get(route('destinations.show', $destination->slug))->assertOk()
+            ->assertViewHas('reviewCount', 1)
+            ->assertViewHas('averageRating', 2.0);
+    }
+
     private function makeReview(
         int $rating,
         string $comment,

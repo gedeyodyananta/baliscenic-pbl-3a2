@@ -12,15 +12,15 @@
     </div>
     <div class="rv-stats">
         <div class="rv-stat">
-            <span class="rv-stat-val">{{ \App\Models\Review::count() }}</span>
+            <span class="rv-stat-val">{{ $counts['total'] }}</span>
             <span class="rv-stat-label">{{ __('review.total') }}</span>
         </div>
         <div class="rv-stat rv-stat--warn">
-            <span class="rv-stat-val">{{ \App\Models\Review::pending()->count() }}</span>
+            <span class="rv-stat-val">{{ $counts['pending'] }}</span>
             <span class="rv-stat-label">{{ __('app.review_moderation_pending') }}</span>
         </div>
         <div class="rv-stat rv-stat--ok">
-            <span class="rv-stat-val">{{ \App\Models\Review::where('status', \App\Models\Review::STATUS_APPROVED)->count() }}</span>
+            <span class="rv-stat-val">{{ $counts['approved'] }}</span>
             <span class="rv-stat-label">{{ __('app.review_moderation_approved') }}</span>
         </div>
     </div>
@@ -54,7 +54,7 @@
         <div class="rv-filter-select-wrap">
             <i class="fa-solid fa-location-dot" style="font-size:11px;color:var(--adm-muted);"></i>
             <label for="reviewDestination" class="sr-only">{{ __('review.destination') }}</label>
-            <select id="reviewDestination" name="destination_id" class="rv-filter-select" onchange="this.form.submit()">
+            <select id="reviewDestination" name="destination_id" class="rv-filter-select" onchange="this.form.requestSubmit()">
                 <option value="">{{ __('review.all_destinations') }}</option>
                 @foreach($destinations as $dest)
                     <option value="{{ $dest->id }}" @selected((string) request('destination_id') === (string) $dest->id)>{{ $dest->name }}</option>

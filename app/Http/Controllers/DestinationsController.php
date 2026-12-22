@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Destination;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -15,6 +17,15 @@ class DestinationsController extends Controller
         'most_popular',
         'price_asc',
         'price_desc',
+    ];
+
+    private const SUGGESTION_PHOTOS = [
+        'pantai-kelingking' => 'kelingking-bay.webp',
+        'sawah-terasering-jatiluwih' => 'jatiluwih-valley.webp',
+        'gunung-batur' => 'mount-batur-sunrise.webp',
+        'danau-beratan-bedugul' => 'beratan-temple.webp',
+        'air-terjun-nungnung' => 'nungnung-bridge.webp',
+        'pantai-pasir-putih-candidasa' => 'virgin-beach-cover.webp',
     ];
 
     public function index(Request $request)
@@ -34,20 +45,7 @@ class DestinationsController extends Controller
             ->values();
 
         $search = $request->string('search')->trim()->toString();
-        if ($search !== '') {
-            $matchingCategories = $categories->filter(fn (string $category): bool =>
-                Str::contains(Destination::translateCategory($category, 'en'), $search, true)
-                || Str::contains(Destination::translateCategory($category, 'id'), $search, true)
-            );
-
-            $query->where(function ($query) use ($search, $matchingCategories): void {
-                $query->whereLike('name', "%{$search}%")
-                    ->orWhereLike('name_en', "%{$search}%")
-                    ->orWhereLike('location', "%{$search}%")
-                    ->orWhereLike('category', "%{$search}%")
-                    ->orWhereIn('category', $matchingCategories);
-            });
-        }
+        $this->applySearch($query, $search, $categories);
 
         if ($request->filled('category')) {
             $query->where('category', $request->input('category'));
@@ -89,13 +87,65 @@ class DestinationsController extends Controller
         return view('destinations.index', compact('destinations', 'categories', 'localDestinationImages', 'savedDestinationIds', 'sort'));
     }
 
+    public function suggestions(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'category' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = Str::trim($data['search'] ?? '');
+
+        if (Str::length($search) < 2) {
+            return response()->json(['results' => []])->header('Cache-Control', 'private, no-store');
+        }
+
+        $categories = Destination::active()->whereNotNull('category')->distinct()->pluck('category');
+        $query = Destination::active()->with('photos')
+            ->when($request->filled('category'), fn (Builder $query) => $query->where('category', $data['category']));
+        $this->applySearch($query, $search, $categories);
+
+        $images = Destination::localImageUrls();
+        $results = $query->orderBy('sort_order')->orderBy('id')->limit(4)->get()
+            ->map(function (Destination $destination) use ($images): array {
+                $fallback = self::SUGGESTION_PHOTOS[$destination->slug] ?? null;
+
+                return [
+                    'name' => $destination->localizedName(),
+                    'location' => $destination->displayLocation(),
+                    'image' => $destination->cardImageUrl($images) ?? ($fallback ? asset("images/destinations/{$fallback}") : null),
+                    'url' => route('destinations.show', $destination->slug, false),
+                ];
+            });
+
+        return response()->json(compact('results'))->header('Cache-Control', 'private, no-store');
+    }
+
+    private function applySearch(Builder $query, string $search, iterable $categories): void
+    {
+        if ($search === '') {
+            return;
+        }
+
+        $matchingCategories = collect($categories)->filter(fn (string $category): bool =>
+            Str::contains(Destination::translateCategory($category, 'en'), $search, true)
+            || Str::contains(Destination::translateCategory($category, 'id'), $search, true)
+        );
+
+        $query->where(function (Builder $query) use ($search, $matchingCategories): void {
+            $query->whereLike('name', "%{$search}%")
+                ->orWhereLike('name_en', "%{$search}%")
+                ->orWhereLike('location', "%{$search}%")
+                ->orWhereLike('category', "%{$search}%")
+                ->orWhereIn('category', $matchingCategories);
+        });
+    }
+
     public function show(string $slug)
     {
         $destination = Destination::active()
             ->where('slug', $slug)
             ->with('photos')
-            ->withCount('approvedReviews')
-            ->withAvg('verifiedApprovedReviews', 'rating')
+            ->withRatingSummary()
             ->firstOrFail();
 
         $reviews = $destination->publicReviews()
@@ -107,7 +157,7 @@ class DestinationsController extends Controller
             ->paginate(10, ['reviews.*'], 'reviews_page')
             ->fragment('destination-reviews');
 
-        $averageRating = (float) ($destination->verified_approved_reviews_avg_rating ?? 0);
+        $averageRating = (float) ($destination->approved_reviews_avg_rating ?? 0);
         $reviewCount = $destination->approved_reviews_count;
 
         $localDestinationImages = Destination::localImageUrls();

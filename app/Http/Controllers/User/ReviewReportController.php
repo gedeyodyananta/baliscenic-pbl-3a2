@@ -24,12 +24,19 @@ final class ReviewReportController extends Controller
             return ReviewReport::firstOrCreate(
                 ['review_id' => $published->id, 'reporter_id' => $request->user()->id],
                 [
-                    'category' => $data['category'], 'comment' => $data['comment'] ?? null, 'status' => 'pending',
+                    'category' => $data['category'], 'comment' => $data['comment'] ?? null, 'status' => ReviewReport::PENDING,
                     'review_snapshot' => ['rating' => $published->rating, 'comment' => $published->comment],
                 ],
             )->wasRecentlyCreated;
         }, 3);
 
-        return back()->with('success', __('review.'.($reported ? 'report_submitted' : 'report_already_submitted')));
+        $message = __('review.'.($reported ? 'report_submitted' : 'report_already_submitted'));
+
+        return $request->expectsJson()
+            ? response()->json([
+                'outcome' => $reported ? 'created' : 'duplicate',
+                'message' => $message,
+            ], $reported ? 201 : 200)
+            : back()->withFragment('report-review-'.$review->id)->with($reported ? 'success' : 'info', $message);
     }
 }

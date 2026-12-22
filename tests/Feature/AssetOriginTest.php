@@ -39,7 +39,8 @@ class AssetOriginTest extends TestCase
         $this->get('http://bali-scenic.test/')
             ->assertOk()
             ->assertSee('http://bali-scenic.test/assets/branding/favicon.svg', false)
-            ->assertSee('http://bali-scenic.test/assets/branding/baliscenic-intro-single.lottie', false)
+            ->assertSee('data-welcome-intro', false)
+            ->assertSee('http://bali-scenic.test/images/home-hero/kelingking-desktop.webp', false)
             ->assertSee('http://bali-scenic.test/build/assets/', false);
     }
 
@@ -50,7 +51,8 @@ class AssetOriginTest extends TestCase
         $this->get('http://bali-scenic.test/')
             ->assertOk()
             ->assertSee('https://assets.example.test/assets/branding/favicon.svg', false)
-            ->assertSee('https://assets.example.test/assets/branding/baliscenic-intro-single.lottie', false)
+            ->assertSee('data-welcome-intro', false)
+            ->assertSee('https://assets.example.test/images/home-hero/kelingking-desktop.webp', false)
             ->assertSee('https://assets.example.test/build/assets/', false);
     }
 

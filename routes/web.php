@@ -34,6 +34,7 @@ Route::post('/bahasa/{locale}', [LangController::class, 'switch'])
     ->name('lang.switch');
 
 Route::get('/destinations', [DestinationsController::class, 'index'])->name('destinations.index');
+Route::get('/destinations/search/suggestions', [DestinationsController::class, 'suggestions'])->name('destinations.suggestions');
 Route::get('/destinations/{slug}', [DestinationsController::class, 'show'])->name('destinations.show');
 Route::get('/destinasi', $redirect301('/destinations'));
 Route::get('/destinasi/{slug}', function (\Illuminate\Http\Request $request, string $slug) {
@@ -140,6 +141,8 @@ Route::middleware('auth.user')->group(function () use ($redirect301) {
     Route::get('/pesan/{code}', [BookingController::class, 'show'])->name('bookings.show');
     Route::get('/pesan/{code}/status', [BookingController::class, 'status'])->name('bookings.status');
     Route::post('/pesan/{code}/payment/token', [BookingController::class, 'createPaymentToken'])->name('bookings.payment.token');
+    Route::post('/pesan/{code}/payment/{attempt}/replace', [BookingController::class, 'replacePaymentMethod'])
+        ->whereNumber('attempt')->middleware('throttle:10,1')->name('bookings.payment.replace');
     Route::post('/pesan/{code}/batalkan', [BookingController::class, 'cancel'])->name('bookings.cancel');
 
     Route::get('/ulasan/tulis', [ReviewController::class, 'create'])->name('reviews.create');
@@ -150,5 +153,6 @@ Route::middleware('auth.user')->group(function () use ($redirect301) {
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllRead'])->name('notifications.mark-all-read');
     Route::get('/notifikasi', $redirect301('/notifications'));
 });

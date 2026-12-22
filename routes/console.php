@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\CloseMidtransPayment;
 use App\Services\MidtransPaymentStatus;
 use App\Services\Moderation\ReviewNotifications;
 use App\Services\ReconcileMidtransPayment;
@@ -35,3 +36,9 @@ Schedule::call(fn () => app(ReconcileMidtransPayment::class)->recoverTokenlessPe
     ->everyFiveMinutes()
     ->timezone(BaliTime::TIMEZONE)
     ->withoutOverlapping(10);
+
+Schedule::call(fn () => app(CloseMidtransPayment::class)->reconcileOpenOrders())
+    ->name('midtrans-reconcile-open-orders')
+    ->everyFiveMinutes()
+    ->timezone(BaliTime::TIMEZONE)
+    ->withoutOverlapping(15);

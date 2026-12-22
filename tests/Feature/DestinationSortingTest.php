@@ -53,7 +53,7 @@ class DestinationSortingTest extends TestCase
         ]);
     }
 
-    public function test_destination_review_pages_keep_the_full_verified_average_and_exclude_pending_reviews(): void
+    public function test_destination_review_pages_keep_the_same_reviewer_summary_and_exclude_pending_reviews(): void
     {
         $destination = $this->createDestination();
         $user = User::factory()->create(['role' => 'customer']);
@@ -78,15 +78,17 @@ class DestinationSortingTest extends TestCase
             ->assertDontSee('Unique review 1.')
             ->assertDontSee('Unique review 13.')
             ->assertSee('reviews_page=2#destination-reviews', false)
-            ->assertViewHas('reviewCount', 12);
+            ->assertViewHas('reviewCount', 1)
+            ->assertViewHas('averageRating', 5.0);
 
         $this->withSession(['locale' => 'id'])->get($url.'?reviews_page=2')->assertOk()
             ->assertSee('Unique review 1.')
             ->assertDontSee('Unique review 12.')
             ->assertSee('Navigasi halaman')
             ->assertSee('Sebelumnya')
-            ->assertViewHas('reviewCount', 12)
-            ->assertViewHas('averageRating', fn ($average) => abs($average - 56 / 12) < 0.001);
+            ->assertViewHas('reviewCount', 1)
+            ->assertViewHas('averageRating', 5.0)
+            ->assertSee('(1 pengulas)');
     }
 
     public function test_recommended_sort_orders_by_sort_order_then_id_and_falls_back_for_invalid_sort(): void
@@ -217,7 +219,7 @@ class DestinationSortingTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('Sort destinations')
-            ->assertSee('Price: High to Low')
+            ->assertSee('Highest price')
             ->assertSeeInOrder([$expensiveWaterfall->name_en, $cheapWaterfall->name_en])
             ->assertDontSee($mountain->name_en);
 

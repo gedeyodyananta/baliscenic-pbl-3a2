@@ -4,34 +4,57 @@
 @section('page_title', __('review.reports'))
 @section('content')
     <section class="rv-panel sf-panel">
-        <form method="GET" class="sf-status sf-report-filter">
-            <label for="report-status">{{ __('review.status') }}</label>
-            <select id="report-status" name="status" class="adm-form-control">
-                @foreach(['pending', 'resolved', 'dismissed'] as $option)
-                    <option value="{{ $option }}" @selected($status === $option)>{{ __('review.report_status.'.$option) }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="adm-btn adm-btn-primary">{{ __('review.filter') }}</button>
-        </form>
+        @if($status === \App\Models\ReviewReport::LEGACY_RESOLVED)
+            <h2>{{ __('review.report_status.resolved') }}</h2>
+            <p>{{ __('review.report_history_help') }}</p>
+            <p><a class="adm-btn adm-btn-outline adm-btn-sm" href="{{ route('admin.review-reports.index', [], false) }}">{{ __('review.report_back_to_pending') }}</a></p>
+        @else
+            <form method="GET" action="{{ route('admin.review-reports.index', [], false) }}" class="sf-status sf-report-filter">
+                <label for="report-status">{{ __('review.status') }}</label>
+                <select id="report-status" name="status" class="adm-form-control">
+                    @foreach(\App\Models\ReviewReport::PRIMARY_STATUSES as $option)
+                        <option value="{{ $option }}" @selected($status === $option)>{{ __('review.report_status.'.$option) }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="adm-btn adm-btn-primary">{{ __('review.filter') }}</button>
+            </form>
+            @if($hasHistory)
+                <p><a class="adm-btn adm-btn-outline adm-btn-sm" href="{{ route('admin.review-reports.index', ['status' => \App\Models\ReviewReport::LEGACY_RESOLVED], false) }}">{{ __('review.report_history_link') }}</a></p>
+            @endif
+        @endif
         @forelse($reports as $report)
             <article class="sf-entry">
                 <h2>{{ $report->review->destination?->localizedName() }} · {{ __('review.category.'.$report->category) }}</h2>
+                <p>{{ __('review.report_status_label') }} <strong>{{ __('review.report_status.'.$report->status) }}</strong>
+                    · {{ __('review.review_publication_label') }}
+                    <strong>{{ __('review.audit_state.'.($report->review->trashed() ? 'removed' : $report->review->moderationState())) }}</strong>
+                </p>
                 @php $snapshot = $report->review_snapshot; @endphp
                 <p>{{ __('review.review_text') }} ({{ $snapshot['rating'] ?? $report->review->rating }}/5):
                     {{ $snapshot === null ? $report->review->comment : $snapshot['comment'] }}</p>
                 @if($report->comment)<p>{{ __('review.report_detail') }}: {{ $report->comment }}</p>@endif
-                @if($report->status === 'pending')
-                    <form method="POST" action="{{ route('admin.review-reports.update', $report) }}" class="sf-entry">
+                @if($report->status === \App\Models\ReviewReport::PENDING)
+                    <form method="POST" action="{{ route('admin.review-reports.update', $report, false) }}" class="sf-entry"
+                          data-confirm-accept="{{ __('review.report_confirm_accept') }}"
+                          data-confirm-action="{{ __('review.save') }}"
+                          onsubmit="if (this.elements.status.value === 'accepted') admConfirmSubmit(event, this.dataset.confirmAccept, this.dataset.confirmAction)">
                         @csrf
                         @method('PATCH')
                         <label>
                             {{ __('review.report_decision') }}
                             <select name="status" class="adm-form-control" required>
-                                <option value="resolved">{{ __('review.report_status.resolved') }}</option>
-                                <option value="dismissed">{{ __('review.report_status.dismissed') }}</option>
+                                <option value="">{{ __('review.report_choose_decision') }}</option>
+                                @foreach(\App\Models\ReviewReport::DECISIONS as $decision)
+                                    <option value="{{ $decision }}" @selected(old('status') === $decision && old('report_id') == $report->id)>{{ __('review.report_status.'.$decision) }}</option>
+                                @endforeach
                             </select>
                         </label>
-                        <label>{{ __('review.decision_reason') }}<textarea class="adm-form-control" name="reason" maxlength="1000" required></textarea></label>
+                        <p>{{ __('review.report_decision_help') }}</p>
+                        <input type="hidden" name="report_id" value="{{ $report->id }}">
+                        <label>{{ __('review.decision_reason') }}<textarea class="adm-form-control" name="reason" maxlength="1000" required>{{ old('report_id') == $report->id ? old('reason') : '' }}</textarea></label>
+                        @if(old('report_id') == $report->id && $errors->any())
+                            <p class="adm-field-error" role="alert">{{ $errors->first() }}</p>
+                        @endif
                         <button type="submit" class="adm-btn adm-btn-primary">{{ __('review.save') }}</button>
                     </form>
                 @else

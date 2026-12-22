@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContactInquiry;
 use App\Models\SystemFeedback;
 use App\Support\BaliTime;
 use Carbon\CarbonImmutable;
@@ -12,6 +13,23 @@ use Illuminate\Validation\Rule;
 
 class SystemFeedbackController extends Controller
 {
+    public function inquiries(Request $request)
+    {
+        $request->validate(['unread' => ['nullable', 'boolean']]);
+        $unread = $request->boolean('unread');
+        $inquiries = ContactInquiry::query()->when($unread, fn (Builder $query) => $query->unread())
+            ->latest()->latest('id')->paginate(20)->withQueryString();
+
+        return view('admin.system-feedback.inquiries', compact('inquiries', 'unread'));
+    }
+
+    public function readInquiry(ContactInquiry $inquiry)
+    {
+        ContactInquiry::unread()->whereKey($inquiry->id)->update(['read_at' => now()]);
+
+        return back()->with('success', 'Pesan ditandai sudah dibaca.');
+    }
+
     public function index(Request $request)
     {
         $filters = $this->filters($request);

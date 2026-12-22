@@ -4,24 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#123C24">
+    <meta name="theme-color" content="#052F20">
     @include('layouts.partials.branding-head', ['brandingTabTitle' => 'Masuk Admin'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <x-stylesheet file="site-notifications.css" />
+    @vite(['resources/css/app.css'])
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background: #f0ebe3;
-            min-height: 100vh;
+            font-family: var(--font-sans);
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 24px;
-            color: #111827;
+            color: var(--color-bali-charcoal);
         }
 
         .al-wrapper {
@@ -30,13 +30,11 @@
         }
 
         .al-inner {
-            background: #ffffff;
             border-radius: 16px;
             padding: 44px 40px 36px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            box-shadow: 0 4px 32px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
         }
 
         /* ── Brand section ── */
@@ -48,7 +46,7 @@
             margin-bottom: 0;
             padding-bottom: 24px;
             width: 100%;
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid var(--bs-outline);
         }
 
         .al-brand-logo {
@@ -58,15 +56,10 @@
             transform: translateY(2rem);
         }
 
-        .al-brand-badge {
-            display: none; /* removed — using al-brand-name instead */
-        }
-
         .al-title {
             font-size: 26px;
             font-weight: 700;
-            color: #111827;
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-serif);
             margin-bottom: 6px;
             margin-top: 20px;
             text-align: center;
@@ -74,18 +67,11 @@
 
         .al-subtitle {
             font-size: 13px;
-            color: #6b7280;
+            color: #536158;
             text-align: center;
             line-height: 1.6;
             max-width: 340px;
             margin-bottom: 20px;
-        }
-
-        .al-divider {
-            width: 100%;
-            border: none;
-            border-top: 1px solid #e5e7eb;
-            margin: 0 0 20px;
         }
 
         .al-alert {
@@ -160,42 +146,43 @@
 
         .al-input {
             width: 100%;
-            padding: 11px 40px 11px 38px;
-            border: 1px solid #d1d5db;
+            padding: 11px 12px 11px 38px;
+            border: 1px solid #818b84;
             border-radius: 10px;
             font-size: 14px;
             font-family: inherit;
-            color: #111827;
+            color: var(--color-bali-charcoal);
             background: #ffffff;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
 
         .al-input:focus {
-            outline: none;
-            border-color: #123C24;
-            box-shadow: 0 0 0 3px rgba(18, 60, 36, 0.12);
+            border-color: var(--color-bali-forest);
         }
 
-        #password { padding-right: 48px; }
+        #password { min-height: 48px; padding-right: 52px; }
 
         .al-input-eye {
             position: absolute;
-            right: 1px;
-            top: 50%;
-            transform: translateY(-50%);
+            inset: 0 2px 0 auto;
+            margin-block: auto;
+            translate: none;
             display: grid;
             place-items: center;
             width: 44px;
             height: 44px;
             background: none;
             border: none;
+            border-radius: 8px;
             color: #6b7280;
             cursor: pointer;
             padding: 0;
         }
 
-        .al-input-eye:hover { color: #123C24; }
-        .al-input-eye:focus-visible { outline: 2px solid #123C24; outline-offset: -3px; }
+        .al-input-eye svg { display: block; }
+        .al-input-eye:is(:hover, :focus-visible) { color: var(--color-bali-forest); background: #f5f6f3; }
+        .al-input-eye:active { background: #e0e5dd; }
+        .al-input-eye:focus-visible { outline: 2px solid var(--color-bali-forest); outline-offset: -2px; }
 
         .al-meta-row {
             display: flex;
@@ -208,19 +195,20 @@
         .al-remember {
             display: inline-flex;
             align-items: center;
+            min-height: 44px;
             gap: 8px;
             cursor: pointer;
         }
 
-        .al-remember input { accent-color: #123C24; }
+        .al-remember input { width: 24px; height: 24px; accent-color: var(--color-bali-forest); }
 
         .al-submit {
             width: 100%;
             padding: 12px 18px;
             border: none;
             border-radius: 10px;
-            background: #123C24;
-            color: #ffffff;
+            background: var(--color-bali-forest);
+            color: var(--color-bali-soft-ivory);
             font-size: 14px;
             font-weight: 600;
             font-family: inherit;
@@ -232,12 +220,13 @@
             transition: background 0.15s;
         }
 
-        .al-submit:hover { background: #0d2b1a; }
+        .al-submit:hover { background: var(--color-bali-deep-forest); }
 
         .al-back {
-            margin-top: 24px;
+            min-height: 44px;
+            margin-top: 12px;
             font-size: 13px;
-            color: #6b7280;
+            color: #536158;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
@@ -245,23 +234,32 @@
             transition: color 0.15s;
         }
 
-        .al-back:hover { color: #123C24; }
+        .al-back:hover { color: var(--color-bali-forest); }
+
+        .al-input:focus-visible,
+        .al-remember input:focus-visible,
+        .al-submit:focus-visible,
+        .al-back:focus-visible { outline: 2px solid var(--color-bali-forest); outline-offset: 3px; }
 
         @media (max-width: 480px) {
             .al-inner { padding: 32px 24px 28px; }
         }
+
+        @media (max-width: 360px) {
+            .al-inner { padding-inline: 20px; }
+        }
     </style>
 </head>
-<body>
+<body class="auth-entry">
 
 <main class="al-wrapper">
-    <div class="al-inner">
+    <div class="al-inner auth-surface">
 
         <div class="al-brand">
             <x-brand-logo class="al-brand-logo" width="288" height="136" />
         </div>
 
-        <h1 class="al-title">Masuk Admin</h1>
+        <h1 class="al-title auth-heading">Masuk Admin</h1>
         <p class="al-subtitle">Masuk untuk mengelola Bali Scenic.</p>
 
         @if($errors->any())
@@ -288,7 +286,6 @@
                            placeholder="Masukkan nama pengguna"
                            value="{{ old('username') }}"
                            autocomplete="username"
-                           autofocus
                            required>
                 </div>
             </div>

@@ -31,7 +31,9 @@
         .bk-eticket-perf { margin: 0 -36px 24px; border-top: 1px dashed #8d958e; }
         .bk-eticket-code-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
         .bk-eticket-code { display: block; margin-top: 4px; color: #002e1b; font-size: 28px; font-weight: 700; letter-spacing: .1em; overflow-wrap: anywhere; }
-        .bk-eticket-verify-note { max-width: 260px; color: #414943; font-size: 13px; line-height: 1.5; }
+        .bk-eticket-verify-note { max-width: 270px; color: #414943; font-size: 13px; line-height: 1.6; }
+        .bk-eticket-verify-note h2 { margin: 0 0 4px; color: #002e1b; font-size: 14px; font-weight: 700; line-height: 1.4; }
+        .bk-eticket-verify-note p { margin: 0; }
         @media (max-width: 640px) {
             body { padding: 16px 12px; }
             .bk-eticket-header { align-items: flex-start; flex-direction: column; }

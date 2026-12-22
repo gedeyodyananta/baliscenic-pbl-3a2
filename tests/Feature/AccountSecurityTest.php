@@ -108,7 +108,7 @@ class AccountSecurityTest extends TestCase
         ]);
         $this->actingAs($admin)->get('/admin/logout')->assertMethodNotAllowed();
         $this->assertAuthenticatedAs($admin);
-        $this->delete(route('admin.users.destroy', $customer))->assertForbidden();
+        $this->delete('/admin/users/'.$customer->id)->assertNotFound();
         $this->assertDatabaseHas('bookings', ['id' => $booking->id]);
         $this->assertDatabaseHas('users', ['id' => $customer->id]);
     }
@@ -123,9 +123,9 @@ class AccountSecurityTest extends TestCase
         $payload = ['action' => 'suspend', 'reason' => 'Support request', 'confirm' => '1'];
 
         $this->actingAs($customer)->patchJson($access, $payload)->assertForbidden();
-        $this->actingAs($admin)->post(route('admin.users.toggle', $customer))->assertForbidden();
+        $this->actingAs($admin)->post('/admin/users/'.$customer->id.'/toggle')->assertNotFound();
         $this->patchJson($access, ['action' => 'suspend'])->assertUnprocessable()->assertJsonValidationErrors(['reason', 'confirm']);
-        $this->patchJson($access, $payload + ['email' => 'another@example.test'])->assertUnprocessable();
+        $this->patchJson($access, $payload + ['email' => 'another@example.test', 'role' => User::ROLE_ADMIN])->assertUnprocessable();
         $this->assertDatabaseCount('customer_access_events', 0);
         $this->patch($access, $payload)->assertRedirect(route('admin.users.details', $customer));
         $this->patch($access, $payload)->assertRedirect();

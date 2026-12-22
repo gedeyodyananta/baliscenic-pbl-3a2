@@ -21,6 +21,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
     Route::middleware('admin')->group(function () {
+        Route::get('/activity-counts', \App\Http\Controllers\Admin\ActivityCountsController::class)->name('activity-counts');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard/export', [DashboardController::class, 'exportSummary'])->name('dashboard.export');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -56,18 +57,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/review-moderation/settings/history', [ModerationSettingsController::class, 'history'])->name('moderation.settings.history');
         Route::get('/system-feedback', [SystemFeedbackController::class, 'index'])->name('system-feedback.index');
         Route::get('/system-feedback/export', [SystemFeedbackController::class, 'export'])->name('system-feedback.export');
+        Route::get('/system-feedback/inquiries', [SystemFeedbackController::class, 'inquiries'])->name('system-feedback.inquiries');
+        Route::patch('/system-feedback/inquiries/{inquiry}/read', [SystemFeedbackController::class, 'readInquiry'])->name('system-feedback.inquiries.read');
         Route::patch('/system-feedback/{feedback}', [SystemFeedbackController::class, 'update'])->name('system-feedback.update');
 
         Route::resource('articles', ArticleController::class)->except(['show']);
 
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
-        Route::get('/users/administrators', [UserController::class, 'index'])->name('users.administrators');
-        Route::get('/users/tambah', [UserController::class, 'create'])->name('users.create');
-        Route::post('/users', [UserController::class, 'store'])->name('users.store');
-        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
-        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-        Route::post('/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
         Route::get('/users/{user}/details', [UserController::class, 'showCustomer'])->name('users.details');
         Route::patch('/users/{user}/access', [UserController::class, 'updateCustomerAccess'])->name('users.access');
     });

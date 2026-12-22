@@ -10,7 +10,7 @@ class HtmlSanitizer
 {
     private const ALLOWED_TAGS = [
         'p', 'br', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i',
-        'ul', 'ol', 'li', 'blockquote', 'a',
+        'ul', 'ol', 'li', 'blockquote', 'a', 'figure', 'figcaption', 'img',
     ];
 
     public static function clean(?string $html): ?string
@@ -19,6 +19,62 @@ class HtmlSanitizer
             return $html;
         }
 
+        $root = self::sanitize($html);
+
+        return $root ? trim(self::innerHtml($root)) : '';
+    }
+
+    public static function journal(?string $html): array
+    {
+        $journal = ['intro' => '', 'sections' => []];
+        if ($html === null || trim($html) === '') {
+            return $journal;
+        }
+
+        $root = self::sanitize($html);
+        if (! $root) {
+            return $journal;
+        }
+
+        $headings = [];
+        foreach ($root->childNodes as $child) {
+            if ($child instanceof DOMElement && trim($child->textContent) !== '') {
+                $headings[$child->tagName] = true;
+            }
+        }
+        $sectionHeading = match (true) {
+            isset($headings['h2']) => 'h2',
+            isset($headings['h3']) => 'h3',
+            default => 'h4',
+        };
+
+        $content = '';
+        $heading = null;
+        foreach ($root->childNodes as $child) {
+            if ($child instanceof DOMElement && $child->tagName === $sectionHeading && trim($child->textContent) !== '') {
+                if ($heading === null) {
+                    $journal['intro'] = trim($content);
+                } else {
+                    $journal['sections'][] = ['heading' => $heading, 'content' => trim($content)];
+                }
+                $heading = self::innerHtml($child);
+                $content = '';
+            } else {
+                $content .= $root->ownerDocument->saveHTML($child);
+            }
+        }
+
+        if ($heading === null) {
+            $journal['intro'] = trim($content);
+        } else {
+            $journal['sections'][] = ['heading' => $heading, 'content' => trim($content)];
+        }
+
+        return $journal;
+    }
+
+    private static function sanitize(string $html): ?DOMElement
+    {
         $dom = new DOMDocument('1.0', 'UTF-8');
         $previous = libxml_use_internal_errors(true);
 
@@ -29,18 +85,21 @@ class HtmlSanitizer
         libxml_use_internal_errors($previous);
 
         $root = $dom->documentElement;
-        if (! $root) {
-            return '';
+        if ($root) {
+            self::sanitizeNode($root);
         }
 
-        self::sanitizeNode($root);
+        return $root;
+    }
 
+    private static function innerHtml(DOMElement $element): string
+    {
         $output = '';
-        foreach ($root->childNodes as $child) {
-            $output .= $dom->saveHTML($child);
+        foreach ($element->childNodes as $child) {
+            $output .= $element->ownerDocument->saveHTML($child);
         }
 
-        return trim($output);
+        return $output;
     }
 
     private static function sanitizeNode(DOMNode $node): void
@@ -72,6 +131,11 @@ class HtmlSanitizer
                 continue;
             }
 
+            if ($tag === 'img' && ! self::isArticleImageUrl($child->getAttribute('src'))) {
+                $node->removeChild($child);
+                continue;
+            }
+
             $attrsToRemove = [];
             foreach ($child->attributes as $attr) {
                 $attrName = strtolower($attr->nodeName);
@@ -80,6 +144,10 @@ class HtmlSanitizer
                     if (! self::isSafeUrl($href)) {
                         $attrsToRemove[] = $attr->nodeName;
                     }
+                    continue;
+                }
+                if ($tag === 'img' && (in_array($attrName, ['src', 'alt'], true)
+                    || (in_array($attrName, ['width', 'height'], true) && preg_match('/^[1-9][0-9]{0,3}$/D', $attr->nodeValue)))) {
                     continue;
                 }
                 $attrsToRemove[] = $attr->nodeName;
@@ -92,7 +160,17 @@ class HtmlSanitizer
             if ($tag === 'a' && $child->hasAttribute('href')) {
                 $child->setAttribute('rel', 'noopener noreferrer');
             }
+            if ($tag === 'img') {
+                $child->setAttribute('alt', $child->getAttribute('alt'));
+                $child->setAttribute('loading', 'lazy');
+                $child->setAttribute('decoding', 'async');
+            }
         }
+    }
+
+    private static function isArticleImageUrl(string $url): bool
+    {
+        return preg_match('~^/(?:images|storage)/[a-z0-9/_-]+\.(?:webp|avif|jpe?g|png)$~iD', $url) === 1;
     }
 
     private static function isSafeUrl(string $url): bool

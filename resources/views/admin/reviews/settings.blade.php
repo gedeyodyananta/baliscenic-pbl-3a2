@@ -6,6 +6,7 @@
 
 {{-- Detection Rules --}}
 <form id="review-settings-form" class="rv-panel sf-panel" method="POST"
+      data-confirm-unsaved
       action="{{ route('admin.moderation.settings.update') }}"
       data-saved="{{ __('review.settings_saved') }}"
       data-conflict="{{ __('review.settings_conflict') }}"

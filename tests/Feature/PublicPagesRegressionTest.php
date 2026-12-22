@@ -42,7 +42,7 @@ class PublicPagesRegressionTest extends TestCase
 
         $this->assertSame(
             1,
-            preg_match('/<section class="hp-more" id="discover-more".*?<\/section>/s', $response->getContent(), $discoverMoreSection)
+            preg_match('/<section class="hp-more[^"]*" id="discover-more".*?<\/section>/s', $response->getContent(), $discoverMoreSection)
         );
         $this->assertStringNotContainsString('hp-more-number', $discoverMoreSection[0]);
 
@@ -109,59 +109,47 @@ class PublicPagesRegressionTest extends TestCase
 
     public function test_about_page_renders_with_translation_content(): void
     {
-        $response = $this->get('/about');
+        foreach (['en', 'id'] as $locale) {
+            $this->post(route('lang.switch', $locale));
 
-        $response->assertOk();
-        $response->assertSee(__('app.about_hero_title'));
-        $response->assertSee(__('app.about_page_description'));
-        $response->assertDontSee('app.about_page_description');
-        $response->assertSee(__('app.about_mission'));
-        $response->assertSee(__('app.about_vision'));
-        $response->assertSee(__('app.about_perspective_eyebrow'));
-        $response->assertSee(__('app.about_perspective_title'));
-        $response->assertSee(__('app.about_perspective_lead'));
-        $response->assertSee(__('app.about_perspective_body'));
-        $response->assertSee(__('app.about_enclaves_title'));
-        $response->assertSee(__('app.about_cta_h'));
-        $response->assertSee('images/destinations/kelingking-bay.webp', false);
-        $response->assertSee('images/destinations/jatiluwih-valley.webp', false);
-        $response->assertSee('images/destinations/twin-waterfalls.webp', false);
-        $response->assertSee('images/destinations/mount-batur-sunrise.webp', false);
-        $response->assertSee('images/destinations/beratan-lakeside.webp', false);
-        $response->assertSee('about-closing__shade', false);
-        $response->assertSee('css/about.css', false);
-        $response->assertSee('data-tone="ivory"', false);
-        $response->assertSee(route('destinations.index'), false);
-        foreach (range(1, 4) as $benefit) {
-            $response->assertDontSee(__('app.about_why_' . $benefit . '_h'));
-            $response->assertDontSee(__('app.about_why_' . $benefit));
-        }
-        $response->assertDontSee('about-journey__steps', false);
-        $response->assertDontSee('about-principle__number', false);
-        $response->assertDontSee('about-step', false);
+            $response = $this->get('/about')
+                ->assertOk()
+                ->assertSee('data-hero-navigation="light"', false)
+                ->assertSeeInOrder([
+                    'id="about-title"',
+                    'id="about-story-title"',
+                    'id="about-identity-title"',
+                    'id="about-perspective-title"',
+                    'id="about-closing-title"',
+                    '<footer',
+                ], false)
+                ->assertSee('assets/branding/baliscenic-dark.svg', false)
+                ->assertDontSee('id="about-destinations-title"', false)
+                ->assertDontSee('about-closing__shade', false)
+                ->assertDontSee('css/about.css', false)
+                ->assertSee(route('destinations.index'), false);
 
-        $this->post(route('lang.switch', 'id'));
-        $response = $this->get('/about')
-            ->assertOk()
-            ->assertSee(__('app.about_hero_title'))
-            ->assertSee(__('app.about_page_description'))
-            ->assertDontSee('app.about_page_description')
-            ->assertSee(__('app.about_mission'))
-            ->assertSee(__('app.about_perspective_eyebrow'))
-            ->assertSee(__('app.about_perspective_title'))
-            ->assertSee(__('app.about_perspective_lead'))
-            ->assertSee(__('app.about_perspective_body'))
-            ->assertSee(__('app.about_enclaves_title'))
-            ->assertSee(__('app.about_cta_h'))
-            ->assertDontSee('about-journey__steps', false)
-            ->assertDontSee('about-principle__number', false)
-            ->assertDontSee('about-step', false);
+            foreach ([
+                'hero_title', 'page_description', 'story_title', 'story_body', 'mission', 'vision',
+                'identity_title', 'identity_name', 'identity_logo', 'perspective_title',
+                'perspective_body', 'cta_h', 'hero_action', 'kelingking_caption', 'jatiluwih_caption',
+                'sekumpul_caption', 'hero_caption', 'bedugul_caption',
+            ] as $key) {
+                $response->assertSee(__('app.about_' . $key, [], $locale));
+                $response->assertDontSee('app.about_' . $key);
+            }
 
-        foreach (range(1, 4) as $benefit) {
-            $response->assertDontSee(__('app.about_why_' . $benefit . '_h'));
-            $response->assertDontSee(__('app.about_why_' . $benefit));
+            foreach (['kelingking-bay', 'jatiluwih-valley', 'twin-waterfalls', 'mount-batur-sunrise', 'beratan-lakeside'] as $photo) {
+                $response->assertSee('images/destinations/' . $photo . '.webp', false);
+            }
+
+            foreach (range(1, 4) as $benefit) {
+                $response->assertDontSee(__('app.about_why_' . $benefit . '_h', [], $locale));
+                $response->assertDontSee(__('app.about_why_' . $benefit, [], $locale));
+            }
         }
     }
+
 
     public function test_contact_page_renders_with_translation_content(): void
     {
@@ -172,7 +160,7 @@ class PublicPagesRegressionTest extends TestCase
         $response->assertSee(__('app.contact_hero_title'));
     }
 
-    public function test_destination_cards_format_location_and_localized_category_with_a_hyphen(): void
+    public function test_destination_cards_separate_location_and_localized_category_with_a_middle_dot(): void
     {
         $destination = Destination::active()
             ->whereNotNull('location')
@@ -182,7 +170,7 @@ class PublicPagesRegressionTest extends TestCase
 
         foreach (['en', 'id'] as $locale) {
             app()->setLocale($locale);
-            $context = trim((string) $destination->location) . ' - ' . $destination->localizedCategory();
+            $context = $destination->displayLocation('') . ' · ' . $destination->localizedCategory();
 
             $this->withSession(['locale' => $locale])
                 ->get('/destinations')
@@ -206,8 +194,8 @@ class PublicPagesRegressionTest extends TestCase
         app()->setLocale('en');
 
         foreach ($destinations as $destination) {
-            $expectedContext = implode(' - ', array_filter([
-                trim((string) $destination->location),
+            $expectedContext = implode(' · ', array_filter([
+                $destination->displayLocation(''),
                 trim((string) $destination->localizedCategory()),
             ], fn (string $value): bool => $value !== ''));
             $response = $this->withSession(['locale' => 'en'])
@@ -309,11 +297,70 @@ class PublicPagesRegressionTest extends TestCase
         ];
 
         foreach ($allowedUrls as $url) {
-            $this->get($url)->assertOk()->assertSee('data-destination-sidebar-search', false);
+            $this->get($url)->assertOk()
+                ->assertSee('data-destination-sidebar-search', false)
+                ->assertSee('aria-controls="destination-navigation-results"', false)
+                ->assertSee('data-destination-sidebar-clear', false);
         }
 
         foreach (['/terms', '/privacy', '/login', '/daftar'] as $url) {
             $this->get($url)->assertOk()->assertDontSee('data-destination-sidebar-search', false);
         }
+    }
+
+    public function test_sidebar_suggestions_are_limited_to_active_matches_in_listing_order(): void
+    {
+        $this->addEligibleDestination('preview-falls-inactive', 'Air Terjun', 0)->update(['is_active' => false]);
+        foreach (range(1, 5) as $index) {
+            $this->addEligibleDestination("preview-falls-{$index}", 'Air Terjun', $index);
+        }
+        $this->addEligibleDestination('preview-falls-mountain', 'Gunung', 0);
+
+        $this->getJson(route('destinations.suggestions', ['search' => ' Preview falls ', 'category' => 'Air Terjun']))
+            ->assertOk()
+            ->assertJsonCount(4, 'results')
+            ->assertJsonPath('results.0.url', '/destinations/preview-falls-1')
+            ->assertJsonPath('results.3.url', '/destinations/preview-falls-4');
+
+        foreach ([' p ', 'unknown destination here'] as $search) {
+            $this->getJson(route('destinations.suggestions', ['search' => $search]))
+                ->assertOk()
+                ->assertExactJson(['results' => []]);
+        }
+    }
+
+    public function test_sidebar_suggestions_match_both_languages_and_display_the_current_locale(): void
+    {
+        $destination = Destination::where('slug', 'air-terjun-sekumpul')->firstOrFail();
+        $destination->update([
+            'name_en' => 'Twin Cascade',
+            'location' => 'Lemukih, Bali, Indonesia',
+            'cover_image' => null,
+        ]);
+
+        foreach (['en' => 'Twin Cascade', 'id' => $destination->name] as $locale => $name) {
+            foreach (['Twin Cascade', 'Sekumpul', 'Lemukih', 'waterfall', 'Air Terjun'] as $search) {
+                $this->withSession(['locale' => $locale])
+                    ->getJson(route('destinations.suggestions', ['search' => $search]))
+                    ->assertOk()
+                    ->assertJsonFragment([
+                        'name' => $name,
+                        'location' => 'Lemukih, Bali',
+                        'image' => asset('images/destinations/twin-waterfalls.webp'),
+                        'url' => '/destinations/air-terjun-sekumpul',
+                    ]);
+            }
+        }
+    }
+
+    public function test_sidebar_suggestions_use_bundled_photography_if_a_cover_is_unavailable(): void
+    {
+        $destination = Destination::where('slug', 'gunung-batur')->firstOrFail();
+        $destination->update(['cover_image' => null]);
+        $destination->photos()->delete();
+
+        $this->getJson(route('destinations.suggestions', ['search' => 'Gunung Batur']))
+            ->assertOk()
+            ->assertJsonPath('results.0.image', asset('images/destinations/mount-batur-sunrise.webp'));
     }
 }

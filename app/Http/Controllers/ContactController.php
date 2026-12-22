@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Mail\ContactInquiryMail;
 use App\Models\Article;
+use App\Models\ContactInquiry;
 use App\Rules\PhoneNumber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -54,16 +56,34 @@ class ContactController extends Controller
                 throw new \RuntimeException('The configured mailer only logs messages.');
             }
 
-            Mail::to(self::SUPPORT_EMAIL)->send(new ContactInquiryMail($inquiry));
+            DB::transaction(function () use ($inquiry): void {
+                ContactInquiry::create([
+                    'name' => $inquiry['nama'],
+                    'email' => $inquiry['email'],
+                    'phone' => $inquiry['telepon'] ?? null,
+                    'subject' => $inquiry['subjek'] ?? null,
+                    'booking_reference' => $inquiry['booking_ref'] ?? null,
+                    'message' => $inquiry['pesan'],
+                ]);
+
+                Mail::to(self::SUPPORT_EMAIL)->send(new ContactInquiryMail($inquiry));
+            });
         } catch (Throwable $exception) {
             report($exception);
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('app.contact_error')], 503);
+            }
 
             return redirect()->route('contact')
                 ->withInput()
                 ->with('error', __('app.contact_error'));
         }
 
-        return redirect()->route('contact')
-            ->with('success', __('app.contact_success'));
+        $message = __('app.contact_success');
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : redirect()->route('contact')->with('success', $message);
     }
 }

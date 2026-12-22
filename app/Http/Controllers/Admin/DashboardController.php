@@ -25,24 +25,20 @@ class DashboardController extends Controller
             $filters['status']
         );
 
-        $latestReviews = Review::with(['booking.user', 'destination'])
+        $pendingReviews = Review::pending();
+        $latestReviews = (clone $pendingReviews)->with(['booking.user', 'destination'])
             ->latest()
-            ->limit(5)
+            ->latest('id')
+            ->limit(3)
             ->get();
 
-        // Attention: bookings needing action right now (unfiltered, operational)
-        $awaitingVerification = Booking::where('status', Booking::STATUS_AWAITING_VERIFICATION)
-            ->with(['destination', 'user'])
-            ->latest()
-            ->limit(10)
-            ->get();
-
-        $pendingReviewCount = Review::pending()->count();
+        $bookings = Booking::recentActivity();
 
         return view('admin.dashboard.index', $analytics + [
+            'recentBookings' => (clone $bookings)->with('destination')->latest()->latest('id')->limit(6)->get(),
+            'recentBookingCount' => $bookings->count(),
             'latestReviews' => $latestReviews,
-            'awaitingVerification' => $awaitingVerification,
-            'pendingReviewCount' => $pendingReviewCount,
+            'pendingReviewCount' => $analytics['stats']['pending_reviews'],
             'selectedMonth' => $monthStart->format('Y-m'),
             'selectedMonthLabel' => $monthStart->locale('id')->translatedFormat('F Y'),
             'destinations' => Destination::orderBy('name')->get(['id', 'name']),
@@ -70,39 +66,52 @@ class DashboardController extends Controller
             }
 
             fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, ['Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pendapatan (Rp)'], escape: '');
+            fputcsv($handle, [
+                'Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pembayaran tiket (Rp)',
+                'Penjualan kotor (Rp)', 'Komisi Bali Scenic (Rp)', 'Bagian destinasi (Rp)', 'Potongan voucher (Rp)', 'Tiket',
+            ], escape: '');
 
             $summaryRows = [
                 ['Pemesanan', $analytics['stats']['total_bookings'], ''],
-                ['Pendapatan', '', $analytics['stats']['total_revenue']],
-                ['Komisi Bali Scenic setelah potongan', '', $analytics['stats']['website_net_income']],
-                ['Pendapatan destinasi', '', $analytics['stats']['destination_revenue']],
-                ['Potongan voucher', '', $analytics['stats']['total_discounts']],
-                ['Pendapatan bulan sebelumnya', '', $analytics['revenuePrevMonth']],
+                ['Penjualan tiket terverifikasi', '', $analytics['stats']['total_revenue'], $analytics['stats']['gross_sales'],
+                    $analytics['stats']['website_net_income'], $analytics['stats']['destination_revenue'], $analytics['stats']['total_discounts'], $analytics['stats']['paid_ticket_count']],
+                ['Pembayaran tiket bulan sebelumnya', '', $analytics['revenuePrevMonth']],
                 ['Destinasi aktif', $analytics['stats']['active_destinations'], ''],
                 ['Ulasan menunggu', $analytics['stats']['pending_reviews'], ''],
                 ['Pelanggan', $analytics['stats']['total_customers'], ''],
             ];
 
-            foreach ($summaryRows as [$item, $bookings, $revenue]) {
+            foreach ($summaryRows as $values) {
+                $item = array_shift($values);
                 fputcsv($handle, [
                     \App\Support\CsvCell::sanitize($monthLabel),
                     'Ringkasan',
                     \App\Support\CsvCell::sanitize($item),
-                    $bookings,
-                    $revenue,
+                    ...array_pad($values, 7, ''),
                 ], escape: '');
             }
 
-            foreach ($analytics['destLabels'] as $index => $destination) {
+            foreach ($analytics['destinationSalesBreakdown'] as $destination) {
                 fputcsv($handle, [
                     \App\Support\CsvCell::sanitize($monthLabel),
                     'Destinasi',
-                    \App\Support\CsvCell::sanitize($destination),
-                    '',
-                    $analytics['destRevenue'][$index],
+                    \App\Support\CsvCell::sanitize($destination->dest_name),
+                    $destination->booking_count,
+                    $destination->sales_paid,
+                    $destination->sales_gross,
+                    $destination->commission,
+                    $destination->destination_share,
+                    $destination->discounts,
+                    $destination->ticket_count,
                 ], escape: '');
             }
+
+            $totals = $analytics['destinationSalesTotals'];
+            fputcsv($handle, [
+                \App\Support\CsvCell::sanitize($monthLabel), 'Total destinasi', 'Total',
+                $totals->booking_count, $totals->sales_paid, $totals->sales_gross, $totals->commission,
+                $totals->destination_share, $totals->discounts, $totals->ticket_count,
+            ], escape: '');
 
             foreach ($analytics['weeklyLabels'] as $index => $week) {
                 fputcsv($handle, [
@@ -111,6 +120,7 @@ class DashboardController extends Controller
                     \App\Support\CsvCell::sanitize($week),
                     $analytics['weeklyVolume'][$index],
                     $analytics['weeklyRevenue'][$index],
+                    '', '', '', '', '',
                 ], escape: '');
             }
 
@@ -169,62 +179,70 @@ class DashboardController extends Controller
             CarbonImmutable $start,
             CarbonImmutable $end
         ) use ($destinationId, $status): Builder {
-            $query = Booking::whereBetween('created_at', [$start->utc(), $end->utc()]);
+            $query = Booking::whereBetween('bookings.created_at', [$start->utc(), $end->utc()]);
 
             if ($destinationId !== null) {
-                $query->where('destination_id', $destinationId);
+                $query->where('bookings.destination_id', $destinationId);
             }
             if ($status !== null) {
-                $query->where('status', $status);
+                $query->where('bookings.status', $status);
             }
 
             return $query;
         };
 
         $monthBookingsQuery = $bookingQueryForPeriod($monthStart, $monthEnd);
-        $paidStatusPlaceholders = implode(', ', array_fill(0, count($paidStatuses), '?'));
-        $periodTotals = (clone $monthBookingsQuery)
-            ->selectRaw(
-                "COUNT(*) as total_bookings,
-                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN total_amount ELSE 0 END), 0) as total_revenue,
-                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN commission_amount ELSE 0 END), 0) as commission_total,
-                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN destination_revenue_amount ELSE 0 END), 0) as destination_revenue_total,
-                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN discount_amount ELSE 0 END), 0) as discount_total,
-                 COALESCE(SUM(CASE WHEN status IN ({$paidStatusPlaceholders}) THEN ticket_quantity ELSE 0 END), 0) as paid_ticket_count",
-                array_merge($paidStatuses, $paidStatuses, $paidStatuses, $paidStatuses, $paidStatuses)
-            )
+        $verifiedSales = fn (Builder $query): Builder => $query
+            ->whereIn('bookings.status', $paidStatuses)
+            ->withVerifiedPaymentEvidence();
+        $monthSales = $verifiedSales(clone $monthBookingsQuery);
+        $periodTotals = (clone $monthSales)
+            ->selectRaw('SUM(total_amount) as total_revenue, SUM(subtotal_amount) as gross_sales,
+                SUM(commission_amount) as commission_total, SUM(destination_revenue_amount) as destination_revenue_total,
+                SUM(discount_amount) as discount_total, SUM(ticket_quantity) as paid_ticket_count')
             ->first();
 
-        $monthlyBookingCount = (int) ($periodTotals->total_bookings ?? 0);
         $revenueThisMonth = (float) ($periodTotals->total_revenue ?? 0);
-        $websiteNetIncomeThisMonth = (float) ($periodTotals->commission_total ?? 0);
-        $destinationRevenueThisMonth = (float) ($periodTotals->destination_revenue_total ?? 0);
-        $discountsThisMonth = (float) ($periodTotals->discount_total ?? 0);
-        $paidTicketCount = (int) ($periodTotals->paid_ticket_count ?? 0);
 
         $previousMonthStart = $monthStart->subMonthNoOverflow();
-        $revenuePrevMonth = (float) $bookingQueryForPeriod(
+        $revenuePrevMonth = (float) $verifiedSales($bookingQueryForPeriod(
             $previousMonthStart,
             $previousMonthStart->endOfMonth()
-        )
-            ->whereIn('status', $paidStatuses)
-            ->sum('total_amount');
+        ))->sum('total_amount');
 
-        $destAggregates = Booking::query()
+        $destinationRevenueRows = (clone $monthSales)
             ->leftJoin('destinations', 'destinations.id', '=', 'bookings.destination_id')
-            ->whereBetween('bookings.created_at', [$monthStart->utc(), $monthEnd->utc()])
-            ->when($destinationId !== null, fn ($q) => $q->where('bookings.destination_id', $destinationId))
-            ->when($status !== null, fn ($q) => $q->where('bookings.status', $status))
-            ->whereIn('bookings.status', $paidStatuses)
-            ->selectRaw("COALESCE(destinations.name, 'Lainnya') as dest_name, COALESCE(SUM(bookings.total_amount), 0) as revenue_sum, COALESCE(SUM(bookings.commission_amount), 0) as commission_sum")
-            ->groupByRaw("COALESCE(destinations.name, 'Lainnya')")
-            ->orderByDesc('revenue_sum')
-            ->limit(5)
-            ->get();
+            ->selectRaw("bookings.destination_id, COALESCE(destinations.name, 'Lainnya') as dest_name, COUNT(*) as booking_count,
+                SUM(bookings.ticket_quantity) as ticket_count,
+                SUM(bookings.subtotal_amount) as sales_gross, SUM(bookings.total_amount) as sales_paid,
+                SUM(bookings.commission_amount) as commission, SUM(bookings.destination_revenue_amount) as destination_share,
+                SUM(bookings.discount_amount) as discounts")
+            ->groupBy('bookings.destination_id', 'destinations.name')
+            ->orderByDesc('sales_gross')
+            ->orderBy('dest_name')
+            ->orderBy('bookings.destination_id')
+            ->toBase()->get();
 
-        $destRevenueRows = $destAggregates->pluck('revenue_sum', 'dest_name')->map(fn ($v) => (float) $v);
-        $destRevenue = $destRevenueRows->values()->all();
-        $destCommission = $destAggregates->pluck('commission_sum', 'dest_name')->map(fn ($v) => (float) $v);
+        $sales = $destinationRevenueRows->keyBy('destination_id');
+        $zeroSales = Destination::query()
+            ->when($destinationId !== null, fn (Builder $query) => $query->whereKey($destinationId))
+            ->get(['id', 'name'])->toBase()
+            ->reject(fn (Destination $destination) => $sales->has($destination->id))
+            ->map(fn (Destination $destination) => (object) [
+                'dest_name' => $destination->name, 'booking_count' => 0, 'ticket_count' => 0,
+                'sales_gross' => 0, 'sales_paid' => 0, 'commission' => 0, 'destination_share' => 0, 'discounts' => 0,
+            ]);
+        $destinationSalesBreakdown = $destinationRevenueRows->concat($zeroSales)
+            ->sortBy([['sales_gross', 'desc'], ['dest_name', 'asc']])->values();
+        $destinationSalesTotals = (object) [
+            'booking_count' => $destinationSalesBreakdown->sum('booking_count'),
+            'ticket_count' => (int) ($periodTotals->paid_ticket_count ?? 0),
+            'sales_gross' => $periodTotals->gross_sales ?? 0,
+            'sales_paid' => $periodTotals->total_revenue ?? 0,
+            'commission' => $periodTotals->commission_total ?? 0,
+            'destination_share' => $periodTotals->destination_revenue_total ?? 0,
+            'discounts' => $periodTotals->discount_total ?? 0,
+        ];
 
         // ── Monthly-to-Date (MTD) daily chart ──────────────────────────────
         // Always start from day 1 of the selected month.
@@ -238,23 +256,16 @@ class DashboardController extends Controller
             ? $today->startOfDay()       // current month: up to today
             : $monthEnd->startOfDay();   // past month: full month
 
-        // Build one entry per day from the 1st to $mtdEnd (inclusive)
-        // We collect all paid bookings for the month once, then bucket by day.
-        $mtdBookings = Booking::with([])
-            ->whereBetween('created_at', [$monthStart->utc(), $mtdEnd->endOfDay()->utc()])
-            ->when($destinationId !== null, fn ($q) => $q->where('destination_id', $destinationId))
-            ->when($status !== null, fn ($q) => $q->where('status', $status))
-            ->get(['created_at', 'status', 'total_amount']);
-
-        // Index by date string for O(1) lookup
+        $dailyBookings = $bookingQueryForPeriod($monthStart, $mtdEnd->endOfDay());
         $revenueByDay = [];
         $volumeByDay  = [];
-        foreach ($mtdBookings as $b) {
-            $day = $b->created_at->timezone(BaliTime::TIMEZONE)->format('Y-m-d');
-            if (in_array($b->status, $paidStatuses, true)) {
-                $revenueByDay[$day] = ($revenueByDay[$day] ?? 0.0) + (float) $b->total_amount;
-            }
+        foreach ((clone $dailyBookings)->select('created_at')->cursor() as $booking) {
+            $day = $booking->created_at->timezone(BaliTime::TIMEZONE)->toDateString();
             $volumeByDay[$day] = ($volumeByDay[$day] ?? 0) + 1;
+        }
+        foreach ($verifiedSales($dailyBookings)->select(['created_at', 'total_amount'])->cursor() as $booking) {
+            $day = $booking->created_at->timezone(BaliTime::TIMEZONE)->toDateString();
+            $revenueByDay[$day] = ($revenueByDay[$day] ?? 0.0) + (float) $booking->total_amount;
         }
 
         for ($day = $monthStart; $day->lessThanOrEqualTo($mtdEnd); $day = $day->addDay()) {
@@ -264,36 +275,27 @@ class DashboardController extends Controller
             $weeklyVolume[]   = $volumeByDay[$key]  ?? 0;
         }
 
-        $recentBookings = $bookingQueryForPeriod($monthStart, $monthEnd)
-            ->with(['user', 'destination'])
-            ->latest()
-            ->limit(6)
-            ->get();
-
         return [
             'stats' => [
-                'total_bookings' => $monthlyBookingCount,
+                'total_bookings' => $monthBookingsQuery->count(),
                 'active_destinations' => Destination::where('is_active', true)->count(),
                 'pending_reviews' => Review::pending()->count(),
                 'total_customers' => User::where('role', User::ROLE_CUSTOMER)->count(),
                 'total_revenue' => $revenueThisMonth,
-                'website_net_income' => $websiteNetIncomeThisMonth,
-                'destination_revenue' => $destinationRevenueThisMonth,
-                'total_discounts' => $discountsThisMonth,
-                'paid_ticket_count' => $paidTicketCount,
+                'gross_sales' => (float) ($periodTotals->gross_sales ?? 0),
+                'website_net_income' => (float) ($periodTotals->commission_total ?? 0),
+                'destination_revenue' => (float) ($periodTotals->destination_revenue_total ?? 0),
+                'total_discounts' => (float) ($periodTotals->discount_total ?? 0),
+                'paid_ticket_count' => (int) ($periodTotals->paid_ticket_count ?? 0),
             ],
             'revenueThisMonth' => $revenueThisMonth,
             'revenuePrevMonth' => $revenuePrevMonth,
-            'destLabels' => $destRevenueRows->keys()->values()->all(),
-            'destRevenue' => $destRevenue,
-            'destWebsiteNetIncome' => $destRevenueRows->keys()
-                ->map(fn ($name) => (float) ($destCommission[$name] ?? 0))
-                ->values()
-                ->all(),
+            'destinationRevenueRows' => $destinationRevenueRows,
+            'destinationSalesBreakdown' => $destinationSalesBreakdown,
+            'destinationSalesTotals' => $destinationSalesTotals,
             'weeklyLabels' => $weeklyLabels,
             'weeklyRevenue' => $weeklyRevenue,
             'weeklyVolume' => $weeklyVolume,
-            'recentBookings' => $recentBookings,
         ];
     }
 }

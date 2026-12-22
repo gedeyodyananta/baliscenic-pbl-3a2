@@ -3,7 +3,7 @@
 @section('page_title', 'Kelola Pemesanan')
 
 @section('top_actions')
-    <a href="{{ route('admin.bookings.export', request()->only(['search', 'status'])) }}" class="adm-btn adm-btn-outline adm-btn-sm">
+    <a href="{{ route('admin.bookings.export', request()->only(['search', 'status', 'recent'])) }}" class="adm-btn adm-btn-outline adm-btn-sm">
         <i class="fa-solid fa-download" aria-hidden="true"></i> Ekspor CSV
     </a>
 @endsection
@@ -18,6 +18,10 @@
 <div class="bk-layout">
     <div class="bk-table-panel">
         <form method="GET" class="bk-filter-bar" id="bkFilterForm">
+            @if(request()->boolean('recent'))
+                <input type="hidden" name="recent" value="1">
+                <span>Pemesanan 7 hari terakhir</span>
+            @endif
             <div class="bk-search-wrap">
                 <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
                 <input type="text" name="search" class="bk-search-input"
@@ -28,7 +32,7 @@
 
             <div class="bk-filter-select-wrap">
                 <i class="fa-solid fa-filter" style="color:var(--adm-muted);font-size:12px;"></i>
-                <select name="status" class="bk-filter-select" aria-label="Filter pemesanan berdasarkan status" onchange="this.form.submit()">
+                <select name="status" class="bk-filter-select" aria-label="Filter pemesanan berdasarkan status" onchange="this.form.requestSubmit()">
                     <option value="">Semua status</option>
                     <option value="payment_reconciliation" @selected(request('status') === 'payment_reconciliation')>
                         {{ __('app.booking_payment_reconciliation.label') }}
@@ -40,7 +44,7 @@
             </div>
 
             <button type="submit" class="bk-filter-btn" aria-label="Cari pemesanan">Cari</button>
-            @if(request()->hasAny(['search','status']))
+            @if(request()->hasAny(['search','status','recent']))
                 <a href="{{ route('admin.bookings.index') }}" class="bk-filter-btn bk-filter-btn--clear" title="Hapus filter" aria-label="Hapus filter pemesanan">
                     Hapus filter
                 </a>

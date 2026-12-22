@@ -14,19 +14,16 @@ class StylesheetVersioningTest extends TestCase
     public function test_stylesheet_links_have_one_content_hash_per_file(): void
     {
         $this->seed();
+        $buildUrl = preg_quote(asset('build/assets'), '~');
         $cssUrl = preg_quote(asset('css'), '~');
 
         foreach (['/', '/about', '/destinations', '/information', '/contact', '/login'] as $path) {
             $page = $this->get($path)->assertOk();
-            preg_match_all('~href="'.$cssUrl.'/([^"?]+\.css)([^"\s]*)"~', $page->getContent(), $links, PREG_SET_ORDER);
-            $this->assertNotEmpty($links, $path);
-            $seen = [];
-
-            foreach ($links as [, $file, $query]) {
-                $this->assertSame('?v='.hash_file('sha256', public_path('css/'.$file)), $query, $file);
-                $this->assertArrayNotHasKey($file, $seen, $path);
-                $seen[$file] = true;
-            }
+            $content = $page->getContent();
+            preg_match_all('~href="'.$buildUrl.'/(app-[^"?]+\.css)"~', $content, $viteLinks, PREG_SET_ORDER);
+            $this->assertNotEmpty($viteLinks, $path);
+            preg_match_all('~href="'.$cssUrl.'/([^"?]+\.css)([^"\s]*)"~', $content, $legacyLinks, PREG_SET_ORDER);
+            $this->assertEmpty($legacyLinks, $path);
         }
     }
 

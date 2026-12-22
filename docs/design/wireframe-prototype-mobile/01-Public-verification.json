@@ -1,0 +1,255 @@
+[
+  {
+    "index": 2,
+    "stem": "03-destination-detail",
+    "h": 4316,
+    "count": 123,
+    "bounds": [
+      0,
+      762,
+      1458,
+      2157,
+      2705,
+      3126,
+      3829,
+      4316
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 3,
+    "stem": "04-about",
+    "h": 3533,
+    "count": 99,
+    "bounds": [
+      0,
+      713,
+      1231,
+      1918,
+      2610,
+      3301,
+      3533
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 1
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 7,
+    "stem": "08-privacy",
+    "h": 1056,
+    "count": 43,
+    "bounds": [
+      0,
+      687,
+      1056
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 8,
+    "stem": "09-terms",
+    "h": 1114,
+    "count": 45,
+    "bounds": [
+      0,
+      687,
+      1114
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 0,
+    "stem": "01-home",
+    "h": 7756,
+    "count": 237,
+    "bounds": [
+      0,
+      843,
+      1719,
+      2390,
+      3057,
+      3401,
+      4089,
+      4778,
+      5461,
+      6007,
+      6564,
+      7240,
+      7756
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 1,
+    "stem": "02-destinations",
+    "h": 4129,
+    "count": 131,
+    "bounds": [
+      0,
+      717,
+      1489,
+      2137,
+      2750,
+      3393,
+      4129
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 4,
+    "stem": "05-information",
+    "h": 4537,
+    "count": 137,
+    "bounds": [
+      0,
+      688,
+      1188,
+      1697,
+      2421,
+      3050,
+      3715,
+      4334,
+      4537
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 0
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 5,
+    "stem": "06-article-detail",
+    "h": 2878,
+    "count": 101,
+    "bounds": [
+      0,
+      684,
+      1371,
+      2059,
+      2675,
+      2878
+    ],
+    "audit": {
+      "changed": false,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 2
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  },
+  {
+    "index": 6,
+    "stem": "07-contact",
+    "h": 4595,
+    "count": 152,
+    "bounds": [
+      0,
+      701,
+      1397,
+      2063,
+      2375,
+      3106,
+      3859,
+      4595
+    ],
+    "audit": {
+      "changed": true,
+      "recrop": false,
+      "differences": {
+        "brandBounds": 0,
+        "artworkBounds": 0,
+        "icons": 0,
+        "underlines": 1
+      },
+      "missingText": 0,
+      "cutWarnings": [],
+      "artBoundsFallback": 0
+    }
+  }
+]

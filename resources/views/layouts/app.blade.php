@@ -24,16 +24,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     {{-- Design system (DESIGN.md) via Tailwind v4, sumber token tunggal --}}
+    @stack('head_early')
     @vite(['resources/css/app.css'])
-    <x-stylesheet file="task-controls.css" />
-
-    {{-- CSS tulisan tangan (TRANSISI, dilepas bertahap saat halaman dimigrasi ke utility) --}}
-    <x-stylesheet file="public-base.css" />
-    <x-stylesheet file="public-theme.css" />
-    <x-stylesheet file="field-notes.css" />
     @yield('styles')
-    <x-stylesheet file="home-navigation.css" />
-    <x-stylesheet file="site-notifications.css" />
 </head>
 @php
     $uri = request()->path();
@@ -52,8 +45,8 @@
     $hasDestinationSearch = request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.index', 'information.show', 'contact');
     $isPublicHomepage = request()->routeIs('home');
     $heroNavigation = match (true) {
-        request()->routeIs('destinations.*', 'about', 'contact') => 'dark',
-        request()->routeIs('information.index') => 'light',
+        request()->routeIs('destinations.*', 'contact') => 'dark',
+        request()->routeIs('about', 'information.index') => 'light',
         default => null,
     };
     $usesIvoryNavigation = $isPublicHomepage || $heroNavigation === 'dark';
@@ -77,7 +70,8 @@
 
 
 {{-- ═══ HEADER ═══ --}}
-<header id="siteHeader" class="{{ $isPublicNavigation ? 'public-site-header header-transparent' : '' }}" data-tone="{{ $navigationTone }}" @if($heroNavigation) data-hero-navigation="{{ $heroNavigation }}" @endif>
+<header id="siteHeader" class="{{ $isPublicNavigation ? 'public-site-header header-transparent' : '' }}" data-tone="{{ $navigationTone }}"
+        @if($heroNavigation) data-hero-navigation="{{ $heroNavigation }}" @endif>
     <div class="home-navigation-backdrop" id="homeNavigationBackdrop" aria-hidden="true"></div>
     <div class="home-navigation">
         <button type="button" class="home-navigation-trigger" id="homeNavigationTrigger"
@@ -90,50 +84,75 @@
         </button>
         <div class="home-navigation-panel{{ request()->routeIs('profile.password') ? ' home-navigation-panel-password' : '' }}" id="homeNavigationPanel" role="dialog" aria-modal="true"
                 aria-label="{{ __('app.nav_menu_label') }}" aria-hidden="true" tabindex="-1" inert>
-            @unless($isPublicNavigation || $isCustomerAccountPage)
-                <a href="{{ url('/') }}" class="home-navigation-wordmark">
-                    <x-brand-logo variant="dark" class="home-navigation-logo" width="112" height="53" />
-                </a>
-            @endunless
-            @if($hasDestinationSearch)
-                <form action="{{ route('destinations.index', [], false) }}" method="GET" class="home-navigation-search" role="search"
-                      aria-label="{{ __('app.dest_search_placeholder') }}" data-destination-sidebar-search-form>
-                    @if(request()->routeIs('destinations.index') && request()->filled('category'))
-                        <input type="hidden" name="category" value="{{ request('category') }}">
-                    @endif
-                    <i class="fa-solid fa-magnifying-glass home-navigation-search-icon" aria-hidden="true"></i>
-                    <input type="search" id="destination-navigation-search" name="search" value="{{ request('search') }}"
-                           aria-label="{{ __('app.dest_search_placeholder') }}" placeholder="{{ __('app.dest_search_placeholder') }}"
-                           autocomplete="off" data-destination-sidebar-search>
-                </form>
-            @endif
-            <nav class="home-navigation-links" aria-label="{{ __('app.nav_menu_label') }}">
-                @foreach($drawerLinks as [$route, $section, $label])
-                    <a href="{{ route($route) }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($route) ? 'page' : 'location' }}" @endif>{{ __("app.{$label}") }}</a>
-                @endforeach
-            </nav>
             <div class="home-navigation-utilities">
                 <div class="home-navigation-languages" role="group" aria-label="{{ __('app.footer_language') }}">
                     <button type="button" class="nav-lang-option {{ $locale === 'en' ? 'is-active' : '' }}"
                             aria-pressed="{{ $locale === 'en' ? 'true' : 'false' }}" data-locale="en"
-                            data-url="{{ route('lang.switch', 'en') }}">English</button>
+                            data-url="{{ route('lang.switch', 'en') }}">EN</button>
                     <button type="button" class="nav-lang-option {{ $locale === 'id' ? 'is-active' : '' }}"
                             aria-pressed="{{ $locale === 'id' ? 'true' : 'false' }}" data-locale="id"
-                            data-url="{{ route('lang.switch', 'id') }}">Indonesian</button>
+                            data-url="{{ route('lang.switch', 'id') }}">ID</button>
                 </div>
-                @auth
-                    @if(auth()->user()->isCustomer())
-                        <a class="home-navigation-signin" href="{{ route('profile.index') }}"
-                           @if($isCustomerAccountPage) aria-current="{{ request()->routeIs('profile.index') ? 'page' : 'location' }}" @endif>{{ __('app.nav_profile') }}</a>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="home-navigation-signin">{{ __('app.nav_logout') }}</button>
-                    </form>
-                @else
-                    <a class="home-navigation-signin" href="{{ route('login') }}">{{ __('app.nav_signin') }}</a>
-                @endauth
+                <span class="home-navigation-divider" aria-hidden="true"></span>
+                <div class="home-navigation-account">
+                    @auth
+                        @if(auth()->user()->isCustomer())
+                            <a class="home-navigation-signin" href="{{ route('profile.index') }}"
+                               @if($isCustomerAccountPage) aria-current="{{ request()->routeIs('profile.index') ? 'page' : 'location' }}" @endif>{{ __('app.nav_profile') }}</a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="home-navigation-signin">{{ __('app.nav_logout') }}</button>
+                        </form>
+                    @else
+                        <a class="home-navigation-signin" href="{{ route('login') }}">{{ __('app.nav_signin') }}</a>
+                    @endauth
+                </div>
             </div>
+            @if($hasDestinationSearch)
+                <form action="{{ route('destinations.index', [], false) }}" method="GET" class="home-navigation-search" role="search"
+                      aria-label="{{ __('app.dest_search_placeholder') }}" data-destination-sidebar-search-form
+                      data-suggestions-url="{{ route('destinations.suggestions', [], false) }}">
+                    @if(request()->routeIs('destinations.index') && request()->filled('category'))
+                        <input type="hidden" name="category" value="{{ request('category') }}">
+                    @endif
+                    <svg class="home-navigation-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5"/>
+                        <path d="m16 16 4 4"/>
+                    </svg>
+                    <input type="search" id="destination-navigation-search" name="search" value="{{ request('search') }}"
+                           aria-label="{{ __('app.dest_search_placeholder') }}" placeholder="{{ __('app.dest_search_placeholder') }}"
+                           autocomplete="off" enterkeyhint="search" maxlength="255" aria-controls="destination-navigation-results" data-destination-sidebar-search>
+                    <button class="home-navigation-search-clear" type="button" aria-label="{{ __('app.dest_clear_search') }}"
+                            data-destination-sidebar-clear hidden>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18"/>
+                        </svg>
+                    </button>
+                </form>
+            @endif
+            @if($hasDestinationSearch)
+                <div class="home-navigation-content">
+            @endif
+                <nav class="home-navigation-links" aria-label="{{ __('app.nav_menu_label') }}">
+                    @foreach($drawerLinks as [$route, $section, $label])
+                        <a href="{{ route($route) }}" @if(request()->routeIs($section)) aria-current="{{ request()->routeIs($route) ? 'page' : 'location' }}" @endif>{{ __("app.{$label}") }}</a>
+                    @endforeach
+                </nav>
+                @if($hasDestinationSearch)
+                    <div class="home-navigation-results" id="destination-navigation-results" aria-hidden="true" inert
+                         data-loading="{{ __('app.dest_search_loading') }}" data-empty="{{ __('app.dest_not_found') }}"
+                         data-error="{{ __('app.dest_search_error') }}"
+                         data-count-one="{{ trans_choice('app.dest_search_count', 1, ['count' => ':total']) }}"
+                         data-count-many="{{ trans_choice('app.dest_search_count', 4, ['count' => ':total']) }}">
+                        <p class="home-navigation-results-status" role="status"></p>
+                        <ul class="home-navigation-results-list"></ul>
+                        <a class="home-navigation-results-all" data-destination-sidebar-all hidden>{{ __('app.dest_search_view_all') }}</a>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
     @if($hasNavbar)
@@ -184,6 +203,80 @@
             <div class="nav-utility-group">
                 @auth
                     @if(auth()->user()->isCustomer())
+                    @php
+                        $unread = auth()->user()->unreadUserNotifications()->count();
+                        $recentNotifications = auth()->user()->userNotifications()->visible()
+                            ->latest()
+                            ->orderByDesc('id')
+                            ->limit(5)
+                            ->get();
+                        $unreadBadgeText = $unread > 99 ? '99+' : (string) $unread;
+                    @endphp
+                    <div class="nav-item-dropdown nav-notif-dropdown relative">
+                        <button type="button" class="nav-notif-trigger" id="notifMenuBtn"
+                                data-unread-count-url="{{ route('notifications.unread-count') }}"
+                                data-mark-all-url="{{ route('notifications.mark-all-read') }}"
+                                data-initial-unread="{{ $unread }}"
+                                aria-label="{{ __('app.nav_notifications') }}"
+                                aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdown">
+                            <span class="nav-notif-icon-wrap">
+                                <svg class="nav-notif-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                </svg>
+                                <span class="nav-notif-badge" data-notif-badge @if($unread === 0) hidden @endif>{{ $unreadBadgeText }}</span>
+                            </span>
+                        </button>
+                        <div class="dropdown-menu nav-notif-menu" id="notifDropdown"
+                             aria-labelledby="notifMenuBtn" aria-hidden="true">
+                            <div class="nav-notif-menu__header">
+                                <span class="nav-notif-menu__title">{{ __('app.nav_notifications') }}</span>
+                                <button type="button" class="nav-notif-menu__mark-all" data-notif-mark-all @disabled($unread === 0)>
+                                    {{ __('app.notifications_mark_all_read') }}
+                                </button>
+                            </div>
+                            @if($recentNotifications->isEmpty())
+                                <p class="nav-notif-menu__empty">{{ __('app.notifications_empty_title') }}</p>
+                            @else
+                                <ul class="nav-notif-menu__list">
+                                    @foreach($recentNotifications as $notif)
+                                        @php
+                                            $notifText = $notif->localizedText();
+                                            $notifIcon = match (true) {
+                                                $notif->review_invitation_booking_id !== null => 'fa-regular fa-star',
+                                                str_contains((string) $notif->type, 'payment') => 'fa-regular fa-circle-check',
+                                                str_contains((string) $notif->type, 'cancel') || str_contains((string) $notif->type, 'expired') => 'fa-regular fa-circle-xmark',
+                                                default => 'fa-regular fa-bell',
+                                            };
+                                        @endphp
+                                        <li class="nav-notif-menu__item {{ $notif->is_read ? '' : 'is-unread' }}" data-notif-item>
+                                            <a href="{{ route('notifications.index') }}" class="nav-notif-menu__link">
+                                                <i class="{{ $notifIcon }} nav-notif-menu__icon" aria-hidden="true"></i>
+                                                <span class="nav-notif-menu__body">
+                                                    <span class="nav-notif-menu__item-title">{{ $notifText['title'] }}</span>
+                                                    @if(!empty($notifText['message']))
+                                                        <span class="nav-notif-menu__desc">{{ Str::limit($notifText['message'], 72) }}</span>
+                                                    @endif
+                                                    <time class="nav-notif-menu__time" datetime="{{ $notif->created_at->toIso8601String() }}">
+                                                        {{ $notif->created_at->locale($locale)->diffForHumans() }}
+                                                    </time>
+                                                </span>
+                                                @if(!$notif->is_read)
+                                                    <span class="nav-notif-menu__dot" aria-hidden="true"></span>
+                                                @endif
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                            <div class="nav-notif-menu__footer">
+                                <a href="{{ route('notifications.index') }}" class="nav-notif-menu__view-all">
+                                    {{ __('app.notifications_view_all') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="nav-utility-sep" aria-hidden="true"></span>
                     <div class="nav-item-dropdown" style="position:relative;">
                         <button type="button" class="nav-account-trigger" id="userMenuBtn"
                                 aria-label="{{ __('app.nav_account_menu_label', ['name' => auth()->user()->name]) }}"
@@ -200,18 +293,6 @@
                             <li class="dropdown-item">
                                 <a href="{{ route('profile.index') }}">
                                     <i class="fa-solid fa-user" aria-hidden="true"></i> {{ __('app.nav_profile') }}
-                                </a>
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="{{ route('notifications.index') }}">
-                                    <i class="fa-solid fa-bell" aria-hidden="true"></i> {{ __('app.nav_notifications') }}
-                                    @php $unread = auth()->user()->unreadUserNotifications()->count(); @endphp
-                                    @if($unread > 0)
-                                        <span style="background:#ef4444;color:white;border-radius:999px;
-                                                     font-size:12px;padding:1px 7px;margin-left:4px;font-weight:700;">
-                                            {{ $unread }}
-                                        </span>
-                                    @endif
                                 </a>
                             </li>
                             <li aria-hidden="true" style="height:1px;background:var(--bs-outline);margin:4px 6px;"></li>
@@ -244,14 +325,16 @@
 </main>
 
 {{-- ═══ FOOTER ═══ --}}
-<x-site-footer :compact="$isTransactionalPage || $isCustomerAccountPage" />
+<x-site-footer :compact="$isTransactionalPage || $isCustomerAccountPage || request()->routeIs('terms', 'privacy')" />
 
 <x-site-notifications />
+<script src="{{ asset('js/editorial-cursor.js') }}?v={{ filemtime(public_path('js/editorial-cursor.js')) }}" defer></script>
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
-<script src="{{ asset('js/saved-destinations.js') }}?v={{ filemtime(public_path('js/saved-destinations.js')) }}" defer></script>
-@if(request()->routeIs('contact', 'bookings.create'))
-    <script src="{{ asset('js/form-navigation.js') }}?v={{ hash_file('sha256', public_path('js/form-navigation.js')) }}" defer></script>
+@include('layouts.partials.form-navigation')
+@if(request()->routeIs('contact', 'destinations.show'))
+    <script src="{{ asset('js/inline-public-forms.js') }}?v={{ hash_file('sha256', public_path('js/inline-public-forms.js')) }}" defer></script>
 @endif
+<script src="{{ asset('js/saved-destinations.js') }}?v={{ filemtime(public_path('js/saved-destinations.js')) }}" defer></script>
 @yield('scripts')
 </body>
 </html>

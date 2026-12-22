@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\PaymentAttempt;
+use App\Models\Review;
+use App\Models\ReviewReport;
 use App\Models\User;
 use App\Models\Voucher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -261,7 +263,7 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->actingAs($admin)->post($url, $data)->assertSessionHasErrors('voucher');
         $this->assertFalse($voucher->fresh()->isRevoked());
 
-        $attempt->update(['status' => 'failed']);
+        $attempt->update(['status' => 'failed', 'closed_at' => now()]);
         $booking->releaseVoucherReservation();
         $this->post($url, $data)->assertSessionHas('success');
         $this->post($url, $data)->assertSessionHas('success');
@@ -284,7 +286,7 @@ class SavedDestinationAndRewardTest extends TestCase
         $url = route('reviews.reports.store', $review);
         $data = ['category' => 'irrelevant', 'comment' => 'Private supporting explanation.'];
         $this->actingAs($reporter)->post($url, $data)->assertSessionHas('success');
-        $this->post($url, $data)->assertSessionHas('success');
+        $this->post($url, $data)->assertSessionHas('info', __('review.report_already_submitted'))->assertSessionMissing('success');
         $this->assertDatabaseCount('review_reports', 1);
         $report = \App\Models\ReviewReport::sole();
 
@@ -295,11 +297,150 @@ class SavedDestinationAndRewardTest extends TestCase
         $review->update(['comment' => 'Replacement review text.']);
         $this->actingAs($admin)->get(route('admin.review-reports.index'))->assertSeeText($data['comment'])
             ->assertSeeText('A visit review.')->assertDontSeeText('Replacement review text.');
-        $this->patch(route('admin.review-reports.update', $report), ['status' => 'resolved', 'reason' => 'Reviewed destination relevance.'])
+        $this->patch(route('admin.review-reports.update', $report), ['status' => 'dismissed', 'reason' => 'Reviewed destination relevance.'])
             ->assertSessionHas('success');
         $this->assertSame('approved', $review->fresh()->moderationState());
-        $this->assertDatabaseHas('review_moderation_events', ['report_id' => $report->id, 'actor_id' => $admin->id, 'action' => 'report_resolved']);
+        $this->assertDatabaseHas('review_moderation_events', ['report_id' => $report->id, 'actor_id' => $admin->id, 'action' => 'report_dismissed']);
+        $this->assertSame(3.0, (float) $this->destination->fresh()->publicReviews()->avg('rating'));
         $this->assertDatabaseCount('vouchers', 1);
+    }
+
+    public function test_pending_queue_and_public_ratings_follow_moderation_state(): void
+    {
+        $comments = [
+            'published' => 'Published review marker.',
+            'pending' => 'Pending review marker.',
+            'rejected' => 'Rejected review marker.',
+            'unpublished' => 'Unpublished review marker.',
+        ];
+        $reviews = [];
+        foreach ($comments as $state => $comment) {
+            $booking = $this->makeBooking();
+            $reviews[$state] = $booking->review()->create([
+                'destination_id' => $this->destination->id,
+                'rating' => $state === 'published' ? 4 : 1,
+                'comment' => $comment,
+                'status' => $state === 'pending' ? Review::STATUS_PENDING : Review::STATUS_APPROVED,
+                'rejection_reason' => $state === 'rejected' ? 'Legacy rejected record' : null,
+                'unpublished_at' => $state === 'unpublished' ? now() : null,
+            ]);
+        }
+
+        $detail = route('destinations.show', $this->destination->slug);
+        $this->get($detail)->assertOk()->assertViewHas('reviewCount', 1)->assertViewHas('averageRating', 4.0)
+            ->assertSeeText($comments['published'])->assertDontSeeText($comments['rejected'])->assertDontSeeText($comments['unpublished']);
+        $this->get('/')->assertOk()->assertSeeText($comments['published'])
+            ->assertDontSeeText($comments['rejected'])->assertDontSeeText($comments['unpublished']);
+
+        $queue = route('admin.reviews.index', ['status' => Review::STATUS_PENDING]);
+        $dashboard = route('admin.dashboard');
+        $this->actingAs($this->admin)->get($dashboard)->assertOk()->assertViewHas('pendingReviewCount', 1)
+            ->assertSee($queue)->assertSeeText($comments['pending'])->assertDontSeeText($comments['rejected']);
+        $this->get($queue)->assertOk()->assertViewHas('counts', ['total' => 4, 'pending' => 1, 'approved' => 1])
+            ->assertViewHas('reviews', fn ($list) => $list->total() === 1);
+        $otherDestination = Destination::whereKeyNot($this->destination->id)->firstOrFail();
+        $this->get(route('admin.reviews.index', ['status' => Review::STATUS_PENDING, 'destination_id' => $otherDestination->id]))
+            ->assertOk()->assertViewHas('counts', ['total' => 0, 'pending' => 0, 'approved' => 0]);
+        $this->get(route('admin.destinations.index'))->assertOk()->assertDontSeeText('Total ulasan');
+
+        $this->post(route('admin.reviews.reject', $reviews['pending']), ['reason' => 'Please add more detail.'])->assertSessionHas('success');
+        $this->get($dashboard)->assertOk()->assertViewHas('pendingReviewCount', 0);
+        $this->get($queue)->assertOk()->assertViewHas('reviews', fn ($list) => $list->total() === 0);
+
+        $report = ReviewReport::create([
+            'review_id' => $reviews['published']->id, 'reporter_id' => $this->customer->id, 'category' => 'spam',
+            'status' => ReviewReport::PENDING,
+        ]);
+        $legacy = ReviewReport::create([
+            'review_id' => $reviews['unpublished']->id, 'reporter_id' => $this->customer->id, 'category' => 'other',
+            'status' => ReviewReport::LEGACY_RESOLVED, 'resolution_reason' => 'Archived decision',
+        ]);
+        $secondReport = ReviewReport::create([
+            'review_id' => $reviews['published']->id, 'reporter_id' => null, 'category' => 'offensive',
+            'status' => ReviewReport::PENDING,
+        ]);
+        $this->getJson(route('admin.activity-counts'))->assertJsonPath('reports', 2);
+        $this->get(route('admin.review-reports.index'))->assertOk()
+            ->assertDontSee('<option value="resolved"', false)
+            ->assertSeeText(__('review.report_history_link'));
+        $this->get(route('admin.review-reports.index', ['status' => 'resolved']))->assertOk()
+            ->assertSeeText('Keputusan lama')->assertSeeText('Archived decision');
+        $this->patchJson(route('admin.review-reports.update', $legacy), ['status' => 'resolved', 'reason' => 'Old status'])
+            ->assertUnprocessable()->assertJsonValidationErrors('status');
+        $this->assertSame(ReviewReport::LEGACY_RESOLVED, $legacy->fresh()->status);
+        $decision = ['status' => ReviewReport::ACCEPTED, 'reason' => 'The review advertises an unrelated service.'];
+        $this->patch(route('admin.review-reports.update', $report), $decision)->assertSessionHas('success');
+        $this->patch(route('admin.review-reports.update', $report), $decision)
+            ->assertSessionHas('info', __('review.report_decision_already_saved'))->assertSessionMissing('success');
+        $this->assertSame('unpublished', $reviews['published']->fresh()->moderationState());
+        $this->assertSame(ReviewReport::ACCEPTED, $report->fresh()->status);
+        $this->assertDatabaseHas('review_moderation_events', ['report_id' => $report->id, 'action' => 'review_unpublished']);
+        $this->assertSame(1, \Illuminate\Support\Facades\DB::table('review_moderation_events')
+            ->where('report_id', $report->id)->where('action', 'report_accepted')->count());
+        $this->patch(route('admin.review-reports.update', $secondReport), [
+            'status' => ReviewReport::DISMISSED, 'reason' => 'This separate complaint is unsupported.',
+        ])->assertSessionHas('success');
+        $this->assertSame('unpublished', $reviews['published']->fresh()->moderationState());
+        $this->getJson(route('admin.activity-counts'))->assertJsonPath('reports', 0)->assertJsonPath('reviews', 0);
+        $this->actingAs($this->customer)->get($detail)->assertOk()->assertViewHas('reviewCount', 0)
+            ->assertViewHas('averageRating', 0.0)->assertDontSeeText($comments['published']);
+        $this->get('/')->assertOk()->assertDontSeeText($comments['published']);
+    }
+
+    public function test_reports_from_distinct_customers_share_the_pending_queue_without_overwriting_each_other(): void
+    {
+        $booking = $this->makeBooking();
+        $this->submitAndApprove($booking, 4);
+        $review = $booking->review()->firstOrFail();
+        $receipt = route('reviews.reports.store', $review);
+        $reporters = User::factory()->count(2)->create(['role' => User::ROLE_CUSTOMER, 'is_active' => true]);
+
+        $this->flushSession();
+        $this->app['auth']->forgetGuards();
+        $this->postJson($receipt, ['category' => 'other'])->assertUnauthorized();
+
+        foreach ($reporters as $index => $reporter) {
+            $comment = 'Independent report '.($index + 1);
+            $this->actingAs($reporter)->postJson($receipt, ['category' => 'other', 'comment' => $comment])
+                ->assertCreated()->assertJsonPath('outcome', 'created');
+            $this->postJson($receipt, ['category' => 'spam', 'comment' => 'Duplicate text'])
+                ->assertOk()->assertJsonPath('outcome', 'duplicate');
+            $this->assertDatabaseHas('review_reports', [
+                'review_id' => $review->id, 'reporter_id' => $reporter->id,
+                'status' => ReviewReport::PENDING, 'comment' => $comment,
+            ]);
+        }
+
+        $this->assertDatabaseCount('review_reports', 2);
+        $this->actingAs($this->admin)->get(route('admin.review-reports.index'))
+            ->assertSeeText('Independent report 1')
+            ->assertSeeText('Independent report 2')
+            ->assertDontSeeText('Duplicate text');
+        $this->get(route('admin.review-reports.index', ['status' => 'pending', 'page' => 2]))
+            ->assertRedirect(route('admin.review-reports.index', ['status' => 'pending', 'page' => 1]));
+        $this->getJson(route('admin.activity-counts'))->assertJsonPath('reports', 2);
+    }
+
+    public function test_review_limit_counts_unicode_and_preserves_an_existing_long_review_until_resubmission(): void
+    {
+        $booking = $this->makeBooking();
+        $original = str_repeat('é', 530);
+        $review = $booking->review()->create([
+            'destination_id' => $this->destination->id, 'rating' => 3, 'comment' => $original,
+            'status' => Review::STATUS_PENDING, 'rejection_reason' => 'Clarify the route.',
+        ]);
+        $boundary = str_repeat('🌿', 498)."\n".'é';
+        $this->actingAs($this->customer)->get(route('reviews.create', ['booking_code' => $booking->booking_code]))
+            ->assertOk()->assertSeeText('530 / 500 characters')->assertSee($original);
+        $this->postJson(route('reviews.store'), [
+            'booking_id' => $booking->id, 'rating' => 4, 'comment' => $boundary.'é', 'website_rating' => 4,
+        ])->assertUnprocessable()->assertJsonValidationErrors('comment');
+        $this->assertSame($original, $review->fresh()->comment);
+        $this->post(route('reviews.store'), [
+            'booking_id' => $booking->id, 'rating' => 4,
+            'comment' => str_replace("\n", "\r\n", $boundary), 'website_rating' => 4,
+        ])->assertRedirect(route('profile.bookings'));
+        $this->assertSame($boundary, $review->fresh()->comment);
     }
 
     public function test_feedback_export_uses_wita_filters_and_neutralizes_formulas(): void
@@ -334,8 +475,12 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->submitAndApprove($booking, 3);
         $review = $booking->review()->firstOrFail();
         $path = route('reviews.reports.store', $review);
-        for ($attempt = 0; $attempt < 5; $attempt++) {
-            $this->postJson($path, ['category' => 'other'])->assertRedirect();
+        $this->postJson($path, ['category' => 'invalid'])->assertUnprocessable()->assertJsonValidationErrors('category');
+        $this->postJson($path, ['category' => 'other'])->assertCreated()
+            ->assertJsonPath('outcome', 'created')->assertJsonPath('message', __('review.report_submitted'));
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $this->postJson($path, ['category' => 'other'])->assertOk()
+                ->assertJsonPath('outcome', 'duplicate')->assertJsonPath('message', __('review.report_already_submitted'));
         }
         $this->postJson($path, ['category' => 'other'])->assertTooManyRequests();
         $this->assertDatabaseCount('review_reports', 1);
@@ -766,7 +911,7 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->assertDatabaseHas('vouchers', ['source_booking_id' => $discountedBooking->id]);
     }
 
-    public function test_expired_booking_keeps_voucher_reserved_until_pending_midtrans_attempt_is_terminal(): void
+    public function test_expired_booking_keeps_voucher_reserved_until_both_snap_and_the_transaction_close(): void
     {
         $source = $this->makeBooking(['booking_code' => 'BS-SOURCE5']);
         $this->submitAndApprove($source, 4);
@@ -778,6 +923,7 @@ class SavedDestinationAndRewardTest extends TestCase
             'booking_id' => $booking->id,
             'order_id' => 'BS-REWARD-EXPIRE',
             'gross_amount' => $booking->total_amount,
+            'snap_token' => 'reward-expiration-token',
             'status' => 'pending',
         ]);
 
@@ -794,6 +940,12 @@ class SavedDestinationAndRewardTest extends TestCase
             'transaction_status' => 'expire',
             'signature_key' => hash('sha512', $attempt->order_id.'407'.$gross.'SB-Mid-server-reward-test'),
         ])->assertOk();
+
+        $this->assertSame($booking->id, $voucher->fresh()->current_booking_id);
+        Http::fake(['https://app.sandbox.midtrans.com/snap/v1/transactions/reward-expiration-token/cancel' => Http::response([
+            'canceled_at' => now()->toIso8601String(),
+        ])]);
+        app(\App\Services\CloseMidtransPayment::class)->reconcileOpenOrders();
 
         $this->assertNull($voucher->fresh()->current_booking_id);
     }
@@ -838,7 +990,8 @@ class SavedDestinationAndRewardTest extends TestCase
 
             $this->assertSame(1, PaymentAttempt::where('booking_id', $booking->id)->count());
             $this->post(route('bookings.cancel', $booking->booking_code))
-                ->assertRedirect(route('profile.bookings'));
+                ->assertRedirect()
+                ->assertSessionHas('error');
 
             return Http::response([
                 'token' => 'inflight-reward-token',
@@ -851,7 +1004,8 @@ class SavedDestinationAndRewardTest extends TestCase
             ->assertStatus(409);
 
         $attempt = PaymentAttempt::where('booking_id', $booking->id)->firstOrFail();
-        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        $this->assertNotNull($booking->fresh()->payment_cancel_requested_at);
         $this->assertSame('pending', $attempt->status);
         $this->assertSame('inflight-reward-token', $attempt->snap_token);
         $this->assertSame($booking->id, $voucher->fresh()->current_booking_id);
@@ -884,7 +1038,7 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->assertSame($redeemedAt->toIso8601String(), $voucher->fresh()->redeemed_at->toIso8601String());
     }
 
-    public function test_terminal_settlements_reclaim_released_vouchers_or_hold_for_reconciliation(): void
+    public function test_delayed_on_time_settlements_reclaim_released_vouchers_or_hold_for_reconciliation(): void
     {
         foreach (['released' => 'expired', 'reserved' => 'failed', 'redeemed' => 'cancelled'] as $voucherState => $attemptState) {
             $usedElsewhere = $voucherState !== 'released';
@@ -896,8 +1050,10 @@ class SavedDestinationAndRewardTest extends TestCase
             $attempt = $booking->paymentAttempts()->create([
                 'order_id' => 'BS-LATE-VOUCHER-'.$voucherState, 'gross_amount' => $booking->total_amount,
                 'status' => $attemptState,
+                'closed_at' => now(),
             ]);
-            $this->post(route('bookings.cancel', $booking->booking_code))->assertRedirect();
+            $booking->update(['payment_deadline' => now()->subMinute()]);
+            $this->getJson(route('bookings.status', $booking->booking_code))->assertJsonPath('status', Booking::STATUS_EXPIRED);
             $this->assertNull($voucher->fresh()->current_booking_id);
 
             if ($usedElsewhere) {
@@ -911,6 +1067,7 @@ class SavedDestinationAndRewardTest extends TestCase
             $callback = [
                 'order_id' => $attempt->order_id, 'gross_amount' => $attempt->gross_amount,
                 'status_code' => '200', 'transaction_status' => 'settlement',
+                'settlement_time' => now()->subMinutes(2)->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s'),
                 'signature_key' => hash('sha512', $attempt->order_id.'200'.$attempt->gross_amount.'SB-Mid-server-reward-test'),
             ];
             $this->postMidtransFixture($callback)->assertOk();
@@ -921,7 +1078,7 @@ class SavedDestinationAndRewardTest extends TestCase
             $this->assertSame($usedElsewhere ? 'voucher_unavailable' : null, $attempt->fresh()->reconciliation_issue);
             $this->assertEquals($usedElsewhere ? $other->id : $booking->id, $voucher->fresh()->current_booking_id);
             $this->assertEquals($redeemedAt, $voucher->fresh()->redeemed_at);
-            $this->assertSame($usedElsewhere ? Booking::STATUS_CANCELLED : Booking::STATUS_PAID, $booking->fresh()->status);
+            $this->assertSame($usedElsewhere ? Booking::STATUS_EXPIRED : Booking::STATUS_PAID, $booking->fresh()->status);
             $this->assertSame((string) $attempt->gross_amount, (string) $booking->fresh()->total_amount);
 
             if ($voucherState === 'reserved') {
@@ -949,9 +1106,10 @@ class SavedDestinationAndRewardTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $this->post(route('bookings.cancel', $booking->booking_code))->assertRedirect();
+        $this->post(route('bookings.cancel', $booking->booking_code))->assertRedirect()->assertSessionHas('error');
 
-        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
+        $this->assertNotNull($booking->fresh()->payment_cancel_requested_at);
         $this->assertSame('pending', $attempt->fresh()->status);
         $this->assertSame($booking->id, $voucher->fresh()->current_booking_id);
         $this->assertNull($voucher->fresh()->redeemed_at);

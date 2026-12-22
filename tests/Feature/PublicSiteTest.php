@@ -26,22 +26,22 @@ class PublicSiteTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Bali Scenic')
-            ->assertSee('images/home-hero-coastal-landscape.webp', false)
+            ->assertSee('images/home-hero/kelingking-desktop.webp', false)
             ->assertSee('images/destinations/bali-terraces-golden-light.webp', false)
             ->assertSee('images/destinations/button.webp', false);
     }
 
-    public function test_home_navigation_and_hero_alt_follow_the_selected_locale(): void
+    public function test_home_navigation_and_hero_caption_follow_the_selected_locale(): void
     {
         $this->get('/')
             ->assertSee('data-open-label="Open navigation menu"', false)
-            ->assertSee('alt="Bali coastline framed by green cliffs and open sea"', false);
+            ->assertSee('class="hp-hero-location__name">Kelingking Beach<', false);
 
         $this->post(route('lang.switch', 'id'));
 
         $this->get('/')
             ->assertSee('data-open-label="Buka menu navigasi"', false)
-            ->assertSee('alt="Pesisir Bali dengan tebing hijau dan laut terbuka"', false);
+            ->assertSee('class="hp-hero-location__name">Pantai Kelingking<', false);
     }
 
     public function test_home_featured_and_more_destinations_do_not_repeat(): void
@@ -106,7 +106,7 @@ class PublicSiteTest extends TestCase
                 ->assertSee('id="homeNavigationPanel"', false)
                 ->assertSee('class="bs-footer bs-footer--editorial"', false)
                 ->assertSee('class="bs-footer__wordmark"', false)
-                ->assertSee('css/home-navigation.css?v=', false)
+                ->assertDontSee('css/home-navigation.css?v=', false)
                 ->assertDontSee('id="navToggle"', false)
                 ->assertDontSee('class="logo-container"', false)
                 ->assertDontSee('id="langDropdown"', false)
@@ -207,7 +207,7 @@ class PublicSiteTest extends TestCase
         $this->get(route('contact'))
             ->assertOk()
             ->assertSee('aria-pressed="true" data-locale="id"', false)
-            ->assertSee('>Indonesian</button>', false);
+            ->assertSee('>ID</button>', false);
 
         $this->from(route('contact'))
             ->post(route('lang.switch', 'en'))
@@ -216,7 +216,7 @@ class PublicSiteTest extends TestCase
         $this->get(route('contact'))
             ->assertOk()
             ->assertSee('aria-pressed="true" data-locale="en"', false)
-            ->assertSee('>English</button>', false);
+            ->assertSee('>EN</button>', false);
     }
 
     public function test_shared_footer_uses_localized_links_to_existing_public_content(): void
@@ -364,7 +364,7 @@ class PublicSiteTest extends TestCase
         $this->get('/destinations')
             ->assertOk()
             ->assertSee('Bali, lebih dari yang biasa dikenal')
-            ->assertSee('Temukan tempat untuk dikunjungi di Bali')
+            ->assertSee('Temukan destinasi berikutnya')
             ->assertSee('Air Terjun')
             ->assertSee('Rp 20.000');
     }
@@ -428,7 +428,7 @@ class PublicSiteTest extends TestCase
             ->assertSee($destination->name)
             ->assertSee('fa-location-dot', false)
             ->assertSee('dest-detail-hero', false)
-            ->assertSee('destination-detail.css?v=', false)
+            ->assertDontSee('destination-detail.css?v=', false)
             ->assertSee('destination-covers/detail-test.webp', false)
             ->assertSee('dest-detail-gallery__item', false)
             ->assertSee('dest-detail-story', false)

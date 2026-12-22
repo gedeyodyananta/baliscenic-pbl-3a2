@@ -35,6 +35,11 @@ class ProvisionAdministrator extends Command
 
             return self::FAILURE;
         }
+        if (! $rotate && User::where('role', User::ROLE_ADMIN)->exists()) {
+            $this->error('An administrator already exists. Use password rotation for the existing account.');
+
+            return self::FAILURE;
+        }
         if (! $rotate && ($existing || Validator::make($attributes, [
             'username' => ['required', 'alpha_dash:ascii', 'max:50'],
             'name' => ['required', 'string', 'max:100'],
@@ -60,12 +65,10 @@ class ProvisionAdministrator extends Command
 
                     return self::FAILURE;
                 }
-            } else {
-                User::create($attributes + [
-                    'password' => Hash::make($password),
-                    'role' => User::ROLE_ADMIN,
-                    'is_active' => true,
-                ]);
+            } elseif (! $this->createAdministrator($attributes, $password)) {
+                $this->error('An administrator already exists. Use password rotation for the existing account.');
+
+                return self::FAILURE;
             }
         } catch (QueryException) {
             $this->error('The administrator could not be saved. Check database availability and account uniqueness.');
@@ -76,6 +79,25 @@ class ProvisionAdministrator extends Command
         $this->info($rotate ? 'Administrator password rotated and prior sessions invalidated.' : 'Administrator created.');
 
         return self::SUCCESS;
+    }
+
+    private function createAdministrator(array $attributes, string $password): bool
+    {
+        $hashedPassword = Hash::make($password);
+
+        return DB::transaction(function () use ($attributes, $hashedPassword): bool {
+            if (User::where('role', User::ROLE_ADMIN)->lockForUpdate()->get(['id'])->isNotEmpty()) {
+                return false;
+            }
+
+            User::create($attributes + [
+                'password' => $hashedPassword,
+                'role' => User::ROLE_ADMIN,
+                'is_active' => true,
+            ]);
+
+            return true;
+        }, 3);
     }
 
     private function readPassword(): ?string

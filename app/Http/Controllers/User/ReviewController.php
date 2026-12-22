@@ -56,6 +56,9 @@ class ReviewController extends Controller
     public function store(Request $request, ReviewModeration $moderation, ReviewLifecycle $lifecycle, ReviewAudit $audit, ReviewNotifications $notifications)
     {
         $request->validate(['booking_id' => 'required|integer']);
+        if (is_string($request->input('comment'))) {
+            $request->merge(['comment' => str_replace(["\r\n", "\r"], "\n", $request->input('comment'))]);
+        }
 
         $result = DB::transaction(function () use ($request, $moderation, $lifecycle, $audit, $notifications) {
             $booking = Booking::whereKey($request->integer('booking_id'))
@@ -72,11 +75,15 @@ class ReviewController extends Controller
             $updateFeedback = $feedback === null || $request->boolean('update_website_feedback');
             $validated = $request->validate([
                 'rating' => 'required|integer|min:1|max:5',
-                'comment' => 'required|string|max:2000',
+                'comment' => ['required', 'string', 'max:'.Review::COMMENT_LIMIT],
                 'update_website_feedback' => 'sometimes|boolean',
                 'website_rating' => [Rule::excludeIf(! $updateFeedback), 'required', 'integer', 'between:1,5'],
                 'website_comment' => [Rule::excludeIf(! $updateFeedback), 'nullable', 'string', 'max:2000'],
-            ], attributes: ['website_rating' => __('review.website_rating'), 'website_comment' => __('review.website_comment')]);
+            ], attributes: [
+                'comment' => __('app.review_form_comment'),
+                'website_rating' => __('review.website_rating'),
+                'website_comment' => __('review.website_comment'),
+            ]);
 
             $review = Review::withTrashed()->firstOrNew(['booking_id' => $booking->id]);
             $previous = $review->exists ? ($review->trashed() ? 'removed' : $review->moderationState()) : null;
