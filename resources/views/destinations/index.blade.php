@@ -60,14 +60,14 @@
                             $activeSort = ($sort ?? 'recommended') !== 'recommended' ? $sort : null;
                         @endphp
                         <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'sort' => $activeSort], fn ($value) => $value !== null && $value !== '')) }}"
-                           class="dest-explore-filter @if(!request()->filled('category')) is-active @endif"
+                           class="dest-explore-filter"
                            data-destination-filter data-category=""
                            @if(!request()->filled('category')) aria-current="page" @endif>
                             {{ __('app.dest_filter_all') }}
                         </a>
                         @foreach($categories as $category)
                             <a href="{{ route('destinations.index', array_filter(['search' => request('search'), 'category' => $category, 'sort' => $activeSort], fn ($value) => $value !== null && $value !== '')) }}"
-                               class="dest-explore-filter @if(request('category') === $category) is-active @endif"
+                               class="dest-explore-filter"
                                data-destination-filter data-category="{{ $category }}"
                                @if(request('category') === $category) aria-current="page" @endif>
                                 {{ \App\Models\Destination::translateCategory($category) }}

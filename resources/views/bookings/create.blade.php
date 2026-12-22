@@ -167,7 +167,7 @@
                                 <label for="phone" class="bk-label">
                                     {{ __('app.booking_phone') }} <span class="bk-required">*</span>
                                 </label>
-                                <input type="tel" id="phone" name="phone" class="bk-input" value="{{ old('phone', auth()->user()->phone ?? '') }}" maxlength="20" autocomplete="tel" inputmode="tel" required aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}" @if($errors->has('phone')) aria-describedby="phone-error" @endif>
+                                <input type="tel" id="phone" name="phone" class="bk-input" value="{{ old('phone', auth()->user()->phone ?? '') }}" pattern="{{ \App\Rules\PhoneNumber::PATTERN }}" title="{{ __('app.phone_invalid') }}" data-phone-error="{{ __('app.phone_invalid') }}" autocomplete="tel" inputmode="tel" required aria-invalid="{{ $errors->has('phone') ? 'true' : 'false' }}" @if($errors->has('phone')) aria-describedby="phone-error" @endif>
                                 @error('phone')
                                     <span class="bk-error" id="phone-error">{{ $message }}</span>
                                 @enderror

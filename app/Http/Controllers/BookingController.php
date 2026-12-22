@@ -8,6 +8,7 @@ use App\Models\Destination;
 use App\Models\PaymentAttempt;
 use App\Models\UserNotification;
 use App\Models\Voucher;
+use App\Rules\PhoneNumber;
 use App\Services\BookingPriceCalculator;
 use App\Services\MidtransPaymentStatus;
 use App\Services\ReconcileMidtransPayment;
@@ -48,7 +49,7 @@ class BookingController extends Controller
             'destination_id' => 'required|integer|exists:destinations,id',
             'customer_name' => 'required|string|max:100',
             'address' => 'nullable|string|max:255',
-            'phone' => 'required|string|max:20',
+            'phone' => ['bail', 'required', new PhoneNumber],
             'visit_date' => 'required|date_format:Y-m-d|after_or_equal:'.BaliTime::today(),
             'ticket_quantity' => 'required|integer|min:1|max:20',
             'use_voucher' => 'sometimes|boolean',
@@ -361,7 +362,7 @@ class BookingController extends Controller
                     'customer_details' => [
                         'first_name' => $booking->customer_name,
                         'email' => $booking->email,
-                        'phone' => $booking->phone,
+                        'phone' => PhoneNumber::international($booking->phone) ?? $booking->phone,
                     ],
                 ]);
         } catch (Throwable $exception) {

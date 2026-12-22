@@ -83,7 +83,7 @@
                         <label for="telepon" class="contact-label">
                             {{ __('app.contact_label_phone') }} <span class="contact-label__optional">{{ __('app.contact_optional') }}</span>
                         </label>
-                        <input type="tel" id="telepon" name="telepon" value="{{ old('telepon') }}" maxlength="30"
+                        <input type="tel" id="telepon" name="telepon" value="{{ old('telepon') }}" pattern="{{ \App\Rules\PhoneNumber::PATTERN }}" title="{{ __('app.phone_invalid') }}" data-phone-error="{{ __('app.phone_invalid') }}"
                                autocomplete="tel" inputmode="tel" placeholder="{{ __('app.contact_placeholder_phone') }}"
                                class="contact-input" aria-invalid="{{ $errors->has('telepon') ? 'true' : 'false' }}"
                                @if($errors->has('telepon')) aria-describedby="telepon-error" @endif

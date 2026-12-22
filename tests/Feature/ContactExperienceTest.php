@@ -176,7 +176,7 @@ class ContactExperienceTest extends TestCase
         $response = $this->post(route('contact.submit'), [
             'nama' => 'QA Tester',
             'email' => 'qa@example.com',
-            'telepon' => '+62 812 3456 7890',
+            'telepon' => '+6281234567890',
             'subjek' => 'payment',
             'booking_ref' => 'BS-1234',
             'pesan' => 'I need help with my payment.',
@@ -225,6 +225,32 @@ class ContactExperienceTest extends TestCase
             ->assertTooManyRequests();
 
         Mail::assertSent(ContactInquiryMail::class, 5);
+    }
+
+    public function test_contact_phone_is_optional_and_rejects_invalid_input_before_sending_mail(): void
+    {
+        Mail::fake();
+        $url = route('contact.submit');
+        $payload = [
+            'nama' => 'QA Tester',
+            'email' => 'qa@example.com',
+            'pesan' => 'Please help with my visit.',
+            'persetujuan' => '1',
+        ];
+
+        foreach ([null, '081234567890', '+442079460958'] as $phone) {
+            $this->post($url, $payload + ['telepon' => $phone])->assertSessionHasNoErrors();
+            Mail::assertSent(ContactInquiryMail::class, fn ($mail) => ($mail->inquiry['telepon'] ?? null) === $phone);
+        }
+
+        $invalidNumbers = [' ', '0812 3456 7890', '08AB34567890', '++6281234567890', '+123', '0812345678901234', 81234567890];
+        foreach ($invalidNumbers as $index => $phone) {
+            $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($index + 1)])
+                ->postJson($url, $payload + ['telepon' => $phone])
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.telepon.0', __('app.phone_invalid', [], 'en'));
+        }
+        Mail::assertSentCount(3);
     }
 
     public function test_contact_email_content_uses_the_selected_locale(): void

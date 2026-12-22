@@ -457,6 +457,7 @@ return [
     'booking_email'           => 'Email',
     'booking_account_email'   => 'Email akun',
     'booking_account_email_required' => 'Anda memerlukan email akun yang valid untuk memesan. Hubungi layanan pelanggan untuk bantuan.',
+    'phone_invalid' => 'Masukkan nomor telepon yang valid dengan 7 hingga 15 digit. Untuk nomor luar negeri, awali dengan + dan kode negara.',
     'booking_phone'           => 'No. Telepon',
     'booking_visit_date'      => 'Tanggal Kunjungan',
     'booking_num_tickets'     => 'Jumlah Tiket',

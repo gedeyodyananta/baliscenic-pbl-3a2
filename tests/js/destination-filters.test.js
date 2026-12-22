@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildDestinationUrl } from '../../public/js/destination-filters.js';
+import { readFileSync } from 'node:fs';
+import { buildDestinationUrl, syncActiveFilter } from '../../public/js/destination-filters.js';
 
 const destinationUrl = 'http://baliscenic.test/destinations';
 
@@ -94,4 +95,30 @@ test('clearing sort removes its query parameter', () => {
 
     assert.equal(url.searchParams.has('sort'), false);
     assert.equal(url.searchParams.has('page'), false);
+});
+test('switching and resetting categories moves the only aria-current indicator', () => {
+    const links = ['', 'Air Terjun', 'Gunung'].map(category => ({
+        dataset: { category },
+        attributes: new Map(),
+        setAttribute(name, value) { this.attributes.set(name, value); },
+        removeAttribute(name) { this.attributes.delete(name); },
+    }));
+    const nav = { querySelectorAll: () => links };
+    links[0].attributes.set('aria-current', 'page');
+
+    for (const category of ['Air Terjun', 'Gunung', '']) {
+        syncActiveFilter(nav, buildDestinationUrl(destinationUrl, { category }));
+        assert.deepEqual(
+            links.filter(link => link.attributes.get('aria-current') === 'page').map(link => link.dataset.category),
+            [category],
+        );
+    }
+});
+
+test('only the current destination link gets a category underline', () => {
+    const css = readFileSync(new URL('../../public/css/destination-pages.css', import.meta.url), 'utf8');
+    const view = readFileSync(new URL('../../resources/views/destinations/index.blade.php', import.meta.url), 'utf8');
+    assert.match(css, /\.dest-explore-filter\[aria-current="page"\]\s*\{\s*border-color:\s*var\(--dest-forest\)/);
+    assert.doesNotMatch(css, /\.dest-explore-filter:(?:hover|focus)[^{]*\{[^}]*border-color:/);
+    assert.doesNotMatch(view, /class="dest-explore-filter[^"]*is-active/);
 });

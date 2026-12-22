@@ -29,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
             subdomains: false,
         );
 
+        $middleware->trimStrings(except: ['phone', 'telepon']);
+
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
         ]);

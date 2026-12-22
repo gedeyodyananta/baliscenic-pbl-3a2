@@ -457,6 +457,7 @@ return [
     'booking_email'           => 'Email',
     'booking_account_email'   => 'Account email',
     'booking_account_email_required' => 'You need a valid account email to book. Contact support for help.',
+    'phone_invalid' => 'Enter a valid phone number using 7 to 15 digits. For international numbers, start with + and the country code.',
     'booking_phone'           => 'Phone Number',
     'booking_visit_date'      => 'Visit Date',
     'booking_num_tickets'     => 'Number of Tickets',

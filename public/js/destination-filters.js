@@ -15,7 +15,16 @@ export function buildDestinationUrl(currentUrl, changes = {}) {
 
     return url;
 }
-
+export function syncActiveFilter(filters, url) {
+    const category = url.searchParams.get('category') || '';
+    filters?.querySelectorAll('[data-destination-filter]').forEach(function (link) {
+        if (link.dataset.category === category) {
+            link.setAttribute('aria-current', 'page');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
+}
 
 function initDestinationFilters() {
     const searchForm = document.querySelector('[data-destination-live-search]');
@@ -46,19 +55,6 @@ function initDestinationFilters() {
     let searchTimer;
     let activeRequest;
     let requestSequence = 0;
-
-    function syncActiveFilter(url) {
-        const category = url.searchParams.get('category') || '';
-        filters?.querySelectorAll('[data-destination-filter]').forEach(function (link) {
-            const isActive = link.dataset.category === category;
-            link.classList.toggle('is-active', isActive);
-            if (isActive) {
-                link.setAttribute('aria-current', 'page');
-            } else {
-                link.removeAttribute('aria-current');
-            }
-        });
-    }
 
     function syncHiddenParam(form, name, value) {
         if (!form) return;
@@ -125,7 +121,7 @@ function initDestinationFilters() {
         activeRequest = new AbortController();
         const { signal } = activeRequest;
         results.setAttribute('aria-busy', 'true');
-        syncActiveFilter(url);
+        syncActiveFilter(filters, url);
         syncSearchCategory(url);
         syncSort(url);
         syncSidebarSearch();
@@ -294,11 +290,10 @@ function initDestinationFilters() {
         syncClearSearch();
         syncSearchCategory(url);
         syncSort(url);
-        syncActiveFilter(url);
         refreshResults(url, 'none');
     });
 
-    syncActiveFilter(new URL(window.location.href));
+    syncActiveFilter(filters, new URL(window.location.href));
     syncSort(new URL(window.location.href));
 }
 

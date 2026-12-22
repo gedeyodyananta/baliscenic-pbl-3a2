@@ -59,6 +59,7 @@ class MidtransPaymentTest extends TestCase
 
         Http::assertSent(function (ClientRequest $request) use ($booking): bool {
             return $request->url() === 'https://app.sandbox.midtrans.com/snap/v1/transactions'
+                && ($request->data()['customer_details']['phone'] ?? null) === '+6281234567890'
                 && ($request->data()['callbacks']['finish'] ?? null)
                     === 'https://baliscenic.web.id/pesan/' . $booking->booking_code;
         });

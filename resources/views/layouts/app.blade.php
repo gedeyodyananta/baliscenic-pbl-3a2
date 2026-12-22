@@ -249,6 +249,9 @@
 <x-site-notifications />
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 <script src="{{ asset('js/saved-destinations.js') }}?v={{ filemtime(public_path('js/saved-destinations.js')) }}" defer></script>
+@if(request()->routeIs('contact', 'bookings.create'))
+    <script src="{{ asset('js/form-navigation.js') }}?v={{ hash_file('sha256', public_path('js/form-navigation.js')) }}" defer></script>
+@endif
 @yield('scripts')
 </body>
 </html>

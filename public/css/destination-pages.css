@@ -1409,13 +1409,20 @@ body.page-destinations {
     transition: color 160ms ease, border-color 160ms ease;
 }
 
-.dest-explore-filter:hover,
+.dest-explore-filter:hover {
+    color: var(--dest-forest-deep);
+}
+
+.dest-explore-filter {
+    transition-property: color;
+}
+
 .dest-explore-reset:hover {
     border-color: var(--dest-forest);
     color: var(--dest-forest-deep);
 }
 
-.dest-explore-filter.is-active {
+.dest-explore-filter[aria-current="page"] {
     border-color: var(--dest-forest);
     background: transparent;
     color: var(--dest-forest);

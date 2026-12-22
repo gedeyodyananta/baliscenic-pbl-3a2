@@ -507,7 +507,7 @@ class PublicSiteTest extends TestCase
         $this->post(route('contact.submit'), [
             'nama' => 'Test Visitor',
             'email' => 'visitor@example.com',
-            'telepon' => '+62 812 0000 0000',
+            'telepon' => '+6281200000000',
             'pesan' => 'I would like to ask about visiting Gunung Batur.',
             'persetujuan' => '1',
         ])

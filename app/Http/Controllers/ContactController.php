@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Mail\ContactInquiryMail;
 use App\Models\Article;
+use App\Rules\PhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 class ContactController extends Controller
@@ -40,12 +42,12 @@ class ContactController extends Controller
         $inquiry = $request->validate([
             'nama' => 'required|string|max:100',
             'email' => 'required|email|max:100',
-            'telepon' => 'nullable|string|max:30',
+            'telepon' => ['bail', 'nullable', Rule::requiredIf($request->input('telepon') !== null), new PhoneNumber],
             'subjek' => 'nullable|string|in:' . implode(',', self::SUBJECTS),
             'booking_ref' => 'nullable|string|max:40',
             'pesan' => 'required|string|max:3000',
             'persetujuan' => 'accepted',
-        ]);
+        ], ['telepon.required' => __('app.phone_invalid')]);
 
         try {
             if (config('mail.default') === 'log') {
