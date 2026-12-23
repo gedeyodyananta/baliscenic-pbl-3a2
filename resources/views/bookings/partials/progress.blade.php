@@ -26,9 +26,9 @@
             <li class="booking-progress__item booking-progress__item--{{ $state }} relative flex min-w-0 flex-col items-center gap-2 text-center" @if($state === 'current') aria-current="step" @endif>
                 <span class="relative z-[1] grid w-9 h-9 place-items-center border rounded-full text-[13px] font-bold {{ $markCls }}" aria-hidden="true">
                     @if($state === 'complete')
-                        <i class="fa-solid fa-check"></i>
+                        <i data-lucide="check"></i>
                     @elseif($state === 'ended')
-                        <i class="fa-solid fa-minus"></i>
+                        <i data-lucide="minus"></i>
                     @else
                         {{ $stepNumber }}
                     @endif

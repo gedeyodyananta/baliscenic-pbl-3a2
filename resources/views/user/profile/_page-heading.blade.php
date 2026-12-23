@@ -5,7 +5,7 @@
     @endif
     @isset($backUrl, $backLabel)
         <a href="{{ $backUrl }}" class="inline-flex min-h-[44px] items-center gap-[5px] mt-1 mb-0 text-charcoal-muted font-sans text-[12px]/[1.4] font-semibold no-underline hover:text-primary" data-form-back>
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
             {{ $backLabel }}
         </a>
     @endisset

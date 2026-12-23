@@ -11,7 +11,7 @@
         <form id="dashboardFilters" method="GET" action="{{ route('admin.dashboard') }}" class="dash-filter-form">
             <div class="dash-filter-month">
                 <button id="dashboardMonthPicker" class="dash-month-trigger" type="button" aria-label="Buka pemilih bulan">
-                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <i data-lucide="calendar" aria-hidden="true"></i>
                 </button>
                 <span id="dashboardMonthLabel" class="dash-month-label" aria-hidden="true">{{ $selectedMonthLabel }}</span>
                 <input id="dashboardMonth" class="dash-month-input" type="month" name="month" lang="id"
@@ -41,7 +41,7 @@
             </label>
             <button type="submit" class="dash-filter-apply">Terapkan</button>
             <button type="submit" formaction="{{ route('admin.dashboard.export') }}" class="dash-filter-export" aria-label="Ekspor ringkasan sebagai CSV">
-                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                <i data-lucide="download" aria-hidden="true"></i>
                 <span>Ekspor</span>
             </button>
         </form>
@@ -215,7 +215,7 @@
                         </td>
                         <td>
                             <a href="{{ route('admin.bookings.show', $b) }}" class="dash-table__action">
-                                Lihat <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                Lihat <i data-lucide="arrow-right" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>
@@ -254,7 +254,7 @@
                     <form action="{{ route('admin.reviews.approve', $review) }}" method="POST">
                         @csrf
                         <button type="submit" class="dash-review__approve">
-                            <i class="fa-solid fa-check" aria-hidden="true"></i> Setujui
+                            <i data-lucide="check" aria-hidden="true"></i> Setujui
                         </button>
                     </form>
                 </div>

@@ -47,7 +47,7 @@
                                 <div>
                                     <p class="m-0 mb-2 text-[var(--flow-deep-forest)] font-[var(--flow-display)] text-[24px]/[1.25] max-[520px]:text-[21px] font-semibold [overflow-wrap:anywhere]">{{ $destination->localizedName() }}</p>
                                     <p class="m-0 flex items-center gap-[7px] text-[#414943] text-[14px]/[1.55] max-[520px]:text-[13px]">
-                                        <i class="fa-solid fa-location-dot text-[var(--flow-forest)]" aria-hidden="true"></i>
+                                        <i data-lucide="map-pin" class="text-[var(--flow-forest)]" aria-hidden="true"></i>
                                         {{ $destination->displayLocation('Bali') }}
                                     </p>
                                     <p class="m-0 mt-[9px] text-[var(--flow-deep-forest)] text-[15px]/[1.55] max-[520px]:text-[13px] font-bold">

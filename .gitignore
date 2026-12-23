@@ -46,6 +46,8 @@ Thumbs.db
 
 # Academic design deliverables and rendered diagram exports
 /BaliScenic_Diagrams.zip
+/docs/diagrams/archive/
+/docs/references/
 /docs/design/
 /docs/diagrams/**/*.png
 /docs/diagrams/**/*.svg

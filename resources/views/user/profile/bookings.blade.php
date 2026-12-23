@@ -75,7 +75,7 @@
                                 <div class="flex flex-wrap items-center gap-3">
                                     <x-button :href="route('bookings.show', $booking->booking_code)" :variant="$hasEticket ? 'pill-primary' : 'pill-outline'">
                                         <span>{{ $hasEticket ? __('app.booking_view_ticket') : __('app.booking_view_details') }}</span>
-                                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                        <i data-lucide="arrow-right" aria-hidden="true"></i>
                                     </x-button>
 
                                     @if($booking->canBeCancelledByCustomer())

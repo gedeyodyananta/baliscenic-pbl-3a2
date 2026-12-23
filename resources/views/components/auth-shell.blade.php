@@ -29,7 +29,7 @@
             <a href="{{ $backHref }}"
                class="auth-return fixed top-5 left-6 z-10 inline-flex items-center min-h-[44px] gap-1.5 font-sans text-[13px] font-semibold text-white/[0.88] no-underline tracking-[0.01em] transition-[color,gap] duration-200 hover:text-white hover:gap-2 max-[639px]:absolute max-[639px]:left-5 max-[639px]:text-primary max-[639px]:hover:text-primary-dark [&_i]:text-[11px]"
                @if($backForm) data-form-back @endif>
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
                 {{ $backLabel }}
             </a>
         @endif

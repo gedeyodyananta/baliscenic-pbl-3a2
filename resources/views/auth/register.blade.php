@@ -13,7 +13,7 @@
 
         @if($errors->any())
             <x-alert variant="auth-error" role="alert">
-                <i class="fa-solid fa-circle-xmark shrink-0 mt-px" aria-hidden="true"></i>
+                <i data-lucide="circle-x" class="shrink-0 mt-px" aria-hidden="true"></i>
                 <ul>
                     @foreach($errors->all() as $e)
                         <li>{{ $e }}</li>
@@ -29,7 +29,7 @@
             {{-- Full name --}}
             <x-form.field variant="auth" for="name" :label="__('app.register_name')"
                           :error="$errors->first('name')" error-id="name-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-user"
+                <x-form.input variant="auth" icon="user"
                               type="text" id="name" name="name" :value="old('name')"
                               :placeholder="app()->getLocale() === 'id' ? 'Nama lengkap Anda' : 'Your full name'"
                               autocomplete="name"
@@ -41,7 +41,7 @@
             {{-- Email --}}
             <x-form.field variant="auth" for="email" :label="__('app.register_email')"
                           :error="$errors->first('email')" error-id="email-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-envelope"
+                <x-form.input variant="auth" icon="mail"
                               type="email" id="email" name="email" :value="old('email')"
                               placeholder="email@example.com" autocomplete="email"
                               aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
@@ -53,7 +53,7 @@
             <x-form.field variant="auth" for="password" :label="__('app.register_password')"
                           :hint="__('app.register_password_requirement')" hint-id="password-requirement"
                           :error="$errors->first('password')" error-id="password-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-lock" :password-toggle="true"
+                <x-form.input variant="auth" icon="lock" :password-toggle="true"
                               type="password" id="password" name="password" autocomplete="new-password"
                               aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
                               aria-describedby="password-requirement{{ $errors->has('password') ? ' password-error' : '' }}"
@@ -63,7 +63,7 @@
             {{-- Confirm password --}}
             <x-form.field variant="auth" for="password_confirmation" :label="__('app.register_confirm')"
                           :error="$errors->first('password_confirmation')" error-id="password_confirmation-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-lock" :password-toggle="true"
+                <x-form.input variant="auth" icon="lock" :password-toggle="true"
                               type="password" id="password_confirmation" name="password_confirmation" autocomplete="new-password"
                               aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
                               :aria-describedby="$errors->has('password_confirmation') ? 'password_confirmation-error' : null"
@@ -73,7 +73,7 @@
             {{-- Submit --}}
             <x-button type="submit" variant="auth">
                 {{ __('app.register_btn') }}
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
             </x-button>
         </form>
 

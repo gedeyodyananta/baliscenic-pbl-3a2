@@ -7,7 +7,7 @@
                 <input class="sr-only" type="radio" name="{{ $field }}" value="{{ $rating }}"
                        @checked(old($field, $selected ?? null) == $rating) @required($required ?? true)
                        aria-label="{{ __('app.review_rating_option', ['count' => $rating]) }}">
-                <i class="fa-solid fa-star usr-rating-star" data-star="{{ $rating }}" aria-hidden="true"></i>
+                <i data-lucide="star" class="usr-rating-star" data-star="{{ $rating }}" aria-hidden="true"></i>
                 <span>{{ $rating }}</span>
             </label>
         @endfor

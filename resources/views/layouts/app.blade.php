@@ -21,11 +21,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     {{-- Design system (DESIGN.md) via Tailwind v4, sumber token tunggal --}}
     @stack('head_early')
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/icons.js'])
     @yield('styles')
 </head>
 @php
@@ -243,15 +242,15 @@
                                         @php
                                             $notifText = $notif->localizedText();
                                             $notifIcon = match (true) {
-                                                $notif->review_invitation_booking_id !== null => 'fa-regular fa-star',
-                                                str_contains((string) $notif->type, 'payment') => 'fa-regular fa-circle-check',
-                                                str_contains((string) $notif->type, 'cancel') || str_contains((string) $notif->type, 'expired') => 'fa-regular fa-circle-xmark',
-                                                default => 'fa-regular fa-bell',
+                                                $notif->review_invitation_booking_id !== null => 'star',
+                                                str_contains((string) $notif->type, 'payment') => 'circle-check',
+                                                str_contains((string) $notif->type, 'cancel') || str_contains((string) $notif->type, 'expired') => 'circle-x',
+                                                default => 'bell',
                                             };
                                         @endphp
                                         <li class="nav-notif-menu__item {{ $notif->is_read ? '' : 'is-unread' }}" data-notif-item>
                                             <a href="{{ route('notifications.index') }}" class="nav-notif-menu__link">
-                                                <i class="{{ $notifIcon }} nav-notif-menu__icon" aria-hidden="true"></i>
+                                                <i data-lucide="{{ $notifIcon }}" class="nav-notif-menu__icon" aria-hidden="true"></i>
                                                 <span class="nav-notif-menu__body">
                                                     <span class="nav-notif-menu__item-title">{{ $notifText['title'] }}</span>
                                                     @if(!empty($notifText['message']))
@@ -282,7 +281,7 @@
                                 aria-label="{{ __('app.nav_account_menu_label', ['name' => auth()->user()->name]) }}"
                                 aria-haspopup="true" aria-expanded="false" aria-controls="userDropdown">
                             <span class="nav-account-name">{{ \Illuminate\Support\Str::of(auth()->user()->name)->squish()->before(' ') }}</span>
-                            <i class="fa-solid fa-chevron-down nav-account-chevron" aria-hidden="true"></i>
+                            <i data-lucide="chevron-down" class="nav-account-chevron" aria-hidden="true"></i>
                         </button>
                         <ul class="dropdown-menu nav-user-menu" id="userDropdown"
                             aria-labelledby="userMenuBtn" aria-hidden="true">
@@ -292,7 +291,7 @@
                             </li>
                             <li class="dropdown-item">
                                 <a href="{{ route('profile.index') }}">
-                                    <i class="fa-solid fa-user" aria-hidden="true"></i> {{ __('app.nav_profile') }}
+                                    <i data-lucide="user" aria-hidden="true"></i> {{ __('app.nav_profile') }}
                                 </a>
                             </li>
                             <li aria-hidden="true" style="height:1px;background:var(--bs-outline);margin:4px 6px;"></li>
@@ -300,7 +299,7 @@
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="nav-logout-btn">
-                                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{ __('app.nav_logout') }}
+                                        <i data-lucide="log-out" aria-hidden="true"></i> {{ __('app.nav_logout') }}
                                     </button>
                                 </form>
                             </li>
@@ -320,14 +319,14 @@
 </header>
 
 {{-- ═══ MAIN ═══ --}}
-<main id="main-content" class="@yield('main_class', 'main-default')" style="min-height:70vh;" tabindex="-1">
+<main id="main-content" class="@yield('main_class', 'main-default')" @unless($isCustomerAccountPage) style="min-height:70vh;" @endunless tabindex="-1">
     @yield('content')
 </main>
 
 {{-- ═══ FOOTER ═══ --}}
 <x-site-footer :compact="$isTransactionalPage || $isCustomerAccountPage || request()->routeIs('terms', 'privacy')" />
 
-<x-site-notifications />
+<x-site-notifications :show-routine-feedback="!$isTransactionalPage" />
 <script src="{{ asset('js/editorial-cursor.js') }}?v={{ filemtime(public_path('js/editorial-cursor.js')) }}" defer></script>
 <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 @include('layouts.partials.form-navigation')

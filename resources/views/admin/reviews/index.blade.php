@@ -52,7 +52,7 @@
             <input type="hidden" name="status" value="{{ request('status') }}">
         @endif
         <div class="rv-filter-select-wrap">
-            <i class="fa-solid fa-location-dot" style="font-size:11px;color:var(--adm-muted);"></i>
+            <i data-lucide="map-pin" style="font-size:11px;color:var(--adm-muted);"></i>
             <label for="reviewDestination" class="sr-only">{{ __('review.destination') }}</label>
             <select id="reviewDestination" name="destination_id" class="rv-filter-select" onchange="this.form.requestSubmit()">
                 <option value="">{{ __('review.all_destinations') }}</option>
@@ -64,7 +64,7 @@
         @if(request()->hasAny(['status', 'destination_id']))
             <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm bk-filter-btn--clear"
                title="Hapus filter" aria-label="Hapus filter ulasan">
-                <i class="fa-solid fa-xmark"></i> {{ __('review.reset') }}
+                <i data-lucide="x"></i> {{ __('review.reset') }}
             </a>
         @endif
     </form>
@@ -74,7 +74,7 @@
 <div class="rv-panel">
     @if($reviews->isEmpty())
         <div class="rv-empty">
-            <i class="fa-solid fa-star-half-stroke" style="font-size:32px;color:var(--adm-muted);display:block;margin-bottom:12px;"></i>
+            <i data-lucide="star-half" style="font-size:32px;color:var(--adm-muted);display:block;margin-bottom:12px;"></i>
             <strong>{{ __('review.no_reviews') }}</strong>
         </div>
     @else
@@ -101,7 +101,7 @@
                 <td>
                     <div class="rv-stars">
                         @for($i=1;$i<=5;$i++)
-                            <i class="fa-solid fa-star rv-star {{ $i <= $review->rating ? 'rv-star--filled' : 'rv-star--empty' }}"></i>
+                            <i data-lucide="star" class="rv-star {{ $i <= $review->rating ?'rv-star--filled' : 'rv-star--empty' }}"></i>
                         @endfor
                         <span class="rv-rating-num">{{ $review->rating }}.0</span>
                     </div>
@@ -130,7 +130,7 @@
                     <div class="rv-action-menu">
                         <button type="button" class="rv-action-trigger" aria-expanded="false" aria-controls="review-actions-{{ $review->id }}"
                                 aria-label="{{ __('review.action') }} untuk {{ $review->booking?->user?->name ?? $review->id }}">
-                            Tindakan <i class="fa-solid fa-chevron-down rv-action-chevron" aria-hidden="true"></i>
+                            Tindakan <i data-lucide="chevron-down" class="rv-action-chevron" aria-hidden="true"></i>
                         </button>
                         <div id="review-actions-{{ $review->id }}" class="rv-action-dropdown" hidden>
                             {{-- Approve --}}
@@ -138,7 +138,7 @@
                             <form method="POST" action="{{ route('admin.reviews.approve', $review) }}" class="rv-action-form">
                                 @csrf
                                 <button type="submit" class="rv-btn rv-btn--approve">
-                                    <i class="fa-solid fa-check" aria-hidden="true"></i> {{ __('review.approve') }}
+                                    <i data-lucide="check" aria-hidden="true"></i> {{ __('review.approve') }}
                                 </button>
                             </form>
                             @endif
@@ -148,7 +148,7 @@
                             <form method="POST" action="{{ route('admin.reviews.unpublish', $review) }}" class="rv-action-form">
                                 @csrf
                                 <button type="submit" class="rv-btn rv-btn--unpublish">
-                                    <i class="fa-solid fa-eye-slash" aria-hidden="true"></i> {{ __('review.unpublish') }}
+                                    <i data-lucide="eye-off" aria-hidden="true"></i> {{ __('review.unpublish') }}
                                 </button>
                             </form>
                             @endif
@@ -157,7 +157,7 @@
                             @if($state !== 'rejected')
                             <details class="rv-action-details">
                                 <summary class="rv-action-item rv-action-item--default">
-                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ __('review.reject') }}
+                                    <i data-lucide="x" aria-hidden="true"></i> {{ __('review.reject') }}
                                 </summary>
                                 <form method="POST" action="{{ route('admin.reviews.reject', $review) }}" class="rv-reject-form">
                                     @csrf
@@ -173,7 +173,7 @@
                             <div class="rv-action-divider" role="separator"></div>
                             <details class="rv-action-details">
                                 <summary class="rv-action-item rv-action-item--destructive">
-                                    <i class="fa-solid fa-ticket-slash" aria-hidden="true"></i> {{ __('review.revoke_reward') }}
+                                    <i data-lucide="ticket" aria-hidden="true"></i> {{ __('review.revoke_reward') }}
                                 </summary>
                                 <form method="POST" action="{{ route('admin.review-rewards.revoke', $voucher) }}"
                                       data-confirm-message="{{ __('review.revoke_help') }}" data-confirm-action="{{ __('review.revoke_reward') }}"
@@ -201,7 +201,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="rv-action-item rv-action-item--destructive">
-                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> {{ __('review.remove') }}
+                                    <i data-lucide="trash-2" aria-hidden="true"></i> {{ __('review.remove') }}
                                 </button>
                             </form>
                         </div>

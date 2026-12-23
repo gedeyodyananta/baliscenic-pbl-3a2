@@ -35,13 +35,13 @@
                 @if(($sort ?? 'recommended') !== 'recommended')
                     <input type="hidden" name="sort" value="{{ $sort }}">
                 @endif
-                <i class="fa-solid fa-magnifying-glass flex-[0_0_16px] text-[0.875rem] text-center" aria-hidden="true"></i>
+                <i data-lucide="search" class="flex-[0_0_16px] text-[0.875rem] text-center" aria-hidden="true"></i>
                 <input type="search" id="dest-search" name="search" value="{{ request('search') }}"
                        class="w-full min-w-0 h-full px-3 border-0 outline-0 bg-transparent text-inherit font-sans text-[16px]/[1.5] font-normal"
                        aria-label="{{ __('app.search') }}" aria-controls="destinations"
                        placeholder="{{ __('app.dest_search_placeholder') }}" autocomplete="off">
                 <button type="button" class="dest-explore-search__clear focus-visible:outline-2 focus-visible:outline-current focus-visible:-outline-offset-2" aria-label="{{ __('app.dest_clear_search') }}" hidden>
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <i data-lucide="x" aria-hidden="true"></i>
                 </button>
             </form>
         </div>
@@ -80,7 +80,7 @@
                             @endforeach
                             @if(request()->filled('category'))
                                 <a href="{{ route('destinations.index') }}" class="{{ $filterBaseCls }} gap-[0.4rem] hidden max-[720px]:inline-flex dest-explore-reset--mobile" data-destination-reset>
-                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <i data-lucide="x" aria-hidden="true"></i>
                                     {{ __('app.dest_reset') }}
                                 </a>
                             @endif
@@ -90,7 +90,7 @@
                     <div class="dest-explore-controls__meta flex flex-wrap items-center justify-end gap-[0.75rem_1rem]">
                         @if(request()->hasAny(['search', 'category']) || ($sort ?? 'recommended') !== 'recommended')
                             <a href="{{ route('destinations.index') }}" @class([$filterBaseCls . ' gap-[0.4rem] dest-explore-reset', 'dest-explore-reset--desktop']) data-destination-reset>
-                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <i data-lucide="x" aria-hidden="true"></i>
                                 {{ __('app.dest_reset') }}
                             </a>
                         @endif

@@ -231,7 +231,7 @@
                 <div class="adm-form-group full">
                     <label for="new_photos">Unggah foto</label>
                     <label for="new_photos" class="dest-upload-box" style="display:block;">
-                        <div class="dest-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                        <div class="dest-upload-icon"><i data-lucide="cloud-upload"></i></div>
                         <div class="dest-upload-title">Pilih foto destinasi</div>
                         <div class="dest-upload-hint">JPG, JPEG, PNG, atau WEBP (maks. 5 MB per gambar; dapat memilih beberapa)</div>
                         <div class="dest-upload-files" id="destUploadFileList"></div>
@@ -256,12 +256,12 @@
                                          width="240" height="160" loading="lazy"
                                          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                                     <div class="dest-photo-placeholder" style="display:none;">
-                                        <i class="fa-solid fa-image"></i>
+                                        <i data-lucide="image"></i>
                                         <span>Gambar tidak tersedia</span>
                                     </div>
                                 @else
                                     <div class="dest-photo-placeholder">
-                                        <i class="fa-solid fa-image"></i>
+                                        <i data-lucide="image"></i>
                                         <span>Gambar tidak tersedia</span>
                                     </div>
                                 @endif

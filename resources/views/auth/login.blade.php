@@ -17,7 +17,7 @@
             {{-- Email --}}
             <x-form.field variant="auth" for="email" :label="__('app.login_email')"
                           :error="$errors->first('email')" error-id="email-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-envelope"
+                <x-form.input variant="auth" icon="mail"
                               type="email" id="email" name="email" :value="old('email')"
                               placeholder="email@example.com" autocomplete="email"
                               aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
@@ -28,7 +28,7 @@
             {{-- Password --}}
             <x-form.field variant="auth" for="password" :label="__('app.login_password')"
                           :error="$errors->first('password')" error-id="password-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-lock" :password-toggle="true"
+                <x-form.input variant="auth" icon="lock" :password-toggle="true"
                               type="password" id="password" name="password"
                               placeholder="••••••••" autocomplete="current-password"
                               aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
@@ -53,7 +53,7 @@
             {{-- Submit --}}
             <x-button type="submit" variant="auth">
                 {{ __('app.login_btn') }}
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
             </x-button>
         </form>
 

@@ -18,7 +18,7 @@
 
 <div {{ $attributes->class($classes) }}>
     @if($icon)
-        <i class="{{ $icon }} mb-3 text-primary text-[24px]" aria-hidden="true"></i>
+        <i data-lucide="{{ $icon }}" class="mb-3 text-primary text-[24px]" aria-hidden="true"></i>
     @endif
 
     @if($title)

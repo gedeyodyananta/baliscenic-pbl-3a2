@@ -13,7 +13,7 @@
 
             <x-card :compact-mobile="$destinations->isNotEmpty()">
                 @if($destinations->isEmpty())
-                    <x-empty-state variant="account" icon="fa-regular fa-heart"
+                    <x-empty-state variant="account" icon="heart"
                                    :title="__('app.saved_destinations_empty_title')"
                                    :description="__('app.saved_destinations_empty_body')">
                         <x-button :href="route('destinations.index')" variant="primary">{{ __('app.saved_destinations_browse') }}</x-button>
@@ -40,7 +40,7 @@
                             </article>
                         @endforeach
                     </div>
-                    <x-empty-state variant="account" icon="fa-regular fa-heart"
+                    <x-empty-state variant="account" icon="heart"
                                    :title="__('app.saved_destinations_empty_title')"
                                    :description="__('app.saved_destinations_empty_body')"
                                    data-saved-destinations-empty hidden>

@@ -33,31 +33,31 @@
         <a href="{{ route('profile.index') }}"
            class="{{ $linkBase }} {{ $active === 'profile' ? $linkActive : $linkIdle }}"
            @if($active === 'profile') aria-current="page" @endif>
-            <i class="fa-solid fa-user" aria-hidden="true"></i>
+            <i data-lucide="user" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.nav_profile') }}</span>
         </a>
         <a href="{{ route('profile.bookings') }}"
            class="{{ $linkBase }} {{ $active === 'booking' ? $linkActive : $linkIdle }}"
            @if($active === 'booking') aria-current="page" @endif>
-            <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+            <i data-lucide="calendar-check" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.nav_my_bookings') }}</span>
         </a>
         <a href="{{ route('saved-destinations.index') }}"
            class="{{ $linkBase }} {{ $active === 'saved_destinations' ? $linkActive : $linkIdle }}"
            @if($active === 'saved_destinations') aria-current="page" @endif>
-            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <i data-lucide="heart" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.saved_destinations_title') }}</span>
         </a>
         <a href="{{ route('vouchers.index') }}"
            class="{{ $linkBase }} {{ $active === 'vouchers' ? $linkActive : $linkIdle }}"
            @if($active === 'vouchers') aria-current="page" @endif>
-            <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+            <i data-lucide="ticket" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.vouchers_title') }}</span>
         </a>
         <a href="{{ route('notifications.index') }}"
            class="{{ $linkBase }} {{ $active === 'user_notifications' ? $linkActive : $linkIdle }}"
            @if($active === 'user_notifications') aria-current="page" @endif>
-            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            <i data-lucide="bell" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.nav_notifications') }}</span>
             @if($unreadCount > 0)
                 <x-badge variant="count" class="ml-auto"
@@ -69,13 +69,13 @@
         <a href="{{ route('profile.password') }}"
            class="{{ $linkBase }} {{ $active === 'password' ? $linkActive : $linkIdle }}"
            @if($active === 'password') aria-current="page" @endif>
-            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <i data-lucide="lock" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.account_password') }}</span>
         </a>
         <form method="POST" action="{{ route('logout') }}" class="max-[860px]:col-span-full max-[360px]:col-auto">
             @csrf
             <button type="submit" class="{{ $linkBase }} w-full border-0 bg-transparent text-left text-[#b91c1c] mt-2 pt-[14px] border-t border-[var(--bs-outline)] max-[560px]:border-t-0 max-[560px]:mt-0 max-[560px]:pt-[10px] hover:bg-[#fef2f2] hover:text-[#991b1b] [&_i]:!text-[#b91c1c]">
-                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <i data-lucide="log-out" aria-hidden="true"></i>
                 <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.nav_logout') }}</span>
             </button>
         </form>

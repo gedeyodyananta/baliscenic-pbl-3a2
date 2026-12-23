@@ -13,7 +13,7 @@
 
             <x-card>
                 @if($vouchers->isEmpty())
-                    <x-empty-state variant="account" icon="fa-solid fa-ticket"
+                    <x-empty-state variant="account" icon="ticket"
                                    :title="__('app.vouchers_empty_title')"
                                    :description="__('app.vouchers_empty_body')">
                         <x-button :href="route('profile.bookings')" variant="primary">{{ __('app.nav_my_bookings') }}</x-button>

@@ -19,7 +19,7 @@
 @if($variant === 'auth')
     <div class="relative flex items-center w-full max-w-full box-border">
         @if($icon)
-            <i class="{{ $icon }} absolute left-[13px] top-1/2 -translate-y-1/2 text-charcoal-muted text-[13px] pointer-events-none z-[1]" aria-hidden="true"></i>
+            <i data-lucide="{{ $icon }}" class="absolute left-[13px] top-1/2 -translate-y-1/2 text-charcoal-muted text-[13px] pointer-events-none z-[1]" aria-hidden="true"></i>
         @endif
         <input {{ $attributes->class($inputClass) }}>
         @if($passwordToggle && $targetId)

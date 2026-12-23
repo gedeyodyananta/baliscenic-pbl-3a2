@@ -9,8 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/icons.js'])
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -264,7 +263,7 @@
 
         @if($errors->any())
         <div class="al-alert" role="alert">
-            <div class="al-alert-icon"><i class="fa-solid fa-exclamation"></i></div>
+            <div class="al-alert-icon"><i data-lucide="circle-alert"></i></div>
             <div class="al-alert-body">
                 <div class="al-alert-title">Gagal Masuk</div>
                 <div class="al-alert-text">{{ $errors->first() }}</div>
@@ -278,7 +277,7 @@
             <div>
                 <label for="username" class="al-field-label">Nama pengguna</label>
                 <div class="al-input-wrap">
-                    <i class="fa-solid fa-user al-input-icon" aria-hidden="true"></i>
+                    <i data-lucide="user" class="al-input-icon" aria-hidden="true"></i>
                     <input type="text"
                            id="username"
                            name="username"
@@ -293,7 +292,7 @@
             <div>
                 <label for="password" class="al-field-label">Kata sandi</label>
                 <div class="al-input-wrap">
-                    <i class="fa-solid fa-lock al-input-icon" aria-hidden="true"></i>
+                    <i data-lucide="lock" class="al-input-icon" aria-hidden="true"></i>
                     <input type="password"
                            id="password"
                            name="password"
@@ -316,12 +315,12 @@
             </div>
 
             <button type="submit" class="al-submit">
-                Masuk <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                Masuk <i data-lucide="arrow-right" aria-hidden="true"></i>
             </button>
         </form>
 
         <a href="{{ url('/') }}" class="al-back">
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke situs Bali Scenic
+            <i data-lucide="arrow-left" aria-hidden="true"></i> Kembali ke situs Bali Scenic
         </a>
 
     </div>

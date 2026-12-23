@@ -288,7 +288,7 @@
                 </p>
                 <div class="grid gap-0 w-full m-0 mb-[30px] border-t border-[var(--bs-outline)]">
                     <div class="py-[17px] border-b border-[var(--bs-outline)]">
-                        <i class="fa-solid fa-leaf hidden" aria-hidden="true"></i>
+                        <i data-lucide="leaf" class="hidden" aria-hidden="true"></i>
                         <span class="block text-[var(--bs-on-surface)] font-sans text-[15px] font-bold">
                             {{ __('app.hp_story_feat_1_title') }}
                         </span>
@@ -297,7 +297,7 @@
                         </span>
                     </div>
                     <div class="py-[17px] border-b border-[var(--bs-outline)]">
-                        <i class="fa-solid fa-recycle hidden" aria-hidden="true"></i>
+                        <i data-lucide="recycle" class="hidden" aria-hidden="true"></i>
                         <span class="block text-[var(--bs-on-surface)] font-sans text-[15px] font-bold">
                             {{ __('app.hp_story_feat_2_title') }}
                         </span>
@@ -332,7 +332,7 @@
             <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }} min-w-0 pt-[26px] max-[700px]:pt-[19px] border-t-2 border-[var(--bs-primary)]">
                 <div class="flex gap-1 mb-[17px]" role="img" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
                     @for($s = 1; $s <= 5; $s++)
-                        <i class="fa-solid fa-star text-[13px] {{ $s <= $review->rating ? 'text-[var(--bs-primary)]' : 'text-[var(--bs-outline)]' }}" aria-hidden="true"></i>
+                        <i data-lucide="star" class="text-[13px] {{ $s <= $review->rating ?'text-[var(--bs-primary)]' : 'text-[var(--bs-outline)]' }}" aria-hidden="true"></i>
                     @endfor
                 </div>
                 <p class="m-0 mb-[21px] text-[var(--bs-on-surface)] font-serif text-[19px]/[1.55]">"{{ Str::limit($review->comment, 120) }}"</p>

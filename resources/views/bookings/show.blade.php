@@ -71,7 +71,7 @@
                         </span>
                     </div>
                     <span class="bk-eticket-confirmed-badge" id="payment-status" role="status">
-                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <i data-lucide="circle-check" aria-hidden="true"></i>
                         {{ app()->getLocale() === 'id' ? 'Pembayaran terverifikasi' : 'Payment verified' }}
                     </span>
                 </header>
@@ -95,7 +95,7 @@
                                 {{ $booking->destination?->localizedName() ?? (app()->getLocale() === 'id' ? 'Destinasi' : 'Destination') }}
                             </p>
                             <p class="bk-eticket-dest-loc">
-                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                                <i data-lucide="map-pin" aria-hidden="true"></i>
                                 {{ $booking->destination?->displayLocation('Bali') ?? 'Bali' }}
                             </p>
                         </div>
@@ -139,17 +139,17 @@
                         data-export-title="{{ app()->getLocale() === 'id' ? 'E-tiket Bali Scenic' : 'Bali Scenic e-ticket' }}"
                         data-download-message="{{ app()->getLocale() === 'id' ? 'Unduhan e-tiket dalam format HTML dimulai.' : 'Your HTML e-ticket is downloading.' }}"
                         data-download-error="{{ app()->getLocale() === 'id' ? 'Tiket tidak dapat diunduh. Silakan gunakan Cetak.' : 'The ticket could not be downloaded. Please use Print instead.' }}">
-                    <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    <i data-lucide="download" aria-hidden="true"></i>
                     <span>{{ app()->getLocale() === 'id' ? 'Unduh tiket' : 'Download ticket' }}</span>
                 </button>
                 <button type="button" class="eticket-action" id="print-ticket" onclick="window.print()">
-                    <i class="fa-solid fa-print" aria-hidden="true"></i>
+                    <i data-lucide="printer" aria-hidden="true"></i>
                     <span>{{ app()->getLocale() === 'id' ? 'Cetak tiket' : 'Print ticket' }}</span>
                 </button>
                 <button type="button" class="eticket-action" id="copy-booking-code"
                         data-copy-success="{{ app()->getLocale() === 'id' ? 'Kode pemesanan berhasil disalin.' : 'Booking code copied.' }}"
                         data-copy-error="{{ app()->getLocale() === 'id' ? 'Kode tidak dapat disalin. Pilih kode pemesanan lalu salin secara manual.' : 'Could not copy the booking code. Select the code and copy it manually.' }}">
-                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    <i data-lucide="copy" aria-hidden="true"></i>
                     <span>{{ __('app.booking_code_copy') }}</span>
                 </button>
             </div>
@@ -349,7 +349,7 @@
                     <h2 class="m-0 mb-4 text-[var(--flow-deep-forest)] font-[var(--flow-display)] text-[21px]/[1.3] max-[520px]:text-[20px] font-semibold" id="review-title">{{ __('app.booking_your_review') }}</h2>
                     <div class="flex gap-[5px] mb-[10px] text-[#795d19]" aria-label="{{ $booking->review->rating }} {{ app()->getLocale() === 'id' ? 'bintang' : 'stars' }}">
                         @for($i = 1; $i <= 5; $i++)
-                            <i class="fa-solid fa-star" aria-hidden="true" style="color:{{ $i <= $booking->review->rating ? '#795d19' : '#767b75' }};"></i>
+                            <i data-lucide="star" aria-hidden="true" style="color:{{ $i <= $booking->review->rating ? '#795d19' : '#767b75' }};"></i>
                         @endfor
                     </div>
                     <p class="m-0 mb-4 text-[var(--flow-muted)] text-[14px]/[1.6]">{{ $booking->review->comment ?? '' }}</p>
@@ -383,7 +383,6 @@
             \App\Models\Booking::STATUS_CANCELLED => __('app.booking_cancelled_notif_title'),
         ],
         'messages' => [
-            'verified' => __('app.booking_payment_verified_notif_title'),
             'underReview' => __('app.booking_payment_review_pending'),
             'changeMethod' => __('app.booking_payment_change_method'),
             'continuePayment' => __('app.booking_payment_continue'),

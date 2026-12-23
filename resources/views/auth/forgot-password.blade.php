@@ -14,7 +14,7 @@
 
             <x-form.field variant="auth" for="email" :label="__('app.login_email')"
                           :error="$errors->first('email')" error-id="email-error" error-role="alert">
-                <x-form.input variant="auth" icon="fa-solid fa-envelope"
+                <x-form.input variant="auth" icon="mail"
                               type="email" id="email" name="email" :value="old('email')"
                               placeholder="email@example.com" autocomplete="email"
                               aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
@@ -24,7 +24,7 @@
 
             <x-button type="submit" variant="auth">
                 {{ __('app.password_reset_send_link') }}
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
             </x-button>
         </form>
 </x-auth-shell>

@@ -1,3 +1,5 @@
+@props(['showRoutineFeedback' => true])
+
 @php
     $successDetail = session()->pull('notification_detail');
     $flashTypes = ['success' => 'success', 'status' => 'info', 'warning' => 'warning', 'info' => 'info', 'error' => 'error'];
@@ -9,7 +11,7 @@
             @php
                 $message = session()->pull($key);
             @endphp
-            @if(is_string($message) && filled($message))
+            @if(is_string($message) && filled($message) && ($showRoutineFeedback || in_array($type, ['warning', 'error'], true)))
                 <x-site-notice :type="$type" :message="$message" :detail="$key === 'success' ? $successDetail : null" />
             @endif
         @endforeach

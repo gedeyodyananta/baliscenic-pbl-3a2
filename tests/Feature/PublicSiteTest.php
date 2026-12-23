@@ -426,7 +426,7 @@ class PublicSiteTest extends TestCase
         $response = $this->get('/destinations/'.$destination->slug)
             ->assertOk()
             ->assertSee($destination->name)
-            ->assertSee('fa-location-dot', false)
+            ->assertSee('data-lucide="map-pin"', false)
             ->assertSee('dest-detail-hero', false)
             ->assertDontSee('destination-detail.css?v=', false)
             ->assertSee('destination-covers/detail-test.webp', false)

@@ -22,7 +22,7 @@
                     <strong class="font-sans text-[14px]/[1.4] font-bold">{{ __('app.account_booking_history') }}</strong>
                     <span class="text-[rgba(240,235,227,0.8)] font-sans text-[12px]/[1.6]">{{ __('app.account_booking_history_description') }}</span>
                 </span>
-                <i class="fa-solid fa-arrow-right flex-[0_0_auto] text-[16px] text-current transition-transform duration-[180ms] ease-out motion-reduce:transition-none group-hover:translate-x-[3px]" aria-hidden="true"></i>
+                <i data-lucide="arrow-right" class="flex-[0_0_auto] text-[16px] text-current transition-transform duration-[180ms] ease-out motion-reduce:transition-none group-hover:translate-x-[3px]" aria-hidden="true"></i>
             </a>
 
             <x-card tag="section" :title="__('app.account_personal_information')" title-id="usr-personal-information-title" aria-labelledby="usr-personal-information-title">
@@ -53,7 +53,7 @@
                             <span class="text-[#5A625C] font-sans text-[12px]/[1.6]">{{ __('app.account_update_profile_description') }}</span>
                         </span>
                         <span class="{{ $settingActionCls }}">
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            <i data-lucide="arrow-right" aria-hidden="true"></i>
                         </span>
                     </a>
                     <a href="{{ route('profile.password') }}" class="{{ $settingRowCls }}">
@@ -62,7 +62,7 @@
                             <span class="text-[#5A625C] font-sans text-[12px]/[1.6]">{{ __('app.account_password_description') }}</span>
                         </span>
                         <span class="{{ $settingActionCls }}">
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            <i data-lucide="arrow-right" aria-hidden="true"></i>
                         </span>
                     </a>
                     @foreach([
@@ -79,7 +79,7 @@
                                         {{ $unreadNotificationCount }} {{ app()->getLocale() === 'id' ? 'notifikasi belum dibaca' : 'unread notifications' }}
                                     </span>
                                 @endif
-                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                <i data-lucide="arrow-right" aria-hidden="true"></i>
                             </span>
                         </a>
                     @endforeach

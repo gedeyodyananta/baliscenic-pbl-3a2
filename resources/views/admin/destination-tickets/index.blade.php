@@ -5,7 +5,7 @@
 
 @section('top_actions')
     <a href="{{ route('admin.destinations.create') }}" class="adm-btn adm-btn-gold adm-btn-sm">
-        <i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah destinasi
+        <i data-lucide="plus" aria-hidden="true"></i> Tambah destinasi
     </a>
 @endsection
 
@@ -46,7 +46,7 @@
 .d2-status-draft { background:#fee2e2; color:#991b1b; }
 .d2-table .adm-actions { flex-wrap:nowrap; }
 .d2-table .adm-actions .adm-btn { padding-inline:10px; white-space:nowrap; font-size:12px; }
-.d2-table .adm-actions .fa-solid { font-size:12px; }
+.d2-table .adm-actions .lucide { font-size:12px; }
 .d2-table-footer { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid var(--adm-border); background:#F8F8F4; flex-wrap:wrap; gap:10px; }
 @media (max-width:640px) {
     .d2-search-input { flex-basis:100%; max-width:none; }
@@ -69,7 +69,7 @@
     <input type="text" id="dest-search" name="search" value="{{ request('search') }}"
            placeholder="Cari nama atau lokasi..." class="d2-search-input">
     <button type="submit" class="adm-btn adm-btn-primary adm-btn-sm">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Cari
+        <i data-lucide="search" aria-hidden="true"></i> Cari
     </button>
     @if(request()->filled('search'))
         <a href="{{ route('admin.destinations.index') }}" class="adm-btn adm-btn-outline adm-btn-sm"
@@ -106,15 +106,15 @@
                             @if($thumbUrl)
                                 <img src="{{ $thumbUrl }}" alt="{{ $item->name }}" class="d2-thumb" loading="lazy"
                                      onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex';">
-                                <div class="d2-thumb-placeholder" style="display:none;"><i class="fa-solid fa-image"></i></div>
+                                <div class="d2-thumb-placeholder" style="display:none;"><i data-lucide="image"></i></div>
                             @else
-                                <div class="d2-thumb-placeholder"><i class="fa-solid fa-image"></i></div>
+                                <div class="d2-thumb-placeholder"><i data-lucide="image"></i></div>
                             @endif
                         </td>
                         <td>
                             <div class="d2-dest-name">{{ $item->name }}</div>
                             <div class="d2-loc-zone">
-                                <i class="fa-solid fa-location-dot d2-pin"></i>{{ $item->location ?? '-' }}
+                                <i data-lucide="map-pin" class="d2-pin"></i>{{ $item->location ?? '-' }}
                             </div>
                         </td>
                         <td>
@@ -141,14 +141,14 @@
                         <td>
                             <div class="adm-actions">
                                 <a href="{{ route('admin.destinations.edit', $item) }}" class="adm-btn adm-btn-outline adm-btn-sm">
-                                    <i class="fa-solid fa-pen" aria-hidden="true"></i> Ubah
+                                    <i data-lucide="pencil" aria-hidden="true"></i> Ubah
                                 </a>
                                 <form method="POST" action="{{ route('admin.destinations.destroy', $item) }}"
                                       onsubmit="admConfirmSubmit(event, 'Hapus destinasi ini?', 'Hapus')" style="margin:0;">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="adm-btn adm-btn-danger adm-btn-sm">
-                                        <i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus
+                                        <i data-lucide="trash-2" aria-hidden="true"></i> Hapus
                                     </button>
                                 </form>
                             </div>

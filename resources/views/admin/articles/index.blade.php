@@ -4,7 +4,7 @@
 
 @section('top_actions')
     <a href="{{ route('admin.articles.create') }}" class="adm-btn adm-btn-gold adm-btn-sm">
-        <i class="fa-solid fa-plus" aria-hidden="true"></i> Artikel baru
+        <i data-lucide="plus" aria-hidden="true"></i> Artikel baru
     </a>
 @endsection
 
@@ -18,7 +18,7 @@
 <div class="bk-table-panel">
     <form method="GET" class="bk-filter-bar">
         <div class="bk-search-wrap">
-            <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
+            <i data-lucide="search" class="bk-search-icon"></i>
             <input type="text" name="search" class="bk-search-input"
                    placeholder="Cari judul atau slug..."
                    aria-label="Cari artikel"
@@ -26,7 +26,7 @@
         </div>
 
         <div class="bk-filter-select-wrap">
-            <i class="fa-solid fa-filter" style="color:var(--adm-muted);font-size:12px;"></i>
+            <i data-lucide="filter" style="color:var(--adm-muted);font-size:12px;"></i>
             <select name="status" class="bk-filter-select" aria-label="Filter artikel berdasarkan status" onchange="this.form.requestSubmit()">
                 <option value="">Semua status</option>
                 <option value="{{ \App\Models\Article::STATUS_PUBLISHED }}" @selected(request('status') === \App\Models\Article::STATUS_PUBLISHED)>Terbit</option>

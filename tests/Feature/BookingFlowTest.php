@@ -399,8 +399,8 @@ class BookingFlowTest extends TestCase
         $this->actingAs($this->customer);
 
         foreach ([
-            Booking::STATUS_CANCELLED => ['Cancelled', 'Dibatalkan', 'fa-circle-xmark'],
-            Booking::STATUS_EXPIRED => ['Expired', 'Kedaluwarsa', 'fa-hourglass-end'],
+            Booking::STATUS_CANCELLED => ['Cancelled', 'Dibatalkan', 'data-lucide="circle-x"'],
+            Booking::STATUS_EXPIRED => ['Expired', 'Kedaluwarsa', 'data-lucide="hourglass"'],
         ] as $status => [$english, $indonesian, $icon]) {
             $booking = $this->makeBooking();
             $booking->update(['status' => $status]);
@@ -609,21 +609,16 @@ class BookingFlowTest extends TestCase
             ->assertSee($booking->booking_code)
             ->assertSee('booking-flow__intro-code', false)
             ->assertSee('booking-flow__intro-created', false)
-            ->assertSee('data-site-notice data-type="success"', false)
-            ->assertSee('Booking created.')
-            ->assertSee('Complete payment to confirm your booking and receive your e-ticket.')
-            ->assertSee('aria-label="Close notification"', false)
+            ->assertDontSee('data-site-notice data-type="success"', false)
+            ->assertDontSee('Booking created.')
             ->assertDontSee('class="alert alert-success"', false);
-
-        $this->assertSame(1, substr_count($paymentPage->getContent(), 'data-site-notice data-type="success"'));
-        $this->assertSame(1, substr_count($paymentPage->getContent(), 'Booking created.'));
 
         $this->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
             ->assertDontSee('Booking created.');
     }
 
-    public function test_booking_creation_toast_uses_indonesian_copy(): void
+    public function test_indonesian_payment_page_suppresses_routine_notices_and_keeps_warnings_and_errors(): void
     {
         $this->actingAs($this->customer)
             ->withSession(['locale' => 'id']);
@@ -642,15 +637,22 @@ class BookingFlowTest extends TestCase
         $booking = Booking::firstOrFail();
         $response->assertRedirect(route('bookings.show', $booking->booking_code));
 
-        $this->get(route('bookings.show', $booking->booking_code))
+        $this->withSession([
+            'success' => 'Pemesanan berhasil dibuat.',
+            'info' => 'Informasi rutin pemesanan.',
+            'warning' => 'Periksa status pembayaran.',
+            'error' => 'Pembayaran tidak tersedia.',
+        ])->get(route('bookings.show', $booking->booking_code))
             ->assertOk()
             ->assertSee('booking-flow__intro-code', false)
             ->assertSee('booking-flow__intro-created', false)
             ->assertSee('Kode pemesanan:')
             ->assertSee('Dibuat')
             ->assertSee('WITA')
-            ->assertSee('Pemesanan berhasil dibuat.')
-            ->assertSee('Selesaikan pembayaran untuk mengonfirmasi pemesanan dan mendapatkan e-tiket.')
+            ->assertDontSee('Pemesanan berhasil dibuat.')
+            ->assertDontSee('Informasi rutin pemesanan.')
+            ->assertSee('Periksa status pembayaran.')
+            ->assertSee('Pembayaran tidak tersedia.')
             ->assertSee('aria-label="Tutup notifikasi"', false)
             ->assertDontSee('class="alert alert-success"', false);
     }

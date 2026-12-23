@@ -49,7 +49,7 @@
         @endif
         <h1 id="destination-title" class="m-0 max-w-[14ch] text-[var(--bs-on-primary)] public-hero-title">{{ $destination->localizedName() }}</h1>
         <p class="dest-detail-hero__location m-0 mt-[1.5rem] flex items-center gap-[0.65rem] font-sans text-[0.95rem] leading-[1.5] font-semibold text-white/96 max-[640px]:mt-[1.1rem] max-[640px]:text-[0.88rem]">
-            <i class="fa-solid fa-location-dot text-[var(--bs-secondary)]" aria-hidden="true"></i>
+            <i data-lucide="map-pin" class="text-[var(--bs-secondary)]" aria-hidden="true"></i>
             <span>{{ $destination->displayLocation('Bali') }}</span>
         </p>
         <x-destination-rating :destination="$destination" :count="$reviewCount" :average="$averageRating" variant="detail" href="#destination-reviews" class="dest-detail-hero__rating" />
@@ -72,13 +72,13 @@
                 <div class="dest-detail-booking__availability min-w-0 border-l border-white/20 min-[901px]:flex min-[901px]:flex-col min-[901px]:justify-center max-[640px]:border-0">
                     @if($destination->isTemporarilyClosed())
                         <p class="dest-detail-booking__status dest-detail-booking__status--closed m-0 mt-[0.65rem] flex items-center gap-[0.6rem] font-sans text-[0.98rem] leading-[1.5] font-semibold text-[var(--bs-on-primary)] min-[901px]:mt-0">
-                            <i class="fa-solid fa-circle-pause text-[var(--bs-secondary)]" aria-hidden="true"></i>
+                            <i data-lucide="circle-pause" class="text-[var(--bs-secondary)]" aria-hidden="true"></i>
                             {{ __('app.availability_temporarily_closed') }}
                         </p>
                         <p class="dest-detail-booking__message m-0 mt-[0.45rem] font-sans text-[0.84rem] leading-[1.55] font-normal text-white/84">{{ __('app.dest_temporarily_closed_desc') }}</p>
                     @else
                         <p class="dest-detail-booking__status m-0 mt-[0.65rem] flex items-center gap-[0.6rem] font-sans text-[0.98rem] leading-[1.5] font-semibold text-[var(--bs-on-primary)] min-[901px]:mt-0">
-                            <i class="fa-solid fa-circle-check text-[var(--bs-secondary)]" aria-hidden="true"></i>
+                            <i data-lucide="circle-check" class="text-[var(--bs-secondary)]" aria-hidden="true"></i>
                             {{ __('app.availability_available') }}
                         </p>
                     @endif
@@ -92,12 +92,12 @@
                     @if(!$destination->isTemporarilyClosed())
                         @auth
                             <a href="{{ route('bookings.create', ['destination_id' => $destination->id]) }}" class="dest-detail-booking__cta flex min-h-[52px] items-center justify-center gap-[0.65rem] bg-[var(--bs-surface-ivory)] px-[1.1rem] py-[0.85rem] text-center font-sans text-[0.85rem] leading-[1.4] font-bold tracking-[0.035em] text-[var(--bs-primary-dark)] no-underline transition-colors duration-[180ms] ease-in-out hover:bg-[var(--bs-secondary)] hover:text-[var(--bs-primary-dark)] active:bg-[var(--bs-secondary)] active:brightness-[0.92]">
-                                <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+                                <i data-lucide="ticket" aria-hidden="true"></i>
                                 {{ __('app.dest_book_btn') }}
                             </a>
                         @else
                             <a href="{{ route('login', ['booking_destination' => $destination->slug]) }}" class="dest-detail-booking__cta flex min-h-[52px] items-center justify-center gap-[0.65rem] bg-[var(--bs-surface-ivory)] px-[1.1rem] py-[0.85rem] text-center font-sans text-[0.85rem] leading-[1.4] font-bold tracking-[0.035em] text-[var(--bs-primary-dark)] no-underline transition-colors duration-[180ms] ease-in-out hover:bg-[var(--bs-secondary)] hover:text-[var(--bs-primary-dark)] active:bg-[var(--bs-secondary)] active:brightness-[0.92]">
-                                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                <i data-lucide="user" aria-hidden="true"></i>
                                 {{ __('app.dest_login_book') }}
                             </a>
                             <p class="dest-detail-booking__register m-0 mt-[0.65rem] text-center font-sans text-[0.8rem] leading-[1.5] font-normal text-white/86">
@@ -145,7 +145,7 @@
                                 @if($destination->maps_url)
                                     <a href="{{ $destination->maps_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[44px] items-center gap-[0.45rem] font-sans text-[0.83rem] leading-[1.45] font-semibold text-[var(--bs-on-primary)] underline underline-offset-[0.2em] hover:decoration-2">
                                         {{ __('app.dest_get_directions') }}
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-[0.68rem]" aria-hidden="true"></i>
+                                        <i data-lucide="external-link" class="text-[0.68rem]" aria-hidden="true"></i>
                                     </a>
                                 @endif
                             </dd>
@@ -165,7 +165,7 @@
                     <div class="dest-detail-gallery__controls col-start-2 row-span-2 row-start-1 flex items-center gap-[0.8rem] pb-[0.2rem] max-[640px]:col-start-1 max-[640px]:row-span-1 max-[640px]:row-auto max-[640px]:mt-[0.7rem]" role="group" aria-label="{{ __('app.dest_gallery_controls') }}">
                         @if($galleryPhotos->count() > 1)
                             <button type="button" data-gallery-previous aria-label="{{ __('app.dest_gallery_previous') }}" class="grid h-[48px] w-[48px] cursor-pointer place-items-center border border-white/50 bg-transparent text-[var(--bs-on-primary)] transition-[color,background-color,border-color,transform] duration-[160ms] ease-in-out max-[640px]:h-[46px] max-[640px]:w-[46px]">
-                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <i data-lucide="arrow-left" aria-hidden="true"></i>
                             </button>
                         @endif
                         <span class="dest-detail-gallery__counter min-w-[4.7rem] text-center font-sans text-[0.82rem] leading-[1.4] font-medium text-[var(--bs-on-primary)] tabular-nums" aria-live="polite" aria-atomic="true"
@@ -174,7 +174,7 @@
                         </span>
                         @if($galleryPhotos->count() > 1)
                             <button type="button" data-gallery-next aria-label="{{ __('app.dest_gallery_next') }}" class="grid h-[48px] w-[48px] cursor-pointer place-items-center border border-white/50 bg-transparent text-[var(--bs-on-primary)] transition-[color,background-color,border-color,transform] duration-[160ms] ease-in-out max-[640px]:h-[46px] max-[640px]:w-[46px]">
-                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                <i data-lucide="arrow-right" aria-hidden="true"></i>
                             </button>
                         @endif
                     </div>
@@ -252,7 +252,7 @@
                             @if($facilities !== [])
                                 <div class="dest-visitor-col">
                                     <p class="dest-vi-col-label m-0 mb-[0.9rem] flex items-center gap-[0.5rem] font-sans text-[0.7rem] leading-[1.4] font-bold tracking-[0.1em] text-[var(--bs-primary-dark)] uppercase">
-                                        <i class="fa-solid fa-layer-group text-[0.95rem] text-[var(--bs-primary)]" aria-hidden="true"></i>
+                                        <i data-lucide="layers" class="text-[0.95rem] text-[var(--bs-primary)]" aria-hidden="true"></i>
                                         {{ __('app.dest_facilities') }}
                                     </p>
                                     <ul class="dest-vi-facility-grid m-0 flex list-none flex-wrap gap-x-[0.55rem] gap-y-[0.45rem] p-0 [&_li]:rounded-[var(--bs-radius-pill)] [&_li]:border [&_li]:border-[var(--bs-outline-strong)] [&_li]:px-[0.7rem] [&_li]:py-[0.3rem] [&_li]:font-sans [&_li]:text-[0.82rem] [&_li]:leading-[1.4] [&_li]:font-normal [&_li]:text-[var(--bs-on-surface-var)] [&_li]:[overflow-wrap:anywhere]" aria-label="{{ __('app.dest_facilities') }}">
@@ -266,7 +266,7 @@
                             @if($guidelines !== [])
                                 <div class="dest-visitor-col">
                                     <p class="dest-vi-col-label m-0 mb-[0.9rem] flex items-center gap-[0.5rem] font-sans text-[0.7rem] leading-[1.4] font-bold tracking-[0.1em] text-[var(--bs-primary-dark)] uppercase">
-                                        <i class="fa-solid fa-circle-info text-[0.95rem] text-[var(--bs-primary)]" aria-hidden="true"></i>
+                                        <i data-lucide="info" class="text-[0.95rem] text-[var(--bs-primary)]" aria-hidden="true"></i>
                                         {{ __('app.dest_visitor_guidelines') }}
                                     </p>
                                     <ul class="dest-vi-guidelines-list m-0 list-disc py-0 pr-0 pl-[1.1rem] [&_li]:pl-[0.2rem] [&_li]:font-sans [&_li]:text-[0.9rem] [&_li]:leading-[1.7] [&_li]:font-normal [&_li]:text-[var(--bs-on-surface)] [&_li+li]:mt-[0.35rem]" aria-label="{{ __('app.dest_visitor_guidelines') }}">
@@ -299,7 +299,7 @@
                     <div class="dest-detail-rating flex items-center gap-[0.55rem] font-sans text-[0.9rem] leading-[1.4] font-medium text-[var(--bs-on-surface)]">
                         <span class="dest-detail-rating__stars inline-flex gap-[0.18rem] text-[var(--bs-charcoal-muted)]" role="img" aria-label="{{ $averageRating }} {{ __('app.dest_rating_of') }} 5">
                             @for($i = 1; $i <= 5; $i++)
-                                <i class="fa-solid fa-star {{ $i <= round($averageRating) ? 'is-filled text-[var(--bs-rating)]' : '' }}" aria-hidden="true"></i>
+                                <i data-lucide="star" class="{{ $i <= round($averageRating) ?'is-filled text-[var(--bs-rating)]' : '' }}" aria-hidden="true"></i>
                             @endfor
                         </span>
                         <strong>{{ number_format($averageRating, 1) }}</strong>
@@ -321,7 +321,7 @@
                             <strong>{{ $reviewer }}</strong>
                             <span class="dest-detail-review__stars ml-auto inline-flex gap-[0.18rem] text-[0.75rem] text-[var(--bs-charcoal-muted)]" role="img" aria-label="{{ __('app.dest_reviews') }} {{ $u->rating }} {{ __('app.dest_rating_of') }} 5">
                                 @for($i = 1; $i <= 5; $i++)
-                                    <i class="fa-solid fa-star {{ $i <= $u->rating ? 'is-filled text-[var(--bs-rating)]' : '' }}" aria-hidden="true"></i>
+                                    <i data-lucide="star" class="{{ $i <= $u->rating ?'is-filled text-[var(--bs-rating)]' : '' }}" aria-hidden="true"></i>
                                 @endfor
                             </span>
                         </div>

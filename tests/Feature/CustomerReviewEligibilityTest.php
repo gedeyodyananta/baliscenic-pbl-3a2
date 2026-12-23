@@ -413,9 +413,9 @@ class CustomerReviewEligibilityTest extends TestCase
 
         $this->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('readonly', false)
+            ->assertDontSee('id="email"', false)
             ->assertSee('id="photoInput"', false)
-            ->assertSee('Email address cannot be changed here.');
+            ->assertDontSee('Email address cannot be changed here.');
 
         $this->get(route('profile.password'))
             ->assertOk()
@@ -433,7 +433,8 @@ class CustomerReviewEligibilityTest extends TestCase
 
         $this->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('Alamat email tidak dapat diubah di halaman ini.');
+            ->assertDontSee('id="email"', false)
+            ->assertDontSee('Alamat email tidak dapat diubah di halaman ini.');
 
         $this->get(route('profile.password'))
             ->assertOk()
@@ -592,7 +593,7 @@ class CustomerReviewEligibilityTest extends TestCase
             ->withSession(['locale' => 'en'])
             ->post(route('bookings.cancel', $booking->booking_code))
             ->assertRedirect(route('profile.bookings'))
-            ->assertSessionHas('success', 'Booking cancelled successfully.');
+            ->assertSessionMissing('success');
 
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $this->customer->id,
@@ -892,12 +893,15 @@ class CustomerReviewEligibilityTest extends TestCase
             ->assertOk()
             ->assertSee('Notifications')
             ->assertSee('Notification 20')
+            ->assertSee('Notification 16')
+            ->assertDontSee('Notification 15')
             ->assertSee('View booking')
             ->assertDontSee('View booking #BALI-OWN-NOTIFICATION')
             ->assertSee(route('bookings.show', $ownBooking->booking_code), false)
+            ->assertSee('dest-explore-pagination', false)
             ->assertDontSee('Unread');
 
-        $this->assertSame(20, $this->customer->userNotifications()->where('is_read', true)->count());
+        $this->assertSame(5, $this->customer->userNotifications()->where('is_read', true)->count());
         $this->assertDatabaseHas('user_notifications', [
             'user_id' => $this->customer->id,
             'title' => 'Notification 0',
@@ -908,10 +912,36 @@ class CustomerReviewEligibilityTest extends TestCase
             ->get(route('notifications.index', ['page' => 2]))
             ->assertOk()
             ->assertSee('Notifikasi')
+            ->assertSee('Notification 15')
+            ->assertSee('Notification 11')
+            ->assertDontSee('Notification 16')
             ->assertDontSee($foreignBooking->booking_code)
             ->assertDontSee('Belum dibaca');
 
-        $this->assertSame(21, $this->customer->userNotifications()->where('is_read', true)->count());
+        $this->assertSame(10, $this->customer->userNotifications()->where('is_read', true)->count());
+    }
+
+    public function test_notifications_hide_pagination_when_five_or_fewer_exist(): void
+    {
+        for ($index = 0; $index < 5; $index++) {
+            UserNotification::create([
+                'user_id' => $this->customer->id,
+                'title' => 'Recent ' . $index,
+                'message' => 'Update ' . $index,
+                'is_read' => false,
+            ]);
+        }
+
+        $this->actingAs($this->customer)
+            ->withSession(['locale' => 'en'])
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Recent 4')
+            ->assertSee('Recent 0')
+            ->assertDontSee('dest-explore-pagination', false)
+            ->assertDontSee('?page=2', false);
+
+        $this->assertSame(5, $this->customer->userNotifications()->where('is_read', true)->count());
     }
 
     public function test_empty_booking_history_shows_a_real_destination_recovery_link(): void

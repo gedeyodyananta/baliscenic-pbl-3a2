@@ -20,7 +20,7 @@
         <div class="information-hero-copy">
             <h1 class="max-w-[590px] m-0 text-bali-charcoal public-hero-title">{{ __('app.info_page_heading') }}</h1>
             <p class="max-w-[460px] mb-0 text-on-surface-variant max-[720px]:mt-4! public-hero-description">{{ __('app.info_page_intro') }}</p>
-            <a class="inline-flex items-center gap-[14px] min-h-[48px] mt-7 max-[720px]:mt-3 text-bali-forest text-[13px] font-bold no-underline focus-visible:outline-3 focus-visible:outline-current focus-visible:outline-offset-4 [&>span]:text-[19px] [&>span]:transition-transform [&>span]:duration-200 [&>span]:ease-out hover:[&>span]:translate-y-[3px] motion-reduce:[&>span]:transition-none" href="#journal-stories">{{ __('app.info_articles_title') }} <span aria-hidden="true">↓</span></a>
+            <a class="inline-flex items-center min-h-[48px] mt-7 max-[720px]:mt-3 text-bali-forest text-[13px] font-bold underline underline-offset-4 decoration-bali-sage hover:decoration-bali-forest transition-[text-decoration-color] duration-[180ms] ease-out motion-reduce:transition-none focus-visible:outline-3 focus-visible:outline-current focus-visible:outline-offset-4" href="#journal-stories">{{ __('app.info_articles_title') }}</a>
         </div>
     </div>
     <div class="absolute inset-y-0 right-0 left-[49%] max-[720px]:static overflow-hidden after:content-[''] after:absolute after:inset-0 after:bg-[linear-gradient(90deg,#fbfbf9_0%,rgb(251_249_246/55%)_14%,transparent_42%),linear-gradient(0deg,rgb(24_38_29/22%),transparent_45%)] max-[720px]:after:hidden" aria-hidden="true">

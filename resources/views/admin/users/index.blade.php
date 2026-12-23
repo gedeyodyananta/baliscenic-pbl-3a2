@@ -7,7 +7,7 @@
 <div class="bk-table-panel customer-directory">
     <form method="GET" action="{{ route('admin.users.index') }}" class="bk-filter-bar">
         <div class="bk-search-wrap">
-            <i class="fa-solid fa-magnifying-glass bk-search-icon" aria-hidden="true"></i>
+            <i data-lucide="search" class="bk-search-icon" aria-hidden="true"></i>
             <input type="search" name="search" class="bk-search-input"
                    placeholder="{{ __('customer_management.search') }}"
                    aria-label="{{ __('customer_management.search') }}"

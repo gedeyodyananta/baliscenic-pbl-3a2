@@ -38,9 +38,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     matchingButton.setAttribute('aria-label', data.saved
                         ? matchingButton.dataset.removeLabel
                         : matchingButton.dataset.addLabel);
-                    const icon = matchingButton.querySelector('i');
-                    icon?.classList.toggle('fa-solid', data.saved);
-                    icon?.classList.toggle('fa-regular', !data.saved);
                 });
             if (!data.saved) {
                 button.closest('[data-saved-destination-card]')?.remove();

@@ -4,7 +4,7 @@
 
 @section('top_actions')
     <a href="{{ route('admin.bookings.index') }}" class="adm-btn adm-btn-outline adm-btn-sm" data-form-back>
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Kembali ke pemesanan
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Kembali ke pemesanan
     </a>
 @endsection
 
@@ -110,7 +110,7 @@
                 <p><strong>Destinasi:</strong> {{ $booking->review->destination?->name ?? '-' }}</p>
                 <div style="display:flex;gap:3px;margin:4px 0 10px;">
                     @for($i=1;$i<=5;$i++)
-                        <i class="fa-solid fa-star" style="color:{{ $i <= $booking->review->rating ? '#f59e0b' : '#d1d5db' }};"></i>
+                        <i data-lucide="star" style="color:{{ $i <= $booking->review->rating ? '#f59e0b' : '#d1d5db' }};"></i>
                     @endfor
                 </div>
                 <p>{{ $booking->review->comment ?? '-' }}</p>
@@ -195,7 +195,7 @@
             @if($booking->email)
                 <a href="mailto:{{ $booking->email }}?subject=Pemesanan Bali Scenic {{ $booking->booking_code }}"
                    class="adm-btn adm-btn-gold adm-btn-sm" style="margin-top:12px;width:100%;justify-content:center;">
-                    <i class="fa-solid fa-reply" aria-hidden="true"></i> Email pelanggan
+                    <i data-lucide="reply" aria-hidden="true"></i> Email pelanggan
                 </a>
             @endif
 

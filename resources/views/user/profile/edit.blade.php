@@ -35,7 +35,7 @@
                                 </div>
                             @endif
                             <label for="photoInput" class="inline-flex items-center gap-2 py-2 px-4 max-[560px]:min-h-[44px] max-[560px]:px-3 border-[1.5px] border-[var(--bs-outline)] rounded-[8px] font-sans text-[12px] font-semibold text-primary cursor-pointer transition-[border-color,background-color] duration-200 hover:border-primary hover:bg-[rgba(23,69,47,0.06)] focus-within:outline-3 focus-within:outline-primary focus-within:outline-offset-3">
-                                <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                                <i data-lucide="camera" aria-hidden="true"></i>
                                 {{ __('app.account_change_photo') }}
                                 <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"
                                        class="sr-only" id="photoInput"
@@ -51,12 +51,6 @@
                                       :value="old('name', $user->name)" required
                                       aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
                                       :aria-describedby="$errors->has('name') ? 'name-error' : null" />
-                    </x-form.field>
-
-                    <x-form.field variant="account" for="email" :label="__('app.login_email')"
-                                  :hint="__('app.account_email_readonly')" hint-id="email-help">
-                        <x-form.input variant="account" type="email" id="email" :value="$user->email" readonly
-                                      aria-describedby="email-help" />
                     </x-form.field>
 
                     <div class="flex gap-3 pt-2 max-[760px]:flex-col max-[760px]:[&>*]:w-full">

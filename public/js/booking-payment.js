@@ -40,7 +40,9 @@
             if (paymentSupport) paymentSupport.hidden = !message || (type !== 'error' && message !== paymentMessages.changePending);
             return;
         }
-        window.BaliScenicNotifications?.show({ message, type, persistent, id: noticeId });
+        if (type === 'warning' || type === 'error') {
+            window.BaliScenicNotifications?.show({ message, type, persistent, id: noticeId });
+        }
     }
 
     function clearPaymentFeedback() {
@@ -116,7 +118,6 @@
 
     function openVerifiedTicket() {
         stopPaymentStatusPolling();
-        window.BaliScenicNotifications?.onNextPage(bookingUrl, { type: 'success', message: paymentMessages.verified });
         window.location.replace(bookingUrl);
     }
 

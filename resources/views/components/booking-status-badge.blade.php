@@ -5,12 +5,12 @@
 
     $tone = $pendingConfirmation ? Booking::STATUS_AWAITING_VERIFICATION : $status;
     $icon = match ($tone) {
-        Booking::STATUS_AWAITING_PAYMENT => 'fa-clock',
-        Booking::STATUS_AWAITING_VERIFICATION => 'fa-hourglass-half',
-        Booking::STATUS_PAID, Booking::STATUS_COMPLETED => 'fa-circle-check',
-        Booking::STATUS_CANCELLED => 'fa-circle-xmark',
-        Booking::STATUS_EXPIRED => 'fa-hourglass-end',
-        default => 'fa-circle-info',
+        Booking::STATUS_AWAITING_PAYMENT => 'clock',
+        Booking::STATUS_AWAITING_VERIFICATION => 'hourglass',
+        Booking::STATUS_PAID, Booking::STATUS_COMPLETED => 'circle-check',
+        Booking::STATUS_CANCELLED => 'circle-x',
+        Booking::STATUS_EXPIRED => 'hourglass',
+        default => 'info',
     };
     $label = match (true) {
         $pendingConfirmation => __('app.booking_badge_pending_confirmation'),
@@ -23,6 +23,6 @@
 
 <span {{ $attributes->class('booking-status-badge') }}
       style="--status-color: {{ $color }}; --status-bg: {{ Booking::statusBg($tone) }};">
-    <i class="fa-solid {{ $icon }}" aria-hidden="true"></i>
+    <i data-lucide="{{ $icon }}" aria-hidden="true"></i>
     <span>{{ $label }}</span>
 </span>

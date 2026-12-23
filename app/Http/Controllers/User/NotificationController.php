@@ -14,7 +14,7 @@ class NotificationController extends Controller
             ->with(['booking' => fn ($query) => $query->where('user_id', $user->getKey())])
             ->latest()
             ->orderByDesc('id')
-            ->paginate(20);
+            ->paginate(5);
 
         $visibleIds = $notifications->getCollection()->modelKeys();
         if ($visibleIds !== []) {

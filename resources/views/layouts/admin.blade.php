@@ -8,8 +8,7 @@
     @include('layouts.partials.branding-head')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    @vite(['resources/css/admin.css'])
+    @vite(['resources/css/admin.css', 'resources/js/icons.js'])
     @yield('styles')
 </head>
 <body class="adm-body">
@@ -21,13 +20,13 @@
         <header class="adm-topbar">
             <div class="adm-topbar-start">
                 <button type="button" class="adm-mobile-toggle" id="admMobileToggle" aria-label="Buka menu admin" aria-expanded="false" aria-controls="adm-sidebar">
-                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    <i data-lucide="menu" aria-hidden="true"></i>
                 </button>
                 <h1 class="adm-topbar-title">@yield('page_title', 'Dasbor')</h1>
             </div>
             <div class="adm-topbar-actions">
                 <a href="{{ url('/') }}" class="adm-btn adm-btn-outline adm-btn-sm" target="_blank" rel="noopener">
-                    <i class="fa-solid fa-globe" aria-hidden="true"></i> Lihat Situs
+                    <i data-lucide="globe" aria-hidden="true"></i> Lihat Situs
                 </a>
                 @yield('top_actions')
             </div>
@@ -36,7 +35,7 @@
         <main class="adm-content" id="adm-main-content">
             @if($errors->any())
                 <div class="adm-alert adm-alert-error" role="alert">
-                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <i data-lucide="circle-alert" aria-hidden="true"></i>
                     <div>
                         <p>{{ __('review.correct_form') }}</p>
                         <ul>
@@ -55,7 +54,7 @@
 @stack('scripts')
 <dialog class="adm-confirm-overlay" id="admConfirmModal" aria-labelledby="admConfirmTitle" aria-describedby="admConfirmMessage">
     <div class="adm-confirm-modal">
-        <div class="adm-confirm-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+        <div class="adm-confirm-icon"><i data-lucide="circle-alert"></i></div>
         <h3 id="admConfirmTitle">{{ __('review.confirm_action') }}</h3>
         <p id="admConfirmMessage">{{ __('review.confirm_help') }}</p>
         <div class="adm-confirm-actions">

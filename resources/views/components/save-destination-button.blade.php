@@ -18,12 +18,12 @@
             data-remove-label="{{ __('app.saved_destination_remove_label', ['name' => $destination->localizedName()]) }}"
             aria-label="{{ $label }}"
             aria-pressed="{{ $saved ? 'true' : 'false' }}">
-        <i class="{{ $saved ? 'fa-solid' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
+        <i data-lucide="heart" aria-hidden="true"></i>
     </button>
 @else
     <a href="{{ route('login') }}"
        {{ $attributes->class(['save-destination-button', $class]) }}
        aria-label="{{ __('app.saved_destination_login_label', ['name' => $destination->localizedName()]) }}">
-        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        <i data-lucide="heart" aria-hidden="true"></i>
     </a>
 @endif

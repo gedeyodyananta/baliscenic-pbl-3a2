@@ -135,9 +135,7 @@ class BookingController extends Controller
             'deadline_at' => $booking->payment_deadline->toIso8601String(),
         ]);
 
-        return redirect()->route('bookings.show', $booking->booking_code)
-            ->with('success', __('app.booking_created_success'))
-            ->with('notification_detail', __('app.booking_created_success_body'));
+        return redirect()->route('bookings.show', $booking->booking_code);
     }
 
     public function show(string $code)
@@ -686,7 +684,7 @@ class BookingController extends Controller
             ->firstOrFail();
 
         return match ($payments->cancelBooking($booking)) {
-            'cancelled' => redirect()->route('profile.bookings')->with('success', __('app.booking_cancel_success')),
+            'cancelled' => redirect()->route('profile.bookings'),
             'pending' => back()->with('error', __('app.booking_cancel_verifying')),
             default => back()->with('error', __('app.booking_cancel_unavailable')),
         };

@@ -4,7 +4,7 @@
 
 @section('top_actions')
     <a href="{{ route('admin.bookings.export', request()->only(['search', 'status', 'recent'])) }}" class="adm-btn adm-btn-outline adm-btn-sm">
-        <i class="fa-solid fa-download" aria-hidden="true"></i> Ekspor CSV
+        <i data-lucide="download" aria-hidden="true"></i> Ekspor CSV
     </a>
 @endsection
 
@@ -23,7 +23,7 @@
                 <span>Pemesanan 7 hari terakhir</span>
             @endif
             <div class="bk-search-wrap">
-                <i class="fa-solid fa-magnifying-glass bk-search-icon"></i>
+                <i data-lucide="search" class="bk-search-icon"></i>
                 <input type="text" name="search" class="bk-search-input"
                        placeholder="Cari kode pemesanan, nama pelanggan, atau email..."
                        aria-label="Cari pemesanan"
@@ -31,7 +31,7 @@
             </div>
 
             <div class="bk-filter-select-wrap">
-                <i class="fa-solid fa-filter" style="color:var(--adm-muted);font-size:12px;"></i>
+                <i data-lucide="filter" style="color:var(--adm-muted);font-size:12px;"></i>
                 <select name="status" class="bk-filter-select" aria-label="Filter pemesanan berdasarkan status" onchange="this.form.requestSubmit()">
                     <option value="">Semua status</option>
                     <option value="payment_reconciliation" @selected(request('status') === 'payment_reconciliation')>

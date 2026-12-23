@@ -61,8 +61,8 @@
                                 data-label-hide="{{ __('review.keywords_hide') }}"
                                 aria-expanded="false"
                                 aria-controls="keywords-{{ $key }}">
-                            <i class="fa-solid fa-eye mod-kw-icon-show" aria-hidden="true"></i>
-                            <i class="fa-solid fa-eye-slash mod-kw-icon-hide" aria-hidden="true" style="display:none;"></i>
+                            <i data-lucide="eye" class="mod-kw-icon-show" aria-hidden="true"></i>
+                            <i data-lucide="eye-off" class="mod-kw-icon-hide" aria-hidden="true" style="display:none;"></i>
                             <span class="mod-kw-label">{{ __('review.keywords_show') }}</span>
                         </button>
                     </div>

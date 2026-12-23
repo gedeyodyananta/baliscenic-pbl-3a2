@@ -29,6 +29,19 @@
 a, button, summary, select, [role="button"], [role="tab"], [role="switch"] { cursor: pointer; }
 button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
+/* Lucide icon defaults */
+.lucide {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+}
+.dest-detail-rating__stars .is-filled,
+.dest-detail-review__stars .is-filled,
+.save-destination-button.is-saved .lucide {
+    fill: currentColor;
+}
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../views/*.blade.php';
 @source '../views/layouts/app.blade.php';
@@ -2534,6 +2547,27 @@ body.page-eticket .eticket-actions__note {
 
 main.main-home { padding-top: 0 !important; }
 main.main-default { padding-top: 0; }
+
+body.customer-account-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.customer-account-page > #main-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+}
+
+.customer-account-page > #main-content > .usr-account-page {
+    flex: 1 0 auto;
+}
+
+.customer-account-page > .bs-footer {
+    flex-shrink: 0;
+}
 
 #app-header,
 header#siteHeader {
