@@ -21,7 +21,8 @@
                         </x-button>
                     </x-empty-state>
                 @else
-                    <div class="flex flex-col gap-[14px]">
+                    <div data-stationary-pagination="my-bookings" class="flex flex-col">
+                        <div class="flex flex-col gap-[14px]">
                         @foreach($bookings as $booking)
                             @php
                                 $reviewState = $booking->reviewEligibilityState();
@@ -118,9 +119,12 @@
                             </article>
                         @endforeach
                     </div>
-                    @if($bookings->hasPages())
-                        <div class="pt-5">{{ $bookings->links() }}</div>
-                    @endif
+                        @if($bookings->hasPages())
+                            <nav class="dest-explore-pagination [--dest-forest:var(--bs-primary)] flex justify-center mt-auto pt-6 [&_nav]:flex-wrap [&_nav]:justify-center [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-bali-forest [&_button:focus-visible]:outline-offset-3 [&_a:focus-visible]:outline-3 [&_a:focus-visible]:outline-bali-forest [&_a:focus-visible]:outline-offset-3" aria-label="{{ __('app.my_bookings_title') }}">
+                                {{ $bookings->links('pagination::tailwind') }}
+                            </nav>
+                        @endif
+                    </div>
                 @endif
             </x-card>
 </x-account-shell>

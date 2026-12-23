@@ -154,7 +154,8 @@ class DestinationsController extends Controller
             ->orderByRaw('CASE WHEN reviews.is_demo THEN reviews.locale END')
             ->latest()
             ->orderByDesc('reviews.id')
-            ->paginate(10, ['reviews.*'], 'reviews_page')
+            ->paginate(3, ['reviews.*'], 'reviews_page')
+            ->withQueryString()
             ->fragment('destination-reviews');
 
         $averageRating = (float) ($destination->approved_reviews_avg_rating ?? 0);

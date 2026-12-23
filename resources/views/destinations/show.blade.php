@@ -308,7 +308,8 @@
                 @endif
             </header>
 
-            <div class="dest-detail-reviews__list grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-x-[2.5rem] gap-y-0 max-[640px]:grid-cols-[minmax(0,1fr)]">
+            <div data-stationary-pagination="destination-reviews" class="flex flex-col">
+                <div class="dest-detail-reviews__list grid grid-cols-3 max-[900px]:grid-cols-2 max-[640px]:grid-cols-1 gap-x-[2.5rem] gap-y-0">
                 @forelse($reviews as $u)
                     @php
                         $reviewer = $u->is_demo ? __('review.demo_review') : ($u->booking?->user?->name ?? __('app.dest_visitor'));
@@ -345,22 +346,12 @@
                     <p class="dest-detail-reviews__empty py-[1.5rem] font-sans text-[0.95rem] leading-[1.7] font-normal text-[var(--bs-on-surface-var)]">{{ __('app.dest_no_reviews') }}</p>
                 @endforelse
             </div>
-            @if($reviews->hasPages())
-                <div class="dest-explore-pagination">
-                    <nav aria-label="{{ __('app.dest_pagination_label') }}">
-                        @if($reviews->onFirstPage())
-                            <span aria-disabled="true"><span>{!! __('pagination.previous') !!}</span></span>
-                        @else
-                            <a href="{{ $reviews->previousPageUrl() }}" rel="prev">{!! __('pagination.previous') !!}</a>
-                        @endif
-                        @if($reviews->hasMorePages())
-                            <a href="{{ $reviews->nextPageUrl() }}" rel="next">{!! __('pagination.next') !!}</a>
-                        @else
-                            <span aria-disabled="true"><span>{!! __('pagination.next') !!}</span></span>
-                        @endif
+                @if($reviews->hasPages())
+                    <nav class="dest-explore-pagination [--dest-forest:var(--bs-primary)] flex justify-center mt-auto pt-6 [&_nav]:flex-wrap [&_nav]:justify-center [&_button:focus-visible]:outline-3 [&_button:focus-visible]:outline-bali-forest [&_button:focus-visible]:outline-offset-3 [&_a:focus-visible]:outline-3 [&_a:focus-visible]:outline-bali-forest [&_a:focus-visible]:outline-offset-3" aria-label="{{ __('app.dest_reviews') }}">
+                        {{ $reviews->links('pagination::tailwind') }}
                     </nav>
-                </div>
-            @endif
+                @endif
+            </div>
         </div>
     </section>
 

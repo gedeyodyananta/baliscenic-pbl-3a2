@@ -16,7 +16,7 @@
                                    :title="__('app.notifications_empty_title')"
                                    :description="__('app.notifications_empty_description')" />
                 @else
-                    <div class="flex flex-col {{ $notifications->hasPages() ? 'min-h-[660px] max-[640px]:min-h-[900px]' : '' }}">
+                    <div data-stationary-pagination="notifications" class="flex flex-col {{ $notifications->hasPages() ? 'min-h-[660px] max-[640px]:min-h-[900px]' : '' }}">
                         <ul class="flex flex-col m-0 p-0 list-none">
                             @foreach($notifications as $notif)
                                 @php($text = $notif->localizedText())

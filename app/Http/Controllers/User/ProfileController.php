@@ -63,7 +63,8 @@ class ProfileController extends Controller
                     ->whereNotNull('transaction_id'),
             ])
             ->latest()
-            ->paginate(10);
+            ->paginate(3)
+            ->withQueryString();
 
         return view('user.profile.bookings', compact('bookings'));
     }

@@ -1142,8 +1142,9 @@ html:has(.review-report-dialog[open]) { overflow: hidden; }
 .usr-rating-option { transition: border-color 0.15s ease, background-color 0.15s ease; }
 .usr-rating-option:focus-within,
 .usr-rating-option.is-selected { border-color: var(--bs-primary); background: rgba(18, 60, 36, 0.06); }
-.usr-rating-star { color: #B8B2A5; font-size: 16px; }
-.usr-rating-star.is-selected { color: #17452F; }
+.usr-rating-star { color: #B8B2A5; font-size: 16px; fill: none; transition: color 0.15s ease, fill 0.15s ease; }
+.usr-rating-star.is-selected { color: var(--bs-rating); fill: currentColor; }
+.usr-rating-option:hover .usr-rating-star { color: var(--bs-rating); }
 @media (max-width: 340px) {
     .usr-rating-options {
         gap: 2px;
@@ -1571,13 +1572,39 @@ body.page-destinations {
 .dest-explore-pagination nav, .dest-explore-pagination > div { display: flex; align-items: center; gap: .35rem; }
 .dest-explore-pagination a,
 .dest-explore-pagination span[aria-current="page"] span,
-.dest-explore-pagination span[aria-disabled="true"] span {
+.dest-explore-pagination span[aria-disabled="true"] span,
+.dest-explore-pagination span.cursor-not-allowed {
     display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center;
     padding: .5rem .75rem; border: 1px solid #c1c9c1; background: #fbf9f6; color: #303030;
     font: 600 13px/1.2 var(--font-sans, 'Plus Jakarta Sans', sans-serif); text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
-.dest-explore-pagination span[aria-current="page"] span { border-color: var(--dest-forest); background: var(--dest-forest); color: #fff; }
-.dest-explore-pagination span[aria-disabled="true"] span { color: #414943; }
+.dest-explore-pagination a:hover {
+    border-color: var(--bs-primary);
+    background: color-mix(in srgb, var(--bs-primary) 10%, #fbf9f6);
+    color: var(--bs-primary);
+}
+.dest-explore-pagination a:active {
+    border-color: var(--bs-primary-dark);
+    background: color-mix(in srgb, var(--bs-primary) 18%, #fbf9f6);
+    color: var(--bs-primary-dark);
+}
+.dest-explore-pagination a:focus-visible {
+    outline: 3px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+.dest-explore-pagination span[aria-current="page"] span {
+    border-color: var(--bs-primary);
+    background: var(--bs-primary);
+    color: #fff;
+}
+.dest-explore-pagination span[aria-disabled="true"] span,
+.dest-explore-pagination span.cursor-not-allowed {
+    color: #6b726e;
+    background: #f4f2ec;
+    border-color: #dad7cf;
+    cursor: not-allowed;
+}
 @media (max-width: 900px) {
     .dest-explore-hero { min-height: min(700px, 72svh); }
 }

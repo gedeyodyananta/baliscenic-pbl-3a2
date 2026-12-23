@@ -12,7 +12,7 @@ class VoucherController extends Controller
         $vouchers = $request->user()->vouchers()
             ->with(['sourceBooking.destination', 'currentBooking'])
             ->latest()
-            ->paginate(20);
+            ->paginate(5);
 
         return view('user.vouchers.index', compact('vouchers'));
     }

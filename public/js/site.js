@@ -194,7 +194,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 && homeNavTrigger.matches(':focus-visible');
 
             if (
-                !document.body.classList.contains('public-navigation-page')
+                !(document.body.classList.contains('public-navigation-page')
+                    || document.body.classList.contains('customer-account-page'))
                 || !floatingDotMobile.matches
                 || floatingDotReducedMotion.matches
                 || currentY <= FLOATING_DOT_TOP_THRESHOLD

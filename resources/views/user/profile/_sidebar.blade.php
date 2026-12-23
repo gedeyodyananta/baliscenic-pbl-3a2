@@ -42,12 +42,6 @@
             <i data-lucide="calendar-check" aria-hidden="true"></i>
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.nav_my_bookings') }}</span>
         </a>
-        <a href="{{ route('saved-destinations.index') }}"
-           class="{{ $linkBase }} {{ $active === 'saved_destinations' ? $linkActive : $linkIdle }}"
-           @if($active === 'saved_destinations') aria-current="page" @endif>
-            <i data-lucide="heart" aria-hidden="true"></i>
-            <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.saved_destinations_title') }}</span>
-        </a>
         <a href="{{ route('vouchers.index') }}"
            class="{{ $linkBase }} {{ $active === 'vouchers' ? $linkActive : $linkIdle }}"
            @if($active === 'vouchers') aria-current="page" @endif>
@@ -65,6 +59,12 @@
                     {{ $unreadCount }}
                 </x-badge>
             @endif
+        </a>
+        <a href="{{ route('saved-destinations.index') }}"
+           class="{{ $linkBase }} {{ $active === 'saved_destinations' ? $linkActive : $linkIdle }}"
+           @if($active === 'saved_destinations') aria-current="page" @endif>
+            <i data-lucide="heart" aria-hidden="true"></i>
+            <span class="min-w-0 [overflow-wrap:anywhere]">{{ __('app.saved_destinations_title') }}</span>
         </a>
         <a href="{{ route('profile.password') }}"
            class="{{ $linkBase }} {{ $active === 'password' ? $linkActive : $linkIdle }}"

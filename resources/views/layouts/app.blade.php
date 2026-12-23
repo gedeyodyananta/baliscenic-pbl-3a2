@@ -334,6 +334,7 @@
     <script src="{{ asset('js/inline-public-forms.js') }}?v={{ hash_file('sha256', public_path('js/inline-public-forms.js')) }}" defer></script>
 @endif
 <script src="{{ asset('js/saved-destinations.js') }}?v={{ filemtime(public_path('js/saved-destinations.js')) }}" defer></script>
+<script src="{{ asset('js/stationary-pagination.js') }}?v={{ filemtime(public_path('js/stationary-pagination.js')) }}" defer></script>
 @yield('scripts')
 </body>
 </html>

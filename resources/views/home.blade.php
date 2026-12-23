@@ -330,9 +330,9 @@
         <div class="grid grid-cols-3 max-[700px]:grid-cols-1 gap-7 max-[700px]:gap-[34px]">
             @foreach($latestReviews as $i => $review)
             <div class="hp-review-card hp-reveal hp-reveal-d{{ min($i + 1, 3) }} min-w-0 pt-[26px] max-[700px]:pt-[19px] border-t-2 border-[var(--bs-primary)]">
-                <div class="flex gap-1 mb-[17px]" role="img" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
+                <div class="dest-detail-review__stars inline-flex gap-[0.18rem] mb-[17px] text-[0.8125rem] text-[var(--bs-charcoal-muted)]" role="img" aria-label="{{ $review->rating }} {{ __('app.dest_rating_of') }} 5">
                     @for($s = 1; $s <= 5; $s++)
-                        <i data-lucide="star" class="text-[13px] {{ $s <= $review->rating ?'text-[var(--bs-primary)]' : 'text-[var(--bs-outline)]' }}" aria-hidden="true"></i>
+                        <i data-lucide="star" class="{{ $s <= $review->rating ? 'is-filled text-[var(--bs-rating)]' : '' }}" aria-hidden="true"></i>
                     @endfor
                 </div>
                 <p class="m-0 mb-[21px] text-[var(--bs-on-surface)] font-serif text-[19px]/[1.55]">"{{ Str::limit($review->comment, 120) }}"</p>

@@ -4026,7 +4026,9 @@ body.adm-body [contenteditable="true"]:focus-visible {
     text-decoration: none;
     transition: background .15s;
 }
-.adm-page-btn:hover { background: #f0f9f4; }
+.adm-page-btn:hover { background: color-mix(in srgb, var(--adm-primary) 10%, var(--adm-white)); border-color: var(--adm-primary); }
+.adm-page-btn:active { background: color-mix(in srgb, var(--adm-primary) 18%, var(--adm-white)); border-color: var(--adm-primary-dark); }
+.adm-page-btn:focus-visible { outline: 3px solid var(--adm-primary); outline-offset: 2px; }
 .adm-page-btn--active {
     background: var(--adm-primary);
     color: white;
