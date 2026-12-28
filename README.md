@@ -9,6 +9,22 @@
 
 ## Bali Scenic release setup
 
+For a fresh checkout, copy `.env.example` to `.env`, create an empty MySQL database, and set the `DB_*` values in `.env`. Use PHP 8.2 or newer with GD and WebP support, Composer, and Node.js 20.19+ or 22.12+.
+
+```sh
+composer install
+npm ci
+php artisan key:generate
+php artisan migrate --seed
+php artisan db:seed --class=ContentEnrichmentSeeder
+php artisan db:seed --class=DestinationPhotographySeeder
+npm run build
+php artisan storage:link
+php artisan serve
+```
+
+Open the URL shown by `php artisan serve`. Set your own Midtrans Sandbox keys in `.env` to exercise online payments. Historical test reports are tracked under `docs/testing`, and their screenshot evidence is kept locally.
+
 For an existing local installation, keep its environment file and database. Enable PHP GD with WebP support, then run:
 
 ```sh

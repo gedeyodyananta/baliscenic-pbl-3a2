@@ -30,6 +30,10 @@ Thumbs.db
 /test-results/
 /*.png
 /.claude/
+/.agents/
+/.kiro/
+/CLAUDE.md
+/.github/copilot-instructions.md
 /.freebuff/
 /storage/framework/*.sqlite*
 /storage/test-run-*.txt
@@ -37,11 +41,15 @@ Thumbs.db
 /screenshots/
 /docs/testing/local-evidence/
 # Locally generated tooling state and repackable desktop archive
-/.codex/hooks.json
-/graphify-out/*
-!/graphify-out/GRAPH_REPORT.md
-!/graphify-out/graph.html
-!/graphify-out/graph.json
+/.codex/
+/graphify-out/
+/env.example
+/scripts/start-watcher.bat
+/scripts/watch-clear.ps1
+/docs/testing/**/*.png
+/docs/testing/**/*.jpg
+/docs/testing/**/viewport-results.json
+/docs/testing/navigation-responsive-screenshots.pdf
 /docs/design/wireframe-prototype.zip
 
 # Academic design deliverables and rendered diagram exports
