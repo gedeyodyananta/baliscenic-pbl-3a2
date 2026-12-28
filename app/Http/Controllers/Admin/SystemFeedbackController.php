@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactInquiry;
 use App\Models\SystemFeedback;
 use App\Support\BaliTime;
+use App\Support\CsvCell;
+use App\Support\CsvExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -40,11 +42,17 @@ class SystemFeedbackController extends Controller
         $statuses = (clone $query)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $localDay = $query->getModel()->getConnection()->getDriverName() === 'sqlite'
             ? "date(created_at, '+8 hours')" : 'DATE(DATE_ADD(created_at, INTERVAL 8 HOUR))';
+        $periods = SystemFeedback::query()->selectRaw("substr($localDay, 1, 7) as period")
+            ->groupBy('period')->pluck('period');
+        if (isset($filters['month'])) {
+            $periods->push($filters['month']);
+        }
+        $periods = $periods->unique()->sortDesc()->values();
         $trend = (clone $query)->selectRaw("$localDay as day, count(*) as total, avg(rating) as average")
             ->groupByRaw($localDay)->orderByDesc('day')->limit(30)->get()->reverse();
-        $feedback = $query->with('booking')->latest('updated_at')->latest('id')->paginate(20)->withQueryString();
+        $feedback = $query->with('booking')->latest('created_at')->latest('id')->paginate(20)->withQueryString();
 
-        return response()->view('admin.system-feedback.index', compact('feedback', 'distribution', 'average', 'statuses', 'trend', 'filters'))
+        return response()->view('admin.system-feedback.index', compact('feedback', 'distribution', 'average', 'statuses', 'trend', 'filters', 'periods'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -52,17 +60,15 @@ class SystemFeedbackController extends Controller
     {
         $query = $this->filtered($this->filters($request));
 
-        return response()->streamDownload(function () use ($query): void {
-            $output = fopen('php://output', 'w');
-            fputcsv($output, [__('review.csv_date'), __('review.rating'), __('review.status'), __('review.csv_feedback')], escape: '');
-            foreach ($query->lazyById() as $entry) {
-                fputcsv($output, [
+        return CsvExport::download('masukan-situs.csv', function (callable $row) use ($query): void {
+            $row([__('review.csv_date'), __('review.rating'), __('review.status'), __('review.csv_feedback')]);
+            foreach ($query->latest('created_at')->latest('id')->cursor() as $entry) {
+                $row([
                     $entry->created_at->timezone(BaliTime::TIMEZONE)->format('Y-m-d H:i:s'),
-                    $entry->rating, __('review.feedback_status.'.$entry->status), \App\Support\CsvCell::sanitize($entry->comment),
-                ], escape: '');
+                    $entry->rating, __('review.feedback_status.'.$entry->status), CsvCell::sanitize($entry->comment),
+                ]);
             }
-            fclose($output);
-        }, 'masukan-situs.csv', ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
+        }, ['Cache-Control' => 'private, no-store']);
     }
 
     public function update(Request $request, SystemFeedback $feedback)
@@ -78,8 +84,7 @@ class SystemFeedbackController extends Controller
             'status' => ['nullable', Rule::in(SystemFeedback::STATUSES)],
             'rating' => 'nullable|integer|between:1,5',
             'search' => 'nullable|string|max:100',
-            'from' => 'nullable|date_format:Y-m-d',
-            'to' => 'nullable|date_format:Y-m-d'.($request->filled('from') ? '|after_or_equal:from' : ''),
+            'month' => ['nullable', 'date_format:Y-m', 'regex:/^[1-9][0-9]{3}-/'],
         ]);
     }
 
@@ -95,11 +100,10 @@ class SystemFeedbackController extends Controller
             $term = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($filters['search']));
             $query->whereRaw("lower(comment) like ? escape '!'", ['%'.$term.'%']);
         }
-        if (isset($filters['from'])) {
-            $query->where('created_at', '>=', CarbonImmutable::parse($filters['from'], BaliTime::TIMEZONE)->startOfDay()->utc());
-        }
-        if (isset($filters['to'])) {
-            $query->where('created_at', '<', CarbonImmutable::parse($filters['to'], BaliTime::TIMEZONE)->startOfDay()->addDay()->utc());
+        if (isset($filters['month'])) {
+            $month = CarbonImmutable::createFromFormat('!Y-m', $filters['month'], BaliTime::TIMEZONE);
+            $query->where('created_at', '>=', $month->utc())
+                ->where('created_at', '<', $month->addMonth()->utc());
         }
 
         return $query;

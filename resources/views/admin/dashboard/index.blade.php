@@ -47,6 +47,7 @@
         </form>
     </div>
 
+    <p class="adm-field-help">Periode berdasarkan tanggal pemesanan dibuat (WITA). Pembayaran dihitung untuk pemesanan dengan bukti pembayaran terverifikasi.</p>
     <div class="dash-kpis">
         <div class="dash-kpi">
             <span class="dash-kpi__label">Pemesanan</span>
@@ -244,7 +245,7 @@
                     <span class="dash-review__name">{{ $review->booking?->user?->name ?? 'Tamu' }}</span>
                     <span class="dash-review__rating" aria-label="{{ $review->rating ?? 0 }} bintang">
                         @for($s = 1; $s <= 5; $s++)
-                            <span aria-hidden="true">{{ $s <= ($review->rating ?? 0) ? '★' : '☆' }}</span>
+                            <span class="{{ $s <= ($review->rating ?? 0) ? 'rv-star--filled' : 'rv-star--empty' }}" aria-hidden="true">{{ $s <= ($review->rating ?? 0) ? '★' : '☆' }}</span>
                         @endfor
                     </span>
                 </div>

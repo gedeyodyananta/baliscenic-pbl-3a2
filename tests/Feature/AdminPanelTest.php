@@ -83,8 +83,8 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSeeText('Masukan Situs')
             ->assertDontSeeText('Masukan Sistem')
-            ->assertSee('type="date" name="from" lang="id"', false)
-            ->assertSee('type="date" name="to" lang="id"', false);
+            ->assertSee('name="month"', false)
+            ->assertSeeText(__('review.feedback_period', [], 'id'));
     }
 
     public function test_payment_attempt_labels_are_indonesian(): void
@@ -144,7 +144,7 @@ class AdminPanelTest extends TestCase
 
         $this->get('/admin/users')
             ->assertOk()
-            ->assertSee('aria-label="Cari berdasarkan nama, nama pengguna, atau email"', false)
+            ->assertSee('aria-label="Cari berdasarkan nama atau email"', false)
             ->assertSee('aria-label="Cari akun"', false);
 
         $this->get(route('admin.reviews.index'))
@@ -319,6 +319,7 @@ class AdminPanelTest extends TestCase
         $customer = User::create([
             'name' => 'Existing Customer',
             'email' => 'existing-customer@example.com',
+            'username' => 'retired-customer-handle',
             'password' => Hash::make('password123'),
             'role' => User::ROLE_CUSTOMER,
             'is_active' => true,
@@ -327,11 +328,17 @@ class AdminPanelTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.users.index', ['role' => User::ROLE_ADMIN]))
             ->assertOk()->assertSeeText('Lihat detail')->assertSeeText($customer->email)
+            ->assertDontSeeText($customer->username)
             ->assertDontSee('/admin/users/administrators', false)
             ->assertDontSee('/admin/users/tambah', false);
+        $this->get(route('admin.users.index', ['search' => $customer->username]))->assertOk()
+            ->assertDontSeeText($customer->email);
         $this->withSession(['locale' => 'id'])->get(route('admin.users.details', $customer))
             ->assertOk()
             ->assertSeeText('Detail Pelanggan')->assertSeeText($customer->email)
+            ->assertDontSeeText($customer->username)
+            ->assertSeeText('Riwayat perubahan status akun')
+            ->assertSee('aria-haspopup="dialog"', false)
             ->assertDontSee('name="email"', false)->assertDontSee('name="password"', false)->assertDontSee('name="role"', false);
 
         $this->put('/admin/users/'.$customer->id, [
@@ -499,7 +506,15 @@ class AdminPanelTest extends TestCase
         $response = $this->get(route('admin.bookings.export', $filters))
             ->assertOk()
             ->assertDownload('pemesanan-' . now()->format('Y-m-d') . '.csv');
-        $content = ltrim($response->streamedContent(), "\xEF\xBB\xBF");
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        [$header, $row] = explode("\r\n", substr($csv, 3));
+        $this->assertContains('Tanggal dibuat (WITA)', str_getcsv($header, escape: ''));
+        $fields = str_getcsv($row, escape: '');
+        $this->assertSame("'081234567890", $fields[3]);
+        $this->assertSame($matchingCancelled->visit_date->toDateString(), $fields[5]);
+        $this->assertSame((float) $matchingCancelled->total_amount, (float) $fields[11]);
+        $content = substr($csv, 3);
 
         $this->assertStringContainsString($matchingCancelled->booking_code, $content);
         $this->assertStringNotContainsString($matchingPaid->booking_code, $content);
@@ -628,7 +643,7 @@ class AdminPanelTest extends TestCase
             ->assertOk()
             ->assertSee('for="reviewDestination"', false)
             ->assertSee('value="'.$destination->id.'" selected', false)
-            ->assertSee('class="rv-badge rv-badge--pending"', false)
+            ->assertSee('class="adm-badge adm-badge-pending"', false)
             ->assertSee('class="rv-btn rv-btn--approve"', false)
             ->assertSee(route('admin.reviews.approve', $review), false)
             ->assertSee(route('admin.reviews.reject', $review), false)
@@ -647,7 +662,7 @@ class AdminPanelTest extends TestCase
 
         $this->get(route('admin.reviews.index', ['status' => Review::STATUS_APPROVED]))
             ->assertOk()
-            ->assertSee('class="rv-badge rv-badge--approved"', false)
+            ->assertSee('class="adm-badge adm-badge-approved"', false)
             ->assertSee('class="rv-btn rv-btn--unpublish"', false)
             ->assertSee(route('admin.reviews.unpublish', $review), false)
             ->assertDontSee(route('admin.reviews.approve', $review), false);
@@ -656,7 +671,7 @@ class AdminPanelTest extends TestCase
         $this->assertSame(Review::STATUS_PENDING, $review->fresh()->status);
         $this->get(route('admin.bookings.show', $booking))
             ->assertOk()
-            ->assertSeeText('Publikasi ditarik');
+            ->assertSeeText('Disembunyikan');
     }
 
     public function test_only_admin_can_delete_review(): void

@@ -32,10 +32,10 @@
 
             <div class="bk-filter-select-wrap">
                 <i data-lucide="filter" style="color:var(--adm-muted);font-size:12px;"></i>
-                <select name="status" class="bk-filter-select" aria-label="Filter pemesanan berdasarkan status" onchange="this.form.requestSubmit()">
+                <select name="status" class="bk-filter-select" aria-label="Filter pemesanan berdasarkan status">
                     <option value="">Semua status</option>
                     <option value="payment_reconciliation" @selected(request('status') === 'payment_reconciliation')>
-                        {{ __('app.booking_payment_reconciliation.label') }}
+                        Perlu Rekonsiliasi
                     </option>
                     @foreach($statuses as $s)
                         <option value="{{ $s }}" @selected(request('status') === $s)>{{ \App\Models\Booking::statusLabel($s) }}</option>
@@ -58,45 +58,45 @@
                         <th>Kode pemesanan</th>
                         <th>Pelanggan</th>
                         <th>Tanggal kunjungan</th>
-                        <th>Jumlah tiket</th>
+                        <th scope="col" class="bk-quantity">Jumlah tiket</th>
                         <th>Total pembayaran</th>
                         <th>Status</th>
                         <th>Tanggal dibuat</th>
-                        <th>Tindakan</th>
+                        <th scope="col" class="bk-row-action">Tindakan</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($bookings as $booking)
+                    @php
+                        $status = $booking->status;
+                        $statusTone = $booking->needs_reconciliation ? 'pending' : match ($status) {
+                            \App\Models\Booking::STATUS_AWAITING_PAYMENT => 'pending',
+                            \App\Models\Booking::STATUS_AWAITING_VERIFICATION => 'new',
+                            \App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_COMPLETED => 'approved',
+                            \App\Models\Booking::STATUS_CANCELLED => 'cancelled',
+                            default => 'neutral',
+                        };
+                    @endphp
                     <tr class="bk-row">
-                        <td>
-                            <div style="display:flex;align-items:center;gap:6px;">
-                                <span class="bk-dot" style="background:{{ \App\Models\Booking::statusColor($booking->status) }};"></span>
-                                <span class="bk-code">{{ $booking->booking_code }}</span>
-                            </div>
-                        </td>
+                        <td><span class="bk-code">{{ $booking->booking_code }}</span></td>
                         <td>
                             <div class="bk-visitor-name">{{ $booking->customer_name }}</div>
                             <div class="bk-visitor-email">{{ $booking->email }}</div>
                         </td>
                         <td><span class="adm-compact-label">Tanggal kunjungan</span>{{ $booking->visit_date->locale('id')->translatedFormat('d M Y') }}</td>
-                        <td>{{ $booking->ticket_quantity }}</td>
+                        <td class="bk-quantity"><span class="adm-compact-label">Jumlah tiket</span>{{ $booking->ticket_quantity }}</td>
                         <td><span class="adm-compact-label">Total pembayaran</span><strong>Rp {{ number_format($booking->total_amount, 0, ',', '.') }}</strong></td>
                         <td>
-                            <span class="adm-status-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;
-                                background:{{ \App\Models\Booking::statusBg($booking->status) }};
-                                color:{{ \App\Models\Booking::statusColor($booking->status) }};">
-                                {{ \App\Models\Booking::statusLabel($booking->status) }}
+                            <span class="adm-badge adm-badge-{{ $statusTone }}">
+                                {{ $booking->needs_reconciliation ? 'Perlu Rekonsiliasi' : \App\Models\Booking::statusLabel($status) }}
                             </span>
-                            @if($booking->needs_reconciliation)
-                                <div>{{ __('app.booking_payment_reconciliation.label') }}</div>
-                            @endif
                             @if($booking->status === \App\Models\Booking::STATUS_CANCELLED && $booking->refund_issued)
                                 <div style="font-size:11px;font-weight:600;color:#065f46;margin-top:4px;">Dana dikembalikan</div>
                             @endif
                         </td>
                         <td>{{ $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale('id')->translatedFormat('d M Y') }}</td>
-                        <td>
-                            <a href="{{ route('admin.bookings.show', $booking->id) }}" class="adm-btn adm-btn-sm adm-btn-outline" aria-label="Lihat detail {{ $booking->booking_code }}">Lihat detail</a>
+                        <td class="bk-row-action">
+                            <a href="{{ route('admin.bookings.show', $booking->id) }}" class="adm-btn adm-btn-sm adm-btn-outline" aria-label="{{ $booking->needs_reconciliation ? 'Tinjau pembayaran' : 'Lihat detail' }} {{ $booking->booking_code }}">{{ $booking->needs_reconciliation ? 'Tinjau pembayaran' : 'Lihat detail' }}</a>
                         </td>
                     </tr>
                     @empty

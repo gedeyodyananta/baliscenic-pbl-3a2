@@ -8,6 +8,8 @@ use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
 use App\Support\BaliTime;
+use App\Support\CsvCell;
+use App\Support\CsvExport;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -57,19 +59,14 @@ class DashboardController extends Controller
             $filters['destinationId'],
             $filters['status']
         );
-        $monthLabel = $monthStart->locale('id')->translatedFormat('F Y');
+        $filename = 'ringkasan-dasbor-'.$monthStart->format('Y-m').'.csv';
 
-        return response()->streamDownload(function () use ($analytics, $monthLabel): void {
-            $handle = fopen('php://output', 'w');
-            if ($handle === false) {
-                throw new \RuntimeException('Unable to open CSV output stream.');
-            }
-
-            fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, [
+        return CsvExport::download($filename, function (callable $row) use ($analytics, $monthStart): void {
+            $monthLabel = $monthStart->locale('id')->translatedFormat('F Y');
+            $row([
                 'Bulan', 'Bagian', 'Item', 'Pemesanan', 'Pembayaran tiket (Rp)',
                 'Penjualan kotor (Rp)', 'Komisi Bali Scenic (Rp)', 'Bagian destinasi (Rp)', 'Potongan voucher (Rp)', 'Tiket',
-            ], escape: '');
+            ]);
 
             $summaryRows = [
                 ['Pemesanan', $analytics['stats']['total_bookings'], ''],
@@ -83,51 +80,48 @@ class DashboardController extends Controller
 
             foreach ($summaryRows as $values) {
                 $item = array_shift($values);
-                fputcsv($handle, [
-                    \App\Support\CsvCell::sanitize($monthLabel),
+                $row([
+                    CsvCell::sanitize($monthLabel),
                     'Ringkasan',
-                    \App\Support\CsvCell::sanitize($item),
+                    CsvCell::sanitize($item),
                     ...array_pad($values, 7, ''),
-                ], escape: '');
+                ]);
             }
 
             foreach ($analytics['destinationSalesBreakdown'] as $destination) {
-                fputcsv($handle, [
-                    \App\Support\CsvCell::sanitize($monthLabel),
+                $row([
+                    CsvCell::sanitize($monthLabel),
                     'Destinasi',
-                    \App\Support\CsvCell::sanitize($destination->dest_name),
+                    CsvCell::sanitize($destination->dest_name),
                     $destination->booking_count,
-                    $destination->sales_paid,
-                    $destination->sales_gross,
-                    $destination->commission,
-                    $destination->destination_share,
-                    $destination->discounts,
+                    (float) $destination->sales_paid,
+                    (float) $destination->sales_gross,
+                    (float) $destination->commission,
+                    (float) $destination->destination_share,
+                    (float) $destination->discounts,
                     $destination->ticket_count,
-                ], escape: '');
+                ]);
             }
 
             $totals = $analytics['destinationSalesTotals'];
-            fputcsv($handle, [
-                \App\Support\CsvCell::sanitize($monthLabel), 'Total destinasi', 'Total',
-                $totals->booking_count, $totals->sales_paid, $totals->sales_gross, $totals->commission,
-                $totals->destination_share, $totals->discounts, $totals->ticket_count,
-            ], escape: '');
+            $row([
+                CsvCell::sanitize($monthLabel), 'Total destinasi', 'Total',
+                $totals->booking_count, (float) $totals->sales_paid, (float) $totals->sales_gross, (float) $totals->commission,
+                (float) $totals->destination_share, (float) $totals->discounts, $totals->ticket_count,
+            ]);
 
-            foreach ($analytics['weeklyLabels'] as $index => $week) {
-                fputcsv($handle, [
-                    \App\Support\CsvCell::sanitize($monthLabel),
-                    'Minggu',
-                    \App\Support\CsvCell::sanitize($week),
+            foreach ($analytics['weeklyRevenue'] as $index => $revenue) {
+                $row([
+                    CsvCell::sanitize($monthLabel),
+                    'Harian (WITA)',
+                    $monthStart->addDays($index)->toDateString(),
                     $analytics['weeklyVolume'][$index],
-                    $analytics['weeklyRevenue'][$index],
+                    $revenue,
                     '', '', '', '', '',
-                ], escape: '');
+                ]);
             }
 
-            fclose($handle);
-        }, 'ringkasan-dasbor-'.$monthStart->format('Y-m').'.csv', [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        }, ['Cache-Control' => 'private, no-store']);
     }
 
     private function resolveMonth(Request $request): CarbonImmutable

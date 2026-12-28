@@ -65,6 +65,10 @@
 </dialog>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-submit-filter]').forEach((field) => {
+        field.addEventListener('change', () => field.form.requestSubmit());
+    });
+
     const sidebar = document.querySelector('.adm-sidebar');
     const backdrop = document.getElementById('admSidebarBackdrop');
     const toggle = document.getElementById('admMobileToggle');

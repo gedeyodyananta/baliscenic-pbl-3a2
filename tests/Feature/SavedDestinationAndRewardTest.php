@@ -443,30 +443,59 @@ class SavedDestinationAndRewardTest extends TestCase
         $this->assertSame($boundary, $review->fresh()->comment);
     }
 
-    public function test_feedback_export_uses_wita_filters_and_neutralizes_formulas(): void
+    public function test_feedback_list_and_csv_use_wita_months_and_submission_order(): void
     {
-        $first = $this->makeBooking();
-        $second = $this->makeBooking();
-        \App\Models\SystemFeedback::create(['booking_id' => $first->id, 'rating' => 2, 'comment' => '=1+1'])
-            ->forceFill(['created_at' => '2026-12-03 16:00:00'])->save();
-        \App\Models\SystemFeedback::create(['booking_id' => $second->id, 'rating' => 2, 'comment' => 'Previous WITA day'])
-            ->forceFill(['created_at' => '2026-12-03 15:59:59'])->save();
-        $filters = ['from' => '2026-12-04', 'to' => '2026-12-04', 'rating' => 2];
+        $createFeedback = function (string $comment, string $createdAt, int $rating = 2): \App\Models\SystemFeedback {
+            $feedback = \App\Models\SystemFeedback::create([
+                'booking_id' => $this->makeBooking()->id, 'rating' => $rating, 'comment' => $comment,
+            ]);
+            $feedback->forceFill(['created_at' => $createdAt])->save();
+
+            return $feedback;
+        };
+
+        $last = $createFeedback('Last second of December in WITA', '2026-12-31 15:59:59');
+        $first = $createFeedback("=1+1\nUji café, kutip \"teks\"", '2026-11-30 16:00:00');
+        $tie = $createFeedback('Same submission time', '2026-12-31 15:59:59');
+        $previous = $createFeedback('Previous WITA month', '2026-11-30 15:59:59');
+        $next = $createFeedback('Next WITA month', '2026-12-31 16:00:00');
+        $createFeedback('Different rating', '2026-12-15 10:00:00', 3);
+        $first->forceFill(['updated_at' => '2027-01-01 10:00:00'])->save();
+
+        $filters = ['rating' => 2, 'month' => '2026-12'];
         $url = route('admin.system-feedback.export', $filters);
         $this->actingAs($this->customer)->get($url)->assertForbidden();
         $this->actingAs($this->admin);
         $this->get(route('admin.system-feedback.index', $filters))->assertOk()
-            ->assertViewHas('trend', fn ($rows) => $rows->first()->day === '2026-12-04' && (int) $rows->first()->total === 1);
+            ->assertSeeText('Semua periode')
+            ->assertSee('value="2026-12" selected', false)
+            ->assertSee(e($url), false)
+            ->assertViewHas('periods', fn ($periods) => $periods->all() === ['2027-01', '2026-12', '2026-11'])
+            ->assertViewHas('feedback', fn ($rows) => $rows->pluck('id')->all() === [$tie->id, $last->id, $first->id])
+            ->assertViewHas('trend', fn ($rows) => $rows->pluck('day')->all() === ['2026-12-01', '2026-12-31']);
         $csv = $this->withSession(['locale' => 'en'])->get($url)->assertOk()->streamedContent();
-        $this->assertSame(['Tanggal (WITA)', 'Penilaian', 'Status', 'Masukan'], str_getcsv(strtok($csv, "\n"), escape: ''));
-        $this->assertStringContainsString(',Baru,', $csv);
-        $this->assertStringContainsString("'=1+1", $csv);
-        $this->assertStringNotContainsString('Previous WITA day', $csv);
-        $this->assertStringNotContainsString($first->booking_code, $csv);
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $rows = array_map(fn ($line) => str_getcsv($line, escape: ''), explode("\r\n", rtrim(substr($csv, 3), "\r\n")));
+        $this->assertSame([
+            ['Tanggal (WITA)', 'Penilaian', 'Status', 'Masukan'],
+            ['2026-12-31 23:59:59', '2', 'Baru', 'Same submission time'],
+            ['2026-12-31 23:59:59', '2', 'Baru', 'Last second of December in WITA'],
+            ['2026-12-01 00:00:00', '2', 'Baru', "'=1+1 Uji café, kutip \"teks\""],
+        ], $rows);
+        $this->assertStringNotContainsString($first->booking->booking_code, $csv);
         $this->assertStringNotContainsString($this->customer->email, $csv);
-        $indonesian = $this->withSession(['locale' => 'id'])->get($url)->assertOk()->streamedContent();
-        $this->assertSame(['Tanggal (WITA)', 'Penilaian', 'Status', 'Masukan'], str_getcsv(strtok($indonesian, "\n"), escape: ''));
-        $this->assertStringContainsString(',Baru,', $indonesian);
+
+        $allPeriods = ['month' => '', 'rating' => 2];
+        $this->get(route('admin.system-feedback.index', $allPeriods))->assertOk()
+            ->assertViewHas('feedback', fn ($rows) => $rows->pluck('id')->all() === [$next->id, $tie->id, $last->id, $first->id, $previous->id]);
+        $allCsv = $this->get(route('admin.system-feedback.export', $allPeriods))->assertOk()->streamedContent();
+        $this->assertStringContainsString('Next WITA month', $allCsv);
+        $this->assertStringContainsString('Previous WITA month', $allCsv);
+        $this->assertStringNotContainsString('Different rating', $allCsv);
+
+        foreach (['admin.system-feedback.index', 'admin.system-feedback.export'] as $route) {
+            $this->getJson(route($route, ['month' => '2026-13']))->assertUnprocessable()->assertJsonValidationErrors('month');
+        }
     }
 
     public function test_review_reports_are_throttled_and_unpublished_reviews_cannot_be_reported(): void

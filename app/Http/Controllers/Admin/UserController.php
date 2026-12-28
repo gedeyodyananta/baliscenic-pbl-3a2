@@ -16,8 +16,7 @@ class UserController extends Controller
             $q = $request->validate(['search' => 'string|max:100'])['search'];
             $query->where(function ($sq) use ($q) {
                 $sq->where('name', 'like', "%$q%")
-                   ->orWhere('email', 'like', "%$q%")
-                   ->orWhere('username', 'like', "%$q%");
+                   ->orWhere('email', 'like', "%$q%");
             });
         }
 

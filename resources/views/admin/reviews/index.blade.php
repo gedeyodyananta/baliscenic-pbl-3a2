@@ -5,6 +5,16 @@
 
 @section('content')
 
+@php
+    $reviewStates = [
+        \App\Models\Review::STATUS_PENDING => ['pending', 'app.review_moderation_pending'],
+        \App\Models\Review::STATUS_APPROVED => ['approved', 'app.review_moderation_approved'],
+        'rejected' => ['cancelled', 'review.audit_state.rejected'],
+        'unpublished' => ['neutral', 'review.unpublished_status'],
+    ];
+    $activeStatus = request('status');
+@endphp
+
 {{-- Page header --}}
 <div class="rv-page-header">
     <div>
@@ -30,21 +40,15 @@
 <div class="rv-toolbar-wrap">
     <div class="rv-tabs">
         <a href="{{ route('admin.reviews.index', array_filter(['destination_id' => request('destination_id')])) }}"
-           class="rv-tab {{ !request('status') ? 'rv-tab--active' : '' }}">
+           @class(['rv-tab', 'rv-tab--active' => !$activeStatus]) @if(!$activeStatus) aria-current="page" @endif>
             {{ __('review.all') }}
         </a>
-        <a href="{{ route('admin.reviews.index', array_filter(['status' => \App\Models\Review::STATUS_PENDING, 'destination_id' => request('destination_id')])) }}"
-           class="rv-tab {{ request('status') === \App\Models\Review::STATUS_PENDING ? 'rv-tab--active' : '' }}">
-            <span class="rv-tab-dot rv-tab-dot--warn"></span> {{ __('app.review_moderation_pending') }}
-        </a>
-        <a href="{{ route('admin.reviews.index', array_filter(['status' => \App\Models\Review::STATUS_APPROVED, 'destination_id' => request('destination_id')])) }}"
-           class="rv-tab {{ request('status') === \App\Models\Review::STATUS_APPROVED ? 'rv-tab--active' : '' }}">
-            <span class="rv-tab-dot rv-tab-dot--ok"></span> {{ __('app.review_moderation_approved') }}
-        </a>
-        <a href="{{ route('admin.reviews.index', array_filter(['status' => 'rejected', 'destination_id' => request('destination_id')])) }}"
-           class="rv-tab {{ request('status') === 'rejected' ? 'rv-tab--active' : '' }}">{{ __('review.rejected') }}</a>
-        <a href="{{ route('admin.reviews.index', array_filter(['status' => 'unpublished', 'destination_id' => request('destination_id')])) }}"
-           class="rv-tab {{ request('status') === 'unpublished' ? 'rv-tab--active' : '' }}">{{ __('review.unpublished_status') }}</a>
+        @foreach($reviewStates as $status => [$tone, $label])
+            <a href="{{ route('admin.reviews.index', array_filter(['status' => $status, 'destination_id' => request('destination_id')])) }}"
+               @class(['rv-tab', 'rv-tab--active' => $activeStatus === $status]) @if($activeStatus === $status) aria-current="page" @endif>
+                <span class="rv-tab-dot adm-badge-{{ $tone }}" aria-hidden="true"></span> {{ __($label) }}
+            </a>
+        @endforeach
     </div>
 
     <form method="GET" action="{{ route('admin.reviews.index') }}" class="rv-filter-form">
@@ -54,13 +58,14 @@
         <div class="rv-filter-select-wrap">
             <i data-lucide="map-pin" style="font-size:11px;color:var(--adm-muted);"></i>
             <label for="reviewDestination" class="sr-only">{{ __('review.destination') }}</label>
-            <select id="reviewDestination" name="destination_id" class="rv-filter-select" onchange="this.form.requestSubmit()">
+            <select id="reviewDestination" name="destination_id" class="rv-filter-select" data-submit-filter>
                 <option value="">{{ __('review.all_destinations') }}</option>
                 @foreach($destinations as $dest)
                     <option value="{{ $dest->id }}" @selected((string) request('destination_id') === (string) $dest->id)>{{ $dest->name }}</option>
                 @endforeach
             </select>
         </div>
+        <noscript><button type="submit" class="adm-btn adm-btn-outline adm-btn-sm">{{ __('review.filter') }}</button></noscript>
         @if(request()->hasAny(['status', 'destination_id']))
             <a href="{{ route('admin.reviews.index') }}" class="adm-btn adm-btn-outline adm-btn-sm bk-filter-btn--clear"
                title="Hapus filter" aria-label="Hapus filter ulasan">
@@ -89,7 +94,16 @@
         </thead>
         <tbody>
             @foreach($reviews as $review)
-            @php $state = $review->moderationState(); @endphp
+            @php
+                $state = $review->moderationState();
+                [$tone, $label] = $reviewStates[match ($state) {
+                    'pending' => \App\Models\Review::STATUS_PENDING,
+                    'approved' => \App\Models\Review::STATUS_APPROVED,
+                    default => $state,
+                }];
+                $comment = $review->comment ?? '—';
+                $preview = Str::limit($comment, 60);
+            @endphp
             <tr class="rv-row">
                 <td>
                     <div class="rv-booking-code">{{ $review->booking?->booking_code ?? '—' }}</div>
@@ -99,33 +113,26 @@
                     <div class="rv-dest-name">{{ $review->destination?->name ?? '—' }}</div>
                 </td>
                 <td>
-                    <div class="rv-stars">
-                        @for($i=1;$i<=5;$i++)
-                            <i data-lucide="star" class="rv-star {{ $i <= $review->rating ?'rv-star--filled' : 'rv-star--empty' }}"></i>
-                        @endfor
-                        <span class="rv-rating-num">{{ $review->rating }}.0</span>
-                    </div>
+                    @include('admin.partials.rating', ['rating' => $review->rating])
                 </td>
                 <td class="rv-comment-cell">
-                    {{ Str::limit($review->comment ?? '—', 60) }}
-                </td>
-                <td>
-                    @if($state === 'rejected')
-                        <span class="rv-badge rv-badge--rejected">{{ __('review.rejected') }}</span>
-                        <p class="rv-rejection-reason">{{ $review->rejection_reason }}</p>
-                    @elseif($state === 'pending')
-                        <span class="rv-badge rv-badge--pending">
-                            <span class="rv-badge-dot"></span> {{ __('app.review_moderation_pending') }}
-                        </span>
-                    @elseif($state === 'unpublished')
-                        <span class="rv-badge rv-badge--unpublished">{{ __('review.unpublished_status') }}</span>
+                    @if($review->rejection_reason || $comment !== $preview)
+                        <p>{{ $preview }}</p>
+                        <details class="adm-row-details">
+                            <summary>{{ __('review.review_details') }}</summary>
+                            @if($comment !== $preview)
+                                <p>{{ $comment }}</p>
+                            @endif
+                            @if($review->rejection_reason)
+                                <p><strong>{{ __('review.rejection_reason') }}</strong><br>{{ $review->rejection_reason }}</p>
+                            @endif
+                        </details>
                     @else
-                        <span class="rv-badge rv-badge--approved">
-                            <span class="rv-badge-dot"></span> {{ __('app.review_moderation_approved') }}
-                        </span>
+                        {{ $comment }}
                     @endif
                 </td>
-                <td class="rv-date-cell">{{ $review->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d M Y') }}</td>
+                <td><span class="adm-badge adm-badge-{{ $tone }}">{{ __($label) }}</span></td>
+                <td class="rv-date-cell">{{ $review->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale('id')->translatedFormat('d M Y') }}</td>
                 <td>
                     <div class="rv-action-menu">
                         <button type="button" class="rv-action-trigger" aria-expanded="false" aria-controls="review-actions-{{ $review->id }}"
@@ -222,38 +229,5 @@
 @endsection
 
 @section('scripts')
-<script>
-(function () {
-    function closeAll() {
-        document.querySelectorAll('.rv-action-trigger[aria-expanded="true"]').forEach(function (btn) {
-            btn.setAttribute('aria-expanded', 'false');
-            var dropdown = btn.nextElementSibling;
-            if (dropdown) dropdown.hidden = true;
-        });
-    }
-
-    document.addEventListener('click', function (e) {
-        var trigger = e.target.closest('.rv-action-trigger');
-        if (trigger) {
-            e.stopPropagation();
-            var isOpen = trigger.getAttribute('aria-expanded') === 'true';
-            closeAll();
-            if (!isOpen) {
-                trigger.setAttribute('aria-expanded', 'true');
-                trigger.nextElementSibling.hidden = false;
-            }
-            return;
-        }
-        if (!e.target.closest('.rv-action-dropdown')) closeAll();
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape' || document.getElementById('admConfirmModal')?.open) return;
-        const trigger = document.querySelector('.rv-action-trigger[aria-expanded="true"]');
-        if (!trigger) return;
-        closeAll();
-        trigger.focus();
-    });
-}());
-</script>
+    <script src="{{ asset('js/admin-row-actions.js') }}?v={{ hash_file('sha256', public_path('js/admin-row-actions.js')) }}" defer></script>
 @endsection

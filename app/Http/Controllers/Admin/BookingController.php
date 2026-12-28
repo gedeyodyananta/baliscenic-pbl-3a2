@@ -10,6 +10,9 @@ use App\Models\UserNotification;
 use App\Services\CloseMidtransPayment;
 use App\Services\MidtransPaymentStatus;
 use App\Services\ReconcileMidtransPayment;
+use App\Support\BaliTime;
+use App\Support\CsvCell;
+use App\Support\CsvExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -153,8 +156,12 @@ class BookingController extends Controller
                 'reconciliation_issue' => $freshAttempt->reconciliation_issue,
             ]);
 
+            if ($freshAttempt->reconciliation_issue !== null || $freshAttempt->transactions()->whereNotNull('reconciliation_issue')->exists()) {
+                return back()->with('warning', 'Status Midtrans sudah diperiksa. Pembayaran masih perlu direkonsiliasi. Lihat catatan pada riwayat pembayaran.');
+            }
+
             if ($status['attempt_status'] === 'pending') {
-                return back()->with('success', 'Midtrans masih mencatat pembayaran ini sebagai menunggu ('.PaymentAttempt::adminStatusLabel($status['transaction_status'] ?? null).').');
+                return back()->with('status', 'Midtrans masih mencatat pembayaran ini sebagai menunggu ('.PaymentAttempt::adminStatusLabel($status['transaction_status'] ?? null).').');
             }
 
             return back()->with('success', 'Status pembayaran berhasil diperiksa melalui Midtrans: '.PaymentAttempt::adminStatusLabel($freshAttempt->transaction_status ?? $freshAttempt->status).'.');
@@ -172,7 +179,7 @@ class BookingController extends Controller
                 return back()->with('error', 'Transaksi tidak ditemukan di Midtrans (404). Pembayaran tetap menunggu verifikasi atau penyelesaian.');
             }
 
-            return back()->with('error', 'Verifikasi Midtrans gagal (HTTP '.$exception->getStatusCode().'). Status pembayaran tidak berubah.');
+            return back()->with('error', 'Verifikasi Midtrans gagal (HTTP '.$exception->getStatusCode().'). Coba lagi atau periksa pesanan di Dasbor Midtrans.');
         } finally {
             $lock->release();
         }
@@ -196,9 +203,15 @@ class BookingController extends Controller
             'reconciliation_issue' => $attempt->reconciliation_issue,
         ]);
 
-        return $attempt->closed_at !== null || ($attempt->status === 'paid' && $attempt->reconciliation_issue === null)
-            ? back()->with('success', 'Status pembayaran telah terverifikasi melalui Midtrans.')
-            : back()->with('error', 'Penutupan pembayaran belum terkonfirmasi di Midtrans. Hubungi Midtrans jika status ini berlanjut.');
+        if ($attempt->closed_at !== null) {
+            return back()->with('success', 'Penutupan percobaan pembayaran telah dikonfirmasi.');
+        }
+
+        if ($attempt->status === 'paid' && $attempt->reconciliation_issue === null) {
+            return back()->with('success', 'Midtrans mengonfirmasi pembayaran telah diterima.');
+        }
+
+        return back()->with('error', 'Penutupan pembayaran belum terkonfirmasi. Periksa pesanan di Dasbor Midtrans atau coba lagi.');
     }
 
     public function export(Request $request)
@@ -208,34 +221,28 @@ class BookingController extends Controller
             ->with('destination')
             ->orderBy('id');
 
-        return response()->streamDownload(function () use ($bookings): void {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
-            fputcsv($handle, ['Kode', 'Nama', 'Email', 'Telepon', 'Destinasi', 'Tanggal kunjungan', 'Jumlah tiket', 'Subtotal', 'Potongan', 'Pendapatan destinasi', 'Komisi Bali Scenic', 'Total pembayaran', 'Status', 'Tanggal dibuat'], escape: '');
+        return CsvExport::download($filename, function (callable $row) use ($bookings): void {
+            $row(['Kode', 'Nama', 'Email', 'Telepon', 'Destinasi', 'Tanggal kunjungan', 'Jumlah tiket', 'Subtotal (Rp)', 'Potongan voucher (Rp)', 'Bagian destinasi (Rp)', 'Komisi Bali Scenic (Rp)', 'Total pembayaran (Rp)', 'Status', 'Tanggal dibuat (WITA)']);
 
-            $bookings->chunk(100, function ($chunk) use ($handle): void {
-                foreach ($chunk as $booking) {
-                    fputcsv($handle, [
-                        \App\Support\CsvCell::sanitize($booking->booking_code),
-                        \App\Support\CsvCell::sanitize($booking->customer_name),
-                        \App\Support\CsvCell::sanitize($booking->email),
-                        \App\Support\CsvCell::sanitize($booking->phone),
-                        \App\Support\CsvCell::sanitize($booking->destination?->name ?? '-'),
-                        $booking->visit_date->format('d/m/Y'),
-                        $booking->ticket_quantity,
-                        number_format($booking->subtotal_amount, 0, ',', '.'),
-                        number_format($booking->discount_amount, 0, ',', '.'),
-                        number_format($booking->destination_revenue_amount, 0, ',', '.'),
-                        number_format($booking->commission_amount, 0, ',', '.'),
-                        number_format($booking->total_amount, 0, ',', '.'),
-                        \App\Support\CsvCell::sanitize(Booking::statusLabel($booking->status)),
-                        $booking->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->format('d/m/Y H:i'),
-                    ], escape: '');
-                }
-            });
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+            foreach ($bookings->lazyById(100) as $booking) {
+                $row([
+                    CsvCell::sanitize($booking->booking_code),
+                    CsvCell::sanitize($booking->customer_name),
+                    CsvCell::sanitize($booking->email),
+                    filled($booking->phone) ? "'".$booking->phone : '',
+                    CsvCell::sanitize($booking->destination?->name ?? '-'),
+                    $booking->visit_date->toDateString(),
+                    $booking->ticket_quantity,
+                    (int) round((float) $booking->subtotal_amount),
+                    (int) round((float) $booking->discount_amount),
+                    (int) round((float) $booking->destination_revenue_amount),
+                    (int) round((float) $booking->commission_amount),
+                    (int) round((float) $booking->total_amount),
+                    CsvCell::sanitize(Booking::statusLabel($booking->status)),
+                    $booking->created_at->timezone(BaliTime::TIMEZONE)->format('Y-m-d H:i:s'),
+                ]);
+            }
+        }, ['Cache-Control' => 'private, no-store']);
     }
 
     private function filteredBookings(Request $request): Builder

@@ -17,15 +17,21 @@
                 <option value="{{ $status }}" @selected(($filters['status'] ?? null) === $status)>{{ __('review.feedback_status.'.$status) }}</option>
             @endforeach
         </select></label>
-        <label>{{ __('review.website_rating') }}<select class="adm-form-control" name="rating">
+        <label>{{ __('review.rating') }}<select class="adm-form-control" name="rating">
             <option value="">{{ __('review.all_ratings') }}</option>
             @for($rating = 1; $rating <= 5; $rating++)
                 <option value="{{ $rating }}" @selected((int) ($filters['rating'] ?? 0) === $rating)>{{ $rating }}/5</option>
             @endfor
         </select></label>
         <label>{{ __('review.search') }}<input class="adm-form-control" type="search" name="search" maxlength="100" value="{{ $filters['search'] ?? '' }}"></label>
-        <label>{{ __('review.from_date') }}<input class="adm-form-control" type="date" name="from" lang="id" value="{{ $filters['from'] ?? '' }}"></label>
-        <label>{{ __('review.to_date') }}<input class="adm-form-control" type="date" name="to" lang="id" value="{{ $filters['to'] ?? '' }}"></label>
+        <label>{{ __('review.feedback_period') }}<select class="adm-form-control" name="month">
+            <option value="">{{ __('review.all_periods') }}</option>
+            @foreach($periods as $period)
+                <option value="{{ $period }}" @selected(($filters['month'] ?? null) === $period)>
+                    {{ \Carbon\CarbonImmutable::createFromFormat('!Y-m', $period, \App\Support\BaliTime::TIMEZONE)->locale(app()->getLocale())->translatedFormat('F Y') }}
+                </option>
+            @endforeach
+        </select></label>
         <div class="sf-status sf-filter-actions">
             <button class="adm-btn adm-btn-primary" type="submit">{{ __('review.filter') }}</button>
             <a class="adm-btn adm-btn-outline" href="{{ route('admin.system-feedback.export', $filters) }}">{{ __('review.export') }}</a>
@@ -35,24 +41,60 @@
 
 <section class="rv-panel sf-panel" aria-labelledby="sf-entries">
     <h2 id="sf-entries">{{ __('review.entries') }}</h2>
-    @forelse($feedback as $entry)
-        <article class="sf-entry">
-            <p class="sf-entry-meta"><strong>{{ $entry->rating }}/5</strong> · {{ $entry->booking->booking_code }} · {{ $entry->updated_at->timezone(\App\Support\BaliTime::TIMEZONE)->translatedFormat('d M Y, H:i') }} WITA</p>
-            <p class="sf-comment">{{ $entry->comment ?? __('review.no_comment') }}</p>
-            <form class="sf-status" action="{{ route('admin.system-feedback.update', $entry) }}" method="POST">
-                @csrf
-                @method('PATCH')
-                <select class="adm-form-control" name="status" aria-label="{{ __('review.status') }} · {{ $entry->booking->booking_code }}">
-                    @foreach(\App\Models\SystemFeedback::STATUSES as $status)
-                        <option value="{{ $status }}" @selected($entry->status === $status)>{{ __('review.feedback_status.'.$status) }}</option>
-                    @endforeach
-                </select>
-                <button class="adm-btn adm-btn-outline" type="submit">{{ __('review.update_status') }}</button>
-            </form>
-        </article>
-    @empty
-        <p class="sf-empty-state">{{ __('review.no_feedback') }}</p>
-    @endforelse
+    <div class="adm-priority-list">
+        <table class="bk-table adm-compact-table" role="table" aria-labelledby="sf-entries">
+            <thead>
+                <tr>
+                    <th scope="col">{{ __('review.csv_date') }}</th>
+                    <th scope="col">{{ __('review.rating') }}</th>
+                    <th scope="col">{{ __('review.csv_feedback') }}</th>
+                    <th scope="col">{{ __('review.status') }}</th>
+                    <th scope="col">{{ __('review.action') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($feedback as $entry)
+                    @php($tone = match ($entry->status) {
+                        'new' => 'new',
+                        'in_progress' => 'pending',
+                        'resolved' => 'approved',
+                        default => 'neutral',
+                    })
+                    <tr class="bk-row">
+                        <td>
+                            {{ $entry->created_at->timezone(\App\Support\BaliTime::TIMEZONE)->locale(app()->getLocale())->translatedFormat('d M Y, H:i') }}
+                            <div class="bk-code">{{ $entry->booking->booking_code }}</div>
+                        </td>
+                        <td>
+                            @include('admin.partials.rating', ['rating' => $entry->rating])
+                        </td>
+                        <td class="adm-full-row sf-comment">{{ $entry->comment ?? __('review.no_comment') }}</td>
+                        <td><span class="adm-badge adm-badge-{{ $tone }}">{{ __('review.feedback_status.'.$entry->status) }}</span></td>
+                        <td class="adm-row-controls">
+                            <div class="rv-action-menu">
+                                <button type="button" class="rv-action-trigger" aria-expanded="false" aria-controls="feedback-actions-{{ $entry->id }}"
+                                        aria-label="{{ __('review.update_status') }} · {{ $entry->booking->booking_code }}">
+                                    {{ __('review.update_status') }} <i data-lucide="chevron-down" class="rv-action-chevron" aria-hidden="true"></i>
+                                </button>
+                                <form id="feedback-actions-{{ $entry->id }}" class="rv-action-dropdown rv-action-form" action="{{ route('admin.system-feedback.update', $entry) }}" method="POST" hidden>
+                                    @csrf
+                                    @method('PATCH')
+                                    @foreach(\App\Models\SystemFeedback::STATUSES as $status)
+                                        @continue($entry->status === $status)
+                                        <button class="rv-action-item rv-action-item--default" type="submit" name="status" value="{{ $status }}">
+                                            {{ __('review.feedback_change_to', ['status' => __('review.feedback_status.'.$status)]) }}
+                                        </button>
+                                    @endforeach
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="sf-empty-state">{{ __('review.no_feedback') }}</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
     @include('admin.partials.pagination', ['paginator' => $feedback])
 </section>
 
@@ -87,4 +129,8 @@
     </details>
 </section>
 
+@endsection
+
+@section('scripts')
+    <script src="{{ asset('js/admin-row-actions.js') }}?v={{ hash_file('sha256', public_path('js/admin-row-actions.js')) }}" defer></script>
 @endsection

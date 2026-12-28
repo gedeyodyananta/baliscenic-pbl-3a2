@@ -27,7 +27,7 @@
 
         <div class="bk-filter-select-wrap">
             <i data-lucide="filter" style="color:var(--adm-muted);font-size:12px;"></i>
-            <select name="status" class="bk-filter-select" aria-label="Filter artikel berdasarkan status" onchange="this.form.requestSubmit()">
+            <select name="status" class="bk-filter-select" aria-label="Filter artikel berdasarkan status">
                 <option value="">Semua status</option>
                 <option value="{{ \App\Models\Article::STATUS_PUBLISHED }}" @selected(request('status') === \App\Models\Article::STATUS_PUBLISHED)>Terbit</option>
                 <option value="{{ \App\Models\Article::STATUS_DRAFT }}" @selected(request('status') === \App\Models\Article::STATUS_DRAFT)>Draf</option>

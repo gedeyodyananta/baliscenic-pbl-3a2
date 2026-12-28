@@ -81,10 +81,10 @@ class DestinationSortingTest extends TestCase
             ->assertViewHas('reviewCount', 1)
             ->assertViewHas('averageRating', 5.0);
 
-        $this->withSession(['locale' => 'id'])->get($url.'?reviews_page=2')->assertOk()
+        $this->withSession(['locale' => 'id'])->get($url.'?reviews_page=4')->assertOk()
             ->assertSee('Unique review 1.')
             ->assertDontSee('Unique review 12.')
-            ->assertSee('Navigasi halaman')
+            ->assertSee('reviews_page=3#destination-reviews', false)
             ->assertSee('Sebelumnya')
             ->assertViewHas('reviewCount', 1)
             ->assertViewHas('averageRating', 5.0)

@@ -11,12 +11,12 @@
         @else
             <form method="GET" action="{{ route('admin.review-reports.index', [], false) }}" class="sf-status sf-report-filter">
                 <label for="report-status">{{ __('review.status') }}</label>
-                <select id="report-status" name="status" class="adm-form-control">
+                <select id="report-status" name="status" class="adm-form-control" data-submit-filter>
                     @foreach(\App\Models\ReviewReport::PRIMARY_STATUSES as $option)
                         <option value="{{ $option }}" @selected($status === $option)>{{ __('review.report_status.'.$option) }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="adm-btn adm-btn-primary">{{ __('review.filter') }}</button>
+                <noscript><button type="submit" class="adm-btn adm-btn-primary">{{ __('review.filter') }}</button></noscript>
             </form>
             @if($hasHistory)
                 <p><a class="adm-btn adm-btn-outline adm-btn-sm" href="{{ route('admin.review-reports.index', ['status' => \App\Models\ReviewReport::LEGACY_RESOLVED], false) }}">{{ __('review.report_history_link') }}</a></p>

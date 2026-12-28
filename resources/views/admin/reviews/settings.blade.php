@@ -22,11 +22,17 @@
     </div>
 
     <label>{{ __('review.mode') }}
-        <select class="adm-form-control" name="mode">
+        <select class="adm-form-control" name="mode" aria-describedby="moderation-mode-help">
             <option value="hybrid" @selected($settings['mode'] === 'hybrid')>{{ __('review.hybrid') }}</option>
             <option value="manual" @selected($settings['mode'] === 'manual')>{{ __('review.manual') }}</option>
         </select>
     </label>
+
+    <div id="moderation-mode-help" class="mod-setting-help">
+        <p>{{ __('review.mode_manual_help') }}</p>
+        <p>{{ __('review.mode_hybrid_help') }}</p>
+        <p>{{ __('review.rules_mode_help') }}</p>
+    </div>
 
     @foreach($settings['rules'] as $key => $rule)
         <fieldset class="sf-entry" data-moderation-rule="{{ $key }}">
@@ -34,9 +40,11 @@
 
             <label><input type="checkbox" name="enabled" @checked($rule['enabled'])> {{ __('review.rule_enabled') }}</label>
 
+            <p id="rule-help-{{ $key }}" class="mod-setting-help">{{ __('review.rule_help.'.$key) }}</p>
+
             @if(isset($rule['threshold']))
                 <label>{{ __('review.rule_threshold') }}
-                    <input type="number" class="adm-form-control" name="threshold" max="20" required
+                    <input type="number" class="adm-form-control" name="threshold" max="20" required aria-describedby="rule-help-{{ $key }}"
                            min="{{ $key === 'repetition' ? 4 : ($key === 'links' ? 2 : 1) }}"
                            value="{{ $rule['threshold'] }}">
                 </label>

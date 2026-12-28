@@ -135,9 +135,13 @@ class HomepageVisitorReviewsTest extends TestCase
             ->assertViewHas('reviewCount', 2)
             ->assertViewHas('averageRating', 4.0)
             ->assertSee('(2 reviewers)')
-            ->assertSee('First visit review.')
             ->assertSee('Unverified repeat review.')
             ->assertDontSee('Pending repeat review.');
+        $this->get(route('destinations.show', [$destination->slug, 'reviews_page' => 2]))->assertOk()
+            ->assertSee('First visit review.')
+            ->assertDontSee('Pending repeat review.')
+            ->assertViewHas('reviewCount', 2)
+            ->assertViewHas('averageRating', 4.0);
 
         $admin = $this->makeUser('Admin');
         $admin->update(['role' => User::ROLE_ADMIN]);

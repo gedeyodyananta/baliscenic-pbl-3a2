@@ -100,6 +100,8 @@ class ReviewModerationBackendTest extends TestCase
         $this->withSession(['locale' => 'en'])->get(route('admin.review-audit.index'))->assertOk()
             ->assertSeeText('Menunggu → Disetujui')->assertSeeText('Tidak ada aturan moderasi yang cocok.');
         $this->withSession(['locale' => 'id'])->get(route('admin.review-audit.index'))->assertOk()
+            ->assertSeeText('Sistem merekomendasikan persetujuan')
+            ->assertSee('class="adm-row-details"', false)
             ->assertSeeText('Menunggu → Disetujui')->assertSeeText('Tidak ada aturan moderasi yang cocok.')
             ->assertDontSeeText('no_rules_matched');
     }

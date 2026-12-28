@@ -37,13 +37,10 @@
                     <tr class="bk-row">
                         <td>
                             <div class="bk-visitor-name">{{ $u->name }}</div>
-                            @if($u->username)
-                                <div class="bk-visitor-email">{{ '@'.$u->username }}</div>
-                            @endif
                             <div class="bk-visitor-email customer-email-inline">{{ $u->email }}</div>
                         </td>
                         <td class="customer-email-column">{{ $u->email ?? '—' }}</td>
-                        <td>{{ __('customer_management.'.($u->is_active ? 'active' : 'inactive')) }}</td>
+                        <td><span class="adm-badge {{ $u->is_active ? 'adm-badge-approved' : 'adm-badge-cancelled' }}">{{ __('customer_management.'.($u->is_active ? 'active' : 'inactive')) }}</span></td>
                         <td>
                             <div class="adm-actions">
                                 <a href="{{ route('admin.users.details', $u) }}" class="adm-btn adm-btn-outline adm-btn-sm">{{ __('customer_management.view_details') }}</a>

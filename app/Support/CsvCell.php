@@ -8,9 +8,10 @@ class CsvCell
     {
         $text = (string) ($value ?? '');
         if (preg_match('/^[\p{Z}\p{C}]*[=+@\-]|^[\x09\x0A\x0D]/u', $text) === 1) {
-            return "'" . $text;
+            $text = "'".$text;
         }
 
-        return $text;
+        // Excel's delimited text import can treat a line break inside a quoted cell as a new row.
+        return preg_replace('/\R/u', ' ', $text) ?? $text;
     }
 }

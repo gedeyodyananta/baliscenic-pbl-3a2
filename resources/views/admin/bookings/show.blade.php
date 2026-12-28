@@ -18,6 +18,10 @@
 <div class="adm-grid-2" style="gap:20px;">
     {{-- Left Column: Customer & Trip Info --}}
     <div style="display:flex;flex-direction:column;gap:20px;">
+        @if($booking->paymentAttempts->isNotEmpty())
+            @include('admin.bookings.payment-attempts')
+        @endif
+
         <div class="adm-card">
             <div class="adm-card-head"><h3>Informasi pelanggan</h3></div>
             <div class="adm-card-body padded">
@@ -51,55 +55,8 @@
             </div>
         </div>
 
-        {{-- Payment Attempts --}}
-        @if($booking->paymentAttempts->count())
-        <div class="adm-card">
-            <div class="adm-card-head"><h3>Riwayat percobaan pembayaran</h3></div>
-            <div class="adm-card-body padded">
-                @foreach($booking->paymentAttempts as $attempt)
-                <div style="padding:14px;border:1px solid var(--adm-border);border-radius:8px;margin-bottom:12px;">
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Kode pemesanan:</strong> {{ $booking->booking_code }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>ID pesanan:</strong> {{ $attempt->order_id }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>ID transaksi:</strong> {{ $attempt->transaction_id ?? '-' }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Metode pembayaran:</strong> {{ \App\Models\PaymentAttempt::adminPaymentMethodLabel($attempt->payment_type) }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Jumlah:</strong> Rp {{ number_format($attempt->gross_amount, 0, ',', '.') }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Potongan:</strong> Rp {{ number_format($attempt->discount_amount, 0, ',', '.') }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Pendapatan destinasi:</strong> Rp {{ number_format($attempt->destination_revenue_amount, 0, ',', '.') }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Komisi:</strong> Rp {{ number_format($attempt->commission_amount, 0, ',', '.') }}</p>
-                    <p style="margin:0 0 4px;font-size:13px;"><strong>Status:</strong> {{ \App\Models\PaymentAttempt::adminStatusLabel($attempt->transaction_status ?? $attempt->status) }}</p>
-                    @if($attempt->reconciliation_issue)
-                        <p><strong>{{ __('app.booking_payment_reconciliation.label') }}</strong> {{ __('app.booking_payment_reconciliation.'.$attempt->reconciliation_issue) }}</p>
-                    @endif
-                    @foreach($attempt->transactions as $transaction)
-                        @if($transaction->transaction_id !== $attempt->transaction_id && $transaction->reconciliation_issue)
-                            <p><strong>{{ __('app.booking_payment_reconciliation.label') }}</strong> {{ $transaction->transaction_id }}. {{ __('app.booking_payment_reconciliation.'.$transaction->reconciliation_issue) }}</p>
-                        @endif
-                    @endforeach
-                    <p style="margin:0;font-size:13px;"><strong>Waktu pembayaran:</strong> {{ $attempt->settlement_time?->locale('id')->translatedFormat('d M Y H:i') ?? '-' }}</p>
-                    @if($attempt->status === 'pending' || $attempt->reconciliation_issue !== null)
-                        @php
-                            $canCheckClosure = $attempt->status === 'pending' && $attempt->closed_at === null
-                                && ($attempt->reconciliation_issue !== null
-                                    || $booking->payment_cancel_requested_at !== null
-                                    || $booking->payment_deadline?->lte(now()));
-                        @endphp
-                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
-                            <form method="POST" action="{{ route('admin.bookings.attempts.verify', [$booking->id, $attempt->id]) }}">
-                                @csrf
-                                <button type="submit" class="adm-btn adm-btn-sm adm-btn-primary">Verifikasi melalui Midtrans</button>
-                            </form>
-                            @if($canCheckClosure)
-                                <form method="POST" action="{{ route('admin.bookings.attempts.resolve', [$booking->id, $attempt->id]) }}">
-                                    @csrf
-                                    <button type="submit" class="adm-btn adm-btn-sm adm-btn-outline">Periksa penutupan pembayaran</button>
-                                </form>
-                            @endif
-                        </div>
-                    @endif
-                </div>
-                @endforeach
-            </div>
-        </div>
+        @if($booking->paymentAttempts->isEmpty())
+            @include('admin.bookings.payment-attempts')
         @endif
 
         {{-- Review --}}
@@ -108,9 +65,9 @@
             <div class="adm-card-head"><h3>Ulasan</h3></div>
             <div class="adm-card-body padded">
                 <p><strong>Destinasi:</strong> {{ $booking->review->destination?->name ?? '-' }}</p>
-                <div style="display:flex;gap:3px;margin:4px 0 10px;">
+                <div class="rv-stars" style="margin:4px 0 10px;" role="img" aria-label="{{ $booking->review->rating }}/5">
                     @for($i=1;$i<=5;$i++)
-                        <i data-lucide="star" style="color:{{ $i <= $booking->review->rating ? '#f59e0b' : '#d1d5db' }};"></i>
+                        <i data-lucide="star" class="rv-star {{ $i <= $booking->review->rating ? 'rv-star--filled' : 'rv-star--empty' }}" aria-hidden="true"></i>
                     @endfor
                 </div>
                 <p>{{ $booking->review->comment ?? '-' }}</p>

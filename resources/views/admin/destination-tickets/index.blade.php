@@ -24,6 +24,7 @@
 .d2-table th:nth-child(3) { width:155px; }
 .d2-table th:nth-child(4) { width:108px; }
 .d2-table th:nth-child(5) { width:93px; }
+.d2-table :is(th, td):nth-child(5) { text-align:center; }
 .d2-table :is(th, td):nth-child(6),
 .d2-table :is(th, td):nth-child(7) { width:142px; }
 .d2-table :is(th, td):last-child:not([colspan]) { width:200px; padding-inline-end:16px; }
@@ -35,7 +36,7 @@
 .d2-dest-name { font-size:14px; font-weight:700; color:var(--adm-primary); margin-bottom:2px; }
 .d2-loc-zone { font-size:12px; color:var(--adm-muted); }
 .d2-pin { color:#79551F; margin-right:4px; }
-.d2-status { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; width:100%; max-width:124px; padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; border:none; }
+.d2-status { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; width:max-content; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.25; text-align:center; white-space:nowrap; border:none; }
 .d2-status-toggle { cursor:pointer; }
 .d2-status-toggle.d2-status-active:hover { background:#166534; color:#fff; }
 .d2-status-toggle.d2-status-draft:hover { background:#991b1b; color:#fff; }

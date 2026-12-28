@@ -52,7 +52,7 @@ class ReviewController extends Controller
         $data = $request->validate(['reason' => 'required|string|max:1000']);
         $lifecycle->moderate($review, $request->user()->id, 'reject', $data['reason']);
 
-        return back()->with('success', __('review.rejected'));
+        return back()->with('success', __('review.audit_action.review_rejected'));
     }
 
     public function unpublish(Request $request, Review $review, ReviewLifecycle $lifecycle)

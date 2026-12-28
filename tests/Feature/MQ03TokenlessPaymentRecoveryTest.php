@@ -170,11 +170,13 @@ class MQ03TokenlessPaymentRecoveryTest extends TestCase
         $this->assertSame(3, $gatewayCallCount);
 
         // Admin reconciliation filter and booking detail expose the explicit recovery path.
-        $this->actingAs($admin)
+        $reconciliationList = $this->actingAs($admin)
             ->get(route('admin.bookings.index', ['status' => 'payment_reconciliation']))
             ->assertOk()
             ->assertSee($booking->booking_code)
-            ->assertSee(__('app.booking_payment_reconciliation.label'));
+            ->assertSeeText('Perlu Rekonsiliasi');
+        $this->assertSame(1, substr_count($reconciliationList->getContent(), 'class="adm-badge adm-badge-'));
+        $this->assertSame(Booking::STATUS_AWAITING_PAYMENT, $booking->fresh()->status);
 
         $this->get(route('admin.bookings.show', $booking))
             ->assertOk()
