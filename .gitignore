@@ -33,6 +33,7 @@ Thumbs.db
 /.agents/
 /.kiro/
 /CLAUDE.md
+/AGENTS.md
 /.github/copilot-instructions.md
 /.freebuff/
 /storage/framework/*.sqlite*
