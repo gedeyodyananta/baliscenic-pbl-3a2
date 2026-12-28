@@ -302,6 +302,12 @@ class Booking extends Model
         return $this->hasMany(PaymentAttempt::class);
     }
 
+    public function hasEntryTicket(): bool
+    {
+        return in_array($this->status, [self::STATUS_PAID, self::STATUS_COMPLETED], true)
+            && $this->hasVerifiedPayment();
+    }
+
     public function hasVerifiedPayment(): bool
     {
         if ($this->relationLoaded('paymentAttempts')) {

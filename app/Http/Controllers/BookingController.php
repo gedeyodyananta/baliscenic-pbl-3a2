@@ -11,6 +11,7 @@ use App\Models\Voucher;
 use App\Rules\PhoneNumber;
 use App\Services\BookingPriceCalculator;
 use App\Services\CloseMidtransPayment;
+use App\Services\ETicketPdf;
 use App\Services\MidtransPaymentStatus;
 use App\Services\ReconcileMidtransPayment;
 use App\Support\BaliTime;
@@ -157,6 +158,21 @@ class BookingController extends Controller
         $methodChange = $this->paymentMethodChange($booking, $booking->paymentAttempts->sortByDesc('id')->first());
 
         return view('bookings.show', compact('booking', 'methodChange'));
+    }
+
+    public function downloadTicket(string $code, ETicketPdf $ticket)
+    {
+        $booking = Booking::where('booking_code', $code)
+            ->where('user_id', auth()->id())
+            ->firstOrFail();
+
+        abort_unless($booking->hasEntryTicket(), 404);
+
+        return response($ticket->render($booking), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="Bali-Scenic-' . $booking->booking_code . '.pdf"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function status(Request $request, string $code, MidtransPaymentStatus $gateway, ReconcileMidtransPayment $reconciler)

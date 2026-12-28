@@ -1,13 +1,12 @@
 @extends('layouts.app')
 @section('title', __('app.booking_title') . ' | Bali Scenic')
-@section('body_class', 'page-booking page-booking--show' . ($booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT ? ' page-payment' : '') . (in_array($booking->status, [\App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_COMPLETED], true) && $booking->hasVerifiedPayment() ? ' page-eticket' : ''))
+@section('body_class', 'page-booking page-booking--show' . ($booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT ? ' page-payment' : '') . ($booking->hasEntryTicket() ? ' page-eticket' : ''))
 
 @section('content')
 @php
     use App\Models\Booking;
     use App\Support\Rupiah;
-    $isPaid = in_array($booking->status, [Booking::STATUS_PAID, Booking::STATUS_COMPLETED])
-        && $booking->hasVerifiedPayment();
+    $isPaid = $booking->hasEntryTicket();
     $paymentUnderReview = !$isPaid && $booking->paymentAttempts->contains(
         fn ($attempt) => $attempt->status === 'paid' && $attempt->reconciliation_issue !== null
     );
@@ -62,86 +61,17 @@
         </header>
 
         @if($isPaid)
-            <article class="bk-eticket booking-flow__ticket" aria-labelledby="ticket-heading">
-                <header class="bk-eticket-header">
-                    <div class="bk-eticket-branding">
-                        <x-brand-logo variant="dark" class="bk-eticket-brand" width="210" height="99" />
-                        <span class="bk-eticket-brand-sub" id="ticket-heading">
-                            {{ app()->getLocale() === 'id' ? 'Tiket masuk resmi' : 'Official entry pass' }}
-                        </span>
-                    </div>
-                    <span class="bk-eticket-confirmed-badge" id="payment-status" role="status">
-                        <i data-lucide="circle-check" aria-hidden="true"></i>
-                        {{ app()->getLocale() === 'id' ? 'Pembayaran terverifikasi' : 'Payment verified' }}
-                    </span>
-                </header>
-
-                <div class="bk-eticket-body">
-                    <div class="bk-eticket-dest-row">
-                        @php
-                            $ticketPhoto = $booking->destination?->photos->first();
-                            $ticketPhotoExists = $ticketPhoto && (
-                                str_starts_with($ticketPhoto->image_path, 'images/')
-                                    ? file_exists(public_path($ticketPhoto->image_path))
-                                    : \Illuminate\Support\Facades\Storage::disk('public')->exists($ticketPhoto->image_path)
-                            );
-                        @endphp
-                        @if($ticketPhotoExists)
-                            <img src="{{ $ticketPhoto->url }}" alt="{{ $booking->destination->localizedName() }}" class="bk-eticket-thumb" width="160" height="120">
-                        @endif
-                        <div>
-                            <span class="bk-eticket-dest-label">{{ app()->getLocale() === 'id' ? 'Destinasi' : 'Destination' }}</span>
-                            <p class="bk-eticket-dest-name">
-                                {{ $booking->destination?->localizedName() ?? (app()->getLocale() === 'id' ? 'Destinasi' : 'Destination') }}
-                            </p>
-                            <p class="bk-eticket-dest-loc">
-                                <i data-lucide="map-pin" aria-hidden="true"></i>
-                                {{ $booking->destination?->displayLocation('Bali') ?? 'Bali' }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="bk-eticket-grid">
-                        <div class="bk-eticket-cell">
-                            <span class="bk-eticket-cell-label">{{ app()->getLocale() === 'id' ? 'Tanggal kunjungan' : 'Visit date' }}</span>
-                            <span class="bk-eticket-cell-value">{{ $booking->visit_date->locale(app()->getLocale())->translatedFormat('d F Y') }}</span>
-                        </div>
-                        <div class="bk-eticket-cell">
-                            <span class="bk-eticket-cell-label">{{ app()->getLocale() === 'id' ? 'Nama pelanggan' : 'Customer' }}</span>
-                            <span class="bk-eticket-cell-value">{{ $booking->customer_name }}</span>
-                        </div>
-                        <div class="bk-eticket-cell">
-                            <span class="bk-eticket-cell-label">{{ __('app.booking_num_tickets') }}</span>
-                            <span class="bk-eticket-cell-value">{{ $booking->ticket_quantity }}</span>
-                        </div>
-                        <div class="bk-eticket-cell">
-                            <span class="bk-eticket-cell-label">{{ app()->getLocale() === 'id' ? 'Total dibayar' : 'Total paid' }}</span>
-                            <span class="bk-eticket-cell-value">{{ Rupiah::format($booking->total_amount) }}</span>
-                        </div>
-                    </div>
-
-                    <div class="bk-eticket-perf" aria-hidden="true"></div>
-                    <div class="bk-eticket-code-row">
-                        <div>
-                            <span class="bk-eticket-cell-label">{{ __('app.booking_code') }}</span>
-                            <span class="bk-eticket-code" id="booking-code">{{ $booking->booking_code }}</span>
-                        </div>
-                        <div class="bk-eticket-verify-note">
-                            <h2>{{ __('app.ticket_use_title') }}</h2>
-                            <p>{{ __('app.ticket_use_description') }}</p>
-                        </div>
-                    </div>
-                </div>
-            </article>
+            @php
+                $ticketPhoto = $booking->destination?->photos->first();
+            @endphp
+            @include('bookings.partials.ticket', ['ticketPhotoUrl' => $ticketPhoto?->fileExists() ? $ticketPhoto->url : null])
 
             <div class="eticket-actions" role="group" aria-label="{{ app()->getLocale() === 'id' ? 'Tindakan tiket' : 'Ticket actions' }}">
-                <button type="button" class="eticket-action eticket-action--primary" id="download-ticket" aria-describedby="ticket-download-format"
-                        data-export-title="{{ app()->getLocale() === 'id' ? 'E-tiket Bali Scenic' : 'Bali Scenic e-ticket' }}"
-                        data-download-message="{{ app()->getLocale() === 'id' ? 'Unduhan e-tiket dalam format HTML dimulai.' : 'Your HTML e-ticket is downloading.' }}"
-                        data-download-error="{{ app()->getLocale() === 'id' ? 'Tiket tidak dapat diunduh. Silakan gunakan Cetak.' : 'The ticket could not be downloaded. Please use Print instead.' }}">
+                <a href="{{ route('bookings.ticket.download', $booking->booking_code) }}" download
+                   class="eticket-action eticket-action--primary no-underline" id="download-ticket" aria-describedby="ticket-download-format">
                     <i data-lucide="download" aria-hidden="true"></i>
                     <span>{{ app()->getLocale() === 'id' ? 'Unduh tiket' : 'Download ticket' }}</span>
-                </button>
+                </a>
                 <button type="button" class="eticket-action" id="print-ticket" onclick="window.print()">
                     <i data-lucide="printer" aria-hidden="true"></i>
                     <span>{{ app()->getLocale() === 'id' ? 'Cetak tiket' : 'Print ticket' }}</span>
@@ -155,8 +85,8 @@
             </div>
             <p class="eticket-actions__note" id="ticket-download-format">
                 {{ app()->getLocale() === 'id'
-                    ? 'Unduhan menyimpan salinan HTML yang dapat dibuka dan dicetak.'
-                    : 'Download saves an HTML copy you can open and print.' }}
+                    ? 'Unduhan menyimpan salinan PDF yang dapat dibuka dan dicetak.'
+                    : 'Download saves a PDF copy you can open and print.' }}
             </p>
             <script src="{{ asset('js/eticket-actions.js') }}?v={{ filemtime(public_path('js/eticket-actions.js')) }}" defer></script>
         @else

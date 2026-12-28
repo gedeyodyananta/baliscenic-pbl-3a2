@@ -36,8 +36,7 @@
         && $booking->status === \App\Models\Booking::STATUS_AWAITING_PAYMENT;
     $isEticketPage = request()->routeIs('bookings.show')
         && isset($booking)
-        && in_array($booking->status, [\App\Models\Booking::STATUS_PAID, \App\Models\Booking::STATUS_COMPLETED], true)
-        && $booking->hasVerifiedPayment();
+        && $booking->hasEntryTicket();
     $isTransactionalPage = request()->routeIs('bookings.create', 'bookings.show');
     $isCustomerAccountPage = request()->routeIs('profile.*', 'reviews.create', 'notifications.index', 'saved-destinations.index', 'vouchers.index');
     $isPublicNavigation = $isBookingCreate || $isPaymentPage || $isEticketPage || request()->routeIs('home', 'destinations.index', 'destinations.show', 'about', 'information.*', 'contact', 'terms', 'privacy');

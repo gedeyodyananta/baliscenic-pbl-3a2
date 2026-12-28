@@ -75,6 +75,7 @@ class ETicketExperienceTest extends TestCase
             ->assertSee('How to use your ticket')
             ->assertSee('Present this e-ticket at the ticket counter on your selected visit date.')
             ->assertSee('id="download-ticket"', false)
+            ->assertSee(route('bookings.ticket.download', $booking->booking_code))
             ->assertSee('id="print-ticket"', false)
             ->assertSee('id="copy-booking-code"', false)
             ->assertSee('data-site-notices', false)
@@ -97,10 +98,27 @@ class ETicketExperienceTest extends TestCase
             ->assertSee('Cara menggunakan tiket')
             ->assertSee('Tunjukkan e-tiket ini di loket tiket pada tanggal kunjungan yang Anda pilih.')
             ->assertSee('Salin kode pemesanan')
+            ->assertSee('Unduhan menyimpan salinan PDF yang dapat dibuka dan dicetak.')
             ->assertSee('bk-payment-status--success">Dibayar</span>', false)
             ->assertSee('bk-payment-status--pending">Menunggu</span>', false)
             ->assertSee('bk-payment-status--error">Gagal</span>', false)
             ->assertSee('Midtrans Snap')
             ->assertDontSee('>Settlement</span>', false);
+
+        $url = route('bookings.ticket.download', $booking->booking_code);
+        $pdf = $this->get($url)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertDownload('Bali-Scenic-' . $booking->booking_code . '.pdf');
+
+        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
+        $this->assertStringContainsString('no-store', $pdf->headers->get('Cache-Control'));
+
+        $this->actingAs(User::factory()->create(['role' => 'customer', 'is_active' => true]))
+            ->get($url)->assertNotFound();
+
+        $this->actingAs($customer);
+        $booking->paymentAttempts()->where('status', 'paid')->update(['transaction_id' => null]);
+        $this->get($url)->assertNotFound();
     }
 }

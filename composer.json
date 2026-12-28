@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "ext-gd": "*",
+        "dompdf/dompdf": "3.*",
         "giggsey/libphonenumber-for-php": "^9.0",
         "laravel/framework": "^12.75",
         "laravel/tinker": "^2.10.1"
